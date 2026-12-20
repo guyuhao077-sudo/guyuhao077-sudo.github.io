@@ -5700,10 +5700,10 @@ tr:hover .go { color: var(--accent-2); }
   const MAX_1S_BARS = 90;
 
   const MARKET_META = {
-    CRYPTO: { label_zh: "加密 CRYPTO 24h", currency: "USD", defaults: ["BTC-USD", "ETH-USD", "SOL-USD"], placeholder: "添加代码 (如 DOGE-USD)" },
-    US:     { label_zh: "美股 US",          currency: "USD", defaults: ["SPY", "QQQ", "NVDA", "AAPL", "MSFT", "TLT", "GLDM"], placeholder: "添加代码 (如 TSLA)" },
-    HK:     { label_zh: "港股 HK",          currency: "HKD", defaults: ["0700.HK", "9988.HK", "3690.HK", "1810.HK"], placeholder: "添加代码 (如 9618.HK)" },
-    CN:     { label_zh: "A股 CN",           currency: "CNY", defaults: ["600519.SS", "300750.SZ", "000858.SZ", "601318.SS"], placeholder: "添加代码 (如 000001.SZ)" },
+    CRYPTO: { label_zh: "加密 CRYPTO 24h", currency: "USD", defaults: ["BTC-USD", "ETH-USD", "SOL-USD", "DOGE-USD", "XRP-USD", "LINK-USD"], placeholder: "添加代码 (如 AVAX-USD)" },
+    US:     { label_zh: "美股 US",          currency: "USD", defaults: ["SPY", "QQQ", "NVDA", "AAPL", "MSFT", "TSLA", "META", "AMZN", "GOOGL", "AVGO", "TLT", "GLDM"], placeholder: "添加代码 (如 AMD / TSM)" },
+    HK:     { label_zh: "港股 HK",          currency: "HKD", defaults: ["0700.HK", "9988.HK", "3690.HK", "1810.HK", "1211.HK", "9618.HK"], placeholder: "添加代码 (如 9999.HK)" },
+    CN:     { label_zh: "A股 CN",           currency: "CNY", defaults: ["600519.SS", "300750.SZ", "000858.SZ", "601318.SS", "600036.SS", "002594.SZ"], placeholder: "添加代码 (如 000001.SZ)" },
   };
 
   const RANGE_SPEC = {
@@ -5719,21 +5719,33 @@ tr:hover .go { color: var(--accent-2); }
     "BTC-USD":   { name_zh: "比特币 BTC",     ccy: "USD", base: 97420.00, vol: 0.024, avgVol: 24500 },
     "ETH-USD":   { name_zh: "以太坊 ETH",     ccy: "USD", base: 3485.00,  vol: 0.029, avgVol: 185000 },
     "SOL-USD":   { name_zh: "索拉纳 SOL",     ccy: "USD", base: 196.40,   vol: 0.036, avgVol: 2150000 },
+    "DOGE-USD":  { name_zh: "狗狗币 DOGE",    ccy: "USD", base: 0.3280,   vol: 0.045, avgVol: 450000000 },
+    "XRP-USD":   { name_zh: "瑞波币 XRP",     ccy: "USD", base: 2.2850,   vol: 0.038, avgVol: 165000000 },
+    "LINK-USD":  { name_zh: "Chainlink LINK", ccy: "USD", base: 23.40,    vol: 0.034, avgVol: 9200000 },
     "SPY":       { name_zh: "标普 500 ETF",   ccy: "USD", base: 598.40,   vol: 0.009, avgVol: 48500000 },
     "QQQ":       { name_zh: "纳指 100 ETF",   ccy: "USD", base: 518.20,   vol: 0.012, avgVol: 34200000 },
     "NVDA":      { name_zh: "英伟达",         ccy: "USD", base: 136.80,   vol: 0.026, avgVol: 210000000 },
     "AAPL":      { name_zh: "苹果",           ccy: "USD", base: 248.60,   vol: 0.014, avgVol: 44000000 },
     "MSFT":      { name_zh: "微软",           ccy: "USD", base: 438.90,   vol: 0.013, avgVol: 19500000 },
+    "TSLA":      { name_zh: "特斯拉",         ccy: "USD", base: 389.50,   vol: 0.034, avgVol: 95000000 },
+    "META":      { name_zh: "Meta Platforms", ccy: "USD", base: 608.20,   vol: 0.021, avgVol: 14200000 },
+    "AMZN":      { name_zh: "亚马逊",         ccy: "USD", base: 224.80,   vol: 0.018, avgVol: 36000000 },
+    "GOOGL":     { name_zh: "谷歌 Alphabet",  ccy: "USD", base: 192.40,   vol: 0.017, avgVol: 26500000 },
+    "AVGO":      { name_zh: "博通 Broadcom",  ccy: "USD", base: 232.10,   vol: 0.028, avgVol: 31000000 },
     "TLT":       { name_zh: "20年美债 ETF",   ccy: "USD", base: 91.35,    vol: 0.009, avgVol: 28000000 },
     "GLDM":      { name_zh: "黄金迷你 ETF",   ccy: "USD", base: 52.80,    vol: 0.008, avgVol: 3100000 },
     "0700.HK":   { name_zh: "腾讯控股",       ccy: "HKD", base: 416.20,   vol: 0.018, avgVol: 16200000 },
     "9988.HK":   { name_zh: "阿里巴巴-W",     ccy: "HKD", base: 86.45,    vol: 0.022, avgVol: 58000000 },
     "3690.HK":   { name_zh: "美团-W",         ccy: "HKD", base: 162.80,   vol: 0.025, avgVol: 32500000 },
     "1810.HK":   { name_zh: "小米集团-W",     ccy: "HKD", base: 31.65,    vol: 0.024, avgVol: 112000000 },
+    "1211.HK":   { name_zh: "比亚迪股份",     ccy: "HKD", base: 268.40,   vol: 0.023, avgVol: 7800000 },
+    "9618.HK":   { name_zh: "京东集团-SW",    ccy: "HKD", base: 141.60,   vol: 0.024, avgVol: 11500000 },
     "600519.SS": { name_zh: "贵州茅台",       ccy: "CNY", base: 1528.00,  vol: 0.013, avgVol: 2950000 },
     "300750.SZ": { name_zh: "宁德时代",       ccy: "CNY", base: 264.50,   vol: 0.021, avgVol: 24800000 },
     "000858.SZ": { name_zh: "五粮液",         ccy: "CNY", base: 144.20,   vol: 0.016, avgVol: 18200000 },
     "601318.SS": { name_zh: "中国平安",       ccy: "CNY", base: 54.30,    vol: 0.015, avgVol: 56000000 },
+    "600036.SS": { name_zh: "招商银行",       ccy: "CNY", base: 38.90,    vol: 0.014, avgVol: 68000000 },
+    "002594.SZ": { name_zh: "比亚迪 A股",     ccy: "CNY", base: 282.50,   vol: 0.021, avgVol: 15600000 },
   };
 
   const mState = {
@@ -7245,7 +7257,24 @@ tr:hover .go { color: var(--accent-2); }
   }
 
   function applyHashRoute() {
-    const h = (window.location.hash || "").replace(/^#\/?/, "");
+    const raw = (window.location.hash || "").replace(/^#\/?/, "");
+    const parts = raw.split("?");
+    const h = parts[0];
+    if (h === "market" && parts[1]) {
+      const sp = new URLSearchParams(parts[1]);
+      const qMkt = (sp.get("mkt") || "").toUpperCase();
+      const qSym = (sp.get("sym") || "").toUpperCase();
+      if (MARKET_META[qMkt]) {
+        mState.market = qMkt;
+        mState.range = qMkt === "CRYPTO" ? "1m" : "1d";
+        if (qSym) mState.symbol = qSym;
+        const seg = $("#mkt-seg");
+        if (seg) seg.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.mkt === qMkt));
+        const rSeg = $("#mkt-range");
+        if (rSeg) rSeg.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.rng === mState.range));
+        if (mState.initialized) loadStaticMarketView();
+      }
+    }
     Desk.Shell.switchWs(h === "paper" || h === "research" || h === "market" ? h : "command", { noHash: true });
   }
 

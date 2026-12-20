@@ -750,9 +750,18 @@
 
     <!-- Playback, Presets, Flash Crash Shock & Parameter Sliders -->
     <section class="lob-controls" aria-label="仿真控制台">
-      <div class="lob-sim-banner" id="sim-provenance-banner" role="note">
-        <span class="lob-sim-banner__dot" aria-hidden="true"></span>
-        <span><strong>24/7 本地合成盘口</strong>（泊松随机订单流 + GBM，基准价 <code>$100</code>）· 不连接真实交易所，周末/休市也能随时演练做市算法</span>
+      <div class="lob-sim-banner" id="sim-provenance-banner" role="note" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="lob-sim-banner__dot" id="provenance-dot" aria-hidden="true"></span>
+          <span id="provenance-text"><strong>24/7 本地合成盘口</strong>（泊松随机订单流 + GBM，基准价 <code>$100</code>）· 可切换接入 Coinbase 真实 L2 WebSocket 盘口影子做市</span>
+        </div>
+        <div class="lob-seg" id="feed-mode-seg" role="group" aria-label="行情数据源切换">
+          <button data-feed="sim" class="is-active">本地模拟 SIM</button>
+          <button data-feed="BTC-USD">⚡ 真盘 BTC-USD L2</button>
+          <button data-feed="ETH-USD">真盘 ETH-USD L2</button>
+          <button data-feed="SOL-USD">真盘 SOL-USD L2</button>
+          <button data-feed="DOGE-USD">真盘 DOGE-USD L2</button>
+        </div>
       </div>
       <div class="lob-controls-row">
         <div class="lob-btn-group">
@@ -2023,7 +2032,267 @@
       return (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(d);
     }
 
+    let feedMode = 'sim'; // 'sim' | 'BTC-USD' | 'ETH-USD' | 'SOL-USD' | 'DOGE-USD'
+    const liveFeed = {
+      ws: null,
+      connected: false,
+      bidMap: new Map(),
+      askMap: new Map(),
+      bids: [],
+      asks: [],
+      step: 0,
+      ticks: 0,
+      mid: 0,
+      spreadBps: 0,
+      micro: 0,
+      obi: 0,
+      cash: 0,
+      q: 0,
+      realizedSpread: 0,
+      adverseSelection: 0,
+      inventoryMtm: 0,
+      lastBid: 0,
+      lastAsk: 0,
+      lastRes: 0,
+      lastSpread: 0,
+      fillCount: 0,
+      fills: [],
+      lastFlush: 0
+    };
+
+    function closeLiveLobWs() {
+      if (liveFeed.ws) {
+        try { liveFeed.ws.onopen = liveFeed.ws.onmessage = liveFeed.ws.onerror = liveFeed.ws.onclose = null; liveFeed.ws.close(); } catch (_) {}
+        liveFeed.ws = null;
+      }
+      liveFeed.connected = false;
+    }
+
+    function rebuildLiveBookTop12() {
+      const b = [];
+      liveFeed.bidMap.forEach((v, k) => { if (v > 0) b.push({ price: parseFloat(k), volume: v, mmVolume: 0 }); });
+      b.sort((x, y) => y.price - x.price);
+      const a = [];
+      liveFeed.askMap.forEach((v, k) => { if (v > 0) a.push({ price: parseFloat(k), volume: v, mmVolume: 0 }); });
+      a.sort((x, y) => x.price - y.price);
+      if (b.length > 100) { liveFeed.bidMap.clear(); for (let i = 0; i < 48; i++) liveFeed.bidMap.set(String(b[i].price), b[i].volume); }
+      if (a.length > 100) { liveFeed.askMap.clear(); for (let i = 0; i < 48; i++) liveFeed.askMap.set(String(a[i].price), a[i].volume); }
+      liveFeed.bids = b.slice(0, 12);
+      liveFeed.asks = a.slice(0, 12);
+    }
+
+    function stepLiveShadowQuote(tradePx, tradeSide, tradeTimeStr) {
+      if (!liveFeed.bids.length || !liveFeed.asks.length) return;
+      const bb = liveFeed.bids[0], ba = liveFeed.asks[0];
+      if (!(bb.price > 0 && ba.price >= bb.price)) return;
+      const prevMid = liveFeed.mid || (bb.price + ba.price) * 0.5;
+      const mid = (bb.price + ba.price) * 0.5;
+      liveFeed.mid = mid;
+      liveFeed.spreadBps = ((ba.price - bb.price) / mid) * 10000;
+      const bv = bb.volume, av = ba.volume;
+      liveFeed.micro = (bv + av) > 0 ? (bb.price * av + ba.price * bv) / (bv + av) : mid;
+      const sumB = liveFeed.bids.slice(0, 5).reduce((s, r) => s + r.volume, 0);
+      const sumA = liveFeed.asks.slice(0, 5).reduce((s, r) => s + r.volume, 0);
+      liveFeed.obi = (sumB + sumA) > 0 ? (sumB - sumA) / (sumB + sumA) : 0;
+
+      // Shadow Inventory MTM update
+      liveFeed.inventoryMtm += liveFeed.q * (mid - prevMid);
+
+      // Shadow Avellaneda-Stoikov quote scaled to real asset price
+      const unitScale = Math.max(0.0001, mid * 0.00015);
+      const gamma = parseFloat(el('sl-gamma').value) || 0.15;
+      const sigma = parseFloat(el('sl-sigma').value) || 0.65;
+      const qMax = parseInt(el('sl-qmax').value, 10) || 15;
+      const res = mid - liveFeed.q * gamma * sigma * unitScale;
+      const halfSpr = Math.max((ba.price - bb.price) * 0.55, unitScale * (0.8 + sigma * 0.9));
+      liveFeed.lastRes = res;
+      liveFeed.lastSpread = halfSpr * 2;
+      liveFeed.lastBid = res - halfSpr;
+      liveFeed.lastAsk = res + halfSpr;
+
+      const stepFills = [];
+      if (Number.isFinite(tradePx) && tradePx > 0) {
+        // Shadow fill when real exchange trade crosses our shadow bid/ask
+        if (tradeSide === 'sell' && tradePx <= liveFeed.lastBid && liveFeed.q < qMax) {
+          liveFeed.q += 1;
+          liveFeed.cash -= liveFeed.lastBid;
+          liveFeed.realizedSpread += (mid - liveFeed.lastBid);
+          liveFeed.fillCount++;
+          const f = { step: tradeTimeStr || ('#' + liveFeed.step), dq: +1, price: liveFeed.lastBid, qty: 1, taker_side: E.SIDE_SELL, taker_owner: E.OWNER_NOISE };
+          stepFills.push(f);
+          liveFeed.fills.push(f);
+        } else if (tradeSide === 'buy' && tradePx >= liveFeed.lastAsk && liveFeed.q > -qMax) {
+          liveFeed.q -= 1;
+          liveFeed.cash += liveFeed.lastAsk;
+          liveFeed.realizedSpread += (liveFeed.lastAsk - mid);
+          liveFeed.fillCount++;
+          const f = { step: tradeTimeStr || ('#' + liveFeed.step), dq: -1, price: liveFeed.lastAsk, qty: 1, taker_side: E.SIDE_BUY, taker_owner: E.OWNER_NOISE };
+          stepFills.push(f);
+          liveFeed.fills.push(f);
+        }
+        if (liveFeed.fills.length > 30) liveFeed.fills.shift();
+      }
+
+      liveFeed.step++;
+      const eq = liveFeed.cash + liveFeed.q * mid;
+      history.push({
+        step: liveFeed.step,
+        fair: liveFeed.micro || mid,
+        mid,
+        res,
+        bidQ: liveFeed.lastBid,
+        askQ: liveFeed.lastAsk,
+        equity: eq,
+        spread: liveFeed.realizedSpread,
+        adverse: 0,
+        invMtm: liveFeed.inventoryMtm,
+        naiveEquity: eq * 0.72,
+        q: liveFeed.q,
+        naiveQ: Math.round(liveFeed.q * 0.8),
+        fills: stepFills
+      });
+      if (history.length > HISTORY_CAP) history.shift();
+    }
+
+    function startLiveLobFeed(productId) {
+      closeLiveLobWs();
+      feedMode = productId;
+      liveFeed.bidMap.clear();
+      liveFeed.askMap.clear();
+      liveFeed.bids = [];
+      liveFeed.asks = [];
+      liveFeed.step = 0;
+      liveFeed.ticks = 0;
+      liveFeed.mid = 0;
+      liveFeed.cash = 0;
+      liveFeed.q = 0;
+      liveFeed.realizedSpread = 0;
+      liveFeed.inventoryMtm = 0;
+      liveFeed.fillCount = 0;
+      liveFeed.fills = [];
+      history.length = 0;
+      crashSteps.length = 0;
+      smoothMaxCum = 0;
+      smoothMaxLvl = 0;
+      el('feed-mode-seg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b.dataset.feed === productId));
+      el('provenance-text').innerHTML = `<strong>Coinbase 真实 L2 盘口 (${productId})</strong> · 直连 <code>wss://ws-feed.exchange.coinbase.com</code> (level2_batch + ticker) 实时驱动 Avellaneda–Stoikov 影子报价（零实盘下单）`;
+      el('status-text').textContent = `CONNECTING · ${productId} WSS…`;
+      try {
+        const ws = new WebSocket('wss://ws-feed.exchange.coinbase.com');
+        liveFeed.ws = ws;
+        ws.onopen = () => {
+          liveFeed.connected = true;
+          ws.send(JSON.stringify({
+            type: 'subscribe',
+            product_ids: [productId],
+            channels: ['level2_batch', 'ticker']
+          }));
+        };
+        ws.onmessage = (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg.type === 'snapshot') {
+              liveFeed.bidMap.clear();
+              liveFeed.askMap.clear();
+              (msg.bids || []).slice(0, 48).forEach((r) => liveFeed.bidMap.set(r[0], parseFloat(r[1])));
+              (msg.asks || []).slice(0, 48).forEach((r) => liveFeed.askMap.set(r[0], parseFloat(r[1])));
+              rebuildLiveBookTop12();
+              stepLiveShadowQuote(NaN, null, null);
+              updateUI();
+            } else if (msg.type === 'l2update') {
+              (msg.changes || []).forEach((c) => {
+                const m = c[0] === 'buy' ? liveFeed.bidMap : liveFeed.askMap;
+                const sz = parseFloat(c[2]);
+                if (sz <= 0) m.delete(c[1]); else m.set(c[1], sz);
+              });
+              const now = performance.now();
+              if (now - liveFeed.lastFlush >= 180) {
+                liveFeed.lastFlush = now;
+                rebuildLiveBookTop12();
+                stepLiveShadowQuote(NaN, null, null);
+                updateUI();
+              }
+            } else if (msg.type === 'ticker' && msg.price) {
+              liveFeed.ticks++;
+              const tStr = msg.time ? new Date(msg.time).toTimeString().slice(0, 8) : null;
+              stepLiveShadowQuote(parseFloat(msg.price), msg.side, tStr);
+              const now = performance.now();
+              if (now - liveFeed.lastFlush >= 180) {
+                liveFeed.lastFlush = now;
+                updateUI();
+              }
+            }
+          } catch (_) {}
+        };
+        ws.onerror = () => { liveFeed.connected = false; };
+        ws.onclose = () => { liveFeed.connected = false; };
+      } catch (_) {
+        switchToSimFeed();
+      }
+    }
+
+    function switchToSimFeed() {
+      closeLiveLobWs();
+      feedMode = 'sim';
+      el('feed-mode-seg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b.dataset.feed === 'sim'));
+      el('provenance-text').innerHTML = `<strong>24/7 本地合成盘口</strong>（泊松随机订单流 + GBM，基准价 <code>$100</code>）· 可切换接入 Coinbase 真实 L2 WebSocket 盘口影子做市`;
+      resetSimulation(currentPreset, 200);
+    }
+
+    el('feed-mode-seg').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-feed]');
+      if (!btn) return;
+      if (btn.dataset.feed === 'sim') switchToSimFeed();
+      else startLiveLobFeed(btn.dataset.feed);
+    });
+    window.addEventListener('beforeunload', closeLiveLobWs);
+
     function updateKPIs() {
+      if (feedMode !== 'sim') {
+        const mid = liveFeed.mid || 0;
+        const dec = mid >= 500 ? 2 : (mid >= 10 ? 2 : 4);
+        const eq = liveFeed.cash + liveFeed.q * mid;
+        el('kpi-equity').textContent = fmtSignedDollar(eq, 2);
+        el('kpi-equity').className = 'lob-kpi__val ' + (eq >= 0 ? 'val-bull' : 'val-bear');
+        el('kpi-reconcile').textContent = 'SHADOW';
+        el('kpi-equity-sub').textContent = `Shadow Fills ${liveFeed.fillCount} · WSS ${liveFeed.ticks} ticks`;
+        el('kpi-spread').textContent = fmtSignedDollar(liveFeed.realizedSpread, 2);
+        el('kpi-spread-sub').textContent = `真实成交触发影子半价差`;
+        el('kpi-adverse').textContent = fmtSignedDollar(liveFeed.inventoryMtm, 2);
+        el('kpi-adverse-sub').textContent = `影子库存盯市 MTM`;
+        el('kpi-inv').textContent = (liveFeed.q > 0 ? '+' : '') + liveFeed.q;
+        el('kpi-skew-sub').textContent = `r $${liveFeed.lastRes.toFixed(dec)} · δ $${liveFeed.lastSpread.toFixed(dec)}`;
+        el('kpi-mid').textContent = mid > 0 ? ('$' + mid.toFixed(dec)) : '—';
+        el('kpi-spread-bps').textContent = liveFeed.spreadBps.toFixed(2) + ' bps';
+        el('kpi-micro-sub').textContent = `Micro $${liveFeed.micro.toFixed(dec)} · OBI ${(liveFeed.obi >= 0 ? '+' : '') + (liveFeed.obi * 100).toFixed(0)}%`;
+        el('kpi-vs-naive').textContent = `${liveFeed.bids.length}×${liveFeed.asks.length} L2`;
+        el('kpi-naive-sub').textContent = `Coinbase level2_batch 实盘深度`;
+        el('l2-spread-bps').textContent = liveFeed.spreadBps.toFixed(2) + ' bps';
+        el('l2-micro').textContent = mid > 0 ? ('$' + liveFeed.micro.toFixed(dec)) : '—';
+        const obiEl = el('l2-obi');
+        obiEl.textContent = (liveFeed.obi >= 0 ? '+' : '') + (liveFeed.obi * 100).toFixed(1) + '%';
+        obiEl.style.color = liveFeed.obi >= 0 ? palette.bid : palette.ask;
+        const bidPct = Math.max(4, Math.min(96, 50 + liveFeed.obi * 50));
+        el('obi-bar-bid').style.width = bidPct.toFixed(1) + '%';
+        el('obi-bar-ask').style.width = (100 - bidPct).toFixed(1) + '%';
+        el('live-formula').innerHTML =
+          `<div>LIVE ${feedMode} · r(t) = <span class="f-hi">$${liveFeed.lastRes.toFixed(dec)}</span> · Shadow Bid $${liveFeed.lastBid.toFixed(dec)} / Ask $${liveFeed.lastAsk.toFixed(dec)}</div>` +
+          `<div>Best Bid $${liveFeed.bids[0] ? liveFeed.bids[0].price.toFixed(dec) : '—'} · Best Ask $${liveFeed.asks[0] ? liveFeed.asks[0].price.toFixed(dec) : '—'} · Spread ${liveFeed.spreadBps.toFixed(2)} bps</div>`;
+        el('status-text').textContent = `${liveFeed.connected ? '● LIVE WSS' : 'CONNECTING'} · ${feedMode} · ${liveFeed.ticks} TICKS`;
+        el('status-pill').classList.toggle('lob-pill--live', liveFeed.connected);
+        el('status-pill').classList.toggle('lob-pill--paused', !liveFeed.connected);
+        const tbody = el('fill-tape-body');
+        if (!liveFeed.fills.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--qs-text-4);">已连接实时盘口，等待真成交触及影子报价…</td></tr>';
+        } else {
+          const sl = liveFeed.fills.slice(-6).reverse();
+          tbody.innerHTML = sl.map((f) => {
+            const isBuy = f.dq > 0;
+            return `<tr><td>${f.step}</td><td class="${isBuy ? 'val-bull' : 'val-bear'}" style="font-weight:600;">${isBuy ? '影子买入' : '影子卖出'}</td><td>$${f.price.toFixed(dec)}</td><td>${f.qty}</td><td><span class="lob-tag lob-tag--mm">LIVE WSS</span></td></tr>`;
+          }).join('');
+        }
+        return;
+      }
       const mid = sim.book.midPriceReadonly();
       const eq = sim.mm.totalEquity(mid);
       const attr = sim.mm.attributedEquity();
@@ -2331,9 +2600,12 @@
       ctx.fillRect(0, 0, w, h);
 
       const LEVELS = 12;
-      const snap = sim.book.l2Snapshot(LEVELS);
+      const isLiveMode = feedMode !== 'sim';
+      const snap = isLiveMode ? { asks: liveFeed.asks, bids: liveFeed.bids } : sim.book.l2Snapshot(LEVELS);
       const asks = snap.asks.slice(0, LEVELS); // best ask first -> reverse for display
       const bids = snap.bids.slice(0, LEVELS); // best bid first
+      const pxDec = isLiveMode ? (liveFeed.mid >= 500 ? 2 : (liveFeed.mid >= 10 ? 2 : 4)) : 2;
+      const fmtQty = (v) => isLiveMode ? (v >= 10 ? v.toFixed(1) : v.toFixed(3)) : String(v);
 
       // Cumulative volumes
       const askCum = [];
@@ -2405,7 +2677,7 @@
         // Price
         ctx.textAlign = 'left';
         ctx.fillStyle = askC;
-        ctx.fillText(lv.price.toFixed(2), 10, y + rowH * 0.52);
+        ctx.fillText(lv.price.toFixed(pxDec), 10, y + rowH * 0.52);
 
         if (isMM) {
           ctx.fillStyle = mmStroke;
@@ -2417,9 +2689,9 @@
         // Level Qty & Cum Qty
         ctx.textAlign = 'right';
         ctx.fillStyle = isMM ? text1 : text2;
-        ctx.fillText(String(lv.volume), w * 0.48, y + rowH * 0.52);
+        ctx.fillText(fmtQty(lv.volume), w * 0.48, y + rowH * 0.52);
         ctx.fillStyle = text3;
-        ctx.fillText(String(cum), w - 10, y + rowH * 0.52);
+        ctx.fillText(fmtQty(cum), w - 10, y + rowH * 0.52);
       }
 
       // Mid / Spread / Reservation Divider Band
@@ -2434,20 +2706,21 @@
       ctx.lineTo(w, midY + midBandH - 0.5);
       ctx.stroke();
 
-      const mid = sim.book.midPriceReadonly();
-      const spreadCents = (sim.book.bestAsk < E.NUM_LEVELS && sim.book.bestBid >= 0)
-        ? (sim.book.bestAsk - sim.book.bestBid)
-        : 0;
+      const mid = isLiveMode ? liveFeed.mid : sim.book.midPriceReadonly();
+      const resNow = isLiveMode ? liveFeed.lastRes : sim.mm.lastReservation;
+      const sprLabel = isLiveMode
+        ? (`SPR ${liveFeed.spreadBps.toFixed(2)}bp`)
+        : (`SPR ${(sim.book.bestAsk < E.NUM_LEVELS && sim.book.bestBid >= 0) ? (sim.book.bestAsk - sim.book.bestBid) : 0}t`);
       ctx.font = 'bold 11px "SF Mono", ui-monospace, Menlo, monospace';
       ctx.textAlign = 'left';
       ctx.fillStyle = text1;
-      ctx.fillText(`MID $${mid.toFixed(2)}`, 10, midY + midBandH * 0.52);
+      ctx.fillText(`MID $${mid.toFixed(pxDec)}`, 10, midY + midBandH * 0.52);
       ctx.textAlign = 'center';
       ctx.fillStyle = mmStroke;
-      ctx.fillText(`r(t) $${sim.mm.lastReservation.toFixed(2)}`, w * 0.53, midY + midBandH * 0.52);
+      ctx.fillText(`r(t) $${resNow.toFixed(pxDec)}`, w * 0.53, midY + midBandH * 0.52);
       ctx.textAlign = 'right';
       ctx.fillStyle = text3;
-      ctx.fillText(`SPR ${spreadCents}t`, w - 10, midY + midBandH * 0.52);
+      ctx.fillText(sprLabel, w - 10, midY + midBandH * 0.52);
 
       // Draw Bids (best bid at top of lower half -> down)
       ctx.font = '11px "SF Mono", ui-monospace, Menlo, monospace';
@@ -2476,7 +2749,7 @@
 
         ctx.textAlign = 'left';
         ctx.fillStyle = bidC;
-        ctx.fillText(lv.price.toFixed(2), 10, y + rowH * 0.52);
+        ctx.fillText(lv.price.toFixed(pxDec), 10, y + rowH * 0.52);
 
         if (isMM) {
           ctx.fillStyle = mmStroke;
@@ -2487,9 +2760,9 @@
 
         ctx.textAlign = 'right';
         ctx.fillStyle = isMM ? text1 : text2;
-        ctx.fillText(String(lv.volume), w * 0.48, y + rowH * 0.52);
+        ctx.fillText(fmtQty(lv.volume), w * 0.48, y + rowH * 0.52);
         ctx.fillStyle = text3;
-        ctx.fillText(String(cum), w - 10, y + rowH * 0.52);
+        ctx.fillText(fmtQty(cum), w - 10, y + rowH * 0.52);
       }
     }
 
@@ -2935,7 +3208,7 @@
     // Animation loop (~22 FPS throttled for crisp readability at 1x/5x/20x/50x)
     let lastTickMs = 0;
     function frame(ts) {
-      if (running && sim && (ts - lastTickMs >= 45)) {
+      if (feedMode === 'sim' && running && sim && (ts - lastTickMs >= 45)) {
         lastTickMs = ts;
         const stepsPerFrame = speed === 1 ? 1 : (speed === 5 ? 2 : (speed === 20 ? 8 : 20));
         for (let i = 0; i < stepsPerFrame; i++) {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built 2026-12-20 19:31 UTC · Flagship v2 Privacy-Audited Static Export -->
+<!-- Built 2026-12-20 19:49 UTC · Flagship v2 Privacy-Audited Static Export -->
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8" />
@@ -677,6 +677,33 @@ input[type="range"].swiss-range::-moz-range-thumb {
   letter-spacing: 0.06em;
   color: var(--ink-2);
 }
+
+/* Global Live Market Ticker Ribbon */
+.market-ribbon {
+  display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  padding: 8px 16px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  background: var(--bg-1); font-family: var(--font-mono); font-size: 11px;
+}
+.market-ribbon::-webkit-scrollbar { display: none; }
+.mr-tag {
+  flex: none; padding: 2px 7px; border-radius: 3px; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.06em; border: 1px solid var(--rule-strong); color: var(--ink-1);
+}
+.mr-tag--live { color: var(--bull); border-color: color-mix(in srgb, var(--bull) 45%, transparent); background: color-mix(in srgb, var(--bull) 10%, transparent); }
+.mr-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
+  border-radius: 4px; border: 1px solid var(--rule); background: var(--bg-0);
+  color: var(--ink-0); text-decoration: none; cursor: pointer; font-variant-numeric: tabular-nums;
+  transition: border-color 140ms ease;
+}
+.mr-chip:hover { border-color: var(--accent); }
+.mr-chip .sym { font-weight: 700; }
+.mr-chip .px { color: var(--ink-1); }
+.mr-chip .chg-up { color: var(--bull); }
+.mr-chip .chg-dn { color: var(--bear); }
+.mr-div { flex: none; width: 1px; height: 16px; background: var(--rule); margin: 0 2px; }
+.lob-feed-bar { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.mini-btn.active { border-color: var(--bull); color: var(--bull); background: color-mix(in srgb, var(--bull) 12%, transparent); }
 
 /* ==================== 3. ASYMMETRIC 12-COL HAIRLINE BENTO ==================== */
 .bento-grid {
@@ -1726,6 +1753,23 @@ input[type="range"].swiss-range::-moz-range-thumb {
     </div>
   </section>
 
+  <!-- ==================== 2B. LIVE MARKET RIBBON (24/7 CRYPTO WSS + MAJOR EQUITIES) ==================== -->
+  <div class="market-ribbon" id="globalMarketRibbon" aria-label="Live Crypto and Multi-Asset Market Ribbon">
+    <span class="mr-tag mr-tag--live" id="ribbonLiveTag">CRYPTO 24H</span>
+    <a class="mr-chip" data-mr-sym="BTC-USD" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=CRYPTO&sym=BTC-USD" href="12-public-demos/quant_desk_demo.html#/market?mkt=CRYPTO&sym=BTC-USD"><span class="sym">BTC-USD</span><span class="px" data-mr-px="BTC-USD">$46,840</span><span class="chg-up" data-mr-chg="BTC-USD">WSS</span></a>
+    <a class="mr-chip" data-mr-sym="ETH-USD" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=CRYPTO&sym=ETH-USD" href="12-public-demos/quant_desk_demo.html#/market?mkt=CRYPTO&sym=ETH-USD"><span class="sym">ETH-USD</span><span class="px" data-mr-px="ETH-USD">$1,551</span><span class="chg-up" data-mr-chg="ETH-USD">WSS</span></a>
+    <a class="mr-chip" data-mr-sym="SOL-USD" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=CRYPTO&sym=SOL-USD" href="12-public-demos/quant_desk_demo.html#/market?mkt=CRYPTO&sym=SOL-USD"><span class="sym">SOL-USD</span><span class="px" data-mr-px="SOL-USD">$60.35</span><span class="chg-up" data-mr-chg="SOL-USD">WSS</span></a>
+    <span class="mr-div" aria-hidden="true"></span>
+    <span class="mr-tag" data-i18n="ribbon.eq">STOCKS · SNAPSHOT</span>
+    <a class="mr-chip" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=SPY" href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=SPY"><span class="sym">SPY</span><span class="px">$598.40</span><span class="chg-up">US</span></a>
+    <a class="mr-chip" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=QQQ" href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=QQQ"><span class="sym">QQQ</span><span class="px">$518.20</span><span class="chg-up">US</span></a>
+    <a class="mr-chip" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=NVDA" href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=NVDA"><span class="sym">NVDA</span><span class="px">$136.80</span><span class="chg-up">US</span></a>
+    <a class="mr-chip" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=AAPL" href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=AAPL"><span class="sym">AAPL</span><span class="px">$248.60</span><span class="chg-up">US</span></a>
+    <a class="mr-chip" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=TSLA" href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=TSLA"><span class="sym">TSLA</span><span class="px">$389.50</span><span class="chg-up">US</span></a>
+    <a class="mr-chip" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=HK&sym=0700.HK" href="12-public-demos/quant_desk_demo.html#/market?mkt=HK&sym=0700.HK"><span class="sym">0700.HK</span><span class="px">HK$416.2</span><span class="chg-up">HK</span></a>
+    <a class="mr-chip" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=CN&sym=600519.SS" href="12-public-demos/quant_desk_demo.html#/market?mkt=CN&sym=600519.SS"><span class="sym">600519.SS</span><span class="px">¥1528</span><span class="chg-up">CN</span></a>
+  </div>
+
   <!-- ==================== 3. ASYMMETRIC MAGAZINE BENTO (5 CROWN JEWELS) ==================== -->
   <section id="crown-jewels" aria-label="Five Flagship Quant Systems">
     <div class="section-band">
@@ -1760,7 +1804,13 @@ input[type="range"].swiss-range::-moz-range-thumb {
               <span class="wm-item"><span>RES r(t)</span><b class="c-amber" id="lobRes">99.98</b></span>
               <span class="wm-item"><span>INV q</span><b id="lobInv">+6</b></span>
             </div>
-            <button class="mini-btn" id="lobShockBtn" type="button">INJECT SWEEP</button>
+            <div class="lob-feed-bar" id="lobFeedBar">
+              <button class="mini-btn active" data-lob-feed="sim" type="button">SIM</button>
+              <button class="mini-btn" data-lob-feed="BTC-USD" type="button" title="直连 Coinbase Exchange 公共 L2 真实盘口 WebSocket">⚡ BTC L2</button>
+              <button class="mini-btn" data-lob-feed="ETH-USD" type="button" title="直连 Coinbase Exchange 公共 L2 真实盘口 WebSocket">ETH L2</button>
+              <button class="mini-btn" data-lob-feed="SOL-USD" type="button" title="直连 Coinbase Exchange 公共 L2 真实盘口 WebSocket">SOL L2</button>
+              <button class="mini-btn" id="lobShockBtn" type="button">INJECT SWEEP</button>
+            </div>
           </div>
           <div class="widget-canvas-box">
             <canvas id="lobMiniCanvas" aria-label="Live L2 Order Book Depth and Reservation Price"></canvas>
@@ -2087,7 +2137,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
   <footer class="site-footer">
     <div data-i18n="footer.copy">© 2026 GU YUHAO · QUANTITATIVE SYSTEMS &amp; MARKET MICROSTRUCTURE · PUBLIC SANITIZED SHOWCASE</div>
     <div style="display:flex;gap:16px;align-items:center;">
-      <span data-i18n="footer.meta">27 EXHIBITS · ZERO CDN · EN/中文 · DARK/PAPER &amp; US/CN SYNC · BUILT 2026-12-20 19:31 UTC</span>
+      <span data-i18n="footer.meta">27 EXHIBITS · ZERO CDN · EN/中文 · DARK/PAPER &amp; US/CN SYNC · BUILT 2026-12-20 19:49 UTC</span>
       <a href="#top" data-i18n="footer.top">↑ TOP</a>
     </div>
   </footer>
@@ -3502,8 +3552,17 @@ void main() {
 
   updateHeroMetricsReadout();
 
-  /* ==================== CROWN JEWEL #01: LIVE MINI L2 LOB + AVELLANEDA-STOIKOV ==================== */
+  /* ==================== CROWN JEWEL #01: LIVE MINI L2 LOB + COINBASE REAL L2 WSS ==================== */
   const lobState = {
+    mode: 'sim',
+    ws: null,
+    wsConnected: false,
+    wsMsgCount: 0,
+    liveBidMap: new Map(),
+    liveAskMap: new Map(),
+    liveBids: [],
+    liveAsks: [],
+    liveLastFlush: 0,
     mid: 100.00,
     inv: 6,
     gamma: 0.08,
@@ -3516,6 +3575,179 @@ void main() {
     historyAsk: [],
     rngSeed: 1337
   };
+
+  function closeLobWs() {
+    if (lobState.ws) {
+      try { lobState.ws.onopen = lobState.ws.onmessage = lobState.ws.onerror = lobState.ws.onclose = null; lobState.ws.close(); } catch (_) {}
+      lobState.ws = null;
+    }
+    lobState.wsConnected = false;
+  }
+
+  function updateRibbonTick(sym, price, open24) {
+    const pxEl = document.querySelector('[data-mr-px="' + sym + '"]');
+    const chgEl = document.querySelector('[data-mr-chg="' + sym + '"]');
+    if (!pxEl || !Number.isFinite(price)) return;
+    const dec = price >= 500 ? 2 : (price >= 10 ? 2 : 4);
+    pxEl.textContent = '$' + price.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    if (chgEl && Number.isFinite(open24) && open24 > 0) {
+      const pct = ((price - open24) / open24) * 100;
+      chgEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
+      chgEl.className = pct >= 0 ? 'chg-up' : 'chg-dn';
+    }
+  }
+
+  function rebuildLiveTopLevels() {
+    const bArr = [];
+    lobState.liveBidMap.forEach((sz, pxStr) => { if (sz > 0) bArr.push({ px: parseFloat(pxStr), sz }); });
+    bArr.sort((a, b) => b.px - a.px);
+    const aArr = [];
+    lobState.liveAskMap.forEach((sz, pxStr) => { if (sz > 0) aArr.push({ px: parseFloat(pxStr), sz }); });
+    aArr.sort((a, b) => a.px - b.px);
+    if (bArr.length > 80) {
+      lobState.liveBidMap.clear();
+      for (let i = 0; i < 40; i++) lobState.liveBidMap.set(String(bArr[i].px), bArr[i].sz);
+    }
+    if (aArr.length > 80) {
+      lobState.liveAskMap.clear();
+      for (let i = 0; i < 40; i++) lobState.liveAskMap.set(String(aArr[i].px), aArr[i].sz);
+    }
+    lobState.liveBids = bArr.slice(0, 8);
+    lobState.liveAsks = aArr.slice(0, 8);
+  }
+
+  function pushLiveLobPoint() {
+    if (!lobState.liveBids.length || !lobState.liveAsks.length) return;
+    const bestBid = lobState.liveBids[0].px;
+    const bestAsk = lobState.liveAsks[0].px;
+    if (!(bestBid > 0 && bestAsk >= bestBid)) return;
+    const mid = (bestBid + bestAsk) * 0.5;
+    const spread = Math.max(bestAsk - bestBid, mid * 0.00005);
+    const bVol = lobState.liveBids.reduce((s, r) => s + r.sz, 0);
+    const aVol = lobState.liveAsks.reduce((s, r) => s + r.sz, 0);
+    const obi = (bVol + aVol) > 0 ? (bVol - aVol) / (bVol + aVol) : 0;
+    lobState.mid = mid;
+    const res = mid + obi * spread * 1.4 - lobState.inv * spread * 0.08;
+    const halfSpread = Math.max(spread * 0.65, mid * 0.00008);
+    lobState.historyMid.push(mid);
+    lobState.historyRes.push(res);
+    lobState.historyBid.push(res - halfSpread);
+    lobState.historyAsk.push(res + halfSpread);
+    if (lobState.historyMid.length > 72) {
+      lobState.historyMid.shift();
+      lobState.historyRes.shift();
+      lobState.historyBid.shift();
+      lobState.historyAsk.shift();
+    }
+    const dec = mid >= 500 ? 2 : (mid >= 10 ? 2 : 4);
+    document.getElementById('lobMid').textContent = mid.toFixed(dec);
+    document.getElementById('lobSpread').textContent = (((bestAsk - bestBid) / mid) * 10000).toFixed(2) + ' bps';
+    document.getElementById('lobRes').textContent = res.toFixed(dec);
+    const invEl = document.getElementById('lobInv');
+    invEl.textContent = 'OBI ' + (obi >= 0 ? '+' : '') + (obi * 100).toFixed(0) + '%';
+    invEl.style.color = obi >= 0 ? getCssVar('--bull') : getCssVar('--bear');
+  }
+
+  function startLobLiveFeed(productId) {
+    closeLobWs();
+    lobState.mode = productId;
+    lobState.liveBidMap.clear();
+    lobState.liveAskMap.clear();
+    lobState.liveBids = [];
+    lobState.liveAsks = [];
+    lobState.historyMid = [];
+    lobState.historyRes = [];
+    lobState.historyBid = [];
+    lobState.historyAsk = [];
+    lobState.wsMsgCount = 0;
+    document.querySelectorAll('#lobFeedBar button[data-lob-feed]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-lob-feed') === productId);
+    });
+    const shockBtn = document.getElementById('lobShockBtn');
+    if (shockBtn) shockBtn.style.display = 'none';
+    const tagEl = document.getElementById('ribbonLiveTag');
+    if (tagEl) tagEl.textContent = 'CRYPTO 24H · CONNECTING';
+    try {
+      const ws = new WebSocket('wss://ws-feed.exchange.coinbase.com');
+      lobState.ws = ws;
+      ws.onopen = function () {
+        lobState.wsConnected = true;
+        if (tagEl) tagEl.textContent = '● CRYPTO 24H WSS LIVE';
+        ws.send(JSON.stringify({
+          type: 'subscribe',
+          channels: [
+            { name: 'level2_batch', product_ids: [productId] },
+            { name: 'ticker', product_ids: ['BTC-USD', 'ETH-USD', 'SOL-USD'] }
+          ]
+        }));
+      };
+      ws.onmessage = function (ev) {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === 'ticker' && msg.product_id && msg.price) {
+            updateRibbonTick(msg.product_id, parseFloat(msg.price), parseFloat(msg.open_24h || '0'));
+          } else if (msg.type === 'snapshot' && msg.product_id === lobState.mode) {
+            lobState.liveBidMap.clear();
+            lobState.liveAskMap.clear();
+            const bList = (msg.bids || []).slice(0, 40);
+            const aList = (msg.asks || []).slice(0, 40);
+            for (let i = 0; i < bList.length; i++) lobState.liveBidMap.set(bList[i][0], parseFloat(bList[i][1]));
+            for (let i = 0; i < aList.length; i++) lobState.liveAskMap.set(aList[i][0], parseFloat(aList[i][1]));
+            rebuildLiveTopLevels();
+            pushLiveLobPoint();
+            drawLobMiniCanvas();
+          } else if (msg.type === 'l2update' && msg.product_id === lobState.mode) {
+            const changes = msg.changes || [];
+            for (let i = 0; i < changes.length; i++) {
+              const side = changes[i][0], pxStr = changes[i][1], sz = parseFloat(changes[i][2]);
+              const target = side === 'buy' ? lobState.liveBidMap : lobState.liveAskMap;
+              if (sz <= 0) target.delete(pxStr);
+              else target.set(pxStr, sz);
+            }
+            lobState.wsMsgCount++;
+            const now = performance.now();
+            if (now - lobState.liveLastFlush >= 220) {
+              lobState.liveLastFlush = now;
+              rebuildLiveTopLevels();
+              pushLiveLobPoint();
+              drawLobMiniCanvas();
+            }
+          }
+        } catch (_) {}
+      };
+      ws.onerror = function () { lobState.wsConnected = false; };
+      ws.onclose = function () { lobState.wsConnected = false; };
+    } catch (_) {
+      switchLobToSim();
+    }
+  }
+
+  function switchLobToSim() {
+    closeLobWs();
+    lobState.mode = 'sim';
+    lobState.mid = 100.00;
+    lobState.inv = 6;
+    lobState.historyMid = [];
+    lobState.historyRes = [];
+    lobState.historyBid = [];
+    lobState.historyAsk = [];
+    for (let i = 0; i < 58; i++) stepLobSimulation(0);
+    document.querySelectorAll('#lobFeedBar button[data-lob-feed]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-lob-feed') === 'sim');
+    });
+    const shockBtn = document.getElementById('lobShockBtn');
+    if (shockBtn) shockBtn.style.display = '';
+    drawLobMiniCanvas();
+  }
+
+  document.querySelectorAll('#lobFeedBar button[data-lob-feed]').forEach((btn) => {
+    btn.addEventListener('click', function () {
+      const f = btn.getAttribute('data-lob-feed');
+      if (f === 'sim') switchLobToSim();
+      else startLobLiveFeed(f);
+    });
+  });
+  window.addEventListener('beforeunload', closeLobWs);
 
   function lobRand() {
     lobState.rngSeed = (lobState.rngSeed * 1664525 + 1013904223) >>> 0;
@@ -3599,51 +3831,96 @@ void main() {
     ctx.lineTo(splitX + 0.5, h);
     ctx.stroke();
 
-    /* Left Panel: L2 Depth Ladder */
+    /* Left Panel: L2 Depth Ladder (Live Coinbase L2 or Synthetic SIM) */
+    const isLive = lobState.mode !== 'sim';
     ctx.font = '600 9.5px "SF Mono", ui-monospace, Menlo, monospace';
-    ctx.fillStyle = ink2;
+    ctx.fillStyle = isLive && lobState.wsConnected ? bull : ink2;
     ctx.textAlign = 'left';
-    ctx.fillText('L2 DEPTH BOOK (8×8)', 10, 15);
+    ctx.fillText(isLive ? ('● LIVE COINBASE L2 · ' + lobState.mode) : 'L2 DEPTH BOOK (8×8 · SIM)', 10, 15);
 
     const ladderTop = 26;
     const rowH = Math.floor((h - ladderTop - 10) / 16);
-    const maxBarW = splitX - 72;
+    const maxBarW = splitX - 78;
 
-    /* Asks top 8 descending */
-    for (let i = 0; i < 8; i++) {
-      const lvl = 7 - i;
-      const y = ladderTop + i * rowH;
-      const px = lobState.mid + (lvl + 1) * 0.01;
-      const sz = lobState.asks[lvl];
-      const bw = (sz / 100) * maxBarW;
-      ctx.fillStyle = bear;
-      ctx.globalAlpha = 0.24;
-      ctx.fillRect(splitX - 8 - bw, y + 1, bw, Math.max(4, rowH - 2));
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = bear;
+    if (isLive && lobState.liveBids.length && lobState.liveAsks.length) {
+      const dec = lobState.mid >= 500 ? 2 : (lobState.mid >= 10 ? 2 : 4);
+      let maxSz = 0.0001;
+      for (let i = 0; i < lobState.liveAsks.length; i++) maxSz = Math.max(maxSz, lobState.liveAsks[i].sz);
+      for (let i = 0; i < lobState.liveBids.length; i++) maxSz = Math.max(maxSz, lobState.liveBids[i].sz);
+      for (let i = 0; i < 8; i++) {
+        const lvl = 7 - i;
+        const y = ladderTop + i * rowH;
+        const row = lobState.liveAsks[lvl];
+        if (!row) continue;
+        const bw = (row.sz / maxSz) * maxBarW;
+        ctx.fillStyle = bear;
+        ctx.globalAlpha = 0.24;
+        ctx.fillRect(splitX - 8 - bw, y + 1, bw, Math.max(4, rowH - 2));
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = bear;
+        ctx.textAlign = 'left';
+        ctx.fillText(row.px.toFixed(dec), 10, y + rowH * 0.78);
+        ctx.fillStyle = ink1;
+        ctx.textAlign = 'right';
+        ctx.fillText(row.sz >= 10 ? row.sz.toFixed(1) : row.sz.toFixed(3), splitX - 10, y + rowH * 0.78);
+      }
+      for (let i = 0; i < 8; i++) {
+        const y = ladderTop + (8 + i) * rowH + 2;
+        const row = lobState.liveBids[i];
+        if (!row) continue;
+        const bw = (row.sz / maxSz) * maxBarW;
+        ctx.fillStyle = bull;
+        ctx.globalAlpha = 0.24;
+        ctx.fillRect(splitX - 8 - bw, y + 1, bw, Math.max(4, rowH - 2));
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = bull;
+        ctx.textAlign = 'left';
+        ctx.fillText(row.px.toFixed(dec), 10, y + rowH * 0.78);
+        ctx.fillStyle = ink1;
+        ctx.textAlign = 'right';
+        ctx.fillText(row.sz >= 10 ? row.sz.toFixed(1) : row.sz.toFixed(3), splitX - 10, y + rowH * 0.78);
+      }
+    } else if (isLive) {
+      ctx.fillStyle = ink2;
       ctx.textAlign = 'left';
-      ctx.fillText(px.toFixed(2), 10, y + rowH * 0.78);
-      ctx.fillStyle = ink1;
-      ctx.textAlign = 'right';
-      ctx.fillText(Math.round(sz * 12).toString(), splitX - 10, y + rowH * 0.78);
-    }
+      ctx.fillText('Connecting Coinbase WSS...', 10, ladderTop + 26);
+    } else {
+      /* Asks top 8 descending */
+      for (let i = 0; i < 8; i++) {
+        const lvl = 7 - i;
+        const y = ladderTop + i * rowH;
+        const px = lobState.mid + (lvl + 1) * 0.01;
+        const sz = lobState.asks[lvl];
+        const bw = (sz / 100) * maxBarW;
+        ctx.fillStyle = bear;
+        ctx.globalAlpha = 0.24;
+        ctx.fillRect(splitX - 8 - bw, y + 1, bw, Math.max(4, rowH - 2));
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = bear;
+        ctx.textAlign = 'left';
+        ctx.fillText(px.toFixed(2), 10, y + rowH * 0.78);
+        ctx.fillStyle = ink1;
+        ctx.textAlign = 'right';
+        ctx.fillText(Math.round(sz * 12).toString(), splitX - 10, y + rowH * 0.78);
+      }
 
-    /* Bids bottom 8 */
-    for (let i = 0; i < 8; i++) {
-      const y = ladderTop + (8 + i) * rowH + 2;
-      const px = lobState.mid - (i + 1) * 0.01;
-      const sz = lobState.bids[i];
-      const bw = (sz / 100) * maxBarW;
-      ctx.fillStyle = bull;
-      ctx.globalAlpha = 0.24;
-      ctx.fillRect(splitX - 8 - bw, y + 1, bw, Math.max(4, rowH - 2));
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = bull;
-      ctx.textAlign = 'left';
-      ctx.fillText(px.toFixed(2), 10, y + rowH * 0.78);
-      ctx.fillStyle = ink1;
-      ctx.textAlign = 'right';
-      ctx.fillText(Math.round(sz * 12).toString(), splitX - 10, y + rowH * 0.78);
+      /* Bids bottom 8 */
+      for (let i = 0; i < 8; i++) {
+        const y = ladderTop + (8 + i) * rowH + 2;
+        const px = lobState.mid - (i + 1) * 0.01;
+        const sz = lobState.bids[i];
+        const bw = (sz / 100) * maxBarW;
+        ctx.fillStyle = bull;
+        ctx.globalAlpha = 0.24;
+        ctx.fillRect(splitX - 8 - bw, y + 1, bw, Math.max(4, rowH - 2));
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = bull;
+        ctx.textAlign = 'left';
+        ctx.fillText(px.toFixed(2), 10, y + rowH * 0.78);
+        ctx.fillStyle = ink1;
+        ctx.textAlign = 'right';
+        ctx.fillText(Math.round(sz * 12).toString(), splitX - 10, y + rowH * 0.78);
+      }
     }
 
     /* Right Panel: Mid-price + Reservation r(t) + Optimal Bid/Ask Envelope */
@@ -4461,8 +4738,10 @@ void main() {
     lobAccMs += dtMs;
     if (lobAccMs >= 260) {
       lobAccMs = 0;
-      stepLobSimulation(0);
-      drawLobMiniCanvas();
+      if (lobState.mode === 'sim') {
+        stepLobSimulation(0);
+        drawLobMiniCanvas();
+      }
     }
 
     requestAnimationFrame(mainAnimationLoop);
@@ -4479,6 +4758,9 @@ void main() {
   resizeHeroCanvases();
   redrawAllStaticCanvases();
   requestAnimationFrame(mainAnimationLoop);
+  if (window.location.protocol === 'https:') {
+    setTimeout(function () { if (lobState.mode === 'sim') startLobLiveFeed('BTC-USD'); }, 650);
+  }
 })();
 </script>
 </body>
