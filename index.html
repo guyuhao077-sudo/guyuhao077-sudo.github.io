@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built 2026-12-20 16:08 UTC · Flagship v2 Privacy-Audited Static Export -->
+<!-- Built 2026-12-20 17:33 UTC · Flagship v2 Privacy-Audited Static Export -->
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8" />
@@ -10,13 +10,13 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://guyuhao077-sudo.github.io/" />
 <meta property="og:title" content="GU YUHAO · Quantitative Systems &amp; Market Microstructure" />
-<meta property="og:description" content="Real-time WebGL2 SVI volatility surface, L2 limit order book market maker, AST PIT leakage auditor, MILP whole-share optimizer, and 19 pure-static quant systems." />
+<meta property="og:description" content="Real-time WebGL2 SVI volatility surface, L2 limit order book market maker, AST PIT leakage auditor, MILP whole-share optimizer, Almgren-Chriss execution, EVT-GPD risk, forensic attribution, and 23 pure-static quant systems." />
 <meta property="og:image" content="https://guyuhao077-sudo.github.io/og-card.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="GU YUHAO · Quantitative Systems &amp; Market Microstructure" />
-<meta name="twitter:description" content="Real-time WebGL2 SVI volatility surface, L2 limit order book market maker, AST PIT leakage auditor, MILP whole-share optimizer, and 19 pure-static quant systems." />
+<meta name="twitter:description" content="Real-time WebGL2 SVI volatility surface, L2 limit order book market maker, AST PIT leakage auditor, MILP whole-share optimizer, Almgren-Chriss execution, EVT-GPD risk, forensic attribution, and 23 pure-static quant systems." />
 <meta name="twitter:image" content="https://guyuhao077-sudo.github.io/og-card.jpg" />
 <style>
 :root {
@@ -251,6 +251,26 @@ body {
 .mast-btn:hover {
   background: var(--bg-2);
   color: var(--ink-0);
+}
+
+.mast-btn--lang {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.arch-new-pill {
+  display: inline-block;
+  margin-left: 7px;
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  border-radius: 2px;
+  vertical-align: middle;
 }
 
 .polarity-bars {
@@ -1594,16 +1614,20 @@ input[type="range"].swiss-range::-moz-range-thumb {
         <span>GU YUHAO</span>
       </a>
       <span class="mast-sep" aria-hidden="true"></span>
-      <span class="mast-coords">QUANT RESEARCH · SYSTEMS ENGINEERING</span>
+      <span class="mast-coords" data-i18n="mast.coords">QUANT RESEARCH · SYSTEMS ENGINEERING</span>
     </div>
     <div class="mast-right">
       <nav class="mast-nav" aria-label="Primary Navigation">
-        <a href="#surface">SURFACE</a>
-        <a href="#crown-jewels">CROWN JEWELS</a>
-        <a href="#archive">ARCHIVE</a>
-        <a href="#standards">STANDARDS</a>
+        <a href="#surface" data-i18n="nav.surface">SURFACE</a>
+        <a href="#crown-jewels" data-i18n="nav.crown">CROWN JEWELS</a>
+        <a id="navEssays" data-rel-href="20-technical-essays/essays.html" href="./20-technical-essays/essays.html" data-i18n="nav.essays">ESSAYS</a>
+        <a href="#archive" data-i18n="nav.archive">ARCHIVE</a>
+        <a href="#standards" data-i18n="nav.standards">STANDARDS</a>
       </nav>
       <div class="mast-controls">
+        <button class="mast-btn mast-btn--lang" id="langToggleBtn" type="button" title="Switch Language (English / 简体中文)">
+          <span id="langToggleLbl">EN / 中文</span>
+        </button>
         <button class="mast-btn" id="marketToggleBtn" type="button" title="Toggle US (Green Up) / CN (Red Up) Market Polarity">
           <span class="polarity-bars" aria-hidden="true"><i class="p-up"></i><i class="p-dn"></i></span>
           <span id="marketToggleLbl">US</span>
@@ -1638,17 +1662,17 @@ input[type="range"].swiss-range::-moz-range-thumb {
     </div>
 
     <div class="hero-content">
-      <div class="hero-eyebrow">POINT-IN-TIME SYSTEMS · REAL-TIME COMPUTATION</div>
-      <h1 class="hero-title">Quantitative Systems<br />&amp; Market Microstructure</h1>
-      <p class="hero-sub-zh">实证量化研究 · 高频微结构仿真 · 防泄露工程基建</p>
-      <p class="hero-lead">
-        Live Gatheral SVI volatility terrain rendered in native WebGL2/GLSL shaders — zero external libraries, zero backend, 19 verifiable quant systems running directly in the browser.
+      <div class="hero-eyebrow" data-i18n="hero.eyebrow">POINT-IN-TIME SYSTEMS · REAL-TIME COMPUTATION</div>
+      <h1 class="hero-title" id="heroTitle" data-i18n-html="hero.title">Quantitative Systems<br />&amp; Market Microstructure</h1>
+      <p class="hero-sub-zh" data-i18n="hero.sub">实证量化研究 · 高频微结构仿真 · 防泄露工程基建</p>
+      <p class="hero-lead" data-i18n="hero.lead">
+        Live Gatheral SVI volatility terrain rendered in native WebGL2/GLSL shaders — zero external libraries, zero backend, 23 verifiable quant systems running directly in the browser.
       </p>
 
       <!-- Live 3-Parameter Surface Control Strip -->
       <div class="surface-strip" aria-label="Live SVI Volatility Surface Controls">
         <div class="surface-strip-head">
-          <span>LIVE SVI PARAMETERIZATION · σ(k, T)</span>
+          <span data-i18n="hero.stripHead">LIVE SVI PARAMETERIZATION · σ(k, T)</span>
           <button class="surface-mode-btn" id="surfaceModeBtn" type="button">MODE: SOLID + WIRE</button>
         </div>
         <div class="surface-sliders">
@@ -1695,8 +1719,9 @@ input[type="range"].swiss-range::-moz-range-thumb {
       </div>
 
       <div class="hero-actions">
-        <button class="btn-primary" id="ctaLaunchLob" type="button">Launch Flagship LOB Engine →</button>
-        <button class="btn-secondary" id="ctaLaunchDesk" type="button">Explore Quant Desk v1 →</button>
+        <button class="btn-primary" id="ctaLaunchLob" type="button" data-i18n="hero.ctaLob">Launch Flagship LOB Engine →</button>
+        <button class="btn-secondary" id="ctaLaunchDesk" type="button" data-i18n="hero.ctaDesk">Explore Quant Desk v1 →</button>
+        <a class="btn-secondary" id="ctaLaunchEssays" data-rel-href="20-technical-essays/essays.html" href="./20-technical-essays/essays.html" data-i18n="hero.ctaEssays">Read Technical Essays →</a>
       </div>
     </div>
   </section>
@@ -1706,24 +1731,24 @@ input[type="range"].swiss-range::-moz-range-thumb {
     <div class="section-band">
       <div class="section-band-left">
         <span class="section-idx">01 — 05</span>
-        <h2 class="section-name">Crown Jewels · Live Micro-Instruments</h2>
+        <h2 class="section-name" data-i18n="sec.crownName">Crown Jewels · Live Micro-Instruments</h2>
       </div>
-      <span class="section-meta">REAL-TIME COMPUTATION INSIDE EVERY CELL · CLICK TO OPEN FULL STAGE</span>
+      <span class="section-meta" data-i18n="sec.crownMeta">REAL-TIME COMPUTATION INSIDE EVERY CELL · CLICK TO OPEN FULL STAGE</span>
     </div>
 
     <div class="bento-grid">
       <!-- 01 · Span 7: L2 LOB & Avellaneda-Stoikov -->
       <article class="bento-cell span-7" id="bento-01">
         <div class="bento-top">
-          <span class="bento-kicker"><strong>01</strong> / MARKET MICROSTRUCTURE</span>
+          <span class="bento-kicker"><strong>01</strong> / <span data-i18n="b01.kicker">MARKET MICROSTRUCTURE</span></span>
           <div class="bento-badges">
-            <span class="micro-tag micro-tag--accent">Rust Native + Bit-Exact TypedArray</span>
-            <span class="micro-tag">O(1) Order Book</span>
+            <span class="micro-tag micro-tag--accent" data-i18n="b01.tag1">Rust Native + Bit-Exact TypedArray</span>
+            <span class="micro-tag" data-i18n="b01.tag2">34.18M ops/s · O(1) Book</span>
           </div>
         </div>
         <div class="bento-head">
-          <h3 class="bento-title">L2 Limit Order Book &amp; Avellaneda–Stoikov Engine</h3>
-          <p class="bento-desc">
+          <h3 class="bento-title" data-i18n="b01.title">L2 Limit Order Book &amp; Avellaneda–Stoikov Engine</h3>
+          <p class="bento-desc" data-i18n="b01.desc">
             Tick-level L2 order book matching engine with optimal inventory-skewed market making quotes r(s, q, t) = s − qγσ²(T−t), adverse selection shock replay, and deterministic TypedArray state transitions.
           </p>
         </div>
@@ -1743,8 +1768,8 @@ input[type="range"].swiss-range::-moz-range-thumb {
         </div>
         <div class="bento-foot">
           <div class="foot-links">
-            <button class="link-action" data-open-id="lob-engine" type="button">OPEN FULL ENGINE IN STAGE →</button>
-            <a class="link-muted" data-rel-href="14-lob-market-maker/lob_simulator.html" href="14-lob-market-maker/lob_simulator.html" target="_blank" rel="noopener">NEW TAB ↗</a>
+            <button class="link-action" data-open-id="lob-engine" type="button" data-i18n="b01.cta">OPEN FULL ENGINE IN STAGE →</button>
+            <a class="link-muted" data-rel-href="14-lob-market-maker/lob_simulator.html" href="14-lob-market-maker/lob_simulator.html" target="_blank" rel="noopener" data-i18n="common.newTab">NEW TAB ↗</a>
           </div>
           <span class="mono" style="font-size:10.5px;color:var(--ink-2);">14-lob-market-maker/lob_simulator.html</span>
         </div>
@@ -1753,15 +1778,15 @@ input[type="range"].swiss-range::-moz-range-thumb {
       <!-- 02 · Span 5: Backtest PIT Doctor -->
       <article class="bento-cell span-5" id="bento-02">
         <div class="bento-top">
-          <span class="bento-kicker"><strong>02</strong> / STATIC AST AUDIT</span>
+          <span class="bento-kicker"><strong>02</strong> / <span data-i18n="b02.kicker">STATIC AST AUDIT</span></span>
           <div class="bento-badges">
-            <span class="micro-tag micro-tag--accent">12 AST + DSR Rules</span>
-            <span class="micro-tag">0 External Deps</span>
+            <span class="micro-tag micro-tag--accent" data-i18n="b02.tag1">12 AST + DSR Rules</span>
+            <span class="micro-tag" data-i18n="b02.tag2">0 External Deps</span>
           </div>
         </div>
         <div class="bento-head">
-          <h3 class="bento-title">Backtest PIT Doctor · AST &amp; 20-Strategy Benchmark</h3>
-          <p class="bento-desc">
+          <h3 class="bento-title" data-i18n="b02.title">Backtest PIT Doctor · AST &amp; 20-Strategy Benchmark</h3>
+          <p class="bento-desc" data-i18n="b02.desc">
             Zero-dependency Python AST auditor catching subtle lookahead leakage, holiday calendar drift, survivorship bias, and Deflated Sharpe inflation across 20 canonical strategy fixtures.
           </p>
         </div>
@@ -1826,8 +1851,8 @@ input[type="range"].swiss-range::-moz-range-thumb {
         </div>
         <div class="bento-foot">
           <div class="foot-links">
-            <button class="link-action" data-open-id="pit-doctor-studio" type="button">OPEN AUDIT STUDIO →</button>
-            <a class="link-muted" data-rel-href="15-pit-doctor-oss/pit_doctor_studio.html" href="15-pit-doctor-oss/pit_doctor_studio.html" target="_blank" rel="noopener">NEW TAB ↗</a>
+            <button class="link-action" data-open-id="pit-doctor-studio" type="button" data-i18n="b02.cta">OPEN AUDIT STUDIO →</button>
+            <a class="link-muted" data-rel-href="15-pit-doctor-oss/pit_doctor_studio.html" href="15-pit-doctor-oss/pit_doctor_studio.html" target="_blank" rel="noopener" data-i18n="common.newTab">NEW TAB ↗</a>
           </div>
           <span class="mono" style="font-size:10.5px;color:var(--ink-2);">15-pit-doctor-oss/pit_doctor_studio.html</span>
         </div>
@@ -1836,15 +1861,15 @@ input[type="range"].swiss-range::-moz-range-thumb {
       <!-- 03 · Span 5: Whole-Share Integer & Multi-Sleeve ERC Optimizer -->
       <article class="bento-cell span-5" id="bento-03">
         <div class="bento-top">
-          <span class="bento-kicker"><strong>03</strong> / PORTFOLIO OPTIMIZATION</span>
+          <span class="bento-kicker"><strong>03</strong> / <span data-i18n="b03.kicker">PORTFOLIO OPTIMIZATION</span></span>
           <div class="bento-badges">
-            <span class="micro-tag micro-tag--accent">Integer MILP</span>
-            <span class="micro-tag">Multi-Sleeve ERC</span>
+            <span class="micro-tag micro-tag--accent" data-i18n="b03.tag1">Integer MILP</span>
+            <span class="micro-tag" data-i18n="b03.tag2">Multi-Sleeve ERC</span>
           </div>
         </div>
         <div class="bento-head">
-          <h3 class="bento-title">Whole-Share Integer &amp; Multi-Sleeve ERC Optimizer</h3>
-          <p class="bento-desc">
+          <h3 class="bento-title" data-i18n="b03.title">Whole-Share Integer &amp; Multi-Sleeve ERC Optimizer</h3>
+          <p class="bento-desc" data-i18n="b03.desc">
             Eliminates fractional-share rounding drag on real retail/institutional accounts by jointly solving whole-share integer lots under budget and Equal-Risk-Contribution constraints.
           </p>
         </div>
@@ -1884,8 +1909,8 @@ input[type="range"].swiss-range::-moz-range-thumb {
         </div>
         <div class="bento-foot">
           <div class="foot-links">
-            <button class="link-action" data-open-id="portfolio-optimizer" type="button">OPEN INTEGER SOLVER →</button>
-            <a class="link-muted" data-rel-href="16-portfolio-optimizer/portfolio_optimizer.html" href="16-portfolio-optimizer/portfolio_optimizer.html" target="_blank" rel="noopener">NEW TAB ↗</a>
+            <button class="link-action" data-open-id="portfolio-optimizer" type="button" data-i18n="b03.cta">OPEN INTEGER SOLVER →</button>
+            <a class="link-muted" data-rel-href="16-portfolio-optimizer/portfolio_optimizer.html" href="16-portfolio-optimizer/portfolio_optimizer.html" target="_blank" rel="noopener" data-i18n="common.newTab">NEW TAB ↗</a>
           </div>
           <span class="mono" style="font-size:10.5px;color:var(--ink-2);">16-portfolio-optimizer/portfolio_optimizer.html</span>
         </div>
@@ -1894,15 +1919,15 @@ input[type="range"].swiss-range::-moz-range-thumb {
       <!-- 04 · Span 7: Quant Desk v1 -->
       <article class="bento-cell span-7" id="bento-04">
         <div class="bento-top">
-          <span class="bento-kicker"><strong>04</strong> / INSTITUTIONAL WORKBENCH</span>
+          <span class="bento-kicker"><strong>04</strong> / <span data-i18n="b04.kicker">INSTITUTIONAL WORKBENCH</span></span>
           <div class="bento-badges">
-            <span class="micro-tag micro-tag--accent">3 Workspaces · ⌘K Palette</span>
-            <span class="micro-tag">SHA-256 L2 Audit Chain</span>
+            <span class="micro-tag micro-tag--accent" data-i18n="b04.tag1">3 Workspaces · ⌘K Palette</span>
+            <span class="micro-tag" data-i18n="b04.tag2">SHA-256 L2 Audit Chain</span>
           </div>
         </div>
         <div class="bento-head">
-          <h3 class="bento-title">Quant Desk v1 · 3-Workspace Institutional Workbench (Demo)</h3>
-          <p class="bento-desc">
+          <h3 class="bento-title" data-i18n="b04.title">Quant Desk v1 · 3-Workspace Institutional Workbench (Demo)</h3>
+          <p class="bento-desc" data-i18n="b04.desc">
             Sanitized multi-workspace terminal uniting strategy matrix &amp; cryptographic human sign-off, benchmark K-line with B/S/D execution pins, and an interactive 60-genome research vault.
           </p>
         </div>
@@ -1922,9 +1947,9 @@ input[type="range"].swiss-range::-moz-range-thumb {
         </div>
         <div class="bento-foot">
           <div class="foot-links">
-            <button class="link-action" data-open-id="quant-desk-demo" type="button">OPEN QUANT DESK V1 →</button>
-            <button class="link-action" style="color:var(--ink-1);" data-open-id="paper-bs-demo" type="button">OPEN PAPER B/S REPLAY →</button>
-            <a class="link-muted" data-rel-href="12-public-demos/quant_desk_demo.html" href="12-public-demos/quant_desk_demo.html" target="_blank" rel="noopener">NEW TAB ↗</a>
+            <button class="link-action" data-open-id="quant-desk-demo" type="button" data-i18n="b04.cta1">OPEN QUANT DESK V1 →</button>
+            <button class="link-action" style="color:var(--ink-1);" data-open-id="paper-bs-demo" type="button" data-i18n="b04.cta2">OPEN PAPER B/S REPLAY →</button>
+            <a class="link-muted" data-rel-href="12-public-demos/quant_desk_demo.html" href="12-public-demos/quant_desk_demo.html" target="_blank" rel="noopener" data-i18n="common.newTab">NEW TAB ↗</a>
           </div>
           <span class="mono" style="font-size:10.5px;color:var(--ink-2);">12-public-demos/quant_desk_demo.html</span>
         </div>
@@ -1933,18 +1958,18 @@ input[type="range"].swiss-range::-moz-range-thumb {
       <!-- 05 · Span 12: Multi-Leg Options Lego -->
       <article class="bento-cell span-12" id="bento-05">
         <div class="bento-top">
-          <span class="bento-kicker"><strong>05</strong> / DERIVATIVES PRICING &amp; PAYOFF GEOMETRY</span>
+          <span class="bento-kicker"><strong>05</strong> / <span data-i18n="b05.kicker">DERIVATIVES PRICING &amp; PAYOFF GEOMETRY</span></span>
           <div class="bento-badges">
-            <span class="micro-tag micro-tag--accent">BSM Precision 1e-17</span>
-            <span class="micro-tag">2D Iso-Contour Terrain</span>
-            <span class="micro-tag">POP / EV Analytics</span>
+            <span class="micro-tag micro-tag--accent" data-i18n="b05.tag1">BSM Precision 1e-17</span>
+            <span class="micro-tag" data-i18n="b05.tag2">2D Iso-Contour Terrain</span>
+            <span class="micro-tag" data-i18n="b05.tag3">POP / EV Analytics</span>
           </div>
         </div>
         <div class="lego-split">
           <div class="lego-left">
             <div class="bento-head">
-              <h3 class="bento-title">Multi-Leg Options Lego · 2D Payoff Terrain</h3>
-              <p class="bento-desc">
+              <h3 class="bento-title" data-i18n="b05.title">Multi-Leg Options Lego · 2D Payoff Terrain</h3>
+              <p class="bento-desc" data-i18n="b05.desc">
                 Compose arbitrary multi-strike, mixed-maturity structures — Iron Condors, Calendar Spreads, Straddles, Butterflies — and inspect real-time Black-Scholes-Merton time-decay curvature, probability of profit, and Greeks terrain.
               </p>
             </div>
@@ -1978,8 +2003,8 @@ input[type="range"].swiss-range::-moz-range-thumb {
         </div>
         <div class="bento-foot">
           <div class="foot-links">
-            <button class="link-action" data-open-id="options-lego" type="button">OPEN FULL 2D TERRAIN STUDIO →</button>
-            <a class="link-muted" data-rel-href="09-options-lego-builder/options_lego.html" href="09-options-lego-builder/options_lego.html" target="_blank" rel="noopener">NEW TAB ↗</a>
+            <button class="link-action" data-open-id="options-lego" type="button" data-i18n="b05.cta">OPEN FULL 2D TERRAIN STUDIO →</button>
+            <a class="link-muted" data-rel-href="09-options-lego-builder/options_lego.html" href="09-options-lego-builder/options_lego.html" target="_blank" rel="noopener" data-i18n="common.newTab">NEW TAB ↗</a>
           </div>
           <span class="mono" style="font-size:10.5px;color:var(--ink-2);">09-options-lego-builder/options_lego.html</span>
         </div>
@@ -1987,25 +2012,25 @@ input[type="range"].swiss-range::-moz-range-thumb {
     </div>
   </section>
 
-  <!-- ==================== 4. SWISS TABULAR ARCHIVE (INDEX 06 — 19) ==================== -->
+  <!-- ==================== 4. SWISS TABULAR ARCHIVE (INDEX 06 — 23) ==================== -->
   <section id="archive" aria-label="Complete Public Exhibit Index">
     <div class="section-band">
       <div class="section-band-left">
-        <span class="section-idx">INDEX · 06 — 19</span>
-        <h2 class="section-name">Complete Exhibit Archive</h2>
+        <span class="section-idx">INDEX · 06 — 23</span>
+        <h2 class="section-name" data-i18n="sec.archiveName">Complete Exhibit Archive</h2>
       </div>
-      <span class="section-meta" id="archiveCountMeta">14 EXHIBITS · PURE STATIC · ZERO PRIVATE DATA</span>
+      <span class="section-meta" id="archiveCountMeta">18 EXHIBITS · PURE STATIC · ZERO PRIVATE DATA</span>
     </div>
 
     <div class="archive-controls">
       <div class="filter-tabs" id="archiveFilterTabs" role="tablist" aria-label="Filter Archive by Category">
-        <button class="filter-tab active" data-cat="all" role="tab" aria-selected="true" type="button">ALL (14)</button>
-        <button class="filter-tab" data-cat="finance" role="tab" aria-selected="false" type="button">FINANCE (3)</button>
-        <button class="filter-tab" data-cat="systems" role="tab" aria-selected="false" type="button">SYSTEMS (5)</button>
-        <button class="filter-tab" data-cat="motion" role="tab" aria-selected="false" type="button">MOTION &amp; LABS (6)</button>
+        <button class="filter-tab active" data-cat="all" role="tab" aria-selected="true" type="button" data-i18n="arch.tabAll">ALL (18)</button>
+        <button class="filter-tab" data-cat="finance" role="tab" aria-selected="false" type="button" data-i18n="arch.tabFin">QUANT &amp; RISK (6)</button>
+        <button class="filter-tab" data-cat="systems" role="tab" aria-selected="false" type="button" data-i18n="arch.tabSys">SYSTEMS &amp; ESSAYS (6)</button>
+        <button class="filter-tab" data-cat="motion" role="tab" aria-selected="false" type="button" data-i18n="arch.tabMot">MOTION &amp; LABS (6)</button>
       </div>
       <div class="archive-search-wrap">
-        <input class="archive-search" id="archiveSearch" type="search" placeholder="Search index (BSM, X-Ray, PIT, MP4...)" aria-label="Search Archive" />
+        <input class="archive-search" id="archiveSearch" type="search" data-i18n-placeholder="arch.searchPh" placeholder="Search index (Almgren, EVT, Brinson, Essays, MP4...)" aria-label="Search Archive" />
       </div>
     </div>
 
@@ -2013,11 +2038,11 @@ input[type="range"].swiss-range::-moz-range-thumb {
       <table class="archive-table">
         <thead>
           <tr>
-            <th>NO.</th>
-            <th>TITLE</th>
-            <th>CATEGORY</th>
-            <th>METHOD / TECH</th>
-            <th>ACTION</th>
+            <th data-i18n="arch.colNo">NO.</th>
+            <th data-i18n="arch.colTitle">TITLE</th>
+            <th data-i18n="arch.colCat">CATEGORY</th>
+            <th data-i18n="arch.colTech">METHOD / TECH</th>
+            <th data-i18n="arch.colAct">ACTION</th>
           </tr>
         </thead>
         <tbody id="archiveTableBody"></tbody>
@@ -2029,30 +2054,30 @@ input[type="range"].swiss-range::-moz-range-thumb {
   <section id="standards" aria-label="Engineering Standards">
     <div class="section-band">
       <div class="section-band-left">
-        <span class="section-idx">STANDARDS</span>
-        <h2 class="section-name">Research Discipline &amp; Architectural Guarantees</h2>
+        <span class="section-idx" data-i18n="sec.stdIdx">STANDARDS</span>
+        <h2 class="section-name" data-i18n="sec.stdName">Research Discipline &amp; Architectural Guarantees</h2>
       </div>
-      <span class="section-meta">NO EXTERNAL CDNS · VERIFIABLE COMPUTATION</span>
+      <span class="section-meta" data-i18n="sec.stdMeta">NO EXTERNAL CDNS · VERIFIABLE COMPUTATION</span>
     </div>
     <div class="standards-grid">
       <div class="std-col">
-        <span class="std-num">I · POINT-IN-TIME DISCIPLINE</span>
-        <h3>Strict Causal Boundaries &amp; Statistical Gating</h3>
-        <p>
+        <span class="std-num" data-i18n="std.1.num">I · POINT-IN-TIME DISCIPLINE</span>
+        <h3 data-i18n="std.1.title">Strict Causal Boundaries &amp; Statistical Gating</h3>
+        <p data-i18n="std.1.desc">
           All public historical market simulations respect a pre-2020 research boundary, T+1 causal fills, total-return dividend parity, and Deflated Sharpe Ratio (DSR) multiple-testing controls.
         </p>
       </div>
       <div class="std-col">
-        <span class="std-num">II · ZERO-DEPENDENCY EXECUTION</span>
-        <h3>Native WebGL2 Shaders, HiDPI Canvas &amp; Stdlib CLI</h3>
-        <p>
+        <span class="std-num" data-i18n="std.2.num">II · ZERO-DEPENDENCY EXECUTION</span>
+        <h3 data-i18n="std.2.title">Native WebGL2 Shaders, HiDPI Canvas &amp; Stdlib CLI</h3>
+        <p data-i18n="std.2.desc">
           Zero third-party CDN scripts or web fonts. Shaders, perspective projection, BSM option solvers, and integer portfolio optimizers run locally in native browser APIs with deterministic accuracy.
         </p>
       </div>
       <div class="std-col">
-        <span class="std-num">III · FAIL-CLOSED PRIVACY</span>
-        <h3>Sanitized Public Builds &amp; Synthetic Telemetry</h3>
-        <p>
+        <span class="std-num" data-i18n="std.3.num">III · FAIL-CLOSED PRIVACY</span>
+        <h3 data-i18n="std.3.title">Sanitized Public Builds &amp; Synthetic Telemetry</h3>
+        <p data-i18n="std.3.desc">
           Every public artifact passes automated path, credential, and host pattern auditing. Operational cockpits and live-style trading replays use fully synthetic decoupled datasets.
         </p>
       </div>
@@ -2060,10 +2085,10 @@ input[type="range"].swiss-range::-moz-range-thumb {
   </section>
 
   <footer class="site-footer">
-    <div>© 2026 GU YUHAO · QUANTITATIVE SYSTEMS &amp; MARKET MICROSTRUCTURE · PUBLIC SANITIZED SHOWCASE</div>
+    <div data-i18n="footer.copy">© 2026 GU YUHAO · QUANTITATIVE SYSTEMS &amp; MARKET MICROSTRUCTURE · PUBLIC SANITIZED SHOWCASE</div>
     <div style="display:flex;gap:16px;align-items:center;">
-      <span>19 EXHIBITS · ZERO CDN · DARK/PAPER &amp; US/CN SYNC · BUILT 2026-12-20 16:08 UTC</span>
-      <a href="#top">↑ TOP</a>
+      <span data-i18n="footer.meta">23 EXHIBITS · ZERO CDN · EN/中文 · DARK/PAPER &amp; US/CN SYNC · BUILT 2026-12-20 17:33 UTC</span>
+      <a href="#top" data-i18n="footer.top">↑ TOP</a>
     </div>
   </footer>
 </div>
@@ -2079,8 +2104,8 @@ input[type="range"].swiss-range::-moz-range-thumb {
       </div>
       <div class="stage-controls">
         <button class="row-btn" id="stageMp4Toggle" type="button" style="display:none;">SWITCH TO 1080P MP4</button>
-        <a class="row-btn" id="stageNewTab" href="#" target="_blank" rel="noopener">NEW TAB ↗</a>
-        <button class="row-btn" id="stageCloseBtn" type="button" style="background:var(--ink-0);color:var(--bg-0);border-color:var(--ink-0);font-weight:700;">CLOSE [ESC]</button>
+        <a class="row-btn" id="stageNewTab" href="#" target="_blank" rel="noopener" data-i18n="common.newTab">NEW TAB ↗</a>
+        <button class="row-btn" id="stageCloseBtn" type="button" style="background:var(--ink-0);color:var(--bg-0);border-color:var(--ink-0);font-weight:700;" data-i18n="stage.close">CLOSE [ESC]</button>
       </div>
     </div>
     <div class="stage-frame-wrap" id="stageFrameWrap">
@@ -2093,132 +2118,201 @@ input[type="range"].swiss-range::-moz-range-thumb {
 (function () {
   'use strict';
 
-  /* ==================== DATA REGISTRY (19 PUBLIC EXHIBITS) ==================== */
+  /* ==================== DATA REGISTRY (23 PUBLIC EXHIBITS) ==================== */
   const CROWN_JEWELS = {
     'lob-engine': {
       num: '01',
       title: 'L2 Limit Order Book & Avellaneda–Stoikov Engine',
+      titleZh: 'L2 限价订单簿与 Avellaneda–Stoikov 做市引擎',
       href: '14-lob-market-maker/lob_simulator.html'
     },
     'pit-doctor-studio': {
       num: '02',
       title: 'Backtest PIT Doctor · AST & 20-Strategy Benchmark',
+      titleZh: 'Backtest PIT Doctor · AST 防泄露审计与 20 策略基准台',
       href: '15-pit-doctor-oss/pit_doctor_studio.html'
     },
     'portfolio-optimizer': {
       num: '03',
       title: 'Whole-Share Integer & Multi-Sleeve ERC Optimizer',
+      titleZh: '整股 MILP 与多策略精确 ERC 组合优化台',
       href: '16-portfolio-optimizer/portfolio_optimizer.html'
     },
     'quant-desk-demo': {
       num: '04',
       title: 'Quant Desk v1 · 3-Workspace Institutional Workbench (Demo)',
+      titleZh: 'Quant Desk v1 · 三工作区机构级投研终端（脱敏演示）',
       href: '12-public-demos/quant_desk_demo.html'
     },
     'options-lego': {
       num: '05',
       title: 'Multi-Leg Options Lego · 2D Payoff Terrain',
+      titleZh: '多腿期权乐高 · 2D 损益等高线地形沙盒',
       href: '09-options-lego-builder/options_lego.html'
     }
   };
 
   const ARCHIVE_ITEMS = [
     {
-      id: 'paper-bs-demo', num: '06', cat: 'finance', catLabel: 'FINANCE',
+      id: 'almgren-chriss', num: '06', cat: 'finance', catLabel: 'MICROSTRUCTURE', catLabelZh: '微结构执行', badgeNew: true,
+      title: 'Almgren–Chriss Optimal Execution & Order Slicing Lab',
+      titleZh: 'Almgren–Chriss 最优执行与机构拆单实验室',
+      sub: 'Exact discrete AC solver vs TWAP/VWAP/POV · Py↔JS parity 1.14e-13 · 4-component IS error 1.16e-12 bps',
+      subZh: '精确离散 AC 拆单对比 TWAP/VWAP/POV · 跨语言误差 1.14e-13 · 4 项滑点归因误差 1.16e-12 bps',
+      tech: 'Discrete AC · TWAP/VWAP/POV · 1.14e-13',
+      href: '17-almgren-chriss-execution/execution_lab.html'
+    },
+    {
+      id: 'evt-macro-risk', num: '07', cat: 'finance', catLabel: 'RISK ENGINE', catLabelZh: '风控引擎', badgeNew: true,
+      title: 'EVT-GPD Tail Risk & Causal Macro Risk Overlay Engine',
+      titleZh: 'EVT-GPD 极值尾险与因果宏观降仓风控压力台',
+      sub: 'Pre-2020 SPY ES99 5.22% vs Normal 3.24% (-38% miss) · MaxDD -52.30%→-23.33% · ±20% Plateau 25/25 PASS',
+      subZh: 'Pre-2020 SPY 尾险精准建模 · 因果 t−1 宏观覆盖层最大回撤 -52.30%→-23.33% · ±20% 平台 25/25 通过',
+      tech: 'EVT-GPD · Causal t−1 · 25/25 Plateau',
+      href: '18-evt-macro-risk-engine/evt_risk_lab.html'
+    },
+    {
+      id: 'attribution-shortfall', num: '08', cat: 'finance', catLabel: 'ATTRIBUTION', catLabelZh: '业绩归因', badgeNew: true,
+      title: 'Brinson–Fachler, 6-Factor HAC & Perold Shortfall Lab',
+      titleZh: 'Brinson–Fachler、六因子 HAC 与 Perold 实施缺口归因台',
+      sub: 'Pre-2020 S1 Carino active +227.18% (err 2.11e-15) · 6F NW Alpha +4.42%/yr (t=+3.75***) · Perold 2.78e-17',
+      subZh: 'Pre-2020 S1 累计超额 +227.18% (误差 2.11e-15) · 六因子 NW Alpha +4.42%/年 (t=+3.75***) · Perold 2.78e-17',
+      tech: 'Carino · 6F Newey-West · Perold IS',
+      href: '19-attribution-shortfall-lab/attribution_lab.html'
+    },
+    {
+      id: 'technical-essays', num: '09', cat: 'systems', catLabel: 'TECHNICAL ESSAYS', catLabelZh: '技术深潜', badgeNew: true,
+      title: 'Distill-Style Interactive Technical Essays (Vol. I–IV)',
+      titleZh: 'Distill 风格交互式量化技术深潜文集（卷一至卷四）',
+      sub: '4 bilingual computational essays with Plain Intuition / Formal Math modes & 4 live interactive canvases',
+      subZh: '4 篇双语深度长文配白话/数理双轨切换与 4 组实时交互画布（DSR、做市×拆单、整股 MILP、EVT 肥尾）',
+      tech: '4 Essays · 4 Live Toys · EN/中文',
+      href: '20-technical-essays/essays.html'
+    },
+    {
+      id: 'paper-bs-demo', num: '10', cat: 'finance', catLabel: 'FINANCE', catLabelZh: '金融工程',
       title: 'Paper Portfolio vs SPY/QQQ K-Line & B/S Replay (Demo)',
-      sub: '模拟盘收益 vs SPY/QQQ K 线 + 8 标的单股 B/S/D 买卖点与含息对账',
+      titleZh: '模拟盘收益 vs SPY/QQQ K 线与 B/S 成交复盘（演示）',
+      sub: 'Paper NAV vs SPY/QQQ candlesticks with 8-stock B/S/D fill markers and total-return dividend parity',
+      subZh: '模拟盘收益 vs SPY/QQQ K 线 + 8 标的单股 B/S/D 买卖点与含息对账',
       tech: 'HiDPI OHLCV · B/S/D Pins · TR Parity',
       href: '12-public-demos/paper_bs_demo.html'
     },
     {
-      id: 'options-sandbox', num: '07', cat: 'finance', catLabel: 'FINANCE',
+      id: 'options-sandbox', num: '11', cat: 'finance', catLabel: 'FINANCE', catLabelZh: '金融工程',
       title: 'Earnings IV Crush & Put Tail-Hedge Sandbox',
-      sub: '期权 IV 塌缩与 Put 尾险沙盒 · BSM 定价、Theta 加速衰减与 Greeks 热力图',
+      titleZh: '财报期权 IV 塌缩与 Put 尾险对冲沙盒',
+      sub: 'Earnings volatility crush & protective put tail-hedge simulator with BSM Greeks heatmap and Theta decay',
+      subZh: '期权 IV 塌缩与 Put 尾险沙盒 · BSM 定价、Theta 加速衰减与 Greeks 热力图',
       tech: 'BSM Engine · Greeks Matrix · IV Crush',
       href: '05-options-iv-sandbox/options_sandbox.html'
     },
     {
-      id: 'portfolio-xray', num: '08', cat: 'finance', catLabel: 'FINANCE',
+      id: 'portfolio-xray', num: '12', cat: 'finance', catLabel: 'FINANCE', catLabelZh: '金融工程',
       title: 'Portfolio Crash X-Ray & Fake-Diversification Detector',
-      sub: '组合股灾 X 光机 · Pre-2020 80 标的四大股灾压力测试与相关系数突变扫描',
+      titleZh: '组合股灾 X 光机与伪分散风险探测器',
+      sub: 'Pre-2020 80-asset stress test across 4 major crises exposing correlation spikes & fake diversification',
+      subZh: '组合股灾 X 光机 · Pre-2020 80 标的四大股灾压力测试与相关系数突变扫描',
       tech: 'Pre-2020 80-Asset · Corr Matrix · Inv-Vol',
       href: '02-portfolio-xray/portfolio_xray.html'
     },
     {
-      id: 'quant-lake', num: '09', cat: 'systems', catLabel: 'SYSTEMS',
+      id: 'quant-lake', num: '13', cat: 'systems', catLabel: 'SYSTEMS', catLabelZh: '系统架构',
       title: 'Quant Research Lake · Global PIT Architecture Showcase',
-      sub: '全景多资产 Point-in-Time 数据湖、防泄露时间边界与三层解耦风控蓝图',
+      titleZh: '全景量化数据湖与点时因果防泄露架构展',
+      sub: 'Multi-asset Point-in-Time data lake topology, causal temporal cutoffs & 3-layer decoupled risk blueprint',
+      subZh: '全景多资产 Point-in-Time 数据湖、防泄露时间边界与三层解耦风控蓝图',
       tech: 'PIT Data Lake · 3-Layer Risk · Gate Funnel',
       href: '11-creative-showcase/quant_lake_showcase.html'
     },
     {
-      id: 'pit-doctor-showcase', num: '10', cat: 'systems', catLabel: 'SYSTEMS',
+      id: 'pit-doctor-showcase', num: '14', cat: 'systems', catLabel: 'SYSTEMS', catLabelZh: '系统架构',
       title: 'Backtest PIT Doctor · Zero-Dependency CLI Docs & Source',
-      sub: '回测防泄露静态审计 CLI 源码下载、12 条 PIT/MET 规则表与双语文档',
+      titleZh: 'Backtest PIT Doctor · 零依赖静态审计 CLI 文档与源码',
+      sub: 'Zero-dependency static AST auditor CLI reference, 12 PIT/MET rule specs & bilingual documentation',
+      subZh: '回测防泄露静态审计 CLI 源码下载、12 条 PIT/MET 规则表与双语文档',
       tech: 'Python Stdlib AST · 12 Rules · 20/20 Tests',
       href: '04-workbench-polish/pit_doctor_showcase.html'
     },
     {
-      id: 'strategy-museum-demo', num: '11', cat: 'systems', catLabel: 'SYSTEMS',
+      id: 'strategy-museum-demo', num: '15', cat: 'systems', catLabel: 'SYSTEMS', catLabelZh: '系统架构',
       title: 'Strategy Genome Museum & 11-Gate Survival Funnel (Demo)',
-      sub: '60 合成策略基因 × 6 大家族 Sharpe×MaxDD 散点图、11 关漏斗与诚实失败墓碑',
+      titleZh: '策略基因博物馆与 11 关生存漏斗（脱敏演示）',
+      sub: '60 synthetic strategy genomes across 6 families: Sharpe×MaxDD scatter, 11-gate funnel & failure autopsy',
+      subZh: '60 合成策略基因 × 6 大家族 Sharpe×MaxDD 散点图、11 关漏斗与诚实失败墓碑',
       tech: '60 Genomes · 11-Gate Funnel · Failure Autopsy',
       href: '12-public-demos/strategy_museum_demo.html'
     },
     {
-      id: 'morning-briefing-demo', num: '12', cat: 'systems', catLabel: 'SYSTEMS',
+      id: 'morning-briefing-demo', num: '16', cat: 'systems', catLabel: 'SYSTEMS', catLabelZh: '系统架构',
       title: 'Quant Morning Ops Cockpit & Menu Bar Sentinel (Demo)',
-      sub: '运营晨报驾驶舱 · 绿/黄/红三态健康灯联动 macOS 菜单栏哨兵与 Fail-Closed 熔断',
+      titleZh: '量化运营晨报驾驶舱与菜单栏哨兵（脱敏演示）',
+      sub: '3-state green/amber/red ops health cockpit paired with macOS menu bar sentinel & Fail-Closed circuit breaker',
+      subZh: '运营晨报驾驶舱 · 绿/黄/红三态健康灯联动 macOS 菜单栏哨兵与 Fail-Closed 熔断',
       tech: '3-State Sentinel · Fail-Closed · Risk Matrix',
       href: '12-public-demos/morning_briefing_demo.html'
     },
     {
-      id: 'ecosystem-apps', num: '13', cat: 'systems', catLabel: 'SYSTEMS',
+      id: 'ecosystem-apps', num: '17', cat: 'systems', catLabel: 'SYSTEMS', catLabelZh: '系统架构',
       title: 'Quant Terminal & Workbench Full-Stack Ecosystem Gallery',
-      sub: '全栈生态展厅 · Terminal 桌面预览、四层因果架构与代码驱动动画实播',
+      titleZh: 'Quant Terminal 与全栈量化生态展厅',
+      sub: 'Full-stack ecosystem gallery featuring Terminal desktop previews, 4-layer causal stack & motion embeds',
+      subZh: '全栈生态展厅 · Terminal 桌面预览、四层因果架构与代码驱动动画实播',
       tech: 'Terminal UI · 4-Layer Causal · Video Embed',
       href: '12-public-demos/ecosystem_apps_gallery.html'
     },
     {
-      id: 'launch-trailer', num: '14', cat: 'motion', catLabel: 'MOTION & LABS',
+      id: 'launch-trailer', num: '18', cat: 'motion', catLabel: 'MOTION & LABS', catLabelZh: '动效与实验',
       title: 'Quant Factory 20s Code-Driven Launch Trailer (HTML + MP4)',
-      sub: '纯 HTML/Canvas 驱动 20 秒极客产品宣传片与合成配乐，支持 1080p30 H.264 MP4 切换',
+      titleZh: 'Quant Factory 20 秒代码驱动宣传片（HTML + MP4）',
+      sub: 'Pure HTML/Canvas 20s product film with synthesized audio and switchable 1080p30 H.264 MP4 export',
+      subZh: '纯 HTML/Canvas 驱动 20 秒极客产品宣传片与合成配乐，支持 1080p30 H.264 MP4 切换',
       tech: 'Canvas Motion · Synth Audio · 1080p30 MP4',
       href: '06-launch-trailer/trailer.html',
       altMp4: '06-launch-trailer/quant_factory_trailer.mp4'
     },
     {
-      id: 'project-starmap-demo', num: '15', cat: 'motion', catLabel: 'MOTION & LABS',
+      id: 'project-starmap-demo', num: '19', cat: 'motion', catLabel: 'MOTION & LABS', catLabelZh: '动效与实验',
       title: 'Multi-Project Digital Star Map & Safe Disk Diet (Demo)',
-      sub: '24 合成工程 × 5 领域星座拓扑画布（缩放/平移/依赖连线）与只读瘦身清单',
+      titleZh: '多项目数字星图与只读瘦身清单（脱敏演示）',
+      sub: '24 synthetic projects × 5 domain constellations with pan/zoom dependency graph & read-only disk diet audit',
+      subZh: '24 合成工程 × 5 领域星座拓扑画布（缩放/平移/依赖连线）与只读瘦身清单',
       tech: 'Force Topology · Pan/Zoom · Read-Only Audit',
       href: '12-public-demos/project_starmap_demo.html'
     },
     {
-      id: 'factory-3d', num: '16', cat: 'motion', catLabel: 'MOTION & LABS',
+      id: 'factory-3d', num: '20', cat: 'motion', catLabel: 'MOTION & LABS', catLabelZh: '动效与实验',
       title: 'OpenClaw Agent Factory · 2.5D / 3D Interactive Prototype',
-      sub: '多 Agent 协作流水线微缩小镇工厂交互演示原型（内置 2.5D 零外链默认引擎）',
+      titleZh: 'OpenClaw 多 Agent 流水线微缩工厂交互原型',
+      sub: 'Multi-agent collaboration factory miniature prototype powered by a zero-CDN native 2.5D isometric engine',
+      subZh: '多 Agent 协作流水线微缩小镇工厂交互演示原型（内置 2.5D 零外链默认引擎）',
       tech: '2.5D Isometric Canvas · Agent Pipeline',
       href: '11-creative-showcase/factory3d_demo.html'
     },
     {
-      id: 'console-exhibition', num: '17', cat: 'motion', catLabel: 'MOTION & LABS',
+      id: 'console-exhibition', num: '21', cat: 'motion', catLabel: 'MOTION & LABS', catLabelZh: '动效与实验',
       title: 'Command Console 2D Sticker UI Exhibition',
-      sub: '指挥台 2D 贴纸风界面设计展 · 三套轻盈拟物交互视觉稿对比',
+      titleZh: '指挥台 2D 贴纸风界面视觉设计展',
+      sub: 'Interactive UI design exhibition comparing three playful tactile command console visual prototypes',
+      subZh: '指挥台 2D 贴纸风界面设计展 · 三套轻盈拟物交互视觉稿对比',
       tech: '3 UI Prototypes · Interactive Layout Study',
       href: '11-creative-showcase/command_console_exhibition.html'
     },
     {
-      id: 'crash-game', num: '18', cat: 'motion', catLabel: 'MOTION & LABS',
+      id: 'crash-game', num: '22', cat: 'motion', catLabel: 'MOTION & LABS', catLabelZh: '动效与实验',
       title: 'Historical Market Crash Survival Time-Machine',
-      sub: '历史大股灾实盘逃生游戏 · 2000–2018 真实日线 K 线与 VIX 盲盒次日开盘成交演练',
+      titleZh: '历史大股灾实盘逃生时光机游戏',
+      sub: 'Survive 6 real 2000–2018 historical market crashes with blind OHLCV + VIX next-open execution drills',
+      subZh: '历史大股灾实盘逃生游戏 · 2000–2018 真实日线 K 线与 VIX 盲盒次日开盘成交演练',
       tech: '6 Historical Crashes · Real OHLCV + VIX',
       href: '07-crash-survival-game/crash_game.html'
     },
     {
-      id: 'minesweeper', num: '19', cat: 'motion', catLabel: 'MOTION & LABS',
+      id: 'minesweeper', num: '23', cat: 'motion', catLabel: 'MOTION & LABS', catLabelZh: '动效与实验',
       title: 'Easter Egg · Classic Minesweeper',
-      sub: '自由扫雷彩蛋 · 丝滑无广告、支持全站明暗主题联动与计时插旗',
+      titleZh: '彩蛋 · 极简无广告经典扫雷',
+      sub: 'Zero-ad pure JS classic Minesweeper with live timer, flagging & full-site dark/paper theme sync',
+      subZh: '自由扫雷彩蛋 · 丝滑无广告、支持全站明暗主题联动与计时插旗',
       tech: 'Pure JS Grid · Zero-Ad · Theme Sync',
       href: '11-creative-showcase/minesweeper.html'
     }
@@ -2244,10 +2338,172 @@ input[type="range"].swiss-range::-moz-range-thumb {
     }
   }
 
-  /* ==================== THEME & MARKET POLARITY SYNC ==================== */
+  /* ==================== THEME, MARKET & BILINGUAL EN/中文 SYNC ==================== */
   let appReady = false;
   let themeState = 'dark';
   let marketState = 'us';
+  let langState = 'en';
+  let currentStageItem = null;
+  let stageShowingMp4 = false;
+
+  const I18N = {
+    en: {
+      'mast.coords': 'QUANT RESEARCH · SYSTEMS ENGINEERING',
+      'nav.surface': 'SURFACE',
+      'nav.crown': 'CROWN JEWELS',
+      'nav.essays': 'ESSAYS',
+      'nav.archive': 'ARCHIVE',
+      'nav.standards': 'STANDARDS',
+      'hero.eyebrow': 'POINT-IN-TIME SYSTEMS · REAL-TIME COMPUTATION',
+      'hero.title': 'Quantitative Systems<br />&amp; Market Microstructure',
+      'hero.sub': '实证量化研究 · 高频微结构仿真 · 防泄露工程基建',
+      'hero.lead': 'Live Gatheral SVI volatility terrain rendered in native WebGL2/GLSL shaders — zero external libraries, zero backend, 23 verifiable quant systems running directly in the browser.',
+      'hero.stripHead': 'LIVE SVI PARAMETERIZATION · σ(k, T)',
+      'hero.ctaLob': 'Launch Flagship LOB Engine →',
+      'hero.ctaDesk': 'Explore Quant Desk v1 →',
+      'hero.ctaEssays': 'Read Technical Essays →',
+      'sec.crownName': 'Crown Jewels · Live Micro-Instruments',
+      'sec.crownMeta': 'REAL-TIME COMPUTATION INSIDE EVERY CELL · CLICK TO OPEN FULL STAGE',
+      'b01.kicker': 'MARKET MICROSTRUCTURE',
+      'b01.tag1': 'Rust Native + Bit-Exact TypedArray',
+      'b01.tag2': '34.18M ops/s · O(1) Book',
+      'b01.title': 'L2 Limit Order Book & Avellaneda–Stoikov Engine',
+      'b01.desc': 'Tick-level L2 order book matching engine with optimal inventory-skewed market making quotes r(s, q, t) = s − qγσ²(T−t), adverse selection shock replay, and deterministic TypedArray state transitions.',
+      'b01.cta': 'OPEN FULL ENGINE IN STAGE →',
+      'b02.kicker': 'STATIC AST AUDIT',
+      'b02.tag1': '12 AST + DSR Rules',
+      'b02.tag2': '0 External Deps',
+      'b02.title': 'Backtest PIT Doctor · AST & 20-Strategy Benchmark',
+      'b02.desc': 'Zero-dependency Python AST auditor catching subtle lookahead leakage, holiday calendar drift, survivorship bias, and Deflated Sharpe inflation across 20 canonical strategy fixtures.',
+      'b02.cta': 'OPEN AUDIT STUDIO →',
+      'b03.kicker': 'PORTFOLIO OPTIMIZATION',
+      'b03.tag1': 'Integer MILP',
+      'b03.tag2': 'Multi-Sleeve ERC',
+      'b03.title': 'Whole-Share Integer & Multi-Sleeve ERC Optimizer',
+      'b03.desc': 'Eliminates fractional-share rounding drag on real retail/institutional accounts by jointly solving whole-share integer lots under budget and Equal-Risk-Contribution constraints.',
+      'b03.cta': 'OPEN INTEGER SOLVER →',
+      'b04.kicker': 'INSTITUTIONAL WORKBENCH',
+      'b04.tag1': '3 Workspaces · ⌘K Palette',
+      'b04.tag2': 'SHA-256 L2 Audit Chain',
+      'b04.title': 'Quant Desk v1 · 3-Workspace Institutional Workbench (Demo)',
+      'b04.desc': 'Sanitized multi-workspace terminal uniting strategy matrix & cryptographic human sign-off, benchmark K-line with B/S/D execution pins, and an interactive 60-genome research vault.',
+      'b04.cta1': 'OPEN QUANT DESK V1 →',
+      'b04.cta2': 'OPEN PAPER B/S REPLAY →',
+      'b05.kicker': 'DERIVATIVES PRICING & PAYOFF GEOMETRY',
+      'b05.tag1': 'BSM Precision 1e-17',
+      'b05.tag2': '2D Iso-Contour Terrain',
+      'b05.tag3': 'POP / EV Analytics',
+      'b05.title': 'Multi-Leg Options Lego · 2D Payoff Terrain',
+      'b05.desc': 'Compose arbitrary multi-strike, mixed-maturity structures — Iron Condors, Calendar Spreads, Straddles, Butterflies — and inspect real-time Black-Scholes-Merton time-decay curvature, probability of profit, and Greeks terrain.',
+      'b05.cta': 'OPEN FULL 2D TERRAIN STUDIO →',
+      'sec.archiveName': 'Complete Exhibit Archive',
+      'arch.tabAll': 'ALL (18)',
+      'arch.tabFin': 'QUANT & RISK (6)',
+      'arch.tabSys': 'SYSTEMS & ESSAYS (6)',
+      'arch.tabMot': 'MOTION & LABS (6)',
+      'arch.searchPh': 'Search index (Almgren, EVT, Brinson, Essays, MP4...)',
+      'arch.colNo': 'NO.',
+      'arch.colTitle': 'TITLE',
+      'arch.colCat': 'CATEGORY',
+      'arch.colTech': 'METHOD / TECH',
+      'arch.colAct': 'ACTION',
+      'sec.stdIdx': 'STANDARDS',
+      'sec.stdName': 'Research Discipline & Architectural Guarantees',
+      'sec.stdMeta': 'NO EXTERNAL CDNS · VERIFIABLE COMPUTATION',
+      'std.1.num': 'I · POINT-IN-TIME DISCIPLINE',
+      'std.1.title': 'Strict Causal Boundaries & Statistical Gating',
+      'std.1.desc': 'All public historical market simulations respect a pre-2020 research boundary, T+1 causal fills, total-return dividend parity, and Deflated Sharpe Ratio (DSR) multiple-testing controls.',
+      'std.2.num': 'II · ZERO-DEPENDENCY EXECUTION',
+      'std.2.title': 'Native WebGL2 Shaders, HiDPI Canvas & Stdlib CLI',
+      'std.2.desc': 'Zero third-party CDN scripts or web fonts. Shaders, perspective projection, BSM option solvers, and integer portfolio optimizers run locally in native browser APIs with deterministic accuracy.',
+      'std.3.num': 'III · FAIL-CLOSED PRIVACY',
+      'std.3.title': 'Sanitized Public Builds & Synthetic Telemetry',
+      'std.3.desc': 'Every public artifact passes automated path, credential, and host pattern auditing. Operational cockpits and live-style trading replays use fully synthetic decoupled datasets.',
+      'footer.copy': '© 2026 GU YUHAO · QUANTITATIVE SYSTEMS & MARKET MICROSTRUCTURE · PUBLIC SANITIZED SHOWCASE',
+      'footer.meta': '23 EXHIBITS · ZERO CDN · EN/中文 · DARK/PAPER & US/CN SYNC',
+      'footer.top': '↑ TOP',
+      'common.newTab': 'NEW TAB ↗',
+      'stage.close': 'CLOSE [ESC]'
+    },
+    zh: {
+      'mast.coords': '实证量化研究 · 系统工程实验室',
+      'nav.surface': '波动曲面',
+      'nav.crown': '核心引擎',
+      'nav.essays': '技术深潜',
+      'nav.archive': '完整典藏',
+      'nav.standards': '工程纪律',
+      'hero.eyebrow': '点时因果基建 · 浏览器原生实时计算',
+      'hero.title': '量化工程系统<br />与市场微结构实验室',
+      'hero.sub': 'Quantitative Systems · Market Microstructure · PIT Engineering',
+      'hero.lead': '原生 WebGL2/GLSL 着色器实时渲染 Gatheral SVI 波动率曲面——零外链依赖、零后端，23 套可实证复现的量化系统直接在浏览器本地运算。',
+      'hero.stripHead': '实时 SVI 波动率曲面参数 · σ(k, T)',
+      'hero.ctaLob': '启动旗舰 L2 做市引擎 →',
+      'hero.ctaDesk': '探索 Quant Desk v1 →',
+      'hero.ctaEssays': '阅读交互式技术深潜 →',
+      'sec.crownName': '核心展品 · 实时交互微仪器',
+      'sec.crownMeta': '每格均内置实时计算引擎 · 点击全屏打开交互舞台',
+      'b01.kicker': '高频市场微结构',
+      'b01.tag1': '原生 Rust + 逐位对齐 TypedArray',
+      'b01.tag2': '34.18M ops/s · O(1) 订单簿',
+      'b01.title': 'L2 限价订单簿与 Avellaneda–Stoikov 做市引擎',
+      'b01.desc': 'Tick 级 L2 限价订单簿撮合引擎，实时求解库存偏斜最优做市报价 r(s, q, t) = s − qγσ²(T−t)，支持逆向选择扫盘冲击与确定性 TypedArray 状态演进。',
+      'b01.cta': '全屏舞台打开做市引擎 →',
+      'b02.kicker': '静态 AST 前视审计',
+      'b02.tag1': '12 条 AST + DSR 规则',
+      'b02.tag2': '零第三方依赖',
+      'b02.title': 'Backtest PIT Doctor · AST 防泄露与 20 策略基准台',
+      'b02.desc': '零依赖 Python 语法树审计工具，在 20 份对抗策略语料上精准捕获前视泄露、节假日漂移、停牌复牌缺口与 DSR 多重检验虚高。',
+      'b02.cta': '打开 AST 审计工作台 →',
+      'b03.kicker': '组合离散优化',
+      'b03.tag1': '整股 MILP 规划',
+      'b03.tag2': '多策略精确 ERC',
+      'b03.title': '整股 MILP 与多策略精确风险平价 ERC 优化台',
+      'b03.desc': '面向真实整数股账户消除小资金向下取整带来的近 20% 现金拖累，在预算与等风险贡献约束下联合求解最优整股配比。',
+      'b03.cta': '打开整股求解器 →',
+      'b04.kicker': '机构投研终端',
+      'b04.tag1': '三工作区 · ⌘K 命令面板',
+      'b04.tag2': 'SHA-256 签批审计链',
+      'b04.title': 'Quant Desk v1 · 三工作区机构级投研终端（脱敏演示）',
+      'b04.desc': '融合策略矩阵与密码学人工签批、基准 K 线与 B/S/D 成交复盘标记、以及 60 基因策略研究库的脱敏多工作区终端。',
+      'b04.cta1': '打开 Quant Desk v1 →',
+      'b04.cta2': '打开模拟盘 B/S 复盘 →',
+      'b05.kicker': '衍生品定价与损益几何',
+      'b05.tag1': 'BSM 精度 1e-17',
+      'b05.tag2': '2D 损益等高线地形',
+      'b05.tag3': 'POP 胜率 / 期望收益',
+      'b05.title': '多腿期权乐高 · 2D 损益地形沙盒',
+      'b05.desc': '自由拼装铁鹰、日历价差、跨式与蝶式等任意行权价/到期日组合，实时透视 Black–Scholes–Merton 时间衰减曲率、胜率与 Greeks 地形。',
+      'b05.cta': '打开完整 2D 地形工作台 →',
+      'sec.archiveName': '完整公开系统典藏',
+      'arch.tabAll': '全部 (18)',
+      'arch.tabFin': '量化与风控 (6)',
+      'arch.tabSys': '系统与深潜 (6)',
+      'arch.tabMot': '动效与实验 (6)',
+      'arch.searchPh': '搜索展品索引（Almgren、EVT、归因、论文、MP4...）',
+      'arch.colNo': '编号',
+      'arch.colTitle': '展品名称',
+      'arch.colCat': '分类',
+      'arch.colTech': '方法与技术栈',
+      'arch.colAct': '操作',
+      'sec.stdIdx': '工程纪律',
+      'sec.stdName': '量化研究规范与系统架构底线',
+      'sec.stdMeta': '零外部 CDN · 全链路可复现计算',
+      'std.1.num': 'I · 点时因果红线',
+      'std.1.title': '严格时间边界与多重检验门禁',
+      'std.1.desc': '所有公开历史回测均硬锁 Pre-2020 研究边界、T+1 因果成交、含息全收益对账，以及 Bailey–López de Prado 缩水夏普 DSR 统计控制。',
+      'std.2.num': 'II · 零依赖原生执行',
+      'std.2.title': '原生 WebGL2 着色器、HiDPI 画布与标准库 CLI',
+      'std.2.desc': '零第三方 CDN 脚本或外部字体；着色器、三维透视投影、BSM 期权定价与整股优化求解全部在浏览器原生 API 本地确定性运行。',
+      'std.3.num': 'III · 隐私默认闭锁',
+      'std.3.title': '自动化脱敏构建与合成遥测隔离',
+      'std.3.desc': '每份公开产物均通过自动化路径、密钥与主机名模式审计；运营驾驶舱与实盘风格复盘均采用完全解耦的脱敏合成数据集。',
+      'footer.copy': '© 2026 GU YUHAO · 量化工程系统与市场微结构实验室 · 公开脱敏展馆',
+      'footer.meta': '23 项纯静态展品 · 零外链 · EN/中文 · 明暗与红绿涨跌全站联动',
+      'footer.top': '↑ 返回顶部',
+      'common.newTab': '新标签页 ↗',
+      'stage.close': '关闭 [ESC]'
+    }
+  };
 
   function getCssVar(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -2259,8 +2515,44 @@ input[type="range"].swiss-range::-moz-range-thumb {
       try {
         ifr.contentWindow.postMessage({ type: 'studio-theme', theme: themeState }, '*');
         ifr.contentWindow.postMessage({ type: 'studio-market', market: marketState }, '*');
+        ifr.contentWindow.postMessage({ type: 'studio-lang', lang: langState }, '*');
       } catch (e) {}
     }
+  }
+
+  function applyLang(next, persist) {
+    langState = next === 'zh' ? 'zh' : 'en';
+    document.documentElement.setAttribute('data-lang', langState);
+    document.documentElement.setAttribute('lang', langState === 'zh' ? 'zh-CN' : 'en');
+    const lbl = document.getElementById('langToggleLbl');
+    if (lbl) lbl.textContent = langState === 'zh' ? '中文 · EN' : 'EN · 中文';
+    const dict = I18N[langState];
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key] !== undefined) el.textContent = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+      const key = el.getAttribute('data-i18n-html');
+      if (dict[key] !== undefined) el.innerHTML = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (dict[key] !== undefined) el.setAttribute('placeholder', dict[key]);
+    });
+    if (persist !== false) {
+      try { localStorage.setItem('studio-lang', langState); } catch (e) {}
+    }
+    if (currentStageItem) {
+      document.getElementById('stageName').textContent = (langState === 'zh' && currentStageItem.titleZh) ? currentStageItem.titleZh : currentStageItem.title;
+      const mp4Btn = document.getElementById('stageMp4Toggle');
+      if (currentStageItem.altMp4) {
+        mp4Btn.textContent = stageShowingMp4
+          ? (langState === 'zh' ? '切换交互式 HTML' : 'SWITCH TO INTERACTIVE HTML')
+          : (langState === 'zh' ? '切换 1080P MP4' : 'SWITCH TO 1080P MP4');
+      }
+    }
+    broadcastToStage();
+    if (appReady) renderArchiveTable();
   }
 
   function applyTheme(next, persist) {
@@ -2297,9 +2589,12 @@ input[type="range"].swiss-range::-moz-range-thumb {
       if (savedTheme === 'light' || savedTheme === 'dark') themeState = savedTheme;
       const savedMarket = localStorage.getItem('studio-market');
       if (savedMarket === 'cn' || savedMarket === 'us') marketState = savedMarket;
+      const savedLang = localStorage.getItem('studio-lang');
+      if (savedLang === 'zh' || savedLang === 'en') langState = savedLang;
     } catch (e) {}
     applyTheme(themeState, false);
     applyMarket(marketState, false);
+    applyLang(langState, false);
   })();
 
   window.addEventListener('message', function (ev) {
@@ -2308,7 +2603,13 @@ input[type="range"].swiss-range::-moz-range-thumb {
       applyTheme(ev.data.theme, true);
     } else if (ev.data.type === 'studio-market' && (ev.data.market === 'cn' || ev.data.market === 'us')) {
       applyMarket(ev.data.market, true);
+    } else if (ev.data.type === 'studio-lang' && (ev.data.lang === 'en' || ev.data.lang === 'zh')) {
+      applyLang(ev.data.lang, true);
     }
+  });
+
+  document.getElementById('langToggleBtn').addEventListener('click', function () {
+    applyLang(langState === 'en' ? 'zh' : 'en', true);
   });
 
   document.getElementById('themeToggleBtn').addEventListener('click', function () {
@@ -2320,9 +2621,6 @@ input[type="range"].swiss-range::-moz-range-thumb {
   });
 
   /* ==================== STAGE MODAL ==================== */
-  let currentStageItem = null;
-  let stageShowingMp4 = false;
-
   function mountStageIframe(relHref, title) {
     const wrap = document.getElementById('stageFrameWrap');
     wrap.innerHTML = '';
@@ -2351,15 +2649,18 @@ input[type="range"].swiss-range::-moz-range-thumb {
     if (!item) return;
     currentStageItem = item;
     stageShowingMp4 = Boolean(preferMp4 && item.altMp4);
+    const displayTitle = (langState === 'zh' && item.titleZh) ? item.titleZh : item.title;
     document.getElementById('stageIdx').textContent = item.num;
-    document.getElementById('stageName').textContent = item.title;
+    document.getElementById('stageName').textContent = displayTitle;
     document.getElementById('stagePath').textContent = stageShowingMp4 ? item.altMp4 : item.href;
     document.getElementById('stageNewTab').href = resolveStageHref(stageShowingMp4 ? item.altMp4 : item.href);
 
     const mp4Btn = document.getElementById('stageMp4Toggle');
     if (item.altMp4) {
       mp4Btn.style.display = 'inline-flex';
-      mp4Btn.textContent = stageShowingMp4 ? 'SWITCH TO INTERACTIVE HTML' : 'SWITCH TO 1080P MP4';
+      mp4Btn.textContent = stageShowingMp4
+        ? (langState === 'zh' ? '切换交互式 HTML' : 'SWITCH TO INTERACTIVE HTML')
+        : (langState === 'zh' ? '切换 1080P MP4' : 'SWITCH TO 1080P MP4');
     } else {
       mp4Btn.style.display = 'none';
     }
@@ -2367,7 +2668,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
     if (stageShowingMp4) {
       mountStageVideo(item.altMp4);
     } else {
-      mountStageIframe(item.href, item.title);
+      mountStageIframe(item.href, displayTitle);
     }
     document.getElementById('stageOverlay').classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -4011,19 +4312,30 @@ void main() {
 
   function renderArchiveTable() {
     const tbody = document.getElementById('archiveTableBody');
+    const isZh = langState === 'zh';
     const q = archiveQuery.trim().toLowerCase();
     const filtered = ARCHIVE_ITEMS.filter(function (item) {
       if (archiveCat !== 'all' && item.cat !== archiveCat) return false;
       if (!q) return true;
-      const hay = (item.num + ' ' + item.title + ' ' + item.sub + ' ' + item.catLabel + ' ' + item.tech).toLowerCase();
+      const hay = (
+        item.num + ' ' + item.title + ' ' + (item.titleZh || '') + ' ' +
+        item.sub + ' ' + (item.subZh || '') + ' ' +
+        item.catLabel + ' ' + (item.catLabelZh || '') + ' ' +
+        item.tech + ' ' + item.href
+      ).toLowerCase();
       return hay.indexOf(q) !== -1;
     });
 
-    document.getElementById('archiveCountMeta').textContent =
-      filtered.length + ' OF ' + ARCHIVE_ITEMS.length + ' EXHIBITS · PURE STATIC · ZERO PRIVATE DATA';
+    document.getElementById('archiveCountMeta').textContent = isZh
+      ? ('共 ' + filtered.length + ' / ' + ARCHIVE_ITEMS.length + ' 项展品 · 纯静态零外链 · 零隐私数据')
+      : (filtered.length + ' OF ' + ARCHIVE_ITEMS.length + ' EXHIBITS · PURE STATIC · ZERO PRIVATE DATA');
 
     if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="5" style="padding:28px 24px;text-align:center;color:var(--ink-2);font-family:var(--font-mono);">NO MATCHING EXHIBITS · CLEAR FILTER TO VIEW ALL 14 ARCHIVE ENTRIES</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" style="padding:28px 24px;text-align:center;color:var(--ink-2);font-family:var(--font-mono);">' +
+        (isZh
+          ? '未找到匹配展品 · 清空筛选条件以查看全部 ' + ARCHIVE_ITEMS.length + ' 项典藏'
+          : 'NO MATCHING EXHIBITS · CLEAR FILTER TO VIEW ALL ' + ARCHIVE_ITEMS.length + ' ARCHIVE ENTRIES') +
+        '</td></tr>';
       return;
     }
 
@@ -4032,21 +4344,30 @@ void main() {
       const item = filtered[i];
       const tr = document.createElement('tr');
       tr.className = 'archive-row';
+      tr.setAttribute('data-item-id', item.id);
       tr.tabIndex = 0;
 
       const mp4BtnHtml = item.altMp4
         ? '<button class="row-btn row-btn--ghost" data-mp4-open="' + item.id + '" type="button">MP4 ↗</button>'
         : '';
+      const newPillHtml = item.badgeNew
+        ? '<span class="arch-new-pill">' + (isZh ? '新上线' : 'NEW') + '</span>'
+        : '';
+      const rowTitle = (isZh && item.titleZh) ? item.titleZh : item.title;
+      const rowSub = (isZh && item.subZh) ? item.subZh : item.sub;
+      const rowCat = (isZh && item.catLabelZh) ? item.catLabelZh : item.catLabel;
+      const openStageLbl = isZh ? '舞台打开 ↗' : 'OPEN IN STAGE ↗';
+      const newTabLbl = isZh ? '新标签页 ↗' : 'NEW TAB ↗';
 
       tr.innerHTML =
         '<td>' + item.num + '</td>' +
-        '<td><div class="arch-title">' + item.title + '</div><div class="arch-sub">' + item.sub + '</div></td>' +
-        '<td><span class="arch-cat">' + item.catLabel + '</span></td>' +
+        '<td><div class="arch-title">' + rowTitle + newPillHtml + '</div><div class="arch-sub">' + rowSub + '</div></td>' +
+        '<td><span class="arch-cat">' + rowCat + '</span></td>' +
         '<td class="arch-tech">' + item.tech + '</td>' +
         '<td><div class="arch-actions">' +
-          '<button class="row-btn" data-stage-open="' + item.id + '" type="button">OPEN IN STAGE ↗</button>' +
+          '<button class="row-btn" data-stage-open="' + item.id + '" type="button">' + openStageLbl + '</button>' +
           mp4BtnHtml +
-          '<a class="row-btn row-btn--ghost" href="' + resolveStageHref(item.href) + '" target="_blank" rel="noopener" data-stop="1">NEW TAB ↗</a>' +
+          '<a class="row-btn row-btn--ghost" href="' + resolveStageHref(item.href) + '" target="_blank" rel="noopener" data-stop="1">' + newTabLbl + '</a>' +
         '</div></td>';
 
       tr.addEventListener('click', function (ev) {

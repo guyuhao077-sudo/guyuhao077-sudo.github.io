@@ -1,0 +1,3122 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Almgren–Chriss Optimal Execution &amp; Order Slicing Lab · Quant Ecosystem Studio</title>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        var t = localStorage.getItem('studio-theme');
+        if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+        var l = localStorage.getItem('studio-lang');
+        if (l === 'en' || l === 'zh') root.setAttribute('lang', l === 'en' ? 'en' : 'zh-CN');
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* =========================================================================
+       Quant Ecosystem Studio · Swiss Editorial Institutional Execution Terminal
+       100% Self-Contained Static CSS · Zero External CDN · Dark + Warm Paper Light
+       ========================================================================= */
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-0: #07090e;
+      --bg-1: #0c0f16;
+      --bg-2: #111520;
+      --bg-3: #171c2a;
+      --bg-inset: #05070b;
+      --glass: rgba(11, 14, 22, 0.86);
+      --rule-1: rgba(226, 232, 240, 0.085);
+      --rule-2: rgba(226, 232, 240, 0.14);
+      --rule-3: rgba(226, 232, 240, 0.24);
+      --ink-0: #f1f4f9;
+      --ink-1: #b8c2d1;
+      --ink-2: #8692a6;
+      --ink-3: #5d677a;
+      --accent: #38bdf8;
+      --accent-strong: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.13);
+      --accent-line: rgba(56, 189, 248, 0.38);
+      --iris: #8b93ff;
+      --iris-soft: rgba(139, 147, 255, 0.14);
+      --iris-line: rgba(139, 147, 255, 0.38);
+      --bull: #34d399;
+      --bull-soft: rgba(52, 211, 153, 0.13);
+      --bull-line: rgba(52, 211, 153, 0.36);
+      --bear: #fb7185;
+      --bear-soft: rgba(251, 113, 133, 0.13);
+      --bear-line: rgba(251, 113, 133, 0.36);
+      --amber: #f5b942;
+      --amber-soft: rgba(245, 185, 66, 0.14);
+      --amber-line: rgba(245, 185, 66, 0.38);
+      --slate-bar: #64748b;
+      --chart-grid: rgba(226, 232, 240, 0.065);
+      --chart-axis: rgba(226, 232, 240, 0.20);
+      --chart-bg: #090c12;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-0: #f6f5f0;
+      --bg-1: #fcfbf7;
+      --bg-2: #efeee7;
+      --bg-3: #e5e3da;
+      --bg-inset: #eceae1;
+      --glass: rgba(246, 245, 240, 0.90);
+      --rule-1: rgba(14, 19, 27, 0.095);
+      --rule-2: rgba(14, 19, 27, 0.16);
+      --rule-3: rgba(14, 19, 27, 0.28);
+      --ink-0: #0e131b;
+      --ink-1: #333d4d;
+      --ink-2: #5b6678;
+      --ink-3: #7f8a9c;
+      --accent: #0369a1;
+      --accent-strong: #0284c7;
+      --accent-soft: rgba(3, 105, 161, 0.10);
+      --accent-line: rgba(3, 105, 161, 0.32);
+      --iris: #4f46e5;
+      --iris-soft: rgba(79, 70, 229, 0.10);
+      --iris-line: rgba(79, 70, 229, 0.30);
+      --bull: #059669;
+      --bull-soft: rgba(5, 150, 105, 0.10);
+      --bull-line: rgba(5, 150, 105, 0.30);
+      --bear: #dc2626;
+      --bear-soft: rgba(220, 38, 38, 0.09);
+      --bear-line: rgba(220, 38, 38, 0.30);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.11);
+      --amber-line: rgba(180, 83, 9, 0.32);
+      --slate-bar: #64748b;
+      --chart-grid: rgba(14, 19, 27, 0.075);
+      --chart-axis: rgba(14, 19, 27, 0.24);
+      --chart-bg: #faf9f4;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--bg-0); color: var(--ink-0); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-0);
+      color: var(--ink-0);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums slashed-zero;
+    }
+
+    /* ==================== Top Hairline Masthead ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--rule-1);
+    }
+    .topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand-col {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .nav-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--rule-2);
+      background: var(--bg-1);
+      color: var(--ink-1);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+    .nav-chip:hover {
+      border-color: var(--accent-line);
+      color: var(--ink-0);
+      background: var(--accent-soft);
+    }
+    .nav-chip--twin {
+      border-color: var(--iris-line);
+      color: var(--iris);
+      background: var(--iris-soft);
+    }
+    .title-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .title-main {
+      font-size: 15px;
+      font-weight: 680;
+      letter-spacing: -0.015em;
+      color: var(--ink-0);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .title-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--rule-2);
+      background: var(--bg-2);
+      color: var(--ink-1);
+      white-space: nowrap;
+    }
+    .pill--accent {
+      border-color: var(--accent-line);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .pill--bull {
+      border-color: var(--bull-line);
+      background: var(--bull-soft);
+      color: var(--bull);
+    }
+    .pill--warn {
+      border-color: var(--amber-line);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--rule-2);
+      background: var(--bg-1);
+      color: var(--ink-0);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease, transform 80ms ease;
+    }
+    .btn:hover {
+      background: var(--bg-2);
+      border-color: var(--rule-3);
+    }
+    .btn:active { transform: translateY(0.5px); }
+    .btn--mono { font-family: var(--font-mono); font-size: 11px; }
+    .btn--active {
+      border-color: var(--accent-line);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .btn--primary {
+      border-color: var(--accent-strong);
+      background: var(--accent-strong);
+      color: #ffffff;
+      font-weight: 620;
+    }
+    .btn--primary:hover {
+      filter: brightness(1.08);
+      background: var(--accent-strong);
+      border-color: var(--accent);
+    }
+
+    /* ==================== Main Shell ==================== */
+    .shell {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 14px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ==================== Collapsible Intuition Card ==================== */
+    .intuition-card {
+      background: var(--bg-1);
+      border: 1px solid var(--rule-1);
+      border-left: 3px solid var(--accent);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .intuition-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 14px;
+      cursor: pointer;
+      user-select: none;
+      background: var(--bg-1);
+    }
+    .intuition-head:hover { background: var(--bg-2); }
+    .intuition-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--ink-0);
+    }
+    .intuition-body {
+      padding: 0 14px 12px;
+      border-top: 1px solid var(--rule-1);
+    }
+    .intuition-card.is-collapsed .intuition-body { display: none; }
+    .intuition-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding-top: 10px;
+    }
+    @media (max-width: 960px) {
+      .intuition-grid { grid-template-columns: 1fr; }
+    }
+    .intuition-item {
+      background: var(--bg-2);
+      border: 1px solid var(--rule-1);
+      border-radius: 7px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .intuition-item__k {
+      font-size: 12px;
+      font-weight: 660;
+      color: var(--ink-0);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .intuition-item__v {
+      font-size: 12px;
+      color: var(--ink-1);
+      line-height: 1.48;
+    }
+    .formula-strip {
+      margin-top: 9px;
+      padding: 7px 11px;
+      border-radius: 6px;
+      background: var(--bg-inset);
+      border: 1px solid var(--rule-1);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-1);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .formula-strip strong { color: var(--accent); font-weight: 600; }
+
+    /* ==================== 6-Card KPI Strip ==================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 1260px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi {
+      background: var(--bg-1);
+      border: 1px solid var(--rule-1);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .kpi__label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .kpi__val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums slashed-zero;
+      font-size: 18.5px;
+      font-weight: 680;
+      letter-spacing: -0.02em;
+      color: var(--ink-0);
+      line-height: 1.15;
+    }
+    .kpi__sub {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .c-accent { color: var(--accent) !important; }
+    .c-bull { color: var(--bull) !important; }
+    .c-bear { color: var(--bear) !important; }
+    .c-amber { color: var(--amber) !important; }
+    .c-iris { color: var(--iris) !important; }
+
+    /* ==================== Control Deck ==================== */
+    .controls {
+      background: var(--bg-1);
+      border: 1px solid var(--rule-1);
+      border-radius: 9px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .controls-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .micro-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+    .seed-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .seed-input {
+      width: 82px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--rule-2);
+      background: var(--bg-inset);
+      color: var(--ink-0);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-align: right;
+    }
+    .seed-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 1380px) {
+      .sliders-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .sliders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .slider-card {
+      background: var(--bg-2);
+      border: 1px solid var(--rule-1);
+      border-radius: 7px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--ink-1);
+    }
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 660;
+      color: var(--ink-0);
+      white-space: nowrap;
+    }
+    .slider-hint {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    input[type="range"].ac-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--rule-2);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].ac-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg-1);
+      box-shadow: 0 0 0 1px var(--accent-line);
+      cursor: pointer;
+    }
+    input[type="range"].ac-range::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg-1);
+      cursor: pointer;
+    }
+
+    /* ==================== 2x2 HiDPI Chart Grid ==================== */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 1040px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--bg-1);
+      border: 1px solid var(--rule-1);
+      border-radius: 9px;
+      padding: 11px 13px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .panel-head {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .panel-head-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 13px;
+      font-weight: 660;
+      color: var(--ink-0);
+      letter-spacing: -0.01em;
+    }
+    .panel-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-2);
+      letter-spacing: 0.03em;
+    }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-1);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .swatch {
+      width: 10px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .swatch--dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+    .swatch--dash {
+      height: 0;
+      border-top: 2px dashed currentColor;
+    }
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      background: var(--chart-bg);
+      border: 1px solid var(--rule-1);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .canvas-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hover-tip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: var(--glass);
+      border: 1px solid var(--rule-3);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-0);
+      white-space: nowrap;
+      z-index: 5;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ==================== 4-Algo Comparison Ledger Table ==================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.ledger {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+    }
+    table.ledger th {
+      text-align: right;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--rule-2);
+      font-weight: 560;
+      white-space: nowrap;
+    }
+    table.ledger th:first-child,
+    table.ledger td:first-child { text-align: left; }
+    table.ledger td {
+      text-align: right;
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--rule-1);
+      color: var(--ink-1);
+      white-space: nowrap;
+    }
+    table.ledger tr:last-child td { border-bottom: none; }
+    table.ledger tr.is-ac td {
+      background: var(--accent-soft);
+      color: var(--ink-0);
+    }
+    .algo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 650;
+      color: var(--ink-0);
+    }
+    .mini-tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .mini-tag--win {
+      background: var(--bull-soft);
+      color: var(--bull);
+      border: 1px solid var(--bull-line);
+    }
+    .mini-tag--warn {
+      background: var(--bear-soft);
+      color: var(--bear);
+      border: 1px solid var(--bear-line);
+    }
+
+    /* ==================== Footer ==================== */
+    .footer {
+      border-top: 1px solid var(--rule-1);
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-2);
+    }
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <!-- Sticky Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-col">
+        <nav class="nav-links" aria-label="Studio Navigation">
+          <a class="nav-chip" href="../index.html" id="link-home">← Studio</a>
+          <a class="nav-chip nav-chip--twin" href="../14-lob-market-maker/lob_simulator.html" id="link-twin">LOB Twin ↗</a>
+        </nav>
+        <div class="title-stack">
+          <div class="title-main">
+            <span id="ui-title">Almgren–Chriss 最优执行与拆单实验室</span>
+            <span class="pill pill--accent">AC (2000) DISCRETE EXACT · PYTHON ↔ JS PARITY</span>
+          </div>
+          <div class="title-sub" id="ui-subtitle">
+            OPTIMAL LIQUIDATION FRONTIER · TWAP / VWAP / POV / AC 4-ALGO PK · EXACT SLIPPAGE ATTRIBUTION · ZERO CDN
+          </div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill pill--bull" id="status-pill"><span class="pill-dot"></span><span id="status-text">κT = 1.81 · λ = 3.00e-7</span></span>
+        <button class="btn btn--mono" id="btn-lang" type="button">EN / 中文</button>
+        <button class="btn btn--mono" id="btn-theme" type="button">Theme: Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Collapsible Plain-English Intuition Card -->
+    <section class="intuition-card" id="intuition-card" aria-label="Plain-English Intuition">
+      <div class="intuition-head" id="btn-intuition" role="button" tabindex="0" aria-expanded="true">
+        <div class="intuition-title">
+          <span class="pill pill--accent" id="ui-int-badge">人话导读</span>
+          <span id="ui-int-heading">Almgren–Chriss 到底解决什么问题？（点击折叠 / 展开）</span>
+        </div>
+        <span class="mono" style="font-size:11px;color:var(--ink-2);" id="ui-int-toggle">▾ 收起</span>
+      </div>
+      <div class="intuition-body">
+        <div class="intuition-grid">
+          <div class="intuition-item">
+            <div class="intuition-item__k"><span class="c-bear">01 ·</span> <span id="ui-b1-title">卖太快 → 自己把价格砸穿</span></div>
+            <div class="intuition-item__v" id="ui-b1-desc">
+              一次性把 50 万股砸进盘口，会瞬间击穿买盘深度，产生陡峭的临时冲击（∝ η·n²/τ）与永久冲击（γ·X），成交均价大幅劣于到达价 S₀。
+            </div>
+          </div>
+          <div class="intuition-item">
+            <div class="intuition-item__k"><span class="c-amber">02 ·</span> <span id="ui-b2-title">卖太慢 → 等价走偏风险失控</span></div>
+            <div class="intuition-item__v" id="ui-b2-desc">
+              如果拉平一整天均匀拆单（TWAP），虽然冲击最小，但大量未卖库存暴露在日内波动 σ 下，一旦行情走弱，时机漂移方差（∝ σ²τΣxⱼ²）迅速放大。
+            </div>
+          </div>
+          <div class="intuition-item">
+            <div class="intuition-item__k"><span class="c-accent">03 ·</span> <span id="ui-b3-title">AC 给出精确的“弯曲限速曲线”</span></div>
+            <div class="intuition-item__v" id="ui-b3-desc">
+              Almgren–Chriss (2000) 最小化效用 U = E[C] + λ·V[C]，给出双曲正弦闭式解 xⱼ = X·sinh(κ(T−tⱼ))/sinh(κT)：风险厌恶 λ 越高越前置出货，λ→0 自动退化为 TWAP。
+            </div>
+          </div>
+        </div>
+        <div class="formula-strip">
+          <span><strong>η̃</strong> = η − ½γτ</span>
+          <span><strong>κ̃²</strong> = λσ² / η̃</span>
+          <span><strong>κ</strong> = acosh(1 + ½κ̃²τ²) / τ</span>
+          <span><strong>E[x]</strong> = ½γX² + εX + (η̃/τ)Σnⱼ²</span>
+          <span><strong>V[x]</strong> = σ²τΣxⱼ²</span>
+          <span><strong>Shortfall</strong> = Spread + Perm + Temp + Timing</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6-Card Telemetry KPI Strip -->
+    <section class="kpi-grid" aria-label="Execution Telemetry KPIs">
+      <div class="kpi">
+        <div class="kpi__label"><span id="lbl-kpi-ecost">AC EXPECTED COST</span><span id="kpi-ecost-tag">EX-ANTE</span></div>
+        <div class="kpi__val c-accent" id="kpi-ecost">21.68 bps</div>
+        <div class="kpi__sub" id="kpi-ecost-sub">$108,382 · vs TWAP +2.07 bps</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label"><span id="lbl-kpi-std">TIMING RISK (STD)</span><span id="kpi-std-tag">−17.1% vs TWAP</span></div>
+        <div class="kpi__val" id="kpi-std">83.71 bps</div>
+        <div class="kpi__sub" id="kpi-std-sub">$418,527 · TWAP 100.92 bps</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label"><span id="lbl-kpi-real">REALIZED SHORTFALL</span><span id="kpi-reconcile" title="Exact 4-component additive reconciliation error">Δ 0.0e0</span></div>
+        <div class="kpi__val" id="kpi-real">197.77 bps</div>
+        <div class="kpi__sub" id="kpi-real-sub">Winner: POV · AC VWAP $98.022</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label"><span id="lbl-kpi-kappa">DECAY κT · HALF-LIFE</span><span id="kpi-regime-tag">BALANCED</span></div>
+        <div class="kpi__val c-iris" id="kpi-kappa">1.81 · 2h 14m</div>
+        <div class="kpi__sub" id="kpi-kappa-sub">50% filled at 34.4% of day</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label"><span id="lbl-kpi-part">PARTICIPATION · POV</span><span id="kpi-spill-tag">NO SPILL</span></div>
+        <div class="kpi__val" id="kpi-part">3.33% ADV</div>
+        <div class="kpi__sub" id="kpi-part-sub">Peak AC slice 10.6% X · POV cap 12%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label"><span id="lbl-kpi-util">AC UTILITY ADVANTAGE</span><span id="kpi-util-tag">MIN U</span></div>
+        <div class="kpi__val c-bull" id="kpi-util">−3.45 bps</div>
+        <div class="kpi__sub" id="kpi-util-sub">vs VWAP · −48.93 bps vs POV</div>
+      </div>
+    </section>
+
+    <!-- Interactive Control Deck -->
+    <section class="controls" aria-label="Model Parameters and 4-Algo PK Controls">
+      <div class="controls-top">
+        <div class="preset-row" id="preset-group">
+          <span class="micro-label" id="lbl-presets" style="margin-right:4px;">场景预设</span>
+          <button class="btn btn--active" data-preset="mega_cap" type="button">Liquid Mega-Cap</button>
+          <button class="btn" data-preset="mid_cap_urgent" type="button">Mid-Cap Urgent Liquidation</button>
+          <button class="btn" data-preset="high_vol_panic" type="button">High-Vol Panic Exit</button>
+          <button class="btn" data-preset="passive_vwap" type="button">Low-Risk Passive VWAP</button>
+        </div>
+        <div class="seed-row">
+          <label class="micro-label" for="inp-seed" id="lbl-seed">SEED</label>
+          <input class="seed-input" id="inp-seed" type="number" min="1" max="999999" step="1" value="42">
+          <button class="btn btn--mono" id="btn-rand-seed" type="button" title="Randomize Path Seed">🎲 +1</button>
+          <button class="btn btn--primary" id="btn-run-pk" type="button">▶ Run 4-Algo PK</button>
+        </div>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-card">
+          <div class="slider-head"><span id="lbl-sl-x">母单 X</span><span class="slider-val" id="val-x">500k sh</span></div>
+          <input class="ac-range" id="sl-x" type="range" min="50000" max="2000000" step="25000" value="500000">
+          <div class="slider-hint" id="hint-x">$50.0M notional</div>
+        </div>
+        <div class="slider-card">
+          <div class="slider-head"><span id="lbl-sl-adv">日均量 ADV</span><span class="slider-val" id="val-adv">15.0M</span></div>
+          <input class="ac-range" id="sl-adv" type="range" min="1000000" max="30000000" step="500000" value="15000000">
+          <div class="slider-hint" id="hint-adv">X / ADV = 3.33%</div>
+        </div>
+        <div class="slider-card">
+          <div class="slider-head"><span id="lbl-sl-sigma">日波动 σ</span><span class="slider-val" id="val-sigma">1.80%</span></div>
+          <input class="ac-range" id="sl-sigma" type="range" min="0.5" max="8.0" step="0.1" value="1.8">
+          <div class="slider-hint" id="hint-sigma">$1.80/sh · 28.6% ann</div>
+        </div>
+        <div class="slider-card">
+          <div class="slider-head"><span id="lbl-sl-lam">风险厌恶 λ</span><span class="slider-val c-accent" id="val-lam">3.00e-7</span></div>
+          <input class="ac-range" id="sl-lam" type="range" min="-9.0" max="-3.0" step="0.05" value="-6.522878745">
+          <div class="slider-hint" id="hint-lam">log10(λ) = −6.52</div>
+        </div>
+        <div class="slider-card">
+          <div class="slider-head"><span id="lbl-sl-gamma">永久冲击 γ</span><span class="slider-val" id="val-gamma">1.5e-7</span></div>
+          <input class="ac-range" id="sl-gamma" type="range" min="0.2" max="15.0" step="0.1" value="1.5">
+          <div class="slider-hint" id="hint-gamma">½γX = 3.8 bps</div>
+        </div>
+        <div class="slider-card">
+          <div class="slider-head"><span id="lbl-sl-eta">临时冲击 η</span><span class="slider-val" id="val-eta">3.0e-7</span></div>
+          <input class="ac-range" id="sl-eta" type="range" min="1.5" max="30.0" step="0.5" value="3.0">
+          <div class="slider-hint" id="hint-eta">TWAP temp = 15.0 bps</div>
+        </div>
+        <div class="slider-card">
+          <div class="slider-head"><span id="lbl-sl-spread">买卖价差 s</span><span class="slider-val" id="val-spread">2.0 bps</span></div>
+          <input class="ac-range" id="sl-spread" type="range" min="0.5" max="25.0" step="0.5" value="2.0">
+          <div class="slider-hint" id="hint-spread">Half-spread ε = 1.0 bps</div>
+        </div>
+        <div class="slider-card">
+          <div class="slider-head"><span id="lbl-sl-n">拆单数 N</span><span class="slider-val" id="val-n">26</span></div>
+          <input class="ac-range" id="sl-n" type="range" min="8" max="78" step="2" value="26">
+          <div class="slider-hint" id="hint-n">15.0 min / slice</div>
+        </div>
+        <div class="slider-card">
+          <div class="slider-head"><span id="lbl-sl-pov">POV 上限</span><span class="slider-val" id="val-pov">12%</span></div>
+          <input class="ac-range" id="sl-pov" type="range" min="5" max="30" step="1" value="12">
+          <div class="slider-hint" id="hint-pov">U-curve R_U = 3.0×</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2x2 HiDPI Canvas Charts -->
+    <section class="charts-grid" aria-label="Execution Visualizations">
+      <!-- Chart 1: Efficient Execution Frontier -->
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title" id="ch1-title">1 · Almgren–Chriss 有效执行前沿 (Efficient Execution Frontier)</div>
+            <div class="panel-sub" id="ch1-sub">E[COST] BPS VS STD[COST] BPS · SWEEPING λ ∈ [1e-9, 1e-3] · LOWER-LEFT DOMINATES</div>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:var(--accent);"></span>AC Frontier</span>
+            <span class="legend-item"><span class="swatch swatch--dot" style="background:var(--accent);"></span>AC (λ)</span>
+            <span class="legend-item"><span class="swatch swatch--dot" style="background:var(--iris);"></span>TWAP</span>
+            <span class="legend-item"><span class="swatch swatch--dot" style="background:var(--amber);"></span>VWAP</span>
+            <span class="legend-item"><span class="swatch swatch--dot" style="background:var(--bear);"></span>POV</span>
+          </div>
+        </div>
+        <div class="canvas-box">
+          <canvas id="cv-frontier"></canvas>
+          <div class="hover-tip" id="tip-frontier"></div>
+        </div>
+      </article>
+
+      <!-- Chart 2: Intraday Liquidation Trajectory & Slice Histogram -->
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title" id="ch2-title">2 · 日内平仓库存轨迹与拆单柱状图 (Trajectory &amp; Slice Histogram)</div>
+            <div class="panel-sub" id="ch2-sub">REMAINING INVENTORY xⱼ / X (LINES) · AC SLICE SIZE nⱼ (BARS) · 09:30 → 16:00</div>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:var(--accent);"></span>AC xⱼ</span>
+            <span class="legend-item"><span class="swatch swatch--dash" style="color:var(--iris);"></span>TWAP</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--amber);"></span>VWAP</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--bear);"></span>POV</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--accent-line);height:8px;"></span>AC nⱼ</span>
+          </div>
+        </div>
+        <div class="canvas-box">
+          <canvas id="cv-trajectory"></canvas>
+          <div class="hover-tip" id="tip-trajectory"></div>
+        </div>
+      </article>
+
+      <!-- Chart 3: Simulated Price Path & Execution Fill Markers -->
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title" id="ch3-title">3 · 模拟价格路径与四算法成交均价标记 (Price Path &amp; Fill Markers)</div>
+            <div class="panel-sub" id="ch3-sub">UNPERTURBED MID VS AC IMPACTED MID · FILL BUBBLES ∝ nₖ · REALIZED VWAP LINES</div>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch swatch--dash" style="color:var(--ink-2);"></span>Unperturbed S</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--accent);"></span>AC Mid S_k</span>
+            <span class="legend-item"><span class="swatch swatch--dot" style="background:var(--bull);"></span>AC Fills S̃_k</span>
+          </div>
+        </div>
+        <div class="canvas-box">
+          <canvas id="cv-price"></canvas>
+        </div>
+      </article>
+
+      <!-- Chart 4: Slippage Cost Attribution Breakdown -->
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title" id="ch4-title">4 · 滑点成本四维精确归因 (Slippage Attribution Breakdown)</div>
+            <div class="panel-sub" id="ch4-sub">SPREAD + PERMANENT + TEMPORARY + TIMING/DRIFT ≡ REALIZED SHORTFALL (BPS)</div>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:var(--slate-bar);height:7px;"></span>Spread</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--iris);height:7px;"></span>Perm</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--amber);height:7px;"></span>Temp</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--bear);height:7px;"></span>Timing+</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--bull);height:7px;"></span>Timing−</span>
+          </div>
+        </div>
+        <div class="canvas-box">
+          <canvas id="cv-attribution"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4-Algo Comparison Ledger -->
+    <section class="panel" aria-label="4-Algorithm Execution Comparison Ledger">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title" id="tbl-title">四算法同路径执行对账总表 (4-Algo Head-to-Head Execution Ledger)</div>
+          <div class="panel-sub" id="tbl-sub">EX-ANTE ALMGREN–CHRISS ANALYTICAL MOMENTS + SEEDED SINGLE-PATH REALIZED ATTRIBUTION</div>
+        </div>
+        <span class="pill" id="tbl-meta">S₀ = $100.00 · T = 1.0d · Seed #42</span>
+      </div>
+      <div class="table-wrap">
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th id="th-algo">Algorithm</th>
+              <th id="th-ec">E[Cost]</th>
+              <th id="th-std">Std[Cost]</th>
+              <th id="th-u">Utility U</th>
+              <th id="th-real">Realized</th>
+              <th id="th-spr">Spread</th>
+              <th id="th-perm">Permanent</th>
+              <th id="th-temp">Temporary</th>
+              <th id="th-tim">Timing/Drift</th>
+              <th id="th-vwap">Exec VWAP</th>
+              <th id="th-hl">Half-Life</th>
+              <th id="th-rec">Reconcile Δ</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div id="ui-footer-ref">
+        Model Basis: Almgren &amp; Chriss (2000) "Optimal Execution of Portfolio Transactions", Journal of Risk 3(2) · Intraday U-curve: Jain &amp; Joh (1988) · All parameters user-adjustable.
+      </div>
+      <div>
+        <a href="../index.html" id="foot-home">← Quant Ecosystem Studio</a>
+        &nbsp;·&nbsp;
+        <a href="../14-lob-market-maker/lob_simulator.html" id="foot-twin">Paired Twin: LOB Market Maker ↗</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- =========================================================================
+       EMBEDDED PURE JS ENGINE (Node.js-extractable for Python <-> JS Parity)
+       ========================================================================= -->
+  <script id="ac-engine">
+  (function (root) {
+    'use strict';
+
+    const DEFAULT_S0 = 100.0;
+    const DEFAULT_T_DAYS = 1.0;
+    const DEFAULT_U_RATIO = 3.0;
+    const FRONTIER_LAM_MIN = 1e-9;
+    const FRONTIER_LAM_MAX = 1e-3;
+    const FRONTIER_N_POINTS = 65;
+
+    const PRESETS = {
+      mega_cap: {
+        id: 'mega_cap',
+        name_en: 'Liquid Mega-Cap',
+        name_zh: '高流动性超大盘',
+        X: 500000.0,
+        ADV: 15000000.0,
+        S0: 100.0,
+        T: 1.0,
+        N: 26,
+        sigma_daily: 0.018,
+        lam: 3.0e-7,
+        gamma: 1.5e-7,
+        eta: 3.0e-7,
+        spread_bps: 2.0,
+        pov_rate: 0.12,
+        u_ratio: 3.0,
+        seed: 42
+      },
+      mid_cap_urgent: {
+        id: 'mid_cap_urgent',
+        name_en: 'Mid-Cap Urgent Liquidation',
+        name_zh: '中盘急迫平仓',
+        X: 400000.0,
+        ADV: 2500000.0,
+        S0: 100.0,
+        T: 1.0,
+        N: 26,
+        sigma_daily: 0.028,
+        lam: 2.5e-6,
+        gamma: 6.0e-7,
+        eta: 1.2e-6,
+        spread_bps: 8.0,
+        pov_rate: 0.12,
+        u_ratio: 3.0,
+        seed: 17
+      },
+      high_vol_panic: {
+        id: 'high_vol_panic',
+        name_en: 'High-Vol Panic Exit',
+        name_zh: '高波动恐慌出逃',
+        X: 350000.0,
+        ADV: 5000000.0,
+        S0: 100.0,
+        T: 1.0,
+        N: 26,
+        sigma_daily: 0.050,
+        lam: 5.0e-6,
+        gamma: 5.0e-7,
+        eta: 1.0e-6,
+        spread_bps: 12.0,
+        pov_rate: 0.12,
+        u_ratio: 3.0,
+        seed: 99
+      },
+      passive_vwap: {
+        id: 'passive_vwap',
+        name_en: 'Low-Risk Passive VWAP',
+        name_zh: '低风险被动均量',
+        X: 300000.0,
+        ADV: 12000000.0,
+        S0: 100.0,
+        T: 1.0,
+        N: 26,
+        sigma_daily: 0.012,
+        lam: 5.0e-9,
+        gamma: 2.0e-7,
+        eta: 4.0e-7,
+        spread_bps: 2.0,
+        pov_rate: 0.12,
+        u_ratio: 3.0,
+        seed: 7
+      }
+    };
+
+    class Mulberry32 {
+      constructor(seed) {
+        this.a = (seed >>> 0);
+      }
+
+      nextU32() {
+        this.a = (this.a + 0x6D2B79F5) >>> 0;
+        const a = this.a;
+        let t = Math.imul(a ^ (a >>> 15), (a | 1)) >>> 0;
+        const m = Math.imul(t ^ (t >>> 7), (t | 61)) >>> 0;
+        t = (((t + m) >>> 0) ^ t) >>> 0;
+        return ((t ^ (t >>> 14)) >>> 0);
+      }
+
+      nextUniformOpen() {
+        return (this.nextU32() + 0.5) / 4294967296.0;
+      }
+
+      normalVector(count) {
+        const out = new Array(count);
+        let i = 0;
+        while (i < count) {
+          const u1 = this.nextUniformOpen();
+          const u2 = this.nextUniformOpen();
+          const r = Math.sqrt(-2.0 * Math.log(u1));
+          const theta = 2.0 * Math.PI * u2;
+          out[i] = r * Math.cos(theta);
+          i += 1;
+          if (i < count) {
+            out[i] = r * Math.sin(theta);
+            i += 1;
+          }
+        }
+        return out;
+      }
+    }
+
+    function normalizeParams(raw) {
+      const X = Number(raw.X);
+      const ADV = Number(raw.ADV);
+      const S0 = raw.S0 !== undefined ? Number(raw.S0) : DEFAULT_S0;
+      const T = raw.T !== undefined ? Number(raw.T) : DEFAULT_T_DAYS;
+      const N = Math.trunc(Number(raw.N));
+      const sigma_daily = Number(raw.sigma_daily);
+      const lam = Number(raw.lam);
+      const gamma = Number(raw.gamma);
+      const eta = Number(raw.eta);
+      const spread_bps = Number(raw.spread_bps);
+      const pov_rate = raw.pov_rate !== undefined ? Number(raw.pov_rate) : 0.12;
+      const u_ratio = raw.u_ratio !== undefined ? Number(raw.u_ratio) : DEFAULT_U_RATIO;
+
+      if (!(X > 0)) throw new Error('Parent shares X must be > 0');
+      if (!(ADV > 0)) throw new Error('ADV must be > 0');
+      if (!(S0 > 0)) throw new Error('Initial price S0 must be > 0');
+      if (!(T > 0)) throw new Error('Horizon T must be > 0');
+      if (!(N >= 1)) throw new Error('Number of slices N must be >= 1');
+      if (!(sigma_daily >= 0)) throw new Error('sigma_daily must be >= 0');
+      if (!(lam >= 0)) throw new Error('lambda must be >= 0');
+      if (!(gamma >= 0 && eta > 0)) throw new Error('gamma >= 0 and eta > 0 required');
+      if (!(spread_bps >= 0)) throw new Error('spread_bps must be >= 0');
+      if (!(pov_rate > 0 && pov_rate <= 1.0)) throw new Error('pov_rate must be in (0, 1]');
+      if (!(u_ratio >= 1.0)) throw new Error('u_ratio must be >= 1.0');
+
+      const tau = T / N;
+      const eta_tilde = eta - 0.5 * gamma * tau;
+      if (!(eta_tilde > 0)) {
+        throw new Error('Positive-definiteness violated: eta_tilde <= 0');
+      }
+
+      const sigma_usd = sigma_daily * S0;
+      const eps_usd = 0.5 * (spread_bps / 10000.0) * S0;
+      const notional_usd = X * S0;
+
+      return {
+        X, ADV, S0, T, N, tau,
+        sigma_daily, sigma_usd, lam,
+        gamma, eta, eta_tilde,
+        spread_bps, eps_usd, pov_rate, u_ratio,
+        notional_usd
+      };
+    }
+
+    function intradayVolumeWeights(nSlices, uRatio) {
+      const ratio = uRatio !== undefined ? uRatio : DEFAULT_U_RATIO;
+      const raw = new Array(nSlices);
+      let total = 0.0;
+      const amp = ratio - 1.0;
+      const invN = 1.0 / nSlices;
+      for (let k = 0; k < nSlices; k++) {
+        const u = (k + 0.5) * invN;
+        const d = 2.0 * u - 1.0;
+        const w = 1.0 + amp * d * d;
+        raw[k] = w;
+        total += w;
+      }
+      const weights = new Array(nSlices);
+      for (let k = 0; k < nSlices; k++) {
+        weights[k] = raw[k] / total;
+      }
+      return weights;
+    }
+
+    function computeKappa(lam, sigmaUsd, etaTilde, tau) {
+      if (lam <= 0.0 || sigmaUsd <= 0.0) {
+        return { kappa: 0.0, kappa_tilde: 0.0 };
+      }
+      const kappaTildeSq = (lam * sigmaUsd * sigmaUsd) / etaTilde;
+      const kappaTilde = Math.sqrt(kappaTildeSq);
+      const z = 0.5 * kappaTildeSq * tau * tau;
+      if (z <= 0.0) {
+        return { kappa: 0.0, kappa_tilde: 0.0 };
+      }
+      const acoshVal = z > 1e100
+        ? Math.log(2.0 * z)
+        : Math.log1p(z + Math.sqrt(z * (z + 2.0)));
+      return { kappa: acoshVal / tau, kappa_tilde: kappaTilde };
+    }
+
+    function buildAcSchedule(X, T, N, kappa) {
+      const alpha = kappa * T;
+      const x = new Array(N + 1).fill(0.0);
+      x[0] = X;
+      x[N] = 0.0;
+
+      if (alpha <= 1e-10) {
+        for (let j = 1; j < N; j++) {
+          const remFrac = 1.0 - j / N;
+          const corr = 1.0 - (alpha * alpha / 6.0) * (1.0 - remFrac * remFrac);
+          x[j] = X * remFrac * corr;
+        }
+      } else {
+        const tau = T / N;
+        const denom = -Math.expm1(-2.0 * alpha);
+        for (let j = 1; j < N; j++) {
+          const tJ = j * tau;
+          const remT = T - tJ;
+          const num = -Math.expm1(-2.0 * kappa * remT);
+          x[j] = X * Math.exp(-kappa * tJ) * (num / denom);
+        }
+      }
+
+      const n = new Array(N);
+      for (let j = 1; j <= N; j++) {
+        n[j - 1] = x[j - 1] - x[j];
+      }
+      return { x, n };
+    }
+
+    function buildTwapSchedule(X, N) {
+      const x = new Array(N + 1);
+      for (let j = 0; j <= N; j++) {
+        x[j] = X * (1.0 - j / N);
+      }
+      x[0] = X;
+      x[N] = 0.0;
+      const n = new Array(N);
+      for (let j = 1; j <= N; j++) {
+        n[j - 1] = x[j - 1] - x[j];
+      }
+      return { x, n };
+    }
+
+    function buildVwapSchedule(X, N, uRatio) {
+      const weights = intradayVolumeWeights(N, uRatio);
+      const x = new Array(N + 1).fill(0.0);
+      x[0] = X;
+      let rem = X;
+      for (let j = 1; j < N; j++) {
+        rem -= X * weights[j - 1];
+        x[j] = rem > 0.0 ? rem : 0.0;
+      }
+      x[N] = 0.0;
+      const n = new Array(N);
+      for (let j = 1; j <= N; j++) {
+        n[j - 1] = x[j - 1] - x[j];
+      }
+      return { x, n };
+    }
+
+    function buildPovSchedule(X, ADV, T, N, povRate, uRatio) {
+      const weights = intradayVolumeWeights(N, uRatio);
+      const totalMktVol = ADV * T;
+      const x = new Array(N + 1).fill(0.0);
+      x[0] = X;
+      let rem = X;
+      let spillShares = 0.0;
+      for (let k = 0; k < N; k++) {
+        const capK = povRate * totalMktVol * weights[k];
+        let trade;
+        if (k < N - 1) {
+          trade = rem < capK ? rem : capK;
+        } else {
+          trade = rem;
+          if (rem > capK) spillShares = rem - capK;
+        }
+        rem -= trade;
+        x[k + 1] = rem > 0.0 ? rem : 0.0;
+      }
+      x[N] = 0.0;
+      const n = new Array(N);
+      for (let j = 1; j <= N; j++) {
+        n[j - 1] = x[j - 1] - x[j];
+      }
+      return { x, n, spill_shares: spillShares };
+    }
+
+    function computeHalfLifeFrac(x, X, N) {
+      const halfX = 0.5 * X;
+      const invN = 1.0 / N;
+      for (let j = 1; j <= N; j++) {
+        if (x[j] <= halfX) {
+          const xPrev = x[j - 1];
+          const dx = xPrev - x[j];
+          if (dx <= 0.0) return j * invN;
+          const fracInSlice = (xPrev - halfX) / dx;
+          return ((j - 1) + fracInSlice) * invN;
+        }
+      }
+      return 1.0;
+    }
+
+    function evaluateSchedule(x, n, p, sliceMarketVolume) {
+      const X = p.X;
+      const N = p.N;
+      const tau = p.tau;
+      const sigmaUsd = p.sigma_usd;
+      const lam = p.lam;
+      const gamma = p.gamma;
+      const eta = p.eta;
+      const etaTilde = p.eta_tilde;
+      const epsUsd = p.eps_usd;
+      const notional = p.notional_usd;
+
+      let sumNSq = 0.0;
+      let sumAbsN = 0.0;
+      let weightedTime = 0.0;
+      let maxN = 0.0;
+      for (let k = 0; k < N; k++) {
+        const nk = n[k];
+        sumNSq += nk * nk;
+        sumAbsN += Math.abs(nk);
+        weightedTime += nk * ((k + 0.5) / N);
+        if (nk > maxN) maxN = nk;
+      }
+
+      let sumXSq = 0.0;
+      for (let j = 1; j <= N; j++) {
+        const xj = x[j];
+        sumXSq += xj * xj;
+      }
+
+      const eCostUsd = 0.5 * gamma * X * X + epsUsd * sumAbsN + (etaTilde / tau) * sumNSq;
+      const vCostUsd2 = sigmaUsd * sigmaUsd * tau * sumXSq;
+      const stdCostUsd = Math.sqrt(vCostUsd2);
+      const utilityUsd = eCostUsd + lam * vCostUsd2;
+
+      const spreadUsd = epsUsd * sumAbsN;
+      const permUsd = 0.5 * gamma * X * X - 0.5 * gamma * sumNSq;
+      const tempUsd = (eta / tau) * sumNSq;
+
+      const bpsScale = 10000.0 / notional;
+      const maxSlicePctX = N > 0 ? (maxN / X) * 100.0 : 0.0;
+      let maxSlicePctMkt = 0.0;
+      if (sliceMarketVolume) {
+        for (let k = 0; k < N; k++) {
+          const vk = sliceMarketVolume[k];
+          if (vk > 0.0) {
+            const pct = (n[k] / vk) * 100.0;
+            if (pct > maxSlicePctMkt) maxSlicePctMkt = pct;
+          }
+        }
+      }
+
+      return {
+        E_cost_usd: eCostUsd,
+        E_cost_bps: eCostUsd * bpsScale,
+        V_cost_usd2: vCostUsd2,
+        Std_cost_usd: stdCostUsd,
+        Std_cost_bps: stdCostUsd * bpsScale,
+        Utility_usd: utilityUsd,
+        Utility_bps: utilityUsd * bpsScale,
+        spread_usd: spreadUsd,
+        spread_bps: spreadUsd * bpsScale,
+        perm_usd: permUsd,
+        perm_bps: permUsd * bpsScale,
+        temp_usd: tempUsd,
+        temp_bps: tempUsd * bpsScale,
+        half_life_frac: computeHalfLifeFrac(x, X, N),
+        weighted_time_frac: weightedTime / X,
+        max_slice_pct_x: maxSlicePctX,
+        max_slice_pct_mkt: maxSlicePctMkt
+      };
+    }
+
+    function solveACTrajectory(rawParams) {
+      const p = normalizeParams(rawParams);
+      const kap = computeKappa(p.lam, p.sigma_usd, p.eta_tilde, p.tau);
+      const sched = buildAcSchedule(p.X, p.T, p.N, kap.kappa);
+      const weights = intradayVolumeWeights(p.N, p.u_ratio);
+      const sliceVol = weights.map((w) => p.ADV * p.T * w);
+      const metrics = evaluateSchedule(sched.x, sched.n, p, sliceVol);
+      return {
+        params: p,
+        kappa: kap.kappa,
+        kappa_tilde: kap.kappa_tilde,
+        kappa_T: kap.kappa * p.T,
+        x: sched.x,
+        n: sched.n,
+        metrics
+      };
+    }
+
+    function computeEfficientFrontier(rawParams, nPoints, lamMin, lamMax) {
+      const p = normalizeParams(rawParams);
+      const nPts = nPoints !== undefined ? nPoints : FRONTIER_N_POINTS;
+      const lMin = lamMin !== undefined ? lamMin : FRONTIER_LAM_MIN;
+      const lMax = lamMax !== undefined ? lamMax : FRONTIER_LAM_MAX;
+      const logMin = Math.log10(lMin);
+      const logMax = Math.log10(lMax);
+
+      const lamGrid = [0.0];
+      for (let i = 0; i < nPts; i++) {
+        const frac = nPts > 1 ? i / (nPts - 1) : 0.0;
+        lamGrid.push(Math.pow(10.0, logMin + frac * (logMax - logMin)));
+      }
+
+      const frontier = new Array(lamGrid.length);
+      for (let i = 0; i < lamGrid.length; i++) {
+        const lamVal = lamGrid[i];
+        const kap = computeKappa(lamVal, p.sigma_usd, p.eta_tilde, p.tau);
+        const sched = buildAcSchedule(p.X, p.T, p.N, kap.kappa);
+        const pPt = Object.assign({}, p, { lam: lamVal });
+        const m = evaluateSchedule(sched.x, sched.n, pPt, null);
+        frontier[i] = {
+          lam: lamVal,
+          kappa: kap.kappa,
+          kappa_T: kap.kappa * p.T,
+          E_cost_bps: m.E_cost_bps,
+          Std_cost_bps: m.Std_cost_bps,
+          E_cost_usd: m.E_cost_usd,
+          Std_cost_usd: m.Std_cost_usd,
+          Utility_usd: m.Utility_usd
+        };
+      }
+      return frontier;
+    }
+
+    function replayScheduleOnPath(x, n, xi, p, analytical) {
+      const X = p.X;
+      const S0 = p.S0;
+      const N = p.N;
+      const tau = p.tau;
+      const sigmaStep = p.sigma_usd * Math.sqrt(tau);
+      const gamma = p.gamma;
+      const eta = p.eta;
+      const epsUsd = p.eps_usd;
+      const notional = p.notional_usd;
+      const bpsScale = 10000.0 / notional;
+
+      const midPath = new Array(N + 1);
+      midPath[0] = S0;
+      const execPrices = new Array(N);
+
+      let midCur = S0;
+      let cumDrift = 0.0;
+      let cumSold = 0.0;
+
+      let totalCostUsd = 0.0;
+      let spreadCostUsd = 0.0;
+      let permCostUsd = 0.0;
+      let tempCostUsd = 0.0;
+      let timingCostUsd = 0.0;
+
+      for (let k = 0; k < N; k++) {
+        const nk = n[k];
+        const sgn = nk > 0.0 ? 1.0 : (nk < 0.0 ? -1.0 : 0.0);
+        const tempPriceImpact = (eta / tau) * nk;
+        const execP = midCur - epsUsd * sgn - tempPriceImpact;
+        execPrices[k] = execP;
+
+        totalCostUsd += nk * (S0 - execP);
+        spreadCostUsd += Math.abs(nk) * epsUsd;
+        permCostUsd += nk * (gamma * cumSold);
+        tempCostUsd += nk * tempPriceImpact;
+        timingCostUsd += -nk * cumDrift;
+
+        const shock = sigmaStep * xi[k];
+        cumDrift += shock;
+        cumSold += nk;
+        midCur = S0 + cumDrift - gamma * cumSold;
+        midPath[k + 1] = midCur;
+      }
+
+      const proceeds = X * S0 - totalCostUsd;
+      const execVwap = S0 - (totalCostUsd / X);
+      const sumComponentsUsd = spreadCostUsd + permCostUsd + tempCostUsd + timingCostUsd;
+      const reconcileErrUsd = Math.abs(totalCostUsd - sumComponentsUsd);
+      const expectationErrUsd = Math.abs((spreadCostUsd + permCostUsd + tempCostUsd) - analytical.E_cost_usd);
+
+      return {
+        mid_path: midPath,
+        exec_prices: execPrices,
+        exec_vwap: execVwap,
+        proceeds_usd: proceeds,
+        total_cost_usd: totalCostUsd,
+        total_cost_bps: totalCostUsd * bpsScale,
+        spread_cost_usd: spreadCostUsd,
+        spread_cost_bps: spreadCostUsd * bpsScale,
+        perm_cost_usd: permCostUsd,
+        perm_cost_bps: permCostUsd * bpsScale,
+        temp_cost_usd: tempCostUsd,
+        temp_cost_bps: tempCostUsd * bpsScale,
+        timing_cost_usd: timingCostUsd,
+        timing_cost_bps: timingCostUsd * bpsScale,
+        reconcile_err_usd: reconcileErrUsd,
+        reconcile_err_bps: reconcileErrUsd * bpsScale,
+        expectation_err_usd: expectationErrUsd,
+        expectation_err_bps: expectationErrUsd * bpsScale
+      };
+    }
+
+    function simulateFourAlgos(rawParams, seed) {
+      const p = normalizeParams(rawParams);
+      const N = p.N;
+      const X = p.X;
+      const T = p.T;
+      const ADV = p.ADV;
+      const S0 = p.S0;
+      const tau = p.tau;
+      const sigmaStep = p.sigma_usd * Math.sqrt(tau);
+
+      const cleanSeed = (seed !== undefined ? seed : 42) >>> 0;
+      const rng = new Mulberry32(cleanSeed);
+      const xi = rng.normalVector(N);
+
+      const unperturbedMid = new Array(N + 1);
+      unperturbedMid[0] = S0;
+      let curU = S0;
+      for (let k = 0; k < N; k++) {
+        curU += sigmaStep * xi[k];
+        unperturbedMid[k + 1] = curU;
+      }
+
+      const weights = intradayVolumeWeights(N, p.u_ratio);
+      const sliceMarketVolume = weights.map((w) => ADV * T * w);
+
+      const kap = computeKappa(p.lam, p.sigma_usd, p.eta_tilde, tau);
+      const acS = buildAcSchedule(X, T, N, kap.kappa);
+      const twapS = buildTwapSchedule(X, N);
+      const vwapS = buildVwapSchedule(X, N, p.u_ratio);
+      const povS = buildPovSchedule(X, ADV, T, N, p.pov_rate, p.u_ratio);
+
+      const rawAlgos = {
+        ac: { x: acS.x, n: acS.n, spill: 0.0 },
+        twap: { x: twapS.x, n: twapS.n, spill: 0.0 },
+        vwap: { x: vwapS.x, n: vwapS.n, spill: 0.0 },
+        pov: { x: povS.x, n: povS.n, spill: povS.spill_shares }
+      };
+
+      const algoKeys = ['ac', 'twap', 'vwap', 'pov'];
+      const algos = {};
+      for (let i = 0; i < algoKeys.length; i++) {
+        const key = algoKeys[i];
+        const entry = rawAlgos[key];
+        const analytical = evaluateSchedule(entry.x, entry.n, p, sliceMarketVolume);
+        const realized = replayScheduleOnPath(entry.x, entry.n, xi, p, analytical);
+        algos[key] = {
+          x: entry.x,
+          n: entry.n,
+          spill_shares: entry.spill,
+          analytical,
+          realized
+        };
+      }
+
+      const frontier = computeEfficientFrontier(p);
+
+      let bestRealizedKey = algoKeys[0];
+      let bestUtilityKey = algoKeys[0];
+      for (let i = 1; i < algoKeys.length; i++) {
+        const k = algoKeys[i];
+        if (algos[k].realized.total_cost_bps < algos[bestRealizedKey].realized.total_cost_bps) {
+          bestRealizedKey = k;
+        }
+        if (algos[k].analytical.Utility_usd < algos[bestUtilityKey].analytical.Utility_usd) {
+          bestUtilityKey = k;
+        }
+      }
+
+      return {
+        params: p,
+        seed: cleanSeed,
+        kappa: kap.kappa,
+        kappa_tilde: kap.kappa_tilde,
+        kappa_T: kap.kappa * T,
+        xi,
+        unperturbed_mid: unperturbedMid,
+        volume_weights: weights,
+        slice_market_volume: sliceMarketVolume,
+        frontier,
+        algos,
+        best_realized_key: bestRealizedKey,
+        best_utility_key: bestUtilityKey
+      };
+    }
+
+    root.ACEngine = {
+      PRESETS,
+      Mulberry32,
+      normalizeParams,
+      intradayVolumeWeights,
+      computeKappa,
+      buildAcSchedule,
+      buildTwapSchedule,
+      buildVwapSchedule,
+      buildPovSchedule,
+      evaluateSchedule,
+      solveACTrajectory,
+      computeEfficientFrontier,
+      replayScheduleOnPath,
+      simulateFourAlgos
+    };
+  })(typeof globalThis !== 'undefined' ? globalThis : window);
+  </script>
+
+  <!-- =========================================================================
+       UI CONTROLLER & 4 HiDPI CANVAS RENDERERS
+       ========================================================================= -->
+  <script>
+  (function () {
+    'use strict';
+
+    const E = window.ACEngine;
+
+    const I18N = {
+      zh: {
+        title: 'Almgren–Chriss 最优执行与拆单实验室',
+        subtitle: 'OPTIMAL LIQUIDATION FRONTIER · TWAP / VWAP / POV / AC 4-ALGO PK · EXACT SLIPPAGE ATTRIBUTION · ZERO CDN',
+        home: '← 主展厅',
+        twin: 'LOB 做市孪生 ↗',
+        intBadge: '人话导读',
+        intHeading: 'Almgren–Chriss 到底解决什么问题？（点击折叠 / 展开）',
+        intCollapse: '▾ 收起',
+        intExpand: '▸ 展开',
+        b1Title: '卖太快 → 自己把价格砸穿',
+        b1Desc: '一次性把大额母单砸进盘口，会击穿买盘深度，产生陡峭的临时冲击（∝ η·n²/τ）与永久冲击（γ·X），成交均价大幅劣于到达价 S₀。',
+        b2Title: '卖太慢 → 等价走偏风险失控',
+        b2Desc: '若拉平全天均匀拆单（TWAP），虽然冲击最小，但大量未卖库存暴露在日内波动 σ 下，一旦行情走弱，时机漂移方差（∝ σ²τΣxⱼ²）迅速放大。',
+        b3Title: 'AC 给出精确的“弯曲限速曲线”',
+        b3Desc: 'Almgren–Chriss (2000) 最小化效用 U = E[C] + λ·V[C]，给出双曲正弦闭式解 xⱼ = X·sinh(κ(T−tⱼ))/sinh(κT)：风险厌恶 λ 越高越前置出货，λ→0 精确退化为 TWAP。',
+        presets: '场景预设',
+        runPk: '▶ 运行四算法 PK',
+        slX: '母单规模 X',
+        slAdv: '日均量 ADV',
+        slSigma: '日波动率 σ',
+        slLam: '风险厌恶 λ',
+        slGamma: '永久冲击 γ',
+        slEta: '临时冲击 η',
+        slSpread: '买卖价差 s',
+        slN: '拆单切片 N',
+        slPov: 'POV 上限',
+        kpiEcost: 'AC 期望冲击成本',
+        kpiStd: 'AC 时机风险 (STD)',
+        kpiReal: '实盘回放总滑点',
+        kpiKappa: '衰减率 κT · 半衰期',
+        kpiPart: '占比与 POV 尾盘溢出',
+        kpiUtil: 'AC 效用优势 (ΔU)',
+        ch1Title: '1 · Almgren–Chriss 有效执行前沿 (Efficient Execution Frontier)',
+        ch1Sub: 'E[COST] BPS VS STD[COST] BPS · 扫描 λ ∈ [1e-9, 1e-3] · 左下方更优',
+        ch2Title: '2 · 日内平仓库存轨迹与拆单柱状图 (Trajectory & Slice Histogram)',
+        ch2Sub: '剩余库存 xⱼ / X（折线） · AC 单片拆单量 nⱼ（柱形） · 09:30 → 16:00',
+        ch3Title: '3 · 模拟价格路径与四算法成交均价标记 (Price Path & Fill Markers)',
+        ch3Sub: '无冲击基础中间价 vs AC 冲击后中间价 · 成交气泡 ∝ nₖ · 右侧实盘 VWAP 标尺',
+        ch4Title: '4 · 滑点成本四维精确归因 (Slippage Attribution Breakdown)',
+        ch4Sub: '半价差 + 永久冲击 + 临时冲击 + 时机漂移 ≡ 实现总滑点 (BPS)',
+        tblTitle: '四算法同路径执行对账总表 (4-Algo Head-to-Head Execution Ledger)',
+        tblSub: '事前 ALMGREN–CHRISS 解析矩 + 同种子单路径实盘拆单四维归因对账',
+        thAlgo: '执行算法',
+        thEc: 'E[Cost]',
+        thStd: 'Std[Cost]',
+        thU: '效用 U',
+        thReal: '实盘总滑点',
+        thSpr: '半价差',
+        thPerm: '永久冲击',
+        thTemp: '临时冲击',
+        thTim: '时机漂移',
+        thVwap: '成交均价',
+        thHl: '半衰期',
+        thRec: '对账误差 Δ',
+        footerRef: '模型依据：Almgren & Chriss (2000) "Optimal Execution of Portfolio Transactions", Journal of Risk 3(2) · 日内 U 型量能：Jain & Joh (1988) · 全部参数均可交互调节。',
+        footHome: '← 返回 Quant Ecosystem Studio',
+        footTwin: '微观结构孪生：LOB 最优做市终端 ↗',
+        themeDark: '主题: Dark',
+        themeLight: '主题: Light',
+        langBtn: 'EN / 中文',
+        regimeTwap: '近 TWAP 均速',
+        regimeBal: '稳健前置',
+        regimeUrg: '急迫指数出逃',
+        noSpill: '无尾盘溢出',
+        spillWarn: '尾盘溢出',
+        winner: '最优实盘',
+        minU: '最低效用'
+      },
+      en: {
+        title: 'Almgren–Chriss Optimal Execution & Order Slicing Lab',
+        subtitle: 'OPTIMAL LIQUIDATION FRONTIER · TWAP / VWAP / POV / AC 4-ALGO PK · EXACT SLIPPAGE ATTRIBUTION · ZERO CDN',
+        home: '← Studio',
+        twin: 'LOB Market Maker Twin ↗',
+        intBadge: 'PLAIN-ENGLISH INTUITION',
+        intHeading: 'What does Almgren–Chriss actually solve? (Click to collapse / expand)',
+        intCollapse: '▾ Hide',
+        intExpand: '▸ Show',
+        b1Title: 'Sell too fast → crash the price yourself',
+        b1Desc: 'Dumping a large parent block in a few slices exhausts order-book depth, creating steep temporary impact (∝ η·n²/τ) and permanent drift (γ·X) below arrival price S₀.',
+        b2Title: 'Sell too slow → price drifts away while you wait',
+        b2Desc: 'Stretching liquidation linearly across the day (TWAP) minimizes impact, but leaves heavy unsold inventory exposed to intraday volatility σ (variance ∝ σ²τΣxⱼ²).',
+        b3Title: 'AC finds the exact curved speed limit',
+        b3Desc: 'Minimizing U = E[C] + λ·V[C] yields the closed-form hyperbolic schedule xⱼ = X·sinh(κ(T−tⱼ))/sinh(κT): front-loaded when λ is high, smoothly recovering TWAP as λ→0.',
+        presets: 'PRESETS',
+        runPk: '▶ Run 4-Algo PK',
+        slX: 'Parent X',
+        slAdv: 'Daily ADV',
+        slSigma: 'Daily Vol σ',
+        slLam: 'Risk Aversion λ',
+        slGamma: 'Perm Impact γ',
+        slEta: 'Temp Impact η',
+        slSpread: 'Spread s',
+        slN: 'Slices N',
+        slPov: 'POV Cap',
+        kpiEcost: 'AC EXPECTED COST',
+        kpiStd: 'TIMING RISK (STD)',
+        kpiReal: 'REALIZED SHORTFALL',
+        kpiKappa: 'DECAY κT · HALF-LIFE',
+        kpiPart: 'PARTICIPATION · POV',
+        kpiUtil: 'AC UTILITY GAIN (ΔU)',
+        ch1Title: '1 · Almgren–Chriss Efficient Execution Frontier',
+        ch1Sub: 'E[COST] BPS VS STD[COST] BPS · SWEEPING λ ∈ [1e-9, 1e-3] · LOWER-LEFT DOMINATES',
+        ch2Title: '2 · Intraday Liquidation Trajectory & Slice Histogram',
+        ch2Sub: 'REMAINING INVENTORY xⱼ / X (LINES) · AC SLICE SIZE nⱼ (BARS) · 09:30 → 16:00',
+        ch3Title: '3 · Simulated Price Path & Execution Fill Markers',
+        ch3Sub: 'UNPERTURBED MID VS AC IMPACTED MID · FILL BUBBLES ∝ nₖ · REALIZED VWAP LINES',
+        ch4Title: '4 · Slippage Cost Attribution Breakdown (4-Algo PK)',
+        ch4Sub: 'HALF-SPREAD + PERMANENT + TEMPORARY + TIMING/DRIFT ≡ REALIZED SHORTFALL (BPS)',
+        tblTitle: '4-Algo Head-to-Head Execution Ledger',
+        tblSub: 'EX-ANTE ALMGREN–CHRISS ANALYTICAL MOMENTS + SEEDED SINGLE-PATH REALIZED ATTRIBUTION',
+        thAlgo: 'Algorithm',
+        thEc: 'E[Cost]',
+        thStd: 'Std[Cost]',
+        thU: 'Utility U',
+        thReal: 'Realized',
+        thSpr: 'Spread',
+        thPerm: 'Permanent',
+        thTemp: 'Temporary',
+        thTim: 'Timing/Drift',
+        thVwap: 'Exec VWAP',
+        thHl: 'Half-Life',
+        thRec: 'Reconcile Δ',
+        footerRef: 'Model Basis: Almgren & Chriss (2000) "Optimal Execution of Portfolio Transactions", Journal of Risk 3(2) · Intraday U-curve: Jain & Joh (1988) · All parameters user-adjustable.',
+        footHome: '← Quant Ecosystem Studio',
+        footTwin: 'Paired Twin: LOB Market Maker ↗',
+        themeDark: 'Theme: Dark',
+        themeLight: 'Theme: Light',
+        langBtn: '中文 / EN',
+        regimeTwap: 'NEAR-TWAP',
+        regimeBal: 'FRONT-LOAD',
+        regimeUrg: 'URGENT EXIT',
+        noSpill: 'NO SPILL',
+        spillWarn: 'CLOSE SPILL',
+        winner: 'BEST FILL',
+        minU: 'MIN U'
+      }
+    };
+
+    const state = {
+      lang: document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'zh',
+      presetId: 'mega_cap',
+      params: Object.assign({}, E.PRESETS.mega_cap),
+      seed: E.PRESETS.mega_cap.seed,
+      result: null,
+      frontierScreenPts: [],
+      trajMeta: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function fmtUsd(v) {
+      const sign = v < 0 ? '−' : '';
+      const a = Math.abs(v);
+      if (a >= 1e6) return sign + '$' + (a / 1e6).toFixed(2) + 'M';
+      if (a >= 1e3) return sign + '$' + Math.round(a).toLocaleString('en-US');
+      return sign + '$' + a.toFixed(2);
+    }
+
+    function fmtShares(v) {
+      if (v >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+      if (v >= 1e3) return Math.round(v / 1e3) + 'k';
+      return Math.round(v).toString();
+    }
+
+    function fmtBps(v, signed) {
+      if (signed) {
+        return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + ' bps';
+      }
+      return v.toFixed(2) + ' bps';
+    }
+
+    function fmtSci(v) {
+      if (v === 0) return '0';
+      const exp = Math.floor(Math.log10(Math.abs(v)));
+      const mant = v / Math.pow(10, exp);
+      return mant.toFixed(2) + 'e' + exp;
+    }
+
+    function fmtDurationFromFrac(frac) {
+      const mins = Math.round(frac * 390);
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return h > 0 ? (h + 'h ' + String(m).padStart(2, '0') + 'm') : (m + 'm');
+    }
+
+    function fmtClockFromFrac(frac) {
+      const totalMins = Math.round(9 * 60 + 30 + frac * 390);
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+    }
+
+    function setupHiDPI(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(260, Math.floor(rect.width));
+      const h = Math.max(200, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function relaxLabelPositions(items, minGap, yMin, yMax) {
+      const sorted = items.slice().sort((a, b) => a.y - b.y);
+      for (let i = 0; i < sorted.length; i++) {
+        sorted[i].yPlaced = Math.max(yMin, Math.min(yMax, sorted[i].y));
+      }
+      for (let iter = 0; iter < 8; iter++) {
+        for (let i = 1; i < sorted.length; i++) {
+          const overlap = (sorted[i - 1].yPlaced + minGap) - sorted[i].yPlaced;
+          if (overlap > 0) {
+            sorted[i - 1].yPlaced -= overlap * 0.5;
+            sorted[i].yPlaced += overlap * 0.5;
+          }
+        }
+        for (let i = 0; i < sorted.length; i++) {
+          sorted[i].yPlaced = Math.max(yMin, Math.min(yMax, sorted[i].yPlaced));
+        }
+      }
+      return sorted;
+    }
+
+    function syncSlidersFromState() {
+      const p = state.params;
+      $('sl-x').value = String(p.X);
+      $('sl-adv').value = String(p.ADV);
+      $('sl-sigma').value = (p.sigma_daily * 100).toFixed(1);
+      $('sl-lam').value = Math.log10(Math.max(1e-9, Math.min(1e-3, p.lam))).toFixed(4);
+      $('sl-gamma').value = (p.gamma * 1e7).toFixed(1);
+      $('sl-eta').value = (p.eta * 1e7).toFixed(1);
+      $('sl-spread').value = p.spread_bps.toFixed(1);
+      $('sl-n').value = String(p.N);
+      $('sl-pov').value = String(Math.round(p.pov_rate * 100));
+      $('inp-seed').value = String(state.seed);
+      updateSliderReadouts();
+    }
+
+    function updateSliderReadouts() {
+      const p = state.params;
+      $('val-x').textContent = fmtShares(p.X) + ' sh';
+      $('hint-x').textContent = fmtUsd(p.X * p.S0) + ' notional';
+
+      $('val-adv').textContent = (p.ADV / 1e6).toFixed(1) + 'M';
+      $('hint-adv').textContent = 'X / ADV = ' + ((p.X / p.ADV) * 100).toFixed(2) + '%';
+
+      $('val-sigma').textContent = (p.sigma_daily * 100).toFixed(2) + '%';
+      const ann = p.sigma_daily * Math.sqrt(252) * 100;
+      $('hint-sigma').textContent = '$' + (p.sigma_daily * p.S0).toFixed(2) + '/sh · ' + ann.toFixed(1) + '% ann';
+
+      $('val-lam').textContent = fmtSci(p.lam);
+      $('hint-lam').textContent = 'log10(λ) = ' + Math.log10(p.lam).toFixed(2);
+
+      $('val-gamma').textContent = (p.gamma * 1e7).toFixed(1) + 'e-7';
+      const halfPermBps = 0.5 * p.gamma * p.X / p.S0 * 10000;
+      $('hint-gamma').textContent = '½γX = ' + halfPermBps.toFixed(1) + ' bps';
+
+      $('val-eta').textContent = (p.eta * 1e7).toFixed(1) + 'e-7';
+      const twapTempBps = (p.eta * (p.X / p.T) / p.S0) * 10000;
+      $('hint-eta').textContent = 'TWAP temp = ' + twapTempBps.toFixed(1) + ' bps';
+
+      $('val-spread').textContent = p.spread_bps.toFixed(1) + ' bps';
+      $('hint-spread').textContent = 'Half ε = ' + (p.spread_bps * 0.5).toFixed(2) + ' bps';
+
+      $('val-n').textContent = String(p.N);
+      $('hint-n').textContent = (390 / p.N).toFixed(1) + ' min / slice';
+
+      $('val-pov').textContent = Math.round(p.pov_rate * 100) + '%';
+      $('hint-pov').textContent = 'U-curve R_U = ' + p.u_ratio.toFixed(1) + '×';
+    }
+
+    function readStateFromSliders() {
+      state.params.X = Number($('sl-x').value);
+      state.params.ADV = Number($('sl-adv').value);
+      state.params.sigma_daily = Number($('sl-sigma').value) / 100.0;
+      state.params.lam = Math.pow(10, Number($('sl-lam').value));
+      state.params.gamma = Number($('sl-gamma').value) * 1e-7;
+      state.params.eta = Number($('sl-eta').value) * 1e-7;
+      state.params.spread_bps = Number($('sl-spread').value);
+      state.params.N = Math.trunc(Number($('sl-n').value));
+      state.params.pov_rate = Number($('sl-pov').value) / 100.0;
+      const rawSeed = parseInt($('inp-seed').value, 10);
+      if (Number.isFinite(rawSeed) && rawSeed >= 0) state.seed = rawSeed;
+      updateSliderReadouts();
+    }
+
+    function applyTranslations() {
+      const t = I18N[state.lang];
+      document.documentElement.setAttribute('lang', state.lang === 'en' ? 'en' : 'zh-CN');
+      $('ui-title').textContent = t.title;
+      $('ui-subtitle').textContent = t.subtitle;
+      $('link-home').textContent = t.home;
+      $('link-twin').textContent = t.twin;
+      $('ui-int-badge').textContent = t.intBadge;
+      $('ui-int-heading').textContent = t.intHeading;
+      const collapsed = $('intuition-card').classList.contains('is-collapsed');
+      $('ui-int-toggle').textContent = collapsed ? t.intExpand : t.intCollapse;
+      $('ui-b1-title').textContent = t.b1Title;
+      $('ui-b1-desc').textContent = t.b1Desc;
+      $('ui-b2-title').textContent = t.b2Title;
+      $('ui-b2-desc').textContent = t.b2Desc;
+      $('ui-b3-title').textContent = t.b3Title;
+      $('ui-b3-desc').textContent = t.b3Desc;
+      $('lbl-presets').textContent = t.presets;
+      $('btn-run-pk').textContent = t.runPk;
+      $('lbl-sl-x').textContent = t.slX;
+      $('lbl-sl-adv').textContent = t.slAdv;
+      $('lbl-sl-sigma').textContent = t.slSigma;
+      $('lbl-sl-lam').textContent = t.slLam;
+      $('lbl-sl-gamma').textContent = t.slGamma;
+      $('lbl-sl-eta').textContent = t.slEta;
+      $('lbl-sl-spread').textContent = t.slSpread;
+      $('lbl-sl-n').textContent = t.slN;
+      $('lbl-sl-pov').textContent = t.slPov;
+      $('lbl-kpi-ecost').textContent = t.kpiEcost;
+      $('lbl-kpi-std').textContent = t.kpiStd;
+      $('lbl-kpi-real').textContent = t.kpiReal;
+      $('lbl-kpi-kappa').textContent = t.kpiKappa;
+      $('lbl-kpi-part').textContent = t.kpiPart;
+      $('lbl-kpi-util').textContent = t.kpiUtil;
+      $('ch1-title').textContent = t.ch1Title;
+      $('ch1-sub').textContent = t.ch1Sub;
+      $('ch2-title').textContent = t.ch2Title;
+      $('ch2-sub').textContent = t.ch2Sub;
+      $('ch3-title').textContent = t.ch3Title;
+      $('ch3-sub').textContent = t.ch3Sub;
+      $('ch4-title').textContent = t.ch4Title;
+      $('ch4-sub').textContent = t.ch4Sub;
+      $('tbl-title').textContent = t.tblTitle;
+      $('tbl-sub').textContent = t.tblSub;
+      $('th-algo').textContent = t.thAlgo;
+      $('th-ec').textContent = t.thEc;
+      $('th-std').textContent = t.thStd;
+      $('th-u').textContent = t.thU;
+      $('th-real').textContent = t.thReal;
+      $('th-spr').textContent = t.thSpr;
+      $('th-perm').textContent = t.thPerm;
+      $('th-temp').textContent = t.thTemp;
+      $('th-tim').textContent = t.thTim;
+      $('th-vwap').textContent = t.thVwap;
+      $('th-hl').textContent = t.thHl;
+      $('th-rec').textContent = t.thRec;
+      $('ui-footer-ref').textContent = t.footerRef;
+      $('foot-home').textContent = t.footHome;
+      $('foot-twin').textContent = t.footTwin;
+      $('btn-lang').textContent = t.langBtn;
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      $('btn-theme').textContent = isLight ? t.themeLight : t.themeDark;
+    }
+
+    function updateKpisAndTable(res) {
+      const t = I18N[state.lang];
+      const ac = res.algos.ac;
+      const twap = res.algos.twap;
+      const vwap = res.algos.vwap;
+      const pov = res.algos.pov;
+      const p = res.params;
+
+      $('status-text').textContent = 'κT = ' + res.kappa_T.toFixed(2) + ' · λ = ' + fmtSci(p.lam) + ' · Seed #' + res.seed;
+
+      // KPI 1: Expected Cost
+      $('kpi-ecost').textContent = fmtBps(ac.analytical.E_cost_bps);
+      const dTwapE = ac.analytical.E_cost_bps - twap.analytical.E_cost_bps;
+      $('kpi-ecost-sub').textContent = fmtUsd(ac.analytical.E_cost_usd) + ' · vs TWAP ' + fmtBps(dTwapE, true);
+
+      // KPI 2: Timing Risk
+      const riskRed = twap.analytical.Std_cost_bps > 0
+        ? ((ac.analytical.Std_cost_bps / twap.analytical.Std_cost_bps) - 1.0) * 100.0
+        : 0.0;
+      $('kpi-std').textContent = fmtBps(ac.analytical.Std_cost_bps);
+      $('kpi-std-tag').textContent = (riskRed >= 0 ? '+' : '−') + Math.abs(riskRed).toFixed(1) + '% vs TWAP';
+      $('kpi-std-sub').textContent = fmtUsd(ac.analytical.Std_cost_usd) + ' · TWAP ' + twap.analytical.Std_cost_bps.toFixed(2) + ' bps';
+
+      // KPI 3: Realized Shortfall
+      const rBps = ac.realized.total_cost_bps;
+      const realEl = $('kpi-real');
+      realEl.textContent = fmtBps(rBps, true);
+      realEl.className = 'kpi__val ' + (rBps <= ac.analytical.E_cost_bps ? 'c-bull' : 'c-bear');
+      $('kpi-reconcile').textContent = 'Δ ' + ac.realized.reconcile_err_bps.toExponential(1);
+      $('kpi-real-sub').textContent = 'Best: ' + res.best_realized_key.toUpperCase() + ' · AC VWAP $' + ac.realized.exec_vwap.toFixed(3);
+
+      // KPI 4: Decay rate & half-life
+      const hlDur = fmtDurationFromFrac(ac.analytical.half_life_frac);
+      $('kpi-kappa').textContent = res.kappa_T.toFixed(2) + ' · ' + hlDur;
+      $('kpi-regime-tag').textContent = res.kappa_T < 0.4 ? t.regimeTwap : (res.kappa_T < 5.0 ? t.regimeBal : t.regimeUrg);
+      $('kpi-kappa-sub').textContent = '50% filled at ' + (ac.analytical.half_life_frac * 100).toFixed(1) + '% (' + fmtClockFromFrac(ac.analytical.half_life_frac) + ')';
+
+      // KPI 5: Participation & POV Spill
+      const pctAdv = (p.X / p.ADV) * 100.0;
+      $('kpi-part').textContent = pctAdv.toFixed(2) + '% ADV';
+      const spillTag = $('kpi-spill-tag');
+      if (pov.spill_shares > 1e-6) {
+        spillTag.textContent = t.spillWarn + ' ' + fmtShares(pov.spill_shares);
+        spillTag.className = 'c-bear';
+      } else {
+        spillTag.textContent = t.noSpill;
+        spillTag.className = 'c-bull';
+      }
+      $('kpi-part-sub').textContent = 'Peak AC ' + ac.analytical.max_slice_pct_x.toFixed(1) + '% X · POV cap ' + Math.round(p.pov_rate * 100) + '%';
+
+      // KPI 6: Utility Advantage
+      const duVwap = ac.analytical.Utility_bps - vwap.analytical.Utility_bps;
+      const duPov = ac.analytical.Utility_bps - pov.analytical.Utility_bps;
+      $('kpi-util').textContent = fmtBps(duVwap, true);
+      $('kpi-util-sub').textContent = 'vs VWAP · ' + fmtBps(duPov, true) + ' vs POV';
+
+      // Table Meta & Rows
+      $('tbl-meta').textContent = 'S₀ = $' + p.S0.toFixed(2) + ' · X = ' + fmtShares(p.X) + ' · N = ' + p.N + ' · Seed #' + res.seed;
+
+      const metaRows = [
+        { key: 'ac', label: 'AC Optimal (λ)', color: 'var(--accent)' },
+        { key: 'twap', label: 'TWAP (Uniform)', color: 'var(--iris)' },
+        { key: 'vwap', label: 'VWAP (U-Curve)', color: 'var(--amber)' },
+        { key: 'pov', label: 'POV (' + Math.round(p.pov_rate * 100) + '% Cap)', color: 'var(--bear)' }
+      ];
+
+      const tbody = $('ledger-body');
+      tbody.innerHTML = '';
+      for (let i = 0; i < metaRows.length; i++) {
+        const m = metaRows[i];
+        const a = res.algos[m.key];
+        const an = a.analytical;
+        const re = a.realized;
+        const tr = document.createElement('tr');
+        if (m.key === 'ac') tr.className = 'is-ac';
+
+        const badges = [];
+        if (m.key === res.best_utility_key) badges.push('<span class="mini-tag mini-tag--win">' + t.minU + '</span>');
+        if (m.key === res.best_realized_key) badges.push('<span class="mini-tag mini-tag--win">' + t.winner + '</span>');
+        if (a.spill_shares > 1e-6) badges.push('<span class="mini-tag mini-tag--warn">SPILL ' + fmtShares(a.spill_shares) + '</span>');
+
+        const timCls = re.timing_cost_bps > 0 ? 'c-bear' : 'c-bull';
+        tr.innerHTML =
+          '<td><span class="algo-badge"><span class="swatch swatch--dot" style="background:' + m.color + ';"></span>' + m.label + '</span> ' + badges.join(' ') + '</td>' +
+          '<td>' + an.E_cost_bps.toFixed(2) + '</td>' +
+          '<td>' + an.Std_cost_bps.toFixed(2) + '</td>' +
+          '<td>' + an.Utility_bps.toFixed(2) + '</td>' +
+          '<td style="font-weight:660;color:var(--ink-0);">' + (re.total_cost_bps >= 0 ? '+' : '−') + Math.abs(re.total_cost_bps).toFixed(2) + '</td>' +
+          '<td>' + re.spread_cost_bps.toFixed(2) + '</td>' +
+          '<td>' + re.perm_cost_bps.toFixed(2) + '</td>' +
+          '<td>' + re.temp_cost_bps.toFixed(2) + '</td>' +
+          '<td class="' + timCls + '">' + (re.timing_cost_bps >= 0 ? '+' : '−') + Math.abs(re.timing_cost_bps).toFixed(2) + '</td>' +
+          '<td>$' + re.exec_vwap.toFixed(3) + '</td>' +
+          '<td>' + fmtDurationFromFrac(an.half_life_frac) + '</td>' +
+          '<td>' + re.reconcile_err_bps.toExponential(1) + '</td>';
+        tbody.appendChild(tr);
+      }
+    }
+
+    /* =========================================================================
+       CHART 1: Efficient Execution Frontier
+       ========================================================================= */
+    function drawFrontierChart(res) {
+      const { ctx, w, h } = setupHiDPI($('cv-frontier'));
+      const bg = cssVar('--chart-bg');
+      const grid = cssVar('--chart-grid');
+      const axis = cssVar('--chart-axis');
+      const ink0 = cssVar('--ink-0');
+      const ink2 = cssVar('--ink-2');
+      const accent = cssVar('--accent');
+      const iris = cssVar('--iris');
+      const amber = cssVar('--amber');
+      const bear = cssVar('--bear');
+      const fontMono = cssVar('--font-mono');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = { l: 54, r: 22, t: 22, b: 38 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const fr = res.frontier;
+      const acA = res.algos.ac.analytical;
+      const twA = res.algos.twap.analytical;
+      const vwA = res.algos.vwap.analytical;
+      const pvA = res.algos.pov.analytical;
+
+      // Smart framing so the frontier knee and all 4 algos are cleanly visible
+      const xMaxRaw = Math.max(twA.Std_cost_bps, vwA.Std_cost_bps, pvA.Std_cost_bps, acA.Std_cost_bps, 1.0);
+      const xMin = 0.0;
+      const xMax = xMaxRaw * 1.14;
+
+      const yMinRaw = Math.min(twA.E_cost_bps, acA.E_cost_bps, fr[0].E_cost_bps);
+      const yMin = Math.max(0.0, yMinRaw * 0.42);
+      const maxAlgoY = Math.max(acA.E_cost_bps, twA.E_cost_bps, vwA.E_cost_bps, pvA.E_cost_bps);
+      const frTop = fr[fr.length - 1].E_cost_bps;
+      const yMax = Math.min(
+        Math.max(frTop * 1.06, maxAlgoY * 1.24),
+        Math.max(maxAlgoY * 1.32, twA.E_cost_bps * 3.4, acA.E_cost_bps * 1.5)
+      );
+      const ySpan = Math.max(1e-6, yMax - yMin);
+
+      const sx = (v) => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+      const sy = (v) => pad.t + ph - ((v - yMin) / ySpan) * ph;
+
+      // Grid lines
+      ctx.strokeStyle = grid;
+      ctx.lineWidth = 1;
+      ctx.font = '10px ' + fontMono;
+      ctx.fillStyle = ink2;
+
+      for (let i = 0; i <= 4; i++) {
+        const yv = yMin + (i / 4) * ySpan;
+        const py = Math.round(sy(yv)) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, py);
+        ctx.lineTo(pad.l + pw, py);
+        ctx.stroke();
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(yv.toFixed(0), pad.l - 7, py);
+      }
+
+      for (let i = 0; i <= 5; i++) {
+        const xv = xMin + (i / 5) * (xMax - xMin);
+        const px = Math.round(sx(xv)) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(px, pad.t);
+        ctx.lineTo(px, pad.t + ph);
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(xv.toFixed(0), px, pad.t + ph + 7);
+      }
+
+      // Axes
+      ctx.strokeStyle = axis;
+      ctx.beginPath();
+      ctx.moveTo(pad.l + 0.5, pad.t);
+      ctx.lineTo(pad.l + 0.5, pad.t + ph + 0.5);
+      ctx.lineTo(pad.l + pw, pad.t + ph + 0.5);
+      ctx.stroke();
+
+      // Axis titles
+      ctx.fillStyle = ink2;
+      ctx.font = '10px ' + fontMono;
+      ctx.textAlign = 'center';
+      ctx.fillText('Std[Cost] (bps) · Execution Timing Risk →', pad.l + pw * 0.5, h - 10);
+      ctx.save();
+      ctx.translate(13, pad.t + ph * 0.5);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.fillText('E[Cost] (bps)', 0, 0);
+      ctx.restore();
+
+      // Clipped frontier curve & infeasible-region subtle shading
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.l, pad.t, pw, ph);
+      ctx.clip();
+
+      // Subtle gradient area under frontier
+      ctx.beginPath();
+      const screenPts = [];
+      for (let i = 0; i < fr.length; i++) {
+        const px = sx(fr[i].Std_cost_bps);
+        const py = sy(fr[i].E_cost_bps);
+        screenPts.push({ px, py, pt: fr[i] });
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      state.frontierScreenPts = screenPts;
+
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Fill subtle band above/right (feasible suboptimal region hint)
+      const grad = ctx.createLinearGradient(pad.l, pad.t, pad.l, pad.t + ph);
+      grad.addColorStop(0, accent + '24');
+      grad.addColorStop(1, accent + '03');
+      ctx.lineTo(sx(fr[fr.length - 1].Std_cost_bps), pad.t);
+      ctx.lineTo(sx(fr[0].Std_cost_bps), pad.t);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Current AC crosshairs
+      const acX = sx(acA.Std_cost_bps);
+      const acY = sy(acA.E_cost_bps);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = accent + '88';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(acX, pad.t + ph);
+      ctx.lineTo(acX, acY);
+      ctx.lineTo(pad.l, acY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Vertical gap lines from suboptimal algos (VWAP, POV) down to nearest frontier point at same Std
+      function frontierYAtStd(stdBps) {
+        for (let i = 0; i < fr.length - 1; i++) {
+          const a = fr[i];
+          const b = fr[i + 1];
+          if ((stdBps <= a.Std_cost_bps && stdBps >= b.Std_cost_bps) ||
+              (stdBps >= a.Std_cost_bps && stdBps <= b.Std_cost_bps)) {
+            const denom = b.Std_cost_bps - a.Std_cost_bps;
+            const frac = Math.abs(denom) > 1e-12 ? (stdBps - a.Std_cost_bps) / denom : 0;
+            return a.E_cost_bps + frac * (b.E_cost_bps - a.E_cost_bps);
+          }
+        }
+        return null;
+      }
+
+      const subAlgos = [
+        { name: 'VWAP', std: vwA.Std_cost_bps, e: vwA.E_cost_bps, color: amber },
+        { name: 'POV', std: pvA.Std_cost_bps, e: pvA.E_cost_bps, color: bear }
+      ];
+      for (let i = 0; i < subAlgos.length; i++) {
+        const s = subAlgos[i];
+        const fy = frontierYAtStd(s.std);
+        if (fy !== null && s.e > fy + 0.15) {
+          ctx.save();
+          ctx.setLineDash([2, 3]);
+          ctx.strokeStyle = s.color + '88';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(sx(s.std), sy(s.e));
+          ctx.lineTo(sx(s.std), sy(fy));
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // If frontier exits top edge, indicate higher lambda direction
+      if (frTop > yMax) {
+        ctx.fillStyle = accent;
+        ctx.font = '10px ' + fontMono;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('↑ λ → 1e-3', pad.l + 6, pad.t + 5);
+      }
+
+      ctx.restore();
+
+      // Algo markers & anti-collision badges
+      const dots = [
+        { id: 'TWAP', x: sx(twA.Std_cost_bps), y: sy(twA.E_cost_bps), color: iris, r: 5.5, label: 'TWAP (' + twA.E_cost_bps.toFixed(1) + ')' },
+        { id: 'VWAP', x: sx(vwA.Std_cost_bps), y: sy(vwA.E_cost_bps), color: amber, r: 5.5, label: 'VWAP (' + vwA.E_cost_bps.toFixed(1) + ')' },
+        { id: 'POV', x: sx(pvA.Std_cost_bps), y: sy(pvA.E_cost_bps), color: bear, r: 5.5, label: 'POV (' + pvA.E_cost_bps.toFixed(1) + ')' },
+        { id: 'AC', x: acX, y: acY, color: accent, r: 6.5, label: 'AC Optimal (' + acA.E_cost_bps.toFixed(1) + ')', isAc: true }
+      ];
+
+      // Draw marker circles
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+        const cy = Math.max(pad.t + 4, Math.min(pad.t + ph - 4, d.y));
+        const cx = Math.max(pad.l + 4, Math.min(pad.l + pw - 4, d.x));
+        d.cx = cx;
+        d.cy = cy;
+        if (d.isAc) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+          ctx.fillStyle = accent + '26';
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = d.color;
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = bg;
+        ctx.stroke();
+      }
+
+      // Smart pill-backed label placement to guarantee zero curve/text collision
+      const labelItems = dots.map((d) => ({
+        d,
+        y: d.id === 'TWAP' ? d.cy + 16 : (d.id === 'VWAP' ? d.cy - 18 : d.cy - 13)
+      }));
+      const placed = relaxLabelPositions(labelItems, 19, pad.t + 12, pad.t + ph - 10);
+      ctx.font = '600 10px ' + fontMono;
+      for (let i = 0; i < placed.length; i++) {
+        const item = placed[i];
+        const d = item.d;
+        const alignRight = d.cx > pad.l + pw * 0.56;
+        const lx = alignRight ? d.cx - 12 : d.cx + 12;
+        const ly = item.yPlaced;
+        ctx.strokeStyle = d.color + 'aa';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(d.cx + (alignRight ? -5 : 5), d.cy);
+        ctx.lineTo(lx + (alignRight ? 3 : -3), ly);
+        ctx.stroke();
+
+        const tw = ctx.measureText(d.label).width;
+        const boxX = alignRight ? (lx - tw - 5) : (lx - 4);
+        const boxY = ly - 7.5;
+        ctx.fillStyle = bg;
+        ctx.globalAlpha = 0.88;
+        ctx.fillRect(boxX, boxY, tw + 9, 15);
+        ctx.globalAlpha = 1.0;
+        ctx.strokeStyle = d.color + '44';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(boxX + 0.5, boxY + 0.5, tw + 8, 14);
+
+        ctx.textAlign = alignRight ? 'right' : 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = d.isAc ? ink0 : d.color;
+        ctx.fillText(d.label, lx, ly + 0.5);
+      }
+    }
+
+    /* =========================================================================
+       CHART 2: Intraday Liquidation Trajectory & Slice Histogram
+       ========================================================================= */
+    function drawTrajectoryChart(res) {
+      const { ctx, w, h } = setupHiDPI($('cv-trajectory'));
+      const bg = cssVar('--chart-bg');
+      const grid = cssVar('--chart-grid');
+      const axis = cssVar('--chart-axis');
+      const ink0 = cssVar('--ink-0');
+      const ink2 = cssVar('--ink-2');
+      const accent = cssVar('--accent');
+      const iris = cssVar('--iris');
+      const amber = cssVar('--amber');
+      const bear = cssVar('--bear');
+      const fontMono = cssVar('--font-mono');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = { l: 48, r: 46, t: 20, b: 36 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const N = res.params.N;
+      const X = res.params.X;
+
+      const sx = (j) => pad.l + (j / N) * pw;
+      const syInv = (frac) => pad.t + ph - frac * ph;
+
+      const acN = res.algos.ac.n;
+      const maxSliceFrac = Math.max(0.08, Math.max.apply(null, acN) / X * 1.35);
+      const syBar = (frac) => pad.t + ph - (frac / maxSliceFrac) * ph;
+
+      state.trajMeta = { pad, pw, ph, N, X };
+
+      // Grid
+      ctx.strokeStyle = grid;
+      ctx.lineWidth = 1;
+      ctx.font = '10px ' + fontMono;
+      for (let i = 0; i <= 4; i++) {
+        const f = i / 4;
+        const py = Math.round(syInv(f)) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, py);
+        ctx.lineTo(pad.l + pw, py);
+        ctx.stroke();
+
+        // Left Y: Inventory %
+        ctx.fillStyle = ink2;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(Math.round(f * 100) + '%', pad.l - 7, py);
+
+        // Right Y: AC slice % of X
+        ctx.textAlign = 'left';
+        ctx.fillStyle = accent + 'bb';
+        ctx.fillText((f * maxSliceFrac * 100).toFixed(1) + '%', pad.l + pw + 6, py);
+      }
+
+      // Time labels
+      const ticks = [0, 0.25, 0.5, 0.75, 1.0];
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let i = 0; i < ticks.length; i++) {
+        const px = sx(ticks[i] * N);
+        ctx.beginPath();
+        ctx.strokeStyle = grid;
+        ctx.moveTo(Math.round(px) + 0.5, pad.t);
+        ctx.lineTo(Math.round(px) + 0.5, pad.t + ph);
+        ctx.stroke();
+        ctx.fillText(fmtClockFromFrac(ticks[i]), px, pad.t + ph + 7);
+      }
+
+      // Subtle U-curve market volume backdrop silhouette
+      const weights = res.volume_weights;
+      const maxW = Math.max.apply(null, weights);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t + ph);
+      for (let k = 0; k < N; k++) {
+        const cx = sx(k + 0.5);
+        const cy = pad.t + ph - (weights[k] / maxW) * (ph * 0.24);
+        ctx.lineTo(cx, cy);
+      }
+      ctx.lineTo(pad.l + pw, pad.t + ph);
+      ctx.closePath();
+      ctx.fillStyle = amber + '14';
+      ctx.fill();
+
+      // AC Slice Histogram Bars (n_j / X)
+      const barStep = pw / N;
+      const barW = Math.max(2, barStep * 0.64);
+      for (let k = 0; k < N; k++) {
+        const frac = acN[k] / X;
+        const bx = sx(k + 0.5) - barW * 0.5;
+        const by = syBar(frac);
+        const bh = Math.max(0, (pad.t + ph) - by);
+        ctx.fillStyle = accent + '40';
+        ctx.fillRect(bx, by, barW, bh);
+        ctx.fillStyle = accent + 'bb';
+        ctx.fillRect(bx, by, barW, Math.min(2, bh));
+      }
+
+      // Half-life vertical guide for AC
+      const hlX = sx(res.algos.ac.analytical.half_life_frac * N);
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = accent + '99';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(hlX, pad.t);
+      ctx.lineTo(hlX, pad.t + ph);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = accent;
+      ctx.font = '600 9.5px ' + fontMono;
+      ctx.textAlign = hlX > pad.l + pw * 0.78 ? 'right' : 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('AC t½ ' + fmtClockFromFrac(res.algos.ac.analytical.half_life_frac), hlX + (hlX > pad.l + pw * 0.78 ? -4 : 4), pad.t + 4);
+
+      // Draw inventory trajectories x_j / X
+      function drawCurve(xArr, color, lineW, dashed) {
+        ctx.save();
+        if (dashed) ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineW;
+        ctx.beginPath();
+        for (let j = 0; j <= N; j++) {
+          const px = sx(j);
+          const py = syInv(xArr[j] / X);
+          if (j === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawCurve(res.algos.twap.x, iris, 1.7, true);
+      drawCurve(res.algos.vwap.x, amber, 1.8, false);
+      drawCurve(res.algos.pov.x, bear, 1.9, false);
+      drawCurve(res.algos.ac.x, accent, 2.6, false);
+
+      // POV Close Spill Callout if applicable
+      if (res.algos.pov.spill_shares > 1e-6) {
+        const spillY = syInv(res.algos.pov.x[N - 1] / X);
+        const spillX = sx(N - 1);
+        ctx.beginPath();
+        ctx.arc(spillX, spillY, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = bear;
+        ctx.fill();
+        ctx.fillStyle = bear;
+        ctx.font = '600 9.5px ' + fontMono;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('POV SPILL ' + fmtShares(res.algos.pov.spill_shares), spillX - 6, Math.max(pad.t + 14, spillY - 4));
+      }
+
+      // Axes frame
+      ctx.strokeStyle = axis;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l + 0.5, pad.t);
+      ctx.lineTo(pad.l + 0.5, pad.t + ph + 0.5);
+      ctx.lineTo(pad.l + pw, pad.t + ph + 0.5);
+      ctx.stroke();
+
+      // Axis micro-titles at top of left & right Y axes
+      ctx.font = '600 9px ' + fontMono;
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('xⱼ/X', pad.l - 7, pad.t - 4);
+      ctx.fillStyle = accent;
+      ctx.textAlign = 'left';
+      ctx.fillText('nⱼ/X', pad.l + pw + 6, pad.t - 4);
+
+      ctx.fillStyle = ink2;
+      ctx.font = '10px ' + fontMono;
+      ctx.textAlign = 'center';
+      ctx.fillText('Intraday Session (09:30 – 16:00 ET · ' + N + ' slices)', pad.l + pw * 0.5, h - 9);
+    }
+
+    /* =========================================================================
+       CHART 3: Simulated Price Path & Execution Fill Markers
+       ========================================================================= */
+    function drawPriceChart(res) {
+      const { ctx, w, h } = setupHiDPI($('cv-price'));
+      const bg = cssVar('--chart-bg');
+      const grid = cssVar('--chart-grid');
+      const axis = cssVar('--chart-axis');
+      const ink0 = cssVar('--ink-0');
+      const ink2 = cssVar('--ink-2');
+      const accent = cssVar('--accent');
+      const iris = cssVar('--iris');
+      const amber = cssVar('--amber');
+      const bull = cssVar('--bull');
+      const bear = cssVar('--bear');
+      const fontMono = cssVar('--font-mono');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = { l: 56, r: 96, t: 18, b: 36 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const N = res.params.N;
+      const S0 = res.params.S0;
+      const unp = res.unperturbed_mid;
+      const acMid = res.algos.ac.realized.mid_path;
+      const acExec = res.algos.ac.realized.exec_prices;
+      const acN = res.algos.ac.n;
+      const maxN = Math.max.apply(null, acN);
+
+      const vwapMarkers = [
+        { key: 'S0', label: 'S₀ ' + S0.toFixed(2), price: S0, color: ink2 },
+        { key: 'AC', label: 'AC ' + res.algos.ac.realized.exec_vwap.toFixed(2), price: res.algos.ac.realized.exec_vwap, color: accent },
+        { key: 'TW', label: 'TW ' + res.algos.twap.realized.exec_vwap.toFixed(2), price: res.algos.twap.realized.exec_vwap, color: iris },
+        { key: 'VW', label: 'VW ' + res.algos.vwap.realized.exec_vwap.toFixed(2), price: res.algos.vwap.realized.exec_vwap, color: amber },
+        { key: 'PV', label: 'PV ' + res.algos.pov.realized.exec_vwap.toFixed(2), price: res.algos.pov.realized.exec_vwap, color: bear }
+      ];
+
+      let pMin = S0;
+      let pMax = S0;
+      for (let i = 0; i <= N; i++) {
+        if (unp[i] < pMin) pMin = unp[i];
+        if (unp[i] > pMax) pMax = unp[i];
+        if (acMid[i] < pMin) pMin = acMid[i];
+        if (acMid[i] > pMax) pMax = acMid[i];
+      }
+      for (let k = 0; k < N; k++) {
+        if (acN[k] > 1e-6) {
+          if (acExec[k] < pMin) pMin = acExec[k];
+          if (acExec[k] > pMax) pMax = acExec[k];
+        }
+      }
+      for (let i = 0; i < vwapMarkers.length; i++) {
+        if (vwapMarkers[i].price < pMin) pMin = vwapMarkers[i].price;
+        if (vwapMarkers[i].price > pMax) pMax = vwapMarkers[i].price;
+      }
+      const span = Math.max(0.4, pMax - pMin);
+      pMin -= span * 0.12;
+      pMax += span * 0.12;
+
+      const sx = (j) => pad.l + (j / N) * pw;
+      const sy = (v) => pad.t + ph - ((v - pMin) / (pMax - pMin)) * ph;
+
+      // Grid
+      ctx.strokeStyle = grid;
+      ctx.lineWidth = 1;
+      ctx.font = '10px ' + fontMono;
+      ctx.fillStyle = ink2;
+      for (let i = 0; i <= 4; i++) {
+        const pv = pMin + (i / 4) * (pMax - pMin);
+        const py = Math.round(sy(pv)) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, py);
+        ctx.lineTo(pad.l + pw, py);
+        ctx.stroke();
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('$' + pv.toFixed(2), pad.l - 7, py);
+      }
+
+      const ticks = [0, 0.25, 0.5, 0.75, 1.0];
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let i = 0; i < ticks.length; i++) {
+        const px = sx(ticks[i] * N);
+        ctx.beginPath();
+        ctx.strokeStyle = grid;
+        ctx.moveTo(Math.round(px) + 0.5, pad.t);
+        ctx.lineTo(Math.round(px) + 0.5, pad.t + ph);
+        ctx.stroke();
+        ctx.fillText(fmtClockFromFrac(ticks[i]), px, pad.t + ph + 7);
+      }
+
+      // Permanent impact ribbon between unperturbed and AC impacted mid
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const px = sx(i);
+        const py = sy(unp[i]);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      for (let i = N; i >= 0; i--) {
+        ctx.lineTo(sx(i), sy(acMid[i]));
+      }
+      ctx.closePath();
+      ctx.fillStyle = bear + '20';
+      ctx.fill();
+
+      // Arrival price reference line
+      ctx.save();
+      ctx.setLineDash([2, 4]);
+      ctx.strokeStyle = ink2 + '77';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, Math.round(sy(S0)) + 0.5);
+      ctx.lineTo(pad.l + pw, Math.round(sy(S0)) + 0.5);
+      ctx.stroke();
+      ctx.restore();
+
+      // Unperturbed Mid-Price
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = ink2;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const px = sx(i);
+        const py = sy(unp[i]);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // AC-Impacted Mid-Price
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const px = sx(i);
+        const py = sy(acMid[i]);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // AC Execution fill markers (bubbles proportional to sqrt(n_k / maxN))
+      for (let k = 0; k < N; k++) {
+        if (acN[k] <= 1e-6) continue;
+        const cx = sx(k + 0.5);
+        const cy = sy(acExec[k]);
+        const r = 2.2 + 5.2 * Math.sqrt(acN[k] / Math.max(1e-9, maxN));
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = bull + '66';
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = bull;
+        ctx.stroke();
+      }
+
+      // Horizontal execution VWAP ticks & anti-collision right-edge callouts
+      const labelItems = vwapMarkers.map((m) => ({
+        m,
+        y: sy(m.price)
+      }));
+      const placed = relaxLabelPositions(labelItems, 14, pad.t + 8, pad.t + ph - 8);
+      ctx.font = '600 9.5px ' + fontMono;
+      for (let i = 0; i < placed.length; i++) {
+        const item = placed[i];
+        const m = item.m;
+        const exactY = sy(m.price);
+        // Short tick inside right side of plot
+        ctx.strokeStyle = m.color;
+        ctx.lineWidth = m.key === 'AC' ? 2.0 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(pad.l + pw - 16, exactY);
+        ctx.lineTo(pad.l + pw, exactY);
+        ctx.lineTo(pad.l + pw + 7, item.yPlaced);
+        ctx.stroke();
+
+        ctx.fillStyle = m.key === 'AC' ? ink0 : m.color;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(m.label, pad.l + pw + 10, item.yPlaced);
+      }
+
+      // Axes
+      ctx.strokeStyle = axis;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l + 0.5, pad.t);
+      ctx.lineTo(pad.l + 0.5, pad.t + ph + 0.5);
+      ctx.lineTo(pad.l + pw, pad.t + ph + 0.5);
+      ctx.stroke();
+
+      ctx.fillStyle = ink2;
+      ctx.font = '10px ' + fontMono;
+      ctx.textAlign = 'center';
+      ctx.fillText('Seed #' + res.seed + ' · Red Ribbon = Permanent Impact Shift (−γ Σn)', pad.l + pw * 0.5, h - 9);
+    }
+
+    /* =========================================================================
+       CHART 4: Slippage Cost Attribution Breakdown (Horizontal Diverging Stacked)
+       ========================================================================= */
+    function drawAttributionChart(res) {
+      const { ctx, w, h } = setupHiDPI($('cv-attribution'));
+      const bg = cssVar('--chart-bg');
+      const grid = cssVar('--chart-grid');
+      const axis = cssVar('--chart-axis');
+      const ink0 = cssVar('--ink-0');
+      const ink1 = cssVar('--ink-1');
+      const ink2 = cssVar('--ink-2');
+      const accent = cssVar('--accent');
+      const iris = cssVar('--iris');
+      const amber = cssVar('--amber');
+      const bull = cssVar('--bull');
+      const bear = cssVar('--bear');
+      const slateBar = cssVar('--slate-bar');
+      const fontMono = cssVar('--font-mono');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = { l: 74, r: 78, t: 22, b: 36 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const rows = [
+        { key: 'ac', label: 'AC Opt', color: accent },
+        { key: 'twap', label: 'TWAP', color: iris },
+        { key: 'vwap', label: 'VWAP', color: amber },
+        { key: 'pov', label: 'POV', color: bear }
+      ];
+
+      let minVal = 0.0;
+      let maxVal = 10.0;
+      for (let i = 0; i < rows.length; i++) {
+        const re = res.algos[rows[i].key].realized;
+        const an = res.algos[rows[i].key].analytical;
+        const posSum = re.spread_cost_bps + re.perm_cost_bps + re.temp_cost_bps + Math.max(0, re.timing_cost_bps);
+        const negSum = Math.min(0, re.timing_cost_bps);
+        if (posSum > maxVal) maxVal = posSum;
+        if (an.E_cost_bps > maxVal) maxVal = an.E_cost_bps;
+        if (re.total_cost_bps > maxVal) maxVal = re.total_cost_bps;
+        if (negSum < minVal) minVal = negSum;
+        if (re.total_cost_bps < minVal) minVal = re.total_cost_bps;
+      }
+
+      const xSpan = Math.max(10.0, maxVal - minVal);
+      const xMin = minVal < 0 ? minVal - xSpan * 0.10 : 0.0;
+      const xMax = maxVal + xSpan * 0.14;
+      const sx = (v) => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+      const zeroX = sx(0);
+
+      // Vertical grid
+      ctx.strokeStyle = grid;
+      ctx.lineWidth = 1;
+      ctx.font = '10px ' + fontMono;
+      ctx.fillStyle = ink2;
+      for (let i = 0; i <= 5; i++) {
+        const xv = xMin + (i / 5) * (xMax - xMin);
+        const px = Math.round(sx(xv)) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(px, pad.t);
+        ctx.lineTo(px, pad.t + ph);
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(xv.toFixed(0), px, pad.t + ph + 7);
+      }
+
+      // Zero baseline
+      ctx.strokeStyle = axis;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(Math.round(zeroX) + 0.5, pad.t);
+      ctx.lineTo(Math.round(zeroX) + 0.5, pad.t + ph);
+      ctx.stroke();
+
+      const rowH = ph / rows.length;
+      const barH = Math.min(28, rowH * 0.48);
+
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const re = res.algos[r.key].realized;
+        const an = res.algos[r.key].analytical;
+        const cy = pad.t + (i + 0.5) * rowH;
+        const yTop = cy - barH * 0.5;
+
+        // Row label
+        ctx.font = r.key === 'ac' ? ('700 11px ' + fontMono) : ('600 10.5px ' + fontMono);
+        ctx.fillStyle = r.key === 'ac' ? ink0 : ink1;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(r.label, pad.l - 10, cy);
+
+        // Positive cost stack: Spread -> Perm -> Temp -> (+Timing if > 0)
+        let posCur = 0.0;
+        const posSegs = [
+          { val: re.spread_cost_bps, color: slateBar },
+          { val: re.perm_cost_bps, color: iris },
+          { val: re.temp_cost_bps, color: amber }
+        ];
+        if (re.timing_cost_bps > 0) {
+          posSegs.push({ val: re.timing_cost_bps, color: bear });
+        }
+
+        for (let s = 0; s < posSegs.length; s++) {
+          const seg = posSegs[s];
+          if (seg.val <= 1e-9) continue;
+          const x0 = sx(posCur);
+          const x1 = sx(posCur + seg.val);
+          ctx.fillStyle = seg.color;
+          ctx.fillRect(x0, yTop, Math.max(1, x1 - x0), barH);
+          posCur += seg.val;
+        }
+
+        // Negative timing bar (favorable price rally) extending leftward from 0
+        if (re.timing_cost_bps < 0) {
+          const xLeft = sx(re.timing_cost_bps);
+          ctx.fillStyle = bull;
+          ctx.fillRect(xLeft, yTop, Math.max(1, zeroX - xLeft), barH);
+        }
+
+        // Analytical E[Cost] vertical tick mark
+        const ex = sx(an.E_cost_bps);
+        ctx.strokeStyle = ink0;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(ex, yTop - 4);
+        ctx.lineTo(ex, yTop + barH + 4);
+        ctx.stroke();
+
+        // Net Realized Shortfall diamond marker
+        const netX = sx(re.total_cost_bps);
+        ctx.save();
+        ctx.translate(netX, cy);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = ink0;
+        ctx.fillRect(-4.5, -4.5, 9, 9);
+        ctx.strokeStyle = bg;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-4.5, -4.5, 9, 9);
+        ctx.restore();
+
+        // Right-column exact Net Total text
+        ctx.font = '600 10.5px ' + fontMono;
+        ctx.fillStyle = re.total_cost_bps <= an.E_cost_bps ? bull : ink0;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const netTxt = (re.total_cost_bps >= 0 ? '+' : '−') + Math.abs(re.total_cost_bps).toFixed(1) + ' bps';
+        ctx.fillText(netTxt, pad.l + pw + 8, cy);
+      }
+
+      // Bottom axis
+      ctx.strokeStyle = axis;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t + ph + 0.5);
+      ctx.lineTo(pad.l + pw, pad.t + ph + 0.5);
+      ctx.stroke();
+
+      ctx.fillStyle = ink2;
+      ctx.font = '10px ' + fontMono;
+      ctx.textAlign = 'center';
+      ctx.fillText('◆ Net Realized Shortfall · | Analytical E[Cost] · Negative = Favorable Drift (bps)', pad.l + pw * 0.5, h - 9);
+    }
+
+    function recomputeAndRender() {
+      try {
+        state.result = E.simulateFourAlgos(state.params, state.seed);
+      } catch (err) {
+        // Guard eta > 0.5 * gamma * tau if user somehow enters an invalid combination
+        const tau = state.params.T / state.params.N;
+        const minEta = 0.6 * state.params.gamma * tau;
+        if (state.params.eta <= minEta) {
+          state.params.eta = Math.ceil(minEta * 1e7 * 2) / 2e7;
+          syncSlidersFromState();
+          state.result = E.simulateFourAlgos(state.params, state.seed);
+        } else {
+          throw err;
+        }
+      }
+      updateKpisAndTable(state.result);
+      drawFrontierChart(state.result);
+      drawTrajectoryChart(state.result);
+      drawPriceChart(state.result);
+      drawAttributionChart(state.result);
+    }
+
+    function loadPreset(presetId) {
+      const cfg = E.PRESETS[presetId];
+      if (!cfg) return;
+      state.presetId = presetId;
+      state.params = Object.assign({}, cfg);
+      state.seed = cfg.seed;
+
+      const btns = $('preset-group').querySelectorAll('button[data-preset]');
+      for (let i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('btn--active', btns[i].getAttribute('data-preset') === presetId);
+      }
+      syncSlidersFromState();
+      recomputeAndRender();
+    }
+
+    function bindEvents() {
+      // Preset buttons
+      $('preset-group').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button[data-preset]');
+        if (!btn) return;
+        loadPreset(btn.getAttribute('data-preset'));
+      });
+
+      // Sliders (live updates)
+      const sliderIds = ['sl-x', 'sl-adv', 'sl-sigma', 'sl-lam', 'sl-gamma', 'sl-eta', 'sl-spread', 'sl-n', 'sl-pov'];
+      for (let i = 0; i < sliderIds.length; i++) {
+        $(sliderIds[i]).addEventListener('input', () => {
+          readStateFromSliders();
+          recomputeAndRender();
+        });
+      }
+
+      // Seed & Run 4-Algo PK
+      $('inp-seed').addEventListener('change', () => {
+        readStateFromSliders();
+        recomputeAndRender();
+      });
+
+      $('btn-rand-seed').addEventListener('click', () => {
+        state.seed = ((state.seed * 1664525 + 1013904223) >>> 0) % 99991 + 1;
+        $('inp-seed').value = String(state.seed);
+        recomputeAndRender();
+      });
+
+      $('btn-run-pk').addEventListener('click', () => {
+        readStateFromSliders();
+        recomputeAndRender();
+      });
+
+      // Collapsible intuition card
+      function toggleIntuition() {
+        const card = $('intuition-card');
+        const collapsed = card.classList.toggle('is-collapsed');
+        $('btn-intuition').setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        const t = I18N[state.lang];
+        $('ui-int-toggle').textContent = collapsed ? t.intExpand : t.intCollapse;
+      }
+      $('btn-intuition').addEventListener('click', toggleIntuition);
+      $('btn-intuition').addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          toggleIntuition();
+        }
+      });
+
+      // Language toggle
+      $('btn-lang').addEventListener('click', () => {
+        state.lang = state.lang === 'zh' ? 'en' : 'zh';
+        try { localStorage.setItem('studio-lang', state.lang); } catch (e) {}
+        applyTranslations();
+        if (state.result) updateKpisAndTable(state.result);
+      });
+
+      // Theme toggle
+      $('btn-theme').addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('studio-theme', next); } catch (e) {}
+        applyTranslations();
+        if (state.result) recomputeAndRender();
+      });
+
+      // Frontier interactive hover tooltip
+      const cvFr = $('cv-frontier');
+      const tipFr = $('tip-frontier');
+      cvFr.addEventListener('mousemove', (ev) => {
+        const pts = state.frontierScreenPts;
+        if (!pts || !pts.length) return;
+        const rect = cvFr.getBoundingClientRect();
+        const mx = ev.clientX - rect.left;
+        const my = ev.clientY - rect.top;
+        let best = null;
+        let bestDist = 26 * 26;
+        for (let i = 0; i < pts.length; i++) {
+          const dx = pts[i].px - mx;
+          const dy = pts[i].py - my;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bestDist) {
+            bestDist = d2;
+            best = pts[i];
+          }
+        }
+        if (best) {
+          const p = best.pt;
+          tipFr.style.display = 'block';
+          tipFr.textContent = 'λ=' + fmtSci(p.lam) + ' · κT=' + p.kappa_T.toFixed(2) + ' · E=' + p.E_cost_bps.toFixed(2) + ' bps · Std=' + p.Std_cost_bps.toFixed(2) + ' bps';
+          tipFr.style.left = Math.min(rect.width - 260, Math.max(8, best.px + 10)) + 'px';
+          tipFr.style.top = Math.max(8, best.py - 30) + 'px';
+        } else {
+          tipFr.style.display = 'none';
+        }
+      });
+      cvFr.addEventListener('mouseleave', () => { tipFr.style.display = 'none'; });
+
+      // Trajectory interactive hover tooltip
+      const cvTr = $('cv-trajectory');
+      const tipTr = $('tip-trajectory');
+      cvTr.addEventListener('mousemove', (ev) => {
+        const m = state.trajMeta;
+        if (!m || !state.result) return;
+        const rect = cvTr.getBoundingClientRect();
+        const mx = ev.clientX - rect.left;
+        if (mx < m.pad.l || mx > m.pad.l + m.pw) {
+          tipTr.style.display = 'none';
+          return;
+        }
+        const sliceIdx = Math.max(0, Math.min(m.N - 1, Math.floor(((mx - m.pad.l) / m.pw) * m.N)));
+        const ac = state.result.algos.ac;
+        const pctRem = (ac.x[sliceIdx + 1] / m.X) * 100;
+        const pctTrade = (ac.n[sliceIdx] / m.X) * 100;
+        tipTr.style.display = 'block';
+        tipTr.textContent = 'Slice ' + (sliceIdx + 1) + '/' + m.N + ' (' + fmtClockFromFrac((sliceIdx + 0.5) / m.N) + ') · n=' + fmtShares(ac.n[sliceIdx]) + ' (' + pctTrade.toFixed(1) + '%) · x_rem=' + pctRem.toFixed(1) + '%';
+        tipTr.style.left = Math.min(rect.width - 310, Math.max(8, mx + 10)) + 'px';
+        tipTr.style.top = '10px';
+      });
+      cvTr.addEventListener('mouseleave', () => { tipTr.style.display = 'none'; });
+
+      // External studio theme/lang postMessage bridge
+      window.addEventListener('message', (ev) => {
+        const d = ev.data || {};
+        if (d.type === 'studio-theme' && (d.theme === 'light' || d.theme === 'dark')) {
+          document.documentElement.setAttribute('data-theme', d.theme);
+          applyTranslations();
+          if (state.result) recomputeAndRender();
+        } else if (d.type === 'studio-lang' && (d.lang === 'en' || d.lang === 'zh')) {
+          state.lang = d.lang;
+          applyTranslations();
+          if (state.result) updateKpisAndTable(state.result);
+        }
+      });
+
+      // Responsive redraw on resize
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (state.result) recomputeAndRender();
+        }, 60);
+      });
+    }
+
+    // Boot
+    applyTranslations();
+    syncSlidersFromState();
+    bindEvents();
+    recomputeAndRender();
+
+    // Expose safe read-only state hook for automated QA
+    window.__acLab = {
+      getState: () => state,
+      loadPreset,
+      recomputeAndRender
+    };
+  })();
+  </script>
+</body>
+</html>

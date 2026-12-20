@@ -1,0 +1,3801 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-lang="en" data-depth="both">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Interactive Technical Essays · Quantitative Systems &amp; Market Microstructure</title>
+<meta name="description" content="Distill.pub-style interactive technical essays covering Point-in-Time AST auditing, Deflated Sharpe Ratio, LOB & Almgren-Chriss microstructure, Whole-Share MILP & ERC optimization, EVT-GPD tail risk, and Brinson-Perold forensic attribution." />
+<style>
+:root {
+  --bg-0: #080b11;
+  --bg-1: #0d111a;
+  --bg-2: #121826;
+  --bg-3: #182033;
+  --bg-elev: rgba(13, 17, 26, 0.90);
+  --rule: rgba(226, 232, 240, 0.11);
+  --rule-strong: rgba(226, 232, 240, 0.24);
+  --ink-0: #f3f5f8;
+  --ink-1: #b4bfd0;
+  --ink-2: #758399;
+  --accent: #38bdf8;
+  --accent-dim: rgba(56, 189, 248, 0.13);
+  --amber: #e5a93c;
+  --amber-dim: rgba(229, 169, 60, 0.14);
+  --bull: #10b981;
+  --bull-dim: rgba(16, 185, 129, 0.14);
+  --bear: #f43f5e;
+  --bear-dim: rgba(244, 63, 94, 0.14);
+  --violet: #a78bfa;
+  --violet-dim: rgba(167, 139, 250, 0.14);
+  --code-bg: #05080d;
+  --paper-glow: rgba(56, 189, 248, 0.04);
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Songti SC", "STSong", "Noto Serif SC", serif;
+  --font-sans: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html[data-theme="light"] {
+  --bg-0: #f7f5ef;
+  --bg-1: #fcfbf7;
+  --bg-2: #efede5;
+  --bg-3: #e5e2d7;
+  --bg-elev: rgba(247, 245, 239, 0.93);
+  --rule: rgba(16, 22, 32, 0.13);
+  --rule-strong: rgba(16, 22, 32, 0.28);
+  --ink-0: #121720;
+  --ink-1: #3b4656;
+  --ink-2: #6d7889;
+  --accent: #0369a1;
+  --accent-dim: rgba(3, 105, 161, 0.10);
+  --amber: #b45309;
+  --amber-dim: rgba(180, 83, 9, 0.11);
+  --bull: #047857;
+  --bull-dim: rgba(4, 120, 87, 0.11);
+  --bear: #be123c;
+  --bear-dim: rgba(190, 18, 60, 0.10);
+  --violet: #6d28d9;
+  --violet-dim: rgba(109, 40, 217, 0.10);
+  --code-bg: #f1efe7;
+  --paper-glow: rgba(3, 105, 161, 0.03);
+}
+
+html[data-market="cn"] {
+  --bull: #f43f5e;
+  --bull-dim: rgba(244, 63, 94, 0.14);
+  --bear: #10b981;
+  --bear-dim: rgba(16, 185, 129, 0.14);
+}
+html[data-theme="light"][data-market="cn"] {
+  --bull: #be123c;
+  --bull-dim: rgba(190, 18, 60, 0.10);
+  --bear: #047857;
+  --bear-dim: rgba(4, 120, 87, 0.11);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg-0);
+  color: var(--ink-0);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg-0);
+  color: var(--ink-0);
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.76;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Language visibility system */
+html[data-lang="en"] .t-zh { display: none !important; }
+html[data-lang="zh"] .t-en { display: none !important; }
+
+/* Reading depth visibility system */
+html[data-depth="intuition"] .callout-math .callout-body { display: none; }
+html[data-depth="intuition"] .callout-math.manual-open .callout-body { display: block; }
+html[data-depth="math"] .callout-intuition .callout-body { display: none; }
+html[data-depth="math"] .callout-intuition.manual-open .callout-body { display: block; }
+.callout.manual-closed .callout-body { display: none !important; }
+
+/* ==================== MASTHEAD ==================== */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  height: 54px;
+  background: var(--bg-elev);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.masthead-inner {
+  max-width: 1420px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.mast-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-1);
+  text-decoration: none;
+  padding: 5px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+
+.back-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.mast-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--rule-strong);
+  flex-shrink: 0;
+}
+
+.mast-pub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mast-sq {
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.mast-title {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ink-0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mast-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.depth-seg {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.depth-btn {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  height: 28px;
+  padding: 0 9px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+  white-space: nowrap;
+}
+
+.depth-btn:last-child { border-right: 0; }
+.depth-btn:hover { background: var(--bg-2); color: var(--ink-0); }
+.depth-btn.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.mast-controls {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.mast-btn {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  height: 28px;
+  padding: 0 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.14s ease, color 0.14s ease;
+  white-space: nowrap;
+}
+
+.mast-btn:last-child { border-right: 0; }
+.mast-btn:hover { background: var(--bg-2); color: var(--ink-0); }
+.mast-btn--lang { color: var(--accent); font-weight: 700; }
+
+.progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: transparent;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.08s linear;
+}
+
+/* ==================== TOP MONOGRAPH RIBBON ==================== */
+.essay-ribbon {
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg-1);
+}
+
+.essay-ribbon-inner {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--rule);
+}
+
+.ribbon-tab {
+  appearance: none;
+  border: 0;
+  background: var(--bg-1);
+  color: var(--ink-1);
+  padding: 13px 16px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ribbon-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: transparent;
+}
+
+.ribbon-tab:hover {
+  background: var(--bg-2);
+  color: var(--ink-0);
+}
+
+.ribbon-tab.active {
+  background: var(--bg-0);
+  color: var(--ink-0);
+}
+
+.ribbon-tab.active::after {
+  background: var(--accent);
+}
+
+.rt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
+}
+
+.ribbon-tab.active .rt-top strong { color: var(--accent); }
+
+.rt-title {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.32;
+  color: var(--ink-0);
+}
+
+.rt-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+
+/* ==================== DISTILL 3-COLUMN READING LAYOUT ==================== */
+.distill-layout {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 36px 24px 80px;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 760px) 248px;
+  gap: 40px;
+  justify-content: center;
+  align-items: start;
+}
+
+/* Left Sticky TOC */
+.toc-rail {
+  position: sticky;
+  top: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rail-block {
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--bg-1);
+  overflow: hidden;
+}
+
+.rail-head {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  background: var(--bg-2);
+}
+
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0;
+}
+
+.toc-list li a {
+  display: block;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink-1);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.toc-list li a:hover {
+  color: var(--ink-0);
+  background: var(--bg-2);
+  border-left-color: var(--accent);
+}
+
+.rail-metrics {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rm-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+
+.rm-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.rm-row span { color: var(--ink-2); font-size: 10px; }
+.rm-row strong { color: var(--ink-0); font-weight: 700; text-align: right; }
+.rm-row strong.c-accent { color: var(--accent); }
+.rm-row strong.c-bull { color: var(--bull); }
+.rm-row strong.c-amber { color: var(--amber); }
+
+.rail-links {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab-pill-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--bg-0);
+  color: var(--ink-0);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.lab-pill-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+/* ==================== MAIN ARTICLE COLUMN ==================== */
+.essay-panel {
+  display: none;
+}
+
+.essay-panel.active {
+  display: block;
+}
+
+.article-header {
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--rule-strong);
+  margin-bottom: 30px;
+}
+
+.art-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.art-kicker::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.art-title {
+  margin: 0 0 14px;
+  font-family: var(--font-serif);
+  font-size: clamp(29px, 3.2vw, 42px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink-0);
+}
+
+.art-deck {
+  margin: 0 0 22px;
+  font-size: 17px;
+  line-height: 1.62;
+  color: var(--ink-1);
+  font-weight: 400;
+}
+
+.byline-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+
+.byline-cell {
+  background: var(--bg-1);
+  padding: 9px 12px;
+}
+
+.byline-lbl {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
+  text-transform: uppercase;
+}
+
+.byline-val {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-0);
+  margin-top: 2px;
+}
+
+.essay-body h2 {
+  margin: 40px 0 14px;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--ink-0);
+  scroll-margin-top: 74px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+
+.essay-body h2:first-of-type {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 0;
+}
+
+.essay-body p {
+  margin: 0 0 18px;
+  color: var(--ink-1);
+}
+
+.essay-body p strong {
+  color: var(--ink-0);
+  font-weight: 650;
+}
+
+.essay-body code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: var(--bg-2);
+  border: 1px solid var(--rule);
+  color: var(--ink-0);
+}
+
+.drop-cap::first-letter {
+  font-family: var(--font-serif);
+  float: left;
+  font-size: 3.35em;
+  line-height: 0.86;
+  padding-right: 10px;
+  padding-top: 4px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.fn-ref {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+  vertical-align: super;
+  margin-left: 2px;
+  cursor: help;
+}
+
+/* ==================== DUAL CALLOUT CARDS (INTUITION vs FORMAL MATH) ==================== */
+.dual-callouts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin: 22px 0 26px;
+}
+
+.callout {
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: 2px;
+  background: var(--bg-1);
+  overflow: hidden;
+}
+
+.callout-intuition { border-left-color: var(--amber); }
+.callout-math { border-left-color: var(--accent); }
+
+.callout-head {
+  width: 100%;
+  appearance: none;
+  border: 0;
+  background: var(--bg-2);
+  color: var(--ink-0);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: left;
+}
+
+.callout-intuition .callout-tag { color: var(--amber); }
+.callout-math .callout-tag { color: var(--accent); }
+
+.callout-toggle-hint {
+  font-size: 10px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.callout-body {
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.72;
+  color: var(--ink-1);
+}
+
+.callout-body p:last-child { margin-bottom: 0; }
+
+/* Editorial Math Block (Zero External CDN) */
+.math-block {
+  margin: 12px 0;
+  padding: 13px 16px;
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  line-height: 1.8;
+  color: var(--ink-0);
+  overflow-x: auto;
+  text-align: center;
+}
+
+.math-block .m-note {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-2);
+  letter-spacing: 0.04em;
+}
+
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1.2;
+}
+.math-frac .num-part {
+  border-bottom: 1px solid var(--ink-1);
+  padding: 0 4px 2px;
+}
+.math-frac .den-part {
+  padding: 2px 4px 0;
+}
+
+/* ==================== EVIDENCE TABLES ==================== */
+.data-table-wrap {
+  margin: 22px 0 26px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  overflow-x: auto;
+  background: var(--bg-1);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+.data-table th {
+  padding: 9px 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--ink-2);
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-1);
+  vertical-align: top;
+}
+
+.data-table tr:last-child td { border-bottom: 0; }
+.data-table td.mono { color: var(--ink-0); font-weight: 600; font-size: 12px; white-space: nowrap; }
+.data-table td:nth-child(2) { min-width: 138px; }
+.data-table td.good { color: var(--bull); font-family: var(--font-mono); font-weight: 700; }
+.data-table td.warn { color: var(--amber); font-family: var(--font-mono); font-weight: 700; }
+.data-table td.bad { color: var(--bear); font-family: var(--font-mono); font-weight: 700; }
+
+/* ==================== INTERACTIVE TOY FIGURES ==================== */
+.interactive-figure {
+  margin: 28px 0 32px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--bg-1);
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.fig-header {
+  padding: 11px 16px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fig-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.fig-title {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ink-0);
+}
+
+.fig-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.ctrl-cell {
+  background: var(--bg-1);
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ctrl-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.ctrl-top label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--ink-2);
+  text-transform: uppercase;
+}
+
+.ctrl-top output {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"].distill-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 3px;
+  background: var(--rule-strong);
+  outline: none;
+  cursor: pointer;
+  margin: 4px 0;
+}
+
+input[type="range"].distill-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 15px;
+  border-radius: 1px;
+  background: var(--accent);
+  border: 1px solid var(--bg-0);
+  cursor: ew-resize;
+}
+
+input[type="range"].distill-range::-moz-range-thumb {
+  width: 11px;
+  height: 15px;
+  border-radius: 1px;
+  background: var(--accent);
+  border: 1px solid var(--bg-0);
+  cursor: ew-resize;
+}
+
+.ctrl-btn-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.toy-btn {
+  appearance: none;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--bg-2);
+  color: var(--ink-1);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.toy-btn:hover { border-color: var(--accent); color: var(--ink-0); }
+.toy-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #041019;
+}
+
+.fig-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.kpi-box {
+  background: var(--bg-0);
+  padding: 10px 12px;
+}
+
+.kpi-lbl {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  text-transform: uppercase;
+}
+
+.kpi-val {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-0);
+  margin-top: 2px;
+}
+
+.kpi-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-2);
+  margin-top: 2px;
+}
+
+.fig-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 310px;
+  background: var(--code-bg);
+}
+
+.fig-canvas-wrap canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.fig-caption {
+  padding: 10px 16px;
+  border-top: 1px solid var(--rule);
+  background: var(--bg-1);
+  font-size: 12.5px;
+  line-height: 1.58;
+  color: var(--ink-2);
+}
+
+.mini-alloc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  border-top: 1px solid var(--rule);
+  background: var(--bg-0);
+}
+
+.mini-alloc-table th {
+  padding: 6px 10px;
+  font-size: 9.5px;
+  color: var(--ink-2);
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+}
+
+.mini-alloc-table th:first-child { text-align: left; }
+.mini-alloc-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-1);
+  text-align: right;
+}
+.mini-alloc-table td:first-child { text-align: left; color: var(--ink-0); font-weight: 700; }
+.mini-alloc-table tr:last-child td { border-bottom: 0; }
+
+/* Companion Lab Footer Bar */
+.essay-lab-footer {
+  margin-top: 34px;
+  padding: 18px 20px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--bg-1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.elf-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.elf-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.elf-title {
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--ink-0);
+}
+
+.elf-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-lab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid var(--ink-0);
+  background: var(--ink-0);
+  color: var(--bg-0);
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.btn-lab:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #041019;
+}
+
+.btn-lab--ghost {
+  background: transparent;
+  color: var(--ink-0);
+  border-color: var(--rule-strong);
+}
+
+.btn-lab--ghost:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.essay-nav-row {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.essay-nav-btn {
+  appearance: none;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--bg-1);
+  padding: 13px 16px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ink-0);
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.essay-nav-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg-2);
+}
+
+.essay-nav-btn--next { text-align: right; }
+.essay-nav-btn .en-k {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
+}
+.essay-nav-btn .en-t {
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+/* ==================== RIGHT MARGINALIA RAIL ==================== */
+.marginalia-rail {
+  position: sticky;
+  top: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.marg-header {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink-2);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+  text-transform: uppercase;
+}
+
+.marg-note {
+  padding: 11px 12px;
+  border-left: 2px solid var(--rule-strong);
+  background: var(--bg-1);
+  font-size: 12.2px;
+  line-height: 1.62;
+  color: var(--ink-1);
+}
+
+.marg-note strong {
+  color: var(--ink-0);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  display: block;
+  margin-bottom: 4px;
+  letter-spacing: 0.04em;
+}
+
+.marg-note .m-idx {
+  color: var(--accent);
+  margin-right: 4px;
+}
+
+/* Footer */
+.page-footer {
+  border-top: 1px solid var(--rule);
+  background: var(--bg-1);
+  padding: 18px 24px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.page-footer-inner {
+  max-width: 1420px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.page-footer a {
+  color: var(--ink-1);
+  text-decoration: none;
+}
+
+.page-footer a:hover { color: var(--accent); }
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 1220px) {
+  .distill-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 28px;
+  }
+  .marginalia-rail {
+    position: static;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .marg-header { grid-column: 1 / -1; }
+}
+
+@media (max-width: 880px) {
+  .essay-ribbon-inner { grid-template-columns: repeat(2, 1fr); }
+  .distill-layout { grid-template-columns: 1fr; padding: 24px 16px 60px; }
+  .toc-rail { position: static; }
+  .byline-grid { grid-template-columns: repeat(2, 1fr); }
+  .fig-kpis { grid-template-columns: repeat(2, 1fr); }
+  .depth-seg { display: none; }
+}
+
+@media (max-width: 560px) {
+  .essay-ribbon-inner { grid-template-columns: 1fr; }
+  .essay-nav-row { grid-template-columns: 1fr; }
+  .mast-title { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== STICKY EDITORIAL MASTHEAD ==================== -->
+<header class="masthead" id="top">
+  <div class="masthead-inner">
+    <div class="mast-left">
+      <a class="back-link" href="../index.html">
+        <span class="t-en">← FLAGSHIP</span>
+        <span class="t-zh">← 返回首页</span>
+      </a>
+      <span class="mast-sep" aria-hidden="true"></span>
+      <div class="mast-pub">
+        <span class="mast-sq" aria-hidden="true"></span>
+        <span class="mast-title">
+          <span class="t-en">DISTILL TECHNICAL ESSAYS · VOL. I–IV</span>
+          <span class="t-zh">交互式量化技术深潜 · 卷一至卷四</span>
+        </span>
+      </div>
+    </div>
+    <div class="mast-right">
+      <div class="depth-seg" role="group" aria-label="Reading Depth">
+        <button class="depth-btn" data-depth-set="intuition" type="button">
+          <span class="t-en">INTUITION</span><span class="t-zh">白话直觉</span>
+        </button>
+        <button class="depth-btn active" data-depth-set="both" type="button">
+          <span class="t-en">BOTH</span><span class="t-zh">双轨对照</span>
+        </button>
+        <button class="depth-btn" data-depth-set="math" type="button">
+          <span class="t-en">FORMAL MATH</span><span class="t-zh">数理推导</span>
+        </button>
+      </div>
+      <div class="mast-controls">
+        <button class="mast-btn mast-btn--lang" id="langToggleBtn" type="button" title="Switch English / 中文">
+          <span id="langToggleLbl">EN / 中文</span>
+        </button>
+        <button class="mast-btn" id="themeToggleBtn" type="button" title="Toggle Dark Ink / Editorial Paper">
+          <span id="themeToggleLbl">DARK</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+</header>
+
+<!-- ==================== 4-ESSAY SWITCHER RIBBON ==================== -->
+<nav class="essay-ribbon" aria-label="Technical Essay Switcher">
+  <div class="essay-ribbon-inner" role="tablist">
+    <button class="ribbon-tab active" data-essay-tab="essay1" role="tab" aria-selected="true" type="button">
+      <div class="rt-top"><strong>ESSAY I</strong><span>PIT AST × DSR</span></div>
+      <div class="rt-title">
+        <span class="t-en">Why Your Backtest Is Lying</span>
+        <span class="t-zh">为什么你的回测在骗你</span>
+      </div>
+      <div class="rt-sub">
+        <span class="t-en">7 AST Rules · 100% F1 · Live DSR Toy</span>
+        <span class="t-zh">7 条 AST 规则 · F1 1.000 · 实时 DSR 实验</span>
+      </div>
+    </button>
+
+    <button class="ribbon-tab" data-essay-tab="essay2" role="tab" aria-selected="false" type="button">
+      <div class="rt-top"><strong>ESSAY II</strong><span>LOB × AC EXECUTION</span></div>
+      <div class="rt-title">
+        <span class="t-en">Inside the Microsecond</span>
+        <span class="t-zh">微秒内的双边微观博弈</span>
+      </div>
+      <div class="rt-sub">
+        <span class="t-en">34.18M ops/s · A–S Quotes × AC Slicing</span>
+        <span class="t-zh">Rust 34.18M ops/s · 做市报价 × 鲸鱼拆单</span>
+      </div>
+    </button>
+
+    <button class="ribbon-tab" data-essay-tab="essay3" role="tab" aria-selected="false" type="button">
+      <div class="rt-top"><strong>ESSAY III</strong><span>MILP × ERC</span></div>
+      <div class="rt-title">
+        <span class="t-en">The Small-Account Tax</span>
+        <span class="t-zh">小资金隐形税与整股 MILP</span>
+      </div>
+      <div class="rt-sub">
+        <span class="t-en">19.59% → 0.01% Cash Drag · 4.4× TE Cut</span>
+        <span class="t-zh">现金拖累 19.59%→0.01% · 跟踪误差降 4.4×</span>
+      </div>
+    </button>
+
+    <button class="ribbon-tab" data-essay-tab="essay4" role="tab" aria-selected="false" type="button">
+      <div class="rt-top"><strong>ESSAY IV</strong><span>EVT × ATTRIBUTION</span></div>
+      <div class="rt-title">
+        <span class="t-en">Fat Tails &amp; Forensic Alpha</span>
+        <span class="t-zh">肥尾极值、因果风控与法证归因</span>
+      </div>
+      <div class="rt-sub">
+        <span class="t-en">EVT-GPD · MaxDD -52.3%→-23.3% · +4.42% α</span>
+        <span class="t-zh">EVT-GPD · 回撤腰斩 · Newey-West Alpha</span>
+      </div>
+    </button>
+  </div>
+</nav>
+
+<!-- ==================== 3-COLUMN DISTILL READING STAGE ==================== -->
+<div class="distill-layout">
+
+  <!-- LEFT STICKY TOC & VERIFIED EVIDENCE SIDEBAR -->
+  <aside class="toc-rail" aria-label="Essay Outline and Verified Metrics">
+    <div class="rail-block">
+      <div class="rail-head">
+        <span class="t-en">CONTENTS · ACTIVE ESSAY</span>
+        <span class="t-zh">当前篇目导览</span>
+      </div>
+      <ul class="toc-list" id="activeTocList"></ul>
+    </div>
+
+    <div class="rail-block">
+      <div class="rail-head">
+        <span class="t-en">AUDITED EVIDENCE</span>
+        <span class="t-zh">已验证核心指标</span>
+      </div>
+      <div class="rail-metrics" id="activeEvidenceBox"></div>
+    </div>
+
+    <div class="rail-block">
+      <div class="rail-head">
+        <span class="t-en">COMPANION LIVE LABS</span>
+        <span class="t-zh">配套交互实验室</span>
+      </div>
+      <div class="rail-links" id="activeLabLinks"></div>
+    </div>
+  </aside>
+
+  <!-- CENTER EDITORIAL ESSAY STREAM -->
+  <main class="essay-column">
+
+    <!-- ===================================================================== -->
+    <!-- ESSAY I: WHY YOUR BACKTEST IS LYING TO YOU (PIT AST + DSR)            -->
+    <!-- ===================================================================== -->
+    <article class="essay-panel active" id="essay1" data-essay-id="essay1">
+      <header class="article-header">
+        <div class="art-kicker">
+          <span class="t-en">ESSAY I · POINT-IN-TIME DISCIPLINE &amp; MULTIPLE TESTING</span>
+          <span class="t-zh">卷一 · 点时因果纪律与多重检验校正</span>
+        </div>
+        <h1 class="art-title">
+          <span class="t-en">Why Your Backtest Is Lying to You</span>
+          <span class="t-zh">为什么你的回测在骗你：前视泄露 AST 审计与缩水夏普比率</span>
+        </h1>
+        <p class="art-deck">
+          <span class="t-en">Two silent forces fabricate institutional-looking equity curves: subtle code-level lookahead leaks that sneak tomorrow's price into today's decision, and the multiple-testing illusion of running 100 parameter sweeps and reporting only the winner.</span>
+          <span class="t-zh">两条沉默的造假流水线不断制造出“看起来像机构级”的回测净值：一条藏在代码里的微妙前视泄露，偷偷把明天的收盘价塞进今天的决策；另一条藏在统计学里——跑 100 组参数只展示运气最好的那一条。</span>
+        </p>
+        <div class="byline-grid">
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">CORPUS</span><span class="t-zh">对抗语料</span></div>
+            <div class="byline-val">20 Strategies (10+10)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">AST ACCURACY</span><span class="t-zh">AST 准确率</span></div>
+            <div class="byline-val">P 100% · R 100% · F1 1.000</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">AUDIT SPEED</span><span class="t-zh">扫描耗时</span></div>
+            <div class="byline-val">1.69 ms / file</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">DSR PARITY</span><span class="t-zh">跨语言精度</span></div>
+            <div class="byline-val">5.55e-17 (Py ↔ JS)</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="essay-body">
+        <h2 id="e1-s1">
+          <span class="t-en">1. The Umbrella Paradox: Peeking at Tomorrow's Weather</span>
+          <span class="t-zh">1. 雨伞悖论：偷看明天的天气预报再决定今天带不带伞</span>
+        </h2>
+
+        <p class="drop-cap">
+          <span class="t-en">Imagine hiring a weather forecaster whose historical scorecard shows 100% accuracy across ten years. Every single rainy morning, they recommended carrying an umbrella; every sunny day, they left it at home. Only when you read their Python script do you discover a single innocent-looking token: <code>weather.shift(-1)</code>. They weren't predicting rain—they were looking up tomorrow's rain log before writing down today's forecast.<span class="fn-ref">[1]</span></span>
+          <span class="t-zh">想象你雇了一位气象预报员，过去十年的历史战绩堪称完美：每个下雨的早晨他都准确建议你带伞，每个晴天都让你轻装出门。直到你翻开他的 Python 脚本，才在一行看似无害的代码里看到 <code>weather.shift(-1)</code>——他根本不是在预测下雨，而是在写下今天的预报之前，偷偷翻看了明天的降雨日志。<span class="fn-ref">[1]</span></span>
+        </p>
+
+        <p>
+          <span class="t-en">In real quantitative research, blatant <code>shift(-1)</code> leaks are only the tip of the iceberg. Far deadlier leaks survive code review because they look mathematically clean: normalizing a factor with whole-sample <code>(x - x.mean()) / x.std()</code>, advancing SEC filing lags with <code>pd.offsets.BDay(1)</code> that skips weekends but ignores NYSE holidays, or zeroing weights on halted stocks alongside <code>pct_change(fill_method=None)</code> so post-halt crash gaps vanish into thin air.<span class="fn-ref">[2]</span></span>
+          <span class="t-zh">在真实量化研究中，明目张胆的 <code>shift(-1)</code> 只是冰山一角。真正致命的泄露往往披着“数学上很干净”的外衣轻松通过人工审查：用全样本 <code>(x - x.mean()) / x.std()</code> 做标准化；用只跳过周末却无视纽交所节假日的 <code>pd.offsets.BDay(1)</code> 推进财报披露滞后；或者在停牌日把仓位清零并配合 <code>pct_change(fill_method=None)</code>，让复牌暴跌跳空在净值曲线上凭空蒸发。<span class="fn-ref">[2]</span></span>
+        </p>
+
+        <div class="dual-callouts">
+          <div class="callout callout-intuition">
+            <button class="callout-head" type="button" data-toggle-callout>
+              <span class="callout-tag"><span class="t-en">PLAIN INTUITION · WHY REGEX FAILS &amp; AST WINS</span><span class="t-zh">白话直觉 · 为什么正则搜关键字不行，必须用 AST 语法树</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">COLLAPSE / EXPAND</span><span class="t-zh">展开 / 收起</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">A naive text search for <code>shift(-1)</code> triggers false alarms the moment a clean engineer writes a comment like <code># Never use shift(-1) here!</code>. Conversely, a sneaky bug like <code>k = -1; s.shift(k)</code> slips right past regex. Python's standard-library <strong>Abstract Syntax Tree (AST)</strong> parses real executable code structure—ignoring comments and docstrings while tracking variable assignments and method calls with surgical precision.</span>
+                <span class="t-zh">如果你只用关键字搜索 <code>shift(-1)</code>，老老实实写下注释 <code># 严禁使用 shift(-1)</code> 的干净策略反而会被误杀；反过来，只要有人写成 <code>k = -1; s.shift(k)</code> 就能骗过正则。Python 标准库的 <strong>抽象语法树 (AST)</strong> 只解析真正会被执行的语法结构——自动屏蔽注释与文档字符串诱饵，同时精准追踪变量绑定与函数调用链。</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="callout callout-math">
+            <button class="callout-head" type="button" data-toggle-callout>
+              <span class="callout-tag"><span class="t-en">FORMAL MATH · DEFLATED SHARPE RATIO &amp; MINTRL (BAILEY &amp; LÓPEZ DE PRADO 2014)</span><span class="t-zh">数理推导 · 缩水夏普比率 DSR 与最小观测长度 MinTRL</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">COLLAPSE / EXPAND</span><span class="t-zh">展开 / 收起</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">Even when a script is 100% causally clean, searching across <em>N</em> independent trials inflates the expected maximum Sharpe ratio under the zero-skill null hypothesis via Extreme Value Theory:</span>
+                <span class="t-zh">即使代码 100% 满足点时因果、零泄露，只要你在 <em>N</em> 组独立试验中挑出夏普最高的一条，极值理论决定了零技能原假设下的期望最大夏普门槛也会随 <em>N</em> 抬高：</span>
+              </p>
+              <div class="math-block">
+                SR<sub>0</sub>(N) =
+                <span class="math-frac">
+                  <span class="num-part">(1 − γ) Φ<sup>−1</sup>(1 − 1/N) + γ Φ<sup>−1</sup>(1 − 1/(N·e))</span>
+                  <span class="den-part">√(T − 1)</span>
+                </span>
+                &nbsp;&nbsp;,&nbsp;&nbsp;
+                DSR = Φ(
+                <span class="math-frac">
+                  <span class="num-part">(SR̂ − SR<sub>0</sub>) √(T − 1)</span>
+                  <span class="den-part">√(1 − γ̂<sub>3</sub> SR̂ + ((γ̂<sub>4</sub> − 1)/4) SR̂<sup>2</sup>)</span>
+                </span>
+                )
+                <span class="m-note">γ ≈ 0.5772156649 (Euler–Mascheroni) · γ̂₃ = skewness · γ̂₄ = raw kurtosis · MinTRL = 1 + [1 − γ̂₃SR + ((γ̂₄−1)/4)SR²]·(z<sub>1−α</sub> / (SR − SR*))²</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h2 id="e1-s2">
+          <span class="t-en">2. Seven Production AST Rules (PIT-001 to PIT-007)</span>
+          <span class="t-zh">2. 七条实证级 AST 审计规则（PIT-001 至 PIT-007）</span>
+        </h2>
+
+        <p>
+          <span class="t-en">Distilled from real research post-mortems, <code>backtest_pit_doctor.py</code> audits any Python strategy with zero third-party dependencies. Across our 20-strategy adversarial benchmark corpus (<strong>10 canonical leaky strategies + 10 clean strategies packed with adversarial comment baits</strong>), it achieves <strong>Precision = 100.0%</strong>, <strong>Recall = 100.0%</strong>, <strong>F1 = 1.000</strong> at <strong>1.69 ms/file</strong>, with cross-language JS ↔ Python DSR parity of <strong>5.55e-17</strong>.</span>
+          <span class="t-zh">从百余次实盘与研究复盘中提炼出的零依赖 <code>backtest_pit_doctor.py</code> 静态审计引擎，在 20 份对抗评测语料（<strong>10 份真实前视泄露策略 + 10 份布满注释陷阱的严格因果策略</strong>）上实现 <strong>Precision = 100.0%</strong>、<strong>Recall = 100.0%</strong>、<strong>F1 = 1.000</strong>，单文件扫描仅 <strong>1.69 ms/file</strong>，跨语言 JS ↔ Python DSR 数值对账误差低至 <strong>5.55e-17</strong>。</span>
+        </p>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>RULE</th>
+                <th><span class="t-en">DEFECT CLASS</span><span class="t-zh">泄露类型</span></th>
+                <th><span class="t-en">FAILURE MECHANISM</span><span class="t-zh">致幻机制</span></th>
+                <th><span class="t-en">CAUSAL FIX</span><span class="t-zh">点时修复</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">PIT-001</td>
+                <td class="warn"><span class="t-en">Holiday Drift</span><span class="t-zh">节假日漂移</span></td>
+                <td><span class="t-en"><code>BDay(1)</code> skips weekends but ignores NYSE holidays.</span><span class="t-zh"><code>BDay(1)</code> 只跳过周末却无视纽交所假期。</span></td>
+                <td><span class="t-en">Use <code>exchange_calendars</code> XNYS sessions.</span><span class="t-zh">改用 <code>exchange_calendars</code> 真实交易日历。</span></td>
+              </tr>
+              <tr>
+                <td class="mono">PIT-002</td>
+                <td class="bad"><span class="t-en">Lookahead / Global Norm</span><span class="t-zh">未来移位与全样本归一化</span></td>
+                <td><span class="t-en"><code>shift(-k)</code>, <code>bfill()</code>, or full-horizon <code>.mean()</code>/<code>.std()</code>.</span><span class="t-zh"><code>shift(-k)</code>、<code>bfill()</code> 或全区间均值/方差。</span></td>
+                <td><span class="t-en">Strictly causal <code>shift(+1)</code> &amp; rolling/expanding windows.</span><span class="t-zh">严格因果 <code>shift(+1)</code> 与滚动/扩张窗口。</span></td>
+              </tr>
+              <tr>
+                <td class="mono">PIT-003</td>
+                <td class="bad"><span class="t-en">Halt Gap Erasure</span><span class="t-zh">停牌复牌跳空抹除</span></td>
+                <td><span class="t-en">Zeroing halted weight + <code>pct_change(fill_method=None)</code> erases crash gaps.</span><span class="t-zh">停牌权重归零叠加 <code>pct_change(fill_method=None)</code> 抹去暴跌缺口。</span></td>
+                <td><span class="t-en">Freeze <code>frozen_weight</code> across halts &amp; book resume gap.</span><span class="t-zh">冻结 <code>frozen_weight</code> 完整承担复牌跳空。</span></td>
+              </tr>
+              <tr>
+                <td class="mono">PIT-004</td>
+                <td class="warn"><span class="t-en">Split-Adjusted Filter</span><span class="t-zh">复权价门槛过滤</span></td>
+                <td><span class="t-en">Filtering <code>adj_close &gt; $5</code> drops historical giants like AAPL in 2008.</span><span class="t-zh">用复权价做 <code>&gt; $5</code> 过滤会误杀早期低复权价龙头。</span></td>
+                <td><span class="t-en">Filter liquidity using unadjusted raw price &amp; dollar volume.</span><span class="t-zh">用未复权原始价与成交额执行流动性过滤。</span></td>
+              </tr>
+              <tr>
+                <td class="mono">PIT-005</td>
+                <td class="warn"><span class="t-en">Magic Thresholds</span><span class="t-zh">硬编码拍脑袋常数</span></td>
+                <td><span class="t-en">Ad-hoc literals buried inside alpha/risk branches invite silent overfitting.</span><span class="t-zh">埋在策略分支里的经验硬编码助长隐性过拟合。</span></td>
+                <td><span class="t-en">Promote to versioned config &amp; test ±20% plateau.</span><span class="t-zh">移入版本化配置表并接受 ±20% 灵敏度检验。</span></td>
+              </tr>
+              <tr>
+                <td class="mono">PIT-006</td>
+                <td class="warn"><span class="t-en">Unseeded RNG</span><span class="t-zh">无种子随机性</span></td>
+                <td><span class="t-en">Unseeded sampling breaks bit-exact reproducibility across audit reruns.</span><span class="t-zh">未固定随机种子导致复现审计每次结果漂移。</span></td>
+                <td><span class="t-en">Bind explicit <code>np.random.default_rng(seed)</code>.</span><span class="t-zh">显式绑定确定性随机流 <code>default_rng(seed)</code>。</span></td>
+              </tr>
+              <tr>
+                <td class="mono">PIT-007</td>
+                <td class="bad"><span class="t-en">Holdout Breach</span><span class="t-zh">穿透 2023+ 密封盲测区</span></td>
+                <td><span class="t-en">Hardcoded date crossing sealed <code>2023+</code> OOS holdout boundary.</span><span class="t-zh">硬编码日期越界触碰 <code>2023+</code> 密封样本外区间。</span></td>
+                <td><span class="t-en">Enforce hard cutoff <code>&lt; 2023-01-01</code> in research scripts.</span><span class="t-zh">在研究期脚本硬锁 <code>&lt; 2023-01-01</code> 红线。</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="e1-s3">
+          <span class="t-en">3. Interactive Lab: Leakage Inflator &amp; DSR Reality Check</span>
+          <span class="t-zh">3. 实时交互实验：泄露膨胀器与 DSR 现实检验</span>
+        </h2>
+
+        <p>
+          <span class="t-en">Drag <strong>Backtest Trials N</strong> from <code>1</code> to <code>500</code> below. Notice how an impressive-looking <strong>Observed Sharpe of 1.80</strong> over 3 years passes easily on a single pre-registered hypothesis—yet once you admit testing 200 variants, the Bailey–López de Prado Deflated Sharpe probability collapses below the 95% institutional gate! Toggle between <strong>Leaky shift(-1)</strong> and <strong>Causal shift(1)</strong> to watch how a single 1-day peek turns a mediocre signal into a vertical illusion.</span>
+          <span class="t-zh">拖动下方的<strong>回测尝试次数 N</strong>（从 <code>1</code> 到 <code>500</code>）。你会亲眼看到：3 年样本里看似惊艳的 <strong>1.80 表观夏普</strong>，如果是单次预注册假说能稳过检验，可一旦坦白你其实试过 200 组参数，缩水夏普概率 DSR 会瞬间跌穿 95% 机构门禁！再点击切换 <strong>Leaky shift(-1)</strong> 与 <strong>Causal shift(1)</strong>，观察区区一天的未来偷看如何把平庸信号伪装成直线拉升的“印钞机”。</span>
+        </p>
+
+        <!-- INTERACTIVE TOY #1 -->
+        <figure class="interactive-figure" id="toy1Figure">
+          <div class="fig-header">
+            <span class="fig-badge">INTERACTIVE TOY 01 · LIVE BAILEY–LÓPEZ DE PRADO ENGINE</span>
+            <span class="fig-title">
+              <span class="t-en">Leakage Inflator &amp; Deflated Sharpe Reality Check</span>
+              <span class="t-zh">前视泄露膨胀与缩水夏普 DSR 现实检验仪</span>
+            </span>
+          </div>
+          <div class="fig-controls">
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t1Trials"><span class="t-en">Backtest Trials N</span><span class="t-zh">回测尝试次数 N</span></label>
+                <output id="t1TrialsOut">80</output>
+              </div>
+              <input class="distill-range" id="t1Trials" type="range" min="1" max="500" step="1" value="80" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t1Sharpe"><span class="t-en">Observed Sharpe</span><span class="t-zh">表观年化夏普</span></label>
+                <output id="t1SharpeOut">1.80</output>
+              </div>
+              <input class="distill-range" id="t1Sharpe" type="range" min="0.40" max="3.00" step="0.05" value="1.80" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t1Years"><span class="t-en">Sample Years</span><span class="t-zh">样本年数 (T)</span></label>
+                <output id="t1YearsOut">3.0 yr</output>
+              </div>
+              <input class="distill-range" id="t1Years" type="range" min="1" max="12" step="0.5" value="3.0" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label><span class="t-en">Signal Causality</span><span class="t-zh">信号因果模式</span></label>
+              </div>
+              <div class="ctrl-btn-row">
+                <button class="toy-btn active" id="t1ModeLeaky" type="button">Leaky shift(-1)</button>
+                <button class="toy-btn" id="t1ModeCausal" type="button">Causal shift(1)</button>
+              </div>
+            </div>
+          </div>
+          <div class="fig-kpis">
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">DEFLATED SHARPE (DSR)</span><span class="t-zh">缩水夏普概率 DSR</span></div>
+              <div class="kpi-val" id="t1KpiDsr">—</div>
+              <div class="kpi-sub" id="t1KpiVerdict">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">NULL HURDLE E[MAX SR₀]</span><span class="t-zh">零技能期望门槛 SR₀</span></div>
+              <div class="kpi-val" id="t1KpiSr0">—</div>
+              <div class="kpi-sub"><span class="t-en">Required to beat luck</span><span class="t-zh">跑赢纯运气基准</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">MINTRL REQUIRED</span><span class="t-zh">最小实盘验证年数</span></div>
+              <div class="kpi-val" id="t1KpiTrl">—</div>
+              <div class="kpi-sub"><span class="t-en">At 95% confidence</span><span class="t-zh">95% 置信度所需</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">ACTIVE CURVE SHARPE</span><span class="t-zh">当前净值曲线夏普</span></div>
+              <div class="kpi-val" id="t1KpiCurve">—</div>
+              <div class="kpi-sub" id="t1KpiCurveSub">—</div>
+            </div>
+          </div>
+          <div class="fig-canvas-wrap">
+            <canvas id="toy1Canvas" aria-label="DSR Deflation Curve and Leaky vs Causal Equity Comparison"></canvas>
+          </div>
+          <figcaption class="fig-caption">
+            <span class="t-en"><strong>Figure 1.</strong> Left: exact Bailey–López de Prado (2014) DSR probability curve (cyan solid) against the 95% institutional gate (green dashed) across trials N ∈ [1, 500], assuming realistic equity non-normality (skew = −0.4, excess kurtosis = 3.0). Right: deterministic daily strategy showing how one-bar <code>shift(-1)</code> lookahead fabricates a smooth Sharpe &gt; 6 curve while the true causal <code>shift(1)</code> implementation reveals realistic drawdowns.</span>
+            <span class="t-zh"><strong>图 1.</strong> 左图：按真实股票偏度 −0.4、超额峰度 3.0 精确计算的 Bailey–López de Prado (2014) DSR 概率曲线（青色实线）与 95% 机构门禁线（绿色虚线）。右图：同一份确定性日线策略在 <code>shift(-1)</code> 偷看一天未来与严格因果 <code>shift(1)</code> 下的净值对比。</span>
+          </figcaption>
+        </figure>
+
+        <div class="essay-lab-footer">
+          <div class="elf-text">
+            <span class="elf-kicker"><span class="t-en">RUN THE REAL AUDIT ENGINE</span><span class="t-zh">亲自运行完整审计工作台</span></span>
+            <span class="elf-title"><span class="t-en">Backtest PIT Doctor · 20-Strategy AST Studio &amp; Open-Source CLI</span><span class="t-zh">Backtest PIT Doctor · 20 策略对抗审计工作台与开源 CLI</span></span>
+          </div>
+          <div class="elf-actions">
+            <a class="btn-lab" href="../15-pit-doctor-oss/pit_doctor_studio.html">
+              <span class="t-en">Open PIT Doctor Studio →</span><span class="t-zh">打开 PIT Doctor 审计台 →</span>
+            </a>
+            <a class="btn-lab btn-lab--ghost" href="https://github.com/guyuhao077-sudo/backtest-pit-doctor" target="_blank" rel="noopener">
+              <span class="t-en">GitHub Repo ↗</span><span class="t-zh">GitHub 开源仓库 ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="essay-nav-row">
+          <div></div>
+          <button class="essay-nav-btn essay-nav-btn--next" data-jump-essay="essay2" type="button">
+            <span class="en-k"><span class="t-en">NEXT ESSAY →</span><span class="t-zh">下一篇 →</span></span>
+            <span class="en-t"><span class="t-en">II · Inside the Microsecond: Market Makers vs. Whales</span><span class="t-zh">卷二 · 微秒内的双边博弈：做市商与鲸鱼拆单</span></span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===================================================================== -->
+    <!-- ESSAY II: INSIDE THE MICROSECOND (LOB x A-S x ALMGREN-CHRISS)         -->
+    <!-- ===================================================================== -->
+    <article class="essay-panel" id="essay2" data-essay-id="essay2">
+      <header class="article-header">
+        <div class="art-kicker">
+          <span class="t-en">ESSAY II · UNIFIED MARKET MICROSTRUCTURE</span>
+          <span class="t-zh">卷二 · 统一市场微结构：被动做市与主动拆单</span>
+        </div>
+        <h1 class="art-title">
+          <span class="t-en">Inside the Microsecond: Market Makers vs. Whale Execution</span>
+          <span class="t-zh">微秒内的双边博弈：做市商报价与机构鲸鱼拆单</span>
+        </h1>
+        <p class="art-deck">
+          <span class="t-en">Every transaction on an electronic limit order book is a collision between two opposite optimization problems: a passive Market Maker defending against toxic inventory, and an institutional Whale racing to liquidate size without shattering the price.</span>
+          <span class="t-zh">电子限价订单簿上的每一笔成交，本质都是两个方向相反的最优控制问题迎头相撞：一边是被动做市商在有毒订单流中守护库存安全，另一边是机构鲸鱼在时间流逝与市场冲击之间精细拆单。</span>
+        </p>
+        <div class="byline-grid">
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">RUST LOB SPEED</span><span class="t-zh">原生 Rust 吞吐</span></div>
+            <div class="byline-val">34.18M ops/s (0.029 μs)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">BROWSER TYPEDARRAY</span><span class="t-zh">浏览器零分配引擎</span></div>
+            <div class="byline-val">15.15M ops/s (6.6ms/100K)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">LOB / AC PARITY</span><span class="t-zh">跨语言误差</span></div>
+            <div class="byline-val">3.73e-13 / 1.14e-13</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">ATTRIBUTION ERR</span><span class="t-zh">4 项滑点对账误差</span></div>
+            <div class="byline-val">1.16e-12 bps</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="essay-body">
+        <h2 id="e2-s1">
+          <span class="t-en">1. Two Players Sharing One Limit Order Book</span>
+          <span class="t-zh">1. 同一张盘口上的两位对手：摆摊人与大买家</span>
+        </h2>
+
+        <p class="drop-cap">
+          <span class="t-en">Picture a bustling fish market at dawn. On one side stands the <strong>Market Maker</strong>, quoting both a buying price and a selling price simultaneously. Their worst nightmare isn't price direction—it is getting stuck holding twenty crates of unsold fish right before prices drop. On the other side arrives the <strong>Institutional Whale</strong> with an order so huge that buying everything in one shot would wipe out every stall and send prices sky-high.<span class="fn-ref">[1]</span></span>
+          <span class="t-zh">想象清晨喧嚣的海鲜批发市场。盘口一侧是<strong>做市商</strong>，同时挂出买价和卖价赚取微薄价差，他最怕的不是价格涨跌，而是手里突然积压了二十箱卖不掉的货（库存风险）；盘口另一侧走来一位<strong>机构鲸鱼</strong>，手握巨额大单，如果一口气全扫下去，会把整条街的报价瞬间推上天（市场冲击）。<span class="fn-ref">[1]</span></span>
+        </p>
+
+        <p>
+          <span class="t-en">In our studio, both players run on bit-exact engines verified across native and browser runtimes. Our O(1) price-indexed Limit Order Book achieves <strong>34.18M ops/sec</strong> (<code>0.029 μs/order</code>) in native Rust and <strong>15.15M ops/sec</strong> (<code>6.6 ms / 100K</code>) in Chromium <code>TypedArray</code> with <strong>3.73e-13</strong> parity. Across the aisle, our discrete Almgren–Chriss execution engine benchmarks optimal trajectories against <code>TWAP</code>, <code>VWAP</code>, and <code>POV</code> with <strong>1.14e-13</strong> parity and <strong>1.16e-12 bps</strong> 4-component additive attribution reconciliation.<span class="fn-ref">[2]</span></span>
+          <span class="t-zh">在我们的系统中，这两位对手都由跨语言逐位对齐的引擎驱动：O(1) 价格数组限价订单簿在原生 Rust 跑出 <strong>34.18M ops/sec</strong>（<code>0.029 μs/order</code>），在 Chromium <code>TypedArray</code> 跑出 <strong>15.15M ops/sec</strong>（<code>6.6 ms / 100K</code>），跨语言误差仅 <strong>3.73e-13</strong>；盘口对面的离散 Almgren–Chriss 拆单求解器将最优路径与 <code>TWAP</code>、<code>VWAP</code>、<code>POV</code> 同场竞技，跨语言误差 <strong>1.14e-13</strong>，4 项滑点归因严格相加误差低至 <strong>1.16e-12 bps</strong>。<span class="fn-ref">[2]</span></span>
+        </p>
+
+        <div class="dual-callouts">
+          <div class="callout callout-intuition">
+            <button class="callout-head" type="button" data-toggle-callout>
+              <span class="callout-tag"><span class="t-en">PLAIN INTUITION · LEANING QUOTES &amp; BENDING THE EXECUTION CURVE</span><span class="t-zh">白话直觉 · 做市商“歪报价”与鲸鱼“弯曲线”</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">COLLAPSE / EXPAND</span><span class="t-zh">展开 / 收起</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en"><strong>Avellaneda–Stoikov (Market Maker):</strong> When you already hold too much inventory (<code>q &gt; 0</code>), you don't shut down—you simply nudge both your bid and ask <em>downward</em>. Lowering your ask attracts buyers to take shares off your hands; lowering your bid discourages sellers from dumping more on you.</span>
+                <span class="t-zh"><strong>Avellaneda–Stoikov（做市商）：</strong> 当你手里多单库存积压（<code>q &gt; 0</code>）时，你不需要关门歇业，只需把买价和卖价<strong>整体往下压</strong>：卖价压低，吸引买家赶紧把货买走；买价压低，劝退继续往你手里砸货的卖家。</span>
+              </p>
+              <p>
+                <span class="t-en"><strong>Almgren–Chriss (Whale Execution):</strong> If you liquidate slowly and evenly (<code>TWAP</code>), you minimize market impact but stay exposed to price crashes all day. If you panic and dump early, you avoid volatility risk but pay brutal temporary slippage. Risk aversion <code>λ</code> dials the exact mathematical compromise between those two pains.</span>
+                <span class="t-zh"><strong>Almgren–Chriss（鲸鱼拆单）：</strong> 如果你按 <code>TWAP</code> 均匀慢卖，冲击成本最小，但一整天都要提心吊胆怕市场暴跌；如果一口气砸完，规避了波动风险，却要付出惨烈的临时冲击滑点。风险厌恶系数 <code>λ</code> 就是在这两种痛之间调节的精确旋钮。</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="callout callout-math">
+            <button class="callout-head" type="button" data-toggle-callout>
+              <span class="callout-tag"><span class="t-en">FORMAL MATH · COUPLED HAMILTON–JACOBI–BELLMAN &amp; DISCRETE AC EQUATIONS</span><span class="t-zh">数理推导 · 做市商保留价与离散 Almgren–Chriss 闭合解</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">COLLAPSE / EXPAND</span><span class="t-zh">展开 / 收起</span></span>
+            </button>
+            <div class="callout-body">
+              <div class="math-block">
+                r(s, q, t) = s − q γ σ<sup>2</sup> (T − t)
+                &nbsp;&nbsp;,&nbsp;&nbsp;
+                δ<sub>a</sub> + δ<sub>b</sub> = γ σ<sup>2</sup> (T − t) +
+                <span class="math-frac"><span class="num-part">2</span><span class="den-part">γ</span></span>
+                ln(1 + <span class="math-frac"><span class="num-part">γ</span><span class="den-part">k</span></span>)
+                <span class="m-note">Avellaneda &amp; Stoikov (2008) reservation price r(s,q,t) and optimal total spread around r</span>
+              </div>
+              <div class="math-block">
+                x<sub>j</sub> = X ·
+                <span class="math-frac">
+                  <span class="num-part">sinh(κ (T − t<sub>j</sub>))</span>
+                  <span class="den-part">sinh(κ T)</span>
+                </span>
+                &nbsp;&nbsp;,&nbsp;&nbsp;
+                κ = <span class="math-frac"><span class="num-part">1</span><span class="den-part">τ</span></span>
+                arccosh(1 + <span class="math-frac"><span class="num-part">λ σ<sup>2</sup> τ<sup>2</sup></span><span class="den-part">2 (η − ½ γ<sub>p</sub> τ)</span></span>)
+                <span class="m-note">Almgren &amp; Chriss (2000) exact discrete inventory trajectory · Smoothly recovers linear TWAP x<sub>j</sub> = X(1 − j/N) as λ → 0⁺</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h2 id="e2-s2">
+          <span class="t-en">2. Interactive Lab: Inventory Skew vs. Execution Urgency</span>
+          <span class="t-zh">2. 实时交互实验：做市库存倾斜 × 鲸鱼执行紧迫度</span>
+        </h2>
+
+        <p>
+          <span class="t-en">Use the dual-sided microstructure canvas below. Drag <strong>Inventory q</strong> from <code>−25</code> to <code>+25</code> to watch the Avellaneda–Stoikov reservation price <code>r(s, q)</code> and optimal Bid/Ask quotes skew symmetrically around mid-price <code>$100.00</code> on the left. Simultaneously drag <strong>Risk Aversion log₁₀(λ)</strong> on the right to watch the Almgren–Chriss liquidation schedule bend from a flat <code>TWAP</code> straight line into an urgent concave hyperbolic exit!</span>
+          <span class="t-zh">在下方双视角微结构画布中同时操控买卖双方：左侧拖动<strong>做市库存 q</strong>（<code>−25</code> 至 <code>+25</code>），实时观察 Avellaneda–Stoikov 保留价 <code>r(s, q)</code> 如何带动最优买一/卖一围绕中间价 <code>$100.00</code> 倾斜以主动去库存；右侧拖动<strong>风险厌恶 log₁₀(λ)</strong>，观察 Almgren–Chriss 剩余仓位轨迹如何从笔直的 <code>TWAP</code> 虚线弯折成高度前置的双曲正弦急抛曲线！</span>
+        </p>
+
+        <!-- INTERACTIVE TOY #2 -->
+        <figure class="interactive-figure" id="toy2Figure">
+          <div class="fig-header">
+            <span class="fig-badge">INTERACTIVE TOY 02 · DUAL MICROSTRUCTURE SIMULATOR</span>
+            <span class="fig-title">
+              <span class="t-en">Avellaneda–Stoikov Reservation Skew ↔ Almgren–Chriss Optimal Trajectory</span>
+              <span class="t-zh">Avellaneda–Stoikov 保留价偏斜 ↔ Almgren–Chriss 最优拆单轨迹</span>
+            </span>
+          </div>
+          <div class="fig-controls">
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t2Inv"><span class="t-en">MM Inventory q</span><span class="t-zh">做市库存 q</span></label>
+                <output id="t2InvOut">+10 lots</output>
+              </div>
+              <input class="distill-range" id="t2Inv" type="range" min="-25" max="25" step="1" value="10" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t2Gamma"><span class="t-en">MM Risk γ</span><span class="t-zh">做市风险厌恶 γ</span></label>
+                <output id="t2GammaOut">0.15</output>
+              </div>
+              <input class="distill-range" id="t2Gamma" type="range" min="0.05" max="0.50" step="0.01" value="0.15" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t2Lambda"><span class="t-en">Whale log₁₀(λ)</span><span class="t-zh">鲸鱼厌恶 log₁₀(λ)</span></label>
+                <output id="t2LambdaOut">1.0e-6</output>
+              </div>
+              <input class="distill-range" id="t2Lambda" type="range" min="-8.5" max="-5.0" step="0.1" value="-6.0" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t2Vol"><span class="t-en">Daily Vol σ</span><span class="t-zh">日波动率 σ</span></label>
+                <output id="t2VolOut">2.5%</output>
+              </div>
+              <input class="distill-range" id="t2Vol" type="range" min="1.0" max="5.0" step="0.1" value="2.5" />
+            </div>
+          </div>
+          <div class="fig-kpis">
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">RESERVATION r(s,q)</span><span class="t-zh">做市保留价 r(s,q)</span></div>
+              <div class="kpi-val" id="t2KpiRes">—</div>
+              <div class="kpi-sub" id="t2KpiSkew">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">OPTIMAL BID / ASK</span><span class="t-zh">最优买价 / 卖价</span></div>
+              <div class="kpi-val" id="t2KpiQuotes">—</div>
+              <div class="kpi-sub" id="t2KpiSpread">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">AC URGENCY κT</span><span class="t-zh">拆单紧迫度 κT</span></div>
+              <div class="kpi-val" id="t2KpiKappa">—</div>
+              <div class="kpi-sub"><span class="t-en">0 = TWAP · &gt;3 = Urgent</span><span class="t-zh">0≈TWAP · &gt;3=急抛</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">LIQUIDATION HALF-LIFE</span><span class="t-zh">半仓出清时间 t½</span></div>
+              <div class="kpi-val" id="t2KpiHalf">—</div>
+              <div class="kpi-sub" id="t2KpiRiskCut">—</div>
+            </div>
+          </div>
+          <div class="fig-canvas-wrap">
+            <canvas id="toy2Canvas" aria-label="Dual Avellaneda-Stoikov and Almgren-Chriss Microstructure Canvas"></canvas>
+          </div>
+          <figcaption class="fig-caption">
+            <span class="t-en"><strong>Figure 2.</strong> Left: Mid-price ($100.00), Avellaneda–Stoikov reservation price <code>r(s,q)</code> (amber dashed), and optimal Bid/Ask quotes shifting against inventory <code>q</code>. Right: Exact discrete Almgren–Chriss remaining share path <code>x_j</code> (cyan solid) and per-slice trade bars vs linear <code>TWAP</code> (gray dashed) across a 390-minute trading session (1,000,000-share parent order).</span>
+            <span class="t-zh"><strong>图 2.</strong> 左图：中间价（$100.00）、Avellaneda–Stoikov 保留价 <code>r(s,q)</code>（琥珀虚线）及随库存 <code>q</code> 倾斜的最优买一/卖一报价。右图：390 分钟交易日内（100 万股母单）精确离散 Almgren–Chriss 剩余库存曲线（青色实线）与单期拆单量柱状图对比匀速 <code>TWAP</code>（灰色虚线）。</span>
+          </figcaption>
+        </figure>
+
+        <div class="essay-lab-footer">
+          <div class="elf-text">
+            <span class="elf-kicker"><span class="t-en">EXPLORE BOTH SIDES OF THE BOOK</span><span class="t-zh">深入订单簿双边实验台</span></span>
+            <span class="elf-title"><span class="t-en">Rust L2 Market Maker (Module 14) &amp; Almgren–Chriss Execution Lab (Module 17)</span><span class="t-zh">L2 做市订单簿引擎（模块 14）与 Almgren–Chriss 拆单实验室（模块 17）</span></span>
+          </div>
+          <div class="elf-actions">
+            <a class="btn-lab" href="../14-lob-market-maker/lob_simulator.html">
+              <span class="t-en">Open LOB Market Maker →</span><span class="t-zh">打开 L2 做市引擎 →</span>
+            </a>
+            <a class="btn-lab btn-lab--ghost" href="../17-almgren-chriss-execution/execution_lab.html">
+              <span class="t-en">Open AC Execution Lab →</span><span class="t-zh">打开 AC 拆单实验室 →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="essay-nav-row">
+          <button class="essay-nav-btn" data-jump-essay="essay1" type="button">
+            <span class="en-k"><span class="t-en">← PREVIOUS ESSAY</span><span class="t-zh">← 上一篇</span></span>
+            <span class="en-t"><span class="t-en">I · Why Your Backtest Is Lying to You</span><span class="t-zh">卷一 · 为什么你的回测在骗你</span></span>
+          </button>
+          <button class="essay-nav-btn essay-nav-btn--next" data-jump-essay="essay3" type="button">
+            <span class="en-k"><span class="t-en">NEXT ESSAY →</span><span class="t-zh">下一篇 →</span></span>
+            <span class="en-t"><span class="t-en">III · The Small-Account Tax: Whole-Share MILP &amp; ERC</span><span class="t-zh">卷三 · 小资金隐形税：整股 MILP 与 ERC</span></span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===================================================================== -->
+    <!-- ESSAY III: THE SMALL-ACCOUNT TAX (WHOLE-SHARE MILP & ERC)             -->
+    <!-- ===================================================================== -->
+    <article class="essay-panel" id="essay3" data-essay-id="essay3">
+      <header class="article-header">
+        <div class="art-kicker">
+          <span class="t-en">ESSAY III · INTEGER PORTFOLIO OPTIMIZATION &amp; RISK PARITY</span>
+          <span class="t-zh">卷三 · 整股组合离散优化与精确风险平价</span>
+        </div>
+        <h1 class="art-title">
+          <span class="t-en">The Small-Account Tax: Why Naive Rounding Wastes 20% of Your Cash</span>
+          <span class="t-zh">小资金隐形税：为什么朴素向下取整会白白浪费近 20% 现金</span>
+        </h1>
+        <p class="art-deck">
+          <span class="t-en">Continuous portfolio weights look effortless on paper, until an actual brokerage demands integer share counts. On a $25,000 30-stock quality portfolio, naive floor rounding strands $4,898.52 (19.59%) idle in cash—whereas whole-share MILP compresses cash drag to $2.81 (0.01%) and cuts tracking error by 4.4×.</span>
+          <span class="t-zh">连续小数权重在纸面回测里优雅无比，直到真实券商要求你输入整数股数。在一份 2.5 万美元的 30 只质量美股组合上，朴素向下取整会让 $4,898.52（19.59%）资金闲置趴账；而整股混合整数规划 MILP 将现金拖累压缩至 $2.81（0.01%），并把跟踪误差一口气削减 4.4 倍。</span>
+        </p>
+        <div class="byline-grid">
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">DATA SCOPE</span><span class="t-zh">数据边界</span></div>
+            <div class="byline-val">Pre-2020 (≤ 2019-12-31)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">$25K CASH DRAG</span><span class="t-zh">$25K 现金拖累</span></div>
+            <div class="byline-val">19.59% → 0.01% MILP</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">EX-ANTE TE CUT</span><span class="t-zh">事前跟踪误差</span></div>
+            <div class="byline-val">325.4 → 74.4 bp (4.4×)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">5-SLEEVE ERC</span><span class="t-zh">5 策略精确 ERC</span></div>
+            <div class="byline-val">max|RCᵢ−0.20| = 1.00e-08</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="essay-body">
+        <h2 id="e3-s1">
+          <span class="t-en">1. How One Floor Function Quietly Drains Real Portfolios</span>
+          <span class="t-zh">1. 一个向下取整函数如何悄悄吞掉真实账户的复利</span>
+        </h2>
+
+        <p class="drop-cap">
+          <span class="t-en">Suppose you allocate <strong>$25,000</strong> across our Pre-2020 30-stock quality basket (<code>quality30</code>), giving each stock roughly 3.33% (~$833). Now walk down the ticket list: Stock A trades at $900, so <code>floor(833 / 900) = 0</code> shares—$833 stays unspent. Stock B trades at $520, so you buy 1 share and leave $313 behind. Multiply those awkward remainders across 30 names and <strong>$4,898.52 (19.59% of your entire account)</strong> sits permanently idle in zero-alpha cash.<span class="fn-ref">[1]</span></span>
+          <span class="t-zh">假设你拿 <strong>$25,000</strong> 买入我们的 Pre-2020 30 只质量美股组合（<code>quality30</code>），每只目标权重约 3.33%（约 $833）。逐只下单时问题立刻爆发：A 股单价 $900，<code>floor(833 / 900) = 0</code> 股，整份 $833 原地躺平；B 股单价 $520，只能买 1 股，剩下 $313 零头。把 30 只股票的零头加总起来，整整 <strong>$4,898.52（占总资金 19.59%）</strong> 被永久锁死在零阿尔法现金里。<span class="fn-ref">[1]</span></span>
+        </p>
+
+        <p>
+          <span class="t-en">Worse still, naive rounding systematically drops high-price compounders and skews sector exposure, pushing annualized ex-ante tracking error to <strong>325.4 bps</strong>. Replacing <code>floor()</code> with integer optimization—either our exact HiGHS <strong>MILP</strong> solver (<strong>0.01%</strong> cash drag, <strong>$2.81</strong> residual) or deterministic 2-stage <strong>Greedy Marginal-TE</strong> (<strong>0.03%</strong> cash drag)—cuts tracking error from <strong>325.4 bp → 74.4 bp</strong> (a <strong>4.4× reduction</strong>) without violating budget or single-name concentration caps.<span class="fn-ref">[2]</span></span>
+          <span class="t-zh">更糟的是，向下取整会系统性丢掉高单价优质龙头、扭曲行业暴露，把组合年化事前跟踪误差推高到 <strong>325.4 bp</strong>。只要把 <code>floor()</code> 换成整数优化——无论是精确 HiGHS <strong>MILP</strong>（现金拖累 <strong>0.01%</strong>、仅剩 <strong>$2.81</strong>）还是确定性两阶段 <strong>Greedy 边际跟踪误差</strong>（现金拖累 <strong>0.03%</strong>）——就能在不突破预算与单股上限的前提下，把跟踪误差从 <strong>325.4 bp 压缩至 74.4 bp</strong>（<strong>下降 4.4 倍</strong>）。<span class="fn-ref">[2]</span></span>
+        </p>
+
+        <div class="dual-callouts">
+          <div class="callout callout-intuition">
+            <button class="callout-head" type="button" data-toggle-callout>
+              <span class="callout-tag"><span class="t-en">PLAIN INTUITION · PACKING A SUITCASE WITH CORRELATED ITEMS</span><span class="t-zh">白话直觉 · 用相关性“拼箱”，而不是机械凑零头</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">COLLAPSE / EXPAND</span><span class="t-zh">展开 / 收起</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">If you can't afford a single $1,800 share of Stock A, a smart optimizer doesn't just dump the leftover cash into cash—nor does it blindly buy the cheapest penny stock. Using the Ledoit–Wolf covariance matrix, it reallocates those leftover dollars into affordable stocks whose risk profile best substitutes for the missing weight, while keeping total cash drag near zero. At the multi-strategy sleeve level, <strong>Equal Risk Contribution (ERC)</strong> applies the same risk-budgeting discipline so no single volatile sleeve hijacks 40% of total variance.</span>
+                <span class="t-zh">买不起 1 股 $1,800 的高价龙头时，聪明的优化器既不会让钱闲置趴账，也不会闭着眼买最便宜的低价股；它会借助 Ledoit–Wolf 收缩协方差矩阵，把余钱精准补进单价合适、且风险特征最贴近缺口的标的，同时把现金拖累压近于零。而在多策略组合层，<strong>精确风险平价 (ERC)</strong> 进一步让 5 条策略腿各自严格贡献恰好 <code>20.00%</code> 的总风险，防止高波策略一家独大劫持组合波动。</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="callout callout-math">
+            <button class="callout-head" type="button" data-toggle-callout>
+              <span class="callout-tag"><span class="t-en">FORMAL MATH · WHOLE-SHARE MILP &amp; EXACT ERC FIXED POINT</span><span class="t-zh">数理推导 · 整股 MILP 规划与精确 ERC 风险贡献均衡</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">COLLAPSE / EXPAND</span><span class="t-zh">展开 / 收起</span></span>
+            </button>
+            <div class="callout-body">
+              <div class="math-block">
+                min<sub>n ∈ ℤ<sub>≥0</sub><sup>N</sup></sub> &nbsp;
+                ∑<sub>i=1</sub><sup>N</sup> |n<sub>i</sub> p<sub>i</sub> / B − w<sub>i</sub><sup>*</sup>| + (1 − ∑<sub>i</sub> n<sub>i</sub> p<sub>i</sub> / B)
+                &nbsp;&nbsp; s.t. &nbsp; ∑<sub>i</sub> n<sub>i</sub> p<sub>i</sub> ≤ B, &nbsp; n<sub>i</sub> p<sub>i</sub> ≤ w<sub>max</sub> B
+                <span class="m-note">Linearized with auxiliary variables uᵢ ≥ ±(nᵢpᵢ/B − wᵢ*) · Ex-ante TE² = (w − w*)ᵀ Σ<sub>LW</sub> (w − w*)</span>
+              </div>
+              <div class="math-block">
+                RC<sub>i</sub>(w) =
+                <span class="math-frac">
+                  <span class="num-part">w<sub>i</sub> (Σ w)<sub>i</sub></span>
+                  <span class="den-part">w<sup>T</sup> Σ w</span>
+                </span>
+                = <span class="math-frac"><span class="num-part">1</span><span class="den-part">M</span></span> = 20.00%
+                &nbsp;&nbsp;(M = 5 sleeves,&nbsp; verified max |RC<sub>i</sub> − 0.20| = 1.00e-08)
+                <span class="m-note">Solved via Roncalli (2013) Cyclic Coordinate Descent &amp; cross-checked against SciPy SLSQP</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h2 id="e3-s2">
+          <span class="t-en">2. Interactive Lab: Live Account Budget Rounding Simulator ($5K – $100K)</span>
+          <span class="t-zh">2. 实时交互实验：资金规模与整股现金拖累模拟器（$5K – $100K）</span>
+        </h2>
+
+        <p>
+          <span class="t-en">Slide <strong>Account Capital Budget</strong> from <code>$5,000</code> to <code>$100,000</code> below. On the left, the live curve maps Naive Floor vs Whole-Share Integer cash drag across every budget tier; on the right, watch individual target vs actual weights snap into place in real time across a realistic 5-stock Pre-2020 high-price basket (or switch to the 6-ETF cross-asset basket).</span>
+          <span class="t-zh">左右拖动下方<strong>账户资金预算</strong>滑块（<code>$5,000</code> 至 <code>$100,000</code>）。左侧实时绘制各资金档位下朴素向下取整与整股优化的现金拖累曲线；右侧同步展示 5 只真实高价股（或切换 6 只跨资产 ETF）的目标权重与实际整股权重偏差，下方明细表逐股给出最优整数股数。</span>
+        </p>
+
+        <!-- INTERACTIVE TOY #3 -->
+        <figure class="interactive-figure" id="toy3Figure">
+          <div class="fig-header">
+            <span class="fig-badge">INTERACTIVE TOY 03 · LIVE WHOLE-SHARE INTEGER SOLVER</span>
+            <span class="fig-title">
+              <span class="t-en">Naive Floor Rounding vs. Whole-Share Integer Optimization</span>
+              <span class="t-zh">朴素向下取整 vs 整股离散优化实时对比</span>
+            </span>
+          </div>
+          <div class="fig-controls">
+            <div class="ctrl-cell" style="grid-column: span 2;">
+              <div class="ctrl-top">
+                <label for="t3Budget"><span class="t-en">Account Budget ($5K – $100K)</span><span class="t-zh">账户资金预算 ($5K – $100K)</span></label>
+                <output id="t3BudgetOut">$25,000</output>
+              </div>
+              <input class="distill-range" id="t3Budget" type="range" min="5000" max="100000" step="1000" value="25000" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label><span class="t-en">Asset Basket</span><span class="t-zh">测试资产篮子</span></label>
+              </div>
+              <div class="ctrl-btn-row">
+                <button class="toy-btn active" id="t3Basket5" type="button"><span class="t-en">5 High-Price Stocks</span><span class="t-zh">5 只高价龙头股</span></button>
+                <button class="toy-btn" id="t3BasketEtf" type="button"><span class="t-en">6 Cross-Asset ETFs</span><span class="t-zh">6 只跨资产 ETF</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="fig-kpis">
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">NAIVE FLOOR DRAG</span><span class="t-zh">朴素取整现金拖累</span></div>
+              <div class="kpi-val" id="t3KpiNaive">—</div>
+              <div class="kpi-sub" id="t3KpiNaiveDol">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">INTEGER OPT DRAG</span><span class="t-zh">整股优化现金拖累</span></div>
+              <div class="kpi-val" id="t3KpiOpt">—</div>
+              <div class="kpi-sub" id="t3KpiOptDol">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">CAPITAL RESCUED</span><span class="t-zh">盘活闲置资金</span></div>
+              <div class="kpi-val" id="t3KpiSaved">—</div>
+              <div class="kpi-sub"><span class="t-en">Deployed into active weights</span><span class="t-zh">从闲置现金转入生息仓位</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">SIMPLEX L1 WEIGHT ERR</span><span class="t-zh">单纯形 L1 权重误差</span></div>
+              <div class="kpi-val" id="t3KpiL1">—</div>
+              <div class="kpi-sub" id="t3KpiL1Sub">—</div>
+            </div>
+          </div>
+          <div class="fig-canvas-wrap">
+            <canvas id="toy3Canvas" aria-label="Whole-Share Cash Drag Curve and Basket Allocation Chart"></canvas>
+          </div>
+          <table class="mini-alloc-table" aria-label="Live Per-Ticker Share Allocation">
+            <thead>
+              <tr>
+                <th>TICKER</th>
+                <th><span class="t-en">PRICE</span><span class="t-zh">单价</span></th>
+                <th><span class="t-en">TARGET W</span><span class="t-zh">目标权重</span></th>
+                <th><span class="t-en">NAIVE SH</span><span class="t-zh">朴素股数</span></th>
+                <th><span class="t-en">OPT SH</span><span class="t-zh">优化股数</span></th>
+                <th><span class="t-en">OPT W%</span><span class="t-zh">优化权重</span></th>
+              </tr>
+            </thead>
+            <tbody id="t3AllocBody"></tbody>
+          </table>
+          <figcaption class="fig-caption">
+            <span class="t-en"><strong>Figure 3.</strong> Left: Cash drag % across budgets from $5K to $100K contrasting Naive <code>floor(w·B/p)</code> (amber) against deterministic Integer Optimization (green). Right: Asset-by-asset target weight (dashed outline) vs Naive and Optimized integer weights. In our full Pre-2020 30-stock <code>quality30</code> benchmark at $25K, HiGHS MILP compresses cash drag from <strong>19.59% ($4,898.52)</strong> to <strong>0.01% ($2.81)</strong> and Greedy to <strong>0.03%</strong>.</span>
+            <span class="t-zh"><strong>图 3.</strong> 左图：$5K 至 $100K 区间内朴素取整（琥珀线）与整股优化（绿线）现金拖累曲线。右图：各标的的目标权重与实际整股权重对比。在完整 30 只 Pre-2020 <code>quality30</code> 实测（$25K）中，HiGHS MILP 将现金拖累从 <strong>19.59% ($4,898.52)</strong> 压至 <strong>0.01% ($2.81)</strong>，Greedy 压至 <strong>0.03%</strong>。</span>
+          </figcaption>
+        </figure>
+
+        <div class="essay-lab-footer">
+          <div class="elf-text">
+            <span class="elf-kicker"><span class="t-en">LAUNCH FULL INTEGER &amp; ERC SOLVER</span><span class="t-zh">进入完整整股与风险平价优化台</span></span>
+            <span class="elf-title"><span class="t-en">Whole-Share MILP, 5-Sleeve ERC &amp; Internal Crossing Optimizer (Module 16)</span><span class="t-zh">整股 MILP、5 策略精确 ERC 与内部净额冲销工作台（模块 16）</span></span>
+          </div>
+          <div class="elf-actions">
+            <a class="btn-lab" href="../16-portfolio-optimizer/portfolio_optimizer.html">
+              <span class="t-en">Open Portfolio Optimizer →</span><span class="t-zh">打开组合整股优化台 →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="essay-nav-row">
+          <button class="essay-nav-btn" data-jump-essay="essay2" type="button">
+            <span class="en-k"><span class="t-en">← PREVIOUS ESSAY</span><span class="t-zh">← 上一篇</span></span>
+            <span class="en-t"><span class="t-en">II · Inside the Microsecond: LOB × Execution</span><span class="t-zh">卷二 · 微秒内的双边博弈</span></span>
+          </button>
+          <button class="essay-nav-btn essay-nav-btn--next" data-jump-essay="essay4" type="button">
+            <span class="en-k"><span class="t-en">NEXT ESSAY →</span><span class="t-zh">下一篇 →</span></span>
+            <span class="en-t"><span class="t-en">IV · Fat Tails, EVT-GPD &amp; Forensic Attribution</span><span class="t-zh">卷四 · 肥尾极值、因果风控与法证归因</span></span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===================================================================== -->
+    <!-- ESSAY IV: FAT TAILS DON'T READ BELL CURVES (EVT + MACRO + ATTRIB)     -->
+    <!-- ===================================================================== -->
+    <article class="essay-panel" id="essay4" data-essay-id="essay4">
+      <header class="article-header">
+        <div class="art-kicker">
+          <span class="t-en">ESSAY IV · EXTREME VALUE THEORY, CAUSAL RISK &amp; FORENSIC ATTRIBUTION</span>
+          <span class="t-zh">卷四 · 极值理论、因果宏观风控与法证级收益归因</span>
+        </div>
+        <h1 class="art-title">
+          <span class="t-en">Fat Tails Don't Read Bell Curves: EVT-GPD, Causal Macro Overlays &amp; Forensic Attribution</span>
+          <span class="t-zh">肥尾不读正态分布：EVT-GPD 尾险、因果宏观降仓与法证归因</span>
+        </h1>
+        <p class="art-deck">
+          <span class="t-en">Gaussian VaR underestimates real equity tail loss by 38.0% precisely when survival matters most. Combining Peaks-Over-Threshold EVT-GPD, a cliff-free causal t−1 macro risk overlay, and exact Brinson–Carino–Perold forensics separates genuine skill from unhedged tail bets.</span>
+          <span class="t-zh">在最需要活下来的危机时刻，正态 VaR 会将美股极端尾部损失系统性低估 38.0%。将超阈值极值理论 EVT-GPD、无参数悬崖的 t−1 因果宏观降仓覆盖层，以及精确到 1e-15 的 Brinson–Carino–Perold 归因结合起来，才能分清真正的 Alpha 与伪装成收益的尾险暴露。</span>
+        </p>
+        <div class="byline-grid">
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">NORMAL ES99 MISS</span><span class="t-zh">正态 ES99 低估</span></div>
+            <div class="byline-val">-38.0% (3.24% vs 5.22%)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">CAUSAL MAXDD CUT</span><span class="t-zh">因果覆盖层回撤</span></div>
+            <div class="byline-val">-52.30% → -23.33%</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">±20% PLATEAU</span><span class="t-zh">±20% 稳健平台</span></div>
+            <div class="byline-val">25/25 PASS · Leak 0.0</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">S1 6F NW ALPHA</span><span class="t-zh">S1 六因子 Alpha</span></div>
+            <div class="byline-val">+4.42%/yr (t=+3.75***)</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="essay-body">
+        <h2 id="e4-s1">
+          <span class="t-en">1. Why 2008 Shatters Gaussian Risk Models</span>
+          <span class="t-zh">1. 为什么 2008 年能把正态风控模型瞬间击穿</span>
+        </h2>
+
+        <p class="drop-cap">
+          <span class="t-en">Under a textbook bell curve, a 6-sigma daily drop shouldn't happen once in a million years. Yet across our strictly Pre-2020 SPY dataset (<code>2008–2019</code>), the Parametric Normal model estimates 99% Expected Shortfall (<code>ES99</code>) at just <strong>3.24%</strong>—missing the realized empirical tail average of <strong>5.24%</strong> by a staggering <strong>38.0%</strong>. Fitting a Generalized Pareto Distribution (<strong>EVT-GPD</strong>) strictly to exceedances above the 95th percentile lands right on target at <strong>5.22%</strong>.<span class="fn-ref">[1]</span></span>
+          <span class="t-zh">在教科书的正态钟形曲线里，单日 6 倍标准差暴跌一百万年也不该发生一次。然而在严格 Pre-2020 的 SPY 历史（<code>2008–2019</code>）中，参数正态模型算出的 99% 预期亏空（<code>ES99</code>）只有 <strong>3.24%</strong>，较真实历史尾险 <strong>5.24%</strong> 整整低估了 <strong>38.0%</strong>；而只对 95% 分位以上极端损失拟合广义帕累托分布（<strong>EVT-GPD</strong>），精准命中 <strong>5.22%</strong>。<span class="fn-ref">[1]</span></span>
+        </p>
+
+        <p>
+          <span class="t-en">Measuring fat tails is only half the battle; surviving them without overfitting requires strict architectural discipline. Our <strong>Causal Macro Risk Overlay</strong> observes realized volatility strictly through <code>t − 1</code> close (verified <strong>future-perturbation leak = 0.0</strong>), scales exposure continuously toward a target volatility, adds a hysteresis defensive lock to prevent whipsaw, and applies a no-trade deadzone before releasing excess cash strictly into short-term Treasuries. On Pre-2020 SPY, this cuts Max Drawdown from <strong>−52.30% → −23.33%</strong> and slices Daily ES99 by <strong>−54.6%</strong>—passing <strong>25/25 cells</strong> across a <strong>±20% parameter sensitivity plateau</strong>.<span class="fn-ref">[2]</span></span>
+          <span class="t-zh">测准肥尾只是上半场，不在参数上过拟合地活下来才是下半场。我们的<strong>因果宏观风控覆盖层</strong>严格只读取截至 <code>t − 1</code> 收盘的已实现波动率（未来扰动验证<strong>泄露 = 0.0</strong>），通过连续波动率目标缩仓、迟滞防抖锁与无交易带过滤换手，并将释放的现金专属停泊在短期美债代理中。在 Pre-2020 SPY 上，该机制把最大回撤从 <strong>−52.30% 压至 −23.33%</strong>，日度 ES99 削减 <strong>−54.6%</strong>，并在 <strong>±20% 参数灵敏度网格上取得 25/25 全部通过</strong>的无悬崖平台。<span class="fn-ref">[2]</span></span>
+        </p>
+
+        <div class="dual-callouts">
+          <div class="callout callout-intuition">
+            <button class="callout-head" type="button" data-toggle-callout>
+              <span class="callout-tag"><span class="t-en">PLAIN INTUITION · DRIVING IN HEAVY FOG &amp; AUDITING THE RECEIPT</span><span class="t-zh">白话直觉 · 浓雾中提前减速，再拿法证账单核对真本事</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">COLLAPSE / EXPAND</span><span class="t-zh">展开 / 收起</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">You don't need to predict earthquakes to survive highway fog: when yesterday's visibility drops (realized volatility spikes), you smoothly lift your foot off the gas and don't floor it again until the fog genuinely clears (hysteresis). Then, once returns come in, <strong>Brinson + 6-Factor Newey-West + Perold Implementation Shortfall</strong> act like a forensic accountant—separating true stock-selection Alpha from passive market Beta and hidden execution slippage.</span>
+                <span class="t-zh">在高速浓雾中活下来并不需要预测地震：只要昨天的能见度骤降（已实现波动飙升），你就平滑松开油门，等大雾真正散去再逐步提速（迟滞回撤锁）。而等收益落袋后，<strong>Brinson 行业归因 + 6 因子 Newey-West 回归 + Perold 实施缺口瀑布</strong>就像三位法证会计，把真正的选股 Alpha、市场 Beta 搭便车与隐形交易滑点拆得一清二楚。</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="callout callout-math">
+            <button class="callout-head" type="button" data-toggle-callout>
+              <span class="callout-tag"><span class="t-en">FORMAL MATH · POT EVT-GPD &amp; EXACT CARINO–PEROLD IDENTITIES</span><span class="t-zh">数理推导 · 超阈值 EVT-GPD 尾险与 Carino–Perold 恒等式</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">COLLAPSE / EXPAND</span><span class="t-zh">展开 / 收起</span></span>
+            </button>
+            <div class="callout-body">
+              <div class="math-block">
+                1 − F<sub>u</sub>(y) = (1 + <span class="math-frac"><span class="num-part">ξ y</span><span class="den-part">β</span></span>)<sup>−1/ξ</sup>
+                &nbsp;&nbsp;,&nbsp;&nbsp;
+                ES<sub>p</sub> =
+                <span class="math-frac">
+                  <span class="num-part">VaR<sub>p</sub> + β − ξ u</span>
+                  <span class="den-part">1 − ξ</span>
+                </span>
+                &nbsp;&nbsp;(ξ &lt; 1)
+                <span class="m-note">Pickands–Balkema–de Haan Theorem: ξ = 0 recovers exponential tail; ξ &gt; 0 produces heavy Fréchet power-law tails</span>
+              </div>
+              <div class="math-block">
+                ∑<sub>i</sub> (A<sub>i</sub><sup>L</sup> + S<sub>i</sub><sup>L</sup> + I<sub>i</sub><sup>L</sup>) ≡ R<sub>P</sub><sup>cum</sup> − R<sub>B</sub><sup>cum</sup>
+                &nbsp;&nbsp;,&nbsp;&nbsp;
+                R<sub>paper</sub> − Delay − Impact − Fees − Opp ≡ R<sub>realized</sub>
+                <span class="m-note">Verified Pre-2020 S1: Carino active +227.18% (err 2.11e-15) · 6F NW Alpha +4.42%/yr (t=+3.75***) · Perold IS err 2.78e-17</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h2 id="e4-s2">
+          <span class="t-en">2. Forensic Proof: Separating Skill from Beta &amp; Slippage</span>
+          <span class="t-zh">2. 法证核账：把真 Alpha 从 Beta 与滑点中剥离出来</span>
+        </h2>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><span class="t-en">FORENSIC MODULE</span><span class="t-zh">验证模块</span></th>
+                <th><span class="t-en">VERIFIED PRE-2020 METRIC</span><span class="t-zh">Pre-2020 实测指标</span></th>
+                <th><span class="t-en">ACCOUNTING / AUDIT INTEGRITY</span><span class="t-zh">恒等式 / 审计门禁</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">EVT-GPD Tail (SPY)</td>
+                <td class="warn"><span class="t-en">Normal ES99 3.24% vs EVT-GPD 5.22% / Hist 5.24%</span><span class="t-zh">正态 ES99 3.24% vs EVT-GPD 5.22% / 历史 5.24%</span></td>
+                <td><span class="t-en">Normal misses tail loss by <strong>38.0%</strong></span><span class="t-zh">正态模型低估极端尾险 <strong>38.0%</strong></span></td>
+              </tr>
+              <tr>
+                <td class="mono">Causal Macro Overlay</td>
+                <td class="good"><span class="t-en">MaxDD −52.30% → −23.33% · ES99 −54.6%</span><span class="t-zh">最大回撤 −52.30% → −23.33% · ES99 降 54.6%</span></td>
+                <td><span class="t-en">±20% Plateau <strong>25/25 PASS</strong> · Leak <strong>0.0</strong></span><span class="t-zh">±20% 灵敏度 <strong>25/25 PASS</strong> · 泄露 <strong>0.0</strong></span></td>
+              </tr>
+              <tr>
+                <td class="mono">Brinson + Carino (S1)</td>
+                <td class="good"><span class="t-en">Cumulative Active +227.18% (Alloc +71.47% / Sel +164.36%)</span><span class="t-zh">累计主动超额 +227.18%（配置 +71.47% / 选股 +164.36%）</span></td>
+                <td><span class="t-en">Exact Carino linking error <strong>2.11e-15</strong></span><span class="t-zh">Carino 跨期链接误差 <strong>2.11e-15</strong></span></td>
+              </tr>
+              <tr>
+                <td class="mono">6-Factor Newey-West</td>
+                <td class="good"><span class="t-en">S1 Alpha +4.42%/yr (t = +3.75***) · MKT β = 0.755</span><span class="t-zh">S1 年化 Alpha +4.42%/yr (t = +3.75***) · MKT β = 0.755</span></td>
+                <td><span class="t-en">HAC SEs + 6 causal factors (VIF ≤ 2.0)</span><span class="t-zh">异方差自相关稳健 SE · 6 因子 VIF ≤ 2.0</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Perold IS Waterfall</td>
+                <td class="good"><span class="t-en">Paper → Delay → √ADV Impact → Fees → Opp → Net</span><span class="t-zh">纸面 → 延迟 → √ADV 冲击 → 佣金价差 → 机会成本 → 净收益</span></td>
+                <td><span class="t-en">Exact additive waterfall identity <strong>2.78e-17</strong></span><span class="t-zh">Perold 瀑布加总恒等式误差 <strong>2.78e-17</strong></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="e4-s3">
+          <span class="t-en">3. Interactive Lab: Tail Shape ξ &amp; Causal Vol-Target Throttle</span>
+          <span class="t-zh">3. 实时交互实验：肥尾形状参数 ξ 与因果波动率油门</span>
+        </h2>
+
+        <p>
+          <span class="t-en">Drag the <strong>Tail Shape ξ</strong> slider from <code>0.00</code> (light exponential tail) up to <code>0.35</code> (severe heavy tail). Watch the cyan GPD survival curve lift dramatically above the dashed Gaussian bell tail on the log-probability axis—and see how the <strong>Causal Macro Vol-Target</strong> curve on the right smoothly dials equity exposure down into Treasuries whenever realized volatility crosses into crisis regimes.</span>
+          <span class="t-zh">将<strong>肥尾形状参数 ξ</strong> 从 <code>0.00</code>（轻尾指数分布）推向 <code>0.35</code>（极端重尾）。在对数概率坐标下，你会肉眼看到青色 GPD 超阈值尾险曲线如何剧烈抬升、远远甩开灰色正态虚线；右侧同时展示<strong>因果宏观波动率目标</strong>如何随着昨日实现波动率攀升，平滑收紧权益敞口并释放现金至短期国债。</span>
+        </p>
+
+        <!-- INTERACTIVE TOY #4 -->
+        <figure class="interactive-figure" id="toy4Figure">
+          <div class="fig-header">
+            <span class="fig-badge">INTERACTIVE TOY 04 · LIVE EVT-GPD &amp; VOL-TARGET ENGINE</span>
+            <span class="fig-title">
+              <span class="t-en">Gaussian Illusion vs. Fat-Tail GPD Survival &amp; Causal Exposure Throttle</span>
+              <span class="t-zh">正态幻觉 vs 肥尾 GPD 生存函数与因果降仓曲线</span>
+            </span>
+          </div>
+          <div class="fig-controls">
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t4Xi"><span class="t-en">GPD Tail Shape ξ</span><span class="t-zh">肥尾形状参数 ξ</span></label>
+                <output id="t4XiOut">0.156</output>
+              </div>
+              <input class="distill-range" id="t4Xi" type="range" min="0.00" max="0.35" step="0.005" value="0.155" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t4Beta"><span class="t-en">GPD Scale β (%)</span><span class="t-zh">尺度参数 β (%)</span></label>
+                <output id="t4BetaOut">1.01%</output>
+              </div>
+              <input class="distill-range" id="t4Beta" type="range" min="0.60" max="1.80" step="0.005" value="1.005" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t4VolTgt"><span class="t-en">Vol Target (%)</span><span class="t-zh">目标年化波动 (%)</span></label>
+                <output id="t4VolTgtOut">12.0%</output>
+              </div>
+              <input class="distill-range" id="t4VolTgt" type="range" min="6.0" max="20.0" step="0.5" value="12.0" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label><span class="t-en">Empirical Preset</span><span class="t-zh">实证校准预设</span></label>
+              </div>
+              <div class="ctrl-btn-row">
+                <button class="toy-btn active" id="t4ResetSpy" type="button"><span class="t-en">SPY 2008–19</span><span class="t-zh">SPY 2008–19 实测</span></button>
+                <button class="toy-btn" id="t4PresetCrash" type="button"><span class="t-en">Heavy ξ=0.30</span><span class="t-zh">极端重尾 ξ=0.30</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="fig-kpis">
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">GAUSSIAN ES99</span><span class="t-zh">正态模型 ES99</span></div>
+              <div class="kpi-val" id="t4KpiNorm">—</div>
+              <div class="kpi-sub"><span class="t-en">SPY σ_daily = 1.22%</span><span class="t-zh">SPY 日波动 1.22%</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">EVT-GPD ES99</span><span class="t-zh">EVT-GPD 真实 ES99</span></div>
+              <div class="kpi-val" id="t4KpiGpd">—</div>
+              <div class="kpi-sub" id="t4KpiVar">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">NORMAL UNDEREST.</span><span class="t-zh">正态低估幅度</span></div>
+              <div class="kpi-val" id="t4KpiMiss">—</div>
+              <div class="kpi-sub"><span class="t-en">Blind spot in crashes</span><span class="t-zh">危机中的盲区比例</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">EXPOSURE @ 35% VOL</span><span class="t-zh">35% 恐慌波动下仓位</span></div>
+              <div class="kpi-val" id="t4KpiExp">—</div>
+              <div class="kpi-sub" id="t4KpiCash">—</div>
+            </div>
+          </div>
+          <div class="fig-canvas-wrap">
+            <canvas id="toy4Canvas" aria-label="EVT-GPD Exceedance Survival Curve and Causal Vol-Target Throttle"></canvas>
+          </div>
+          <figcaption class="fig-caption">
+            <span class="t-en"><strong>Figure 4.</strong> Left: Log-scale tail exceedance probability P(Loss &gt; x) comparing Gaussian bell tail (gray dashed) vs EVT-GPD (cyan solid) above threshold u = Q₉₅ = 1.85%, with live 99% VaR and ES markers. Right: Causal t−1 macro vol-target exposure curve w(σ<sub>t−1</sub>) showing continuous de-risking, hysteresis defensive cap, and cash release to Treasuries.</span>
+            <span class="t-zh"><strong>图 4.</strong> 左图：超阈值 u = Q₉₅ = 1.85% 的对数尾险生存概率 P(Loss &gt; x)，直观对比正态虚线与 EVT-GPD 青色肥尾及 99% VaR/ES 标线。右图：因果 t−1 波动率目标敞口曲线 w(σ<sub>t−1</sub>)，展示危机高波下的连续降仓与短债现金释放区。</span>
+          </figcaption>
+        </figure>
+
+        <div class="essay-lab-footer">
+          <div class="elf-text">
+            <span class="elf-kicker"><span class="t-en">AUDIT THE TAIL &amp; FORENSIC ENGINES</span><span class="t-zh">亲测极值风控与法证归因工作台</span></span>
+            <span class="elf-title"><span class="t-en">EVT Macro Risk Engine (Module 18) &amp; Brinson–Perold Attribution Lab (Module 19)</span><span class="t-zh">EVT 宏观风控压力台（模块 18）与 Brinson–Perold 归因实验室（模块 19）</span></span>
+          </div>
+          <div class="elf-actions">
+            <a class="btn-lab" href="../18-evt-macro-risk-engine/evt_risk_lab.html">
+              <span class="t-en">Open EVT Risk Engine →</span><span class="t-zh">打开 EVT 风控台 →</span>
+            </a>
+            <a class="btn-lab btn-lab--ghost" href="../19-attribution-shortfall-lab/attribution_lab.html">
+              <span class="t-en">Open Attribution Lab →</span><span class="t-zh">打开法证归因台 →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="essay-nav-row">
+          <button class="essay-nav-btn" data-jump-essay="essay3" type="button">
+            <span class="en-k"><span class="t-en">← PREVIOUS ESSAY</span><span class="t-zh">← 上一篇</span></span>
+            <span class="en-t"><span class="t-en">III · The Small-Account Tax: Whole-Share MILP</span><span class="t-zh">卷三 · 小资金隐形税与整股 MILP</span></span>
+          </button>
+          <button class="essay-nav-btn essay-nav-btn--next" data-jump-essay="essay1" type="button">
+            <span class="en-k"><span class="t-en">BACK TO VOL. I →</span><span class="t-zh">回到卷一 →</span></span>
+            <span class="en-t"><span class="t-en">I · Why Your Backtest Is Lying to You</span><span class="t-zh">卷一 · 为什么你的回测在骗你</span></span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- RIGHT MARGINALIA RAIL (CONTEXTUAL SIDE-NOTES) -->
+  <aside class="marginalia-rail" aria-label="Marginalia Notes and References">
+    <div class="marg-header">
+      <span class="t-en">MARGINALIA &amp; CITATIONS</span>
+      <span class="t-zh">边注与文献引据</span>
+    </div>
+    <div id="activeMarginalia"></div>
+  </aside>
+
+</div>
+
+<footer class="page-footer">
+  <div class="page-footer-inner">
+    <div>
+      <span class="t-en">© 2026 GU YUHAO · DISTILL TECHNICAL ESSAYS · PURE STATIC · ZERO CDN · ALL METRICS VERIFIED</span>
+      <span class="t-zh">© 2026 GU YUHAO · 交互式量化技术深潜 · 纯静态零外链 · 全部指标均经自动化实证校验</span>
+    </div>
+    <div style="display:flex;gap:16px;align-items:center;">
+      <a href="../index.html"><span class="t-en">FLAGSHIP HOME</span><span class="t-zh">旗舰首页</span></a>
+      <a href="#top">↑ TOP</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==================== GLOBAL STATE & PREFERENCES ==================== */
+  const STATE = {
+    essay: 'essay1',
+    lang: 'en',
+    theme: 'dark',
+    market: 'us',
+    depth: 'both',
+    t1: { trials: 80, sharpe: 1.80, years: 3.0, mode: 'leaky' },
+    t2: { inv: 10, gamma: 0.15, logLambda: -6.0, vol: 2.5 },
+    t3: { budget: 25000, basket: 'stocks5' },
+    t4: { xi: 0.1557, beta: 1.007, volTarget: 12.0 }
+  };
+
+  function getCss(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  /* ==================== SIDEBAR METADATA PER ESSAY ==================== */
+  const ESSAY_META = {
+    essay1: {
+      toc: [
+        { id: 'e1-s1', en: '1. The Umbrella Paradox', zh: '1. 雨伞悖论与隐性泄露' },
+        { id: 'e1-s2', en: '2. Seven Production AST Rules', zh: '2. 七条实证 AST 规则' },
+        { id: 'e1-s3', en: '3. Interactive DSR Reality Check', zh: '3. 实时 DSR 现实检验仪' }
+      ],
+      evidence: [
+        { en: 'Adversarial Corpus', zh: '对抗评测语料', val: '20 (10+10)', cls: '' },
+        { en: 'AST Rules', zh: 'AST 审计规则', val: 'PIT-001..007', cls: 'c-accent' },
+        { en: 'Precision / Recall', zh: '精确率 / 召回率', val: '100.0% / 100.0%', cls: 'c-bull' },
+        { en: 'F1 Score / Speed', zh: 'F1 / 扫描速度', val: '1.000 · 1.69 ms', cls: 'c-bull' },
+        { en: 'DSR Py↔JS Parity', zh: 'DSR 跨语言误差', val: '5.55e-17', cls: 'c-accent' }
+      ],
+      labs: [
+        { href: '../15-pit-doctor-oss/pit_doctor_studio.html', en: '15 · PIT Doctor Studio →', zh: '15 · PIT Doctor 审计台 →', ext: false },
+        { href: 'https://github.com/guyuhao077-sudo/backtest-pit-doctor', en: 'GitHub · backtest-pit-doctor ↗', zh: 'GitHub · 开源 CLI 仓库 ↗', ext: true }
+      ],
+      marginalia: [
+        {
+          idx: '[1]',
+          titleEn: 'Bailey & López de Prado (2014)',
+          titleZh: 'Bailey & López de Prado (2014)',
+          en: 'The Deflated Sharpe Ratio adjusts observed SR for selection bias across N trials, track record length T, skewness γ₃, and kurtosis γ₄. Reporting Sharpe without disclosing N is statistically meaningless.',
+          zh: '缩水夏普比率 DSR 同时校正试验次数 N、样本长度 T、偏度 γ₃ 与峰度 γ₄。不披露尝试次数 N 的高夏普本质上是统计学黑箱。'
+        },
+        {
+          idx: '[2]',
+          titleEn: 'Halt Resume-Gap Trap (PIT-003)',
+          titleZh: '停牌复牌缺口陷阱 (PIT-003)',
+          en: 'When a stock halts for fraud or M&A and reopens −40% lower, zeroing weight on NaN bars with fill_method=None erases the −40% gap completely. Production engines must freeze weight until the first tradeable session.',
+          zh: '当标的因重大利空停牌并在复牌日暴跌 40% 时，若停牌日将权重归零并禁用前向填充，暴跌跳空会在回测里彻底消失。生产级回测必须冻结 frozen_weight 直至复牌首日。'
+        },
+        {
+          idx: '[3]',
+          titleEn: 'Zero False Positives on Baits',
+          titleZh: '对抗注释诱饵 0 误报',
+          en: 'All 10 clean strategies in our benchmark contain deliberate comment and docstring strings like "shift(-1)" and "2023-06-01". Pure Python AST parsing achieves 0 FP and 0 FN across all 7 PIT rules.',
+          zh: '评测集中的 10 份干净策略刻意埋入了含 "shift(-1)" 与 "2023-06-01" 的注释诱饵。纯 AST 解析在全部 7 条规则上实现 0 误报、0 漏报。'
+        }
+      ]
+    },
+    essay2: {
+      toc: [
+        { id: 'e2-s1', en: '1. Two Players, One Order Book', zh: '1. 盘口上的两位对手' },
+        { id: 'e2-s2', en: '2. Interactive Dual Microstructure', zh: '2. 实时双边微结构画布' }
+      ],
+      evidence: [
+        { en: 'Native Rust LOB', zh: '原生 Rust 吞吐', val: '34.18M ops/s', cls: 'c-bull' },
+        { en: 'Order Latency', zh: '单笔撮合延迟', val: '0.029 μs/order', cls: 'c-bull' },
+        { en: 'Browser TypedArray', zh: '浏览器 TypedArray', val: '15.15M ops/s', cls: 'c-accent' },
+        { en: 'LOB / AC Parity', zh: '跨语言数值误差', val: '3.73e-13 / 1.14e-13', cls: 'c-accent' },
+        { en: '4-Comp IS Error', zh: '4 项滑点对账误差', val: '1.16e-12 bps', cls: 'c-amber' }
+      ],
+      labs: [
+        { href: '../14-lob-market-maker/lob_simulator.html', en: '14 · Rust LOB & A–S Sim →', zh: '14 · Rust L2 做市引擎 →', ext: false },
+        { href: '../17-almgren-chriss-execution/execution_lab.html', en: '17 · Almgren–Chriss Lab →', zh: '17 · Almgren–Chriss 拆单台 →', ext: false }
+      ],
+      marginalia: [
+        {
+          idx: '[1]',
+          titleEn: 'Avellaneda & Stoikov (2008)',
+          titleZh: 'Avellaneda & Stoikov (2008)',
+          en: 'Optimal high-frequency market making solves a stochastic control HJB equation under exponential CARA utility, shifting quotes linearly with inventory q and variance σ²(T−t).',
+          zh: '高频做市经典论文在指数效用下求解随机最优控制 HJB 方程，将报价中心随库存 q 与剩余方差 σ²(T−t) 线性偏移。'
+        },
+        {
+          idx: '[2]',
+          titleEn: 'Almgren & Chriss (2000)',
+          titleZh: 'Almgren & Chriss (2000)',
+          en: 'Exact discrete liquidation trades off expected implementation shortfall E[x] against execution variance λ·V[x]. Using cancellation-free acosh(1+z)=log1p(z+√(z(z+2))) preserves machine precision even as λ→0⁺.',
+          zh: '离散最优清仓在期望滑点 E[x] 与方差惩罚 λ·V[x] 间求帕累托最优；使用消去误差的 log1p 反双曲余弦形式，可在 λ→0⁺ 时无缝收敛至匀速 TWAP。'
+        },
+        {
+          idx: '[3]',
+          titleEn: 'Zero-Allocation Ring Buffers',
+          titleZh: '零堆分配数组索引盘口',
+          en: 'Replacing pointer-heavy red-black trees with fixed-tick flat arrays eliminates GC pauses in Chromium, hitting 6.6 ms per 100K order events in pure JS TypedArrays.',
+          zh: '用定长数组替代红黑树消除指针跳转与 GC 抖动，使纯浏览器 TypedArray 也能跑出 6.6 ms / 10 万笔事件的性能。'
+        }
+      ]
+    },
+    essay3: {
+      toc: [
+        { id: 'e3-s1', en: '1. How Floor() Drains Capital', zh: '1. 向下取整如何吞掉收益' },
+        { id: 'e3-s2', en: '2. Interactive Budget Simulator', zh: '2. 资金规模整股模拟器' }
+      ],
+      evidence: [
+        { en: 'Research Cutoff', zh: '历史数据边界', val: '≤ 2019-12-31', cls: '' },
+        { en: '$25K Naive Drag', zh: '$25K 朴素现金拖累', val: '19.59% ($4,898.52)', cls: 'c-amber' },
+        { en: '$25K MILP Drag', zh: '$25K MILP 现金拖累', val: '0.01% ($2.81)', cls: 'c-bull' },
+        { en: '$25K Greedy Drag', zh: '$25K Greedy 拖累', val: '0.03%', cls: 'c-bull' },
+        { en: 'Ex-Ante TE Cut', zh: '事前跟踪误差降幅', val: '325.4→74.4 bp (4.4×)', cls: 'c-accent' },
+        { en: '5-Sleeve ERC Err', zh: '5 策略 ERC 精度', val: '1.00e-08', cls: 'c-accent' }
+      ],
+      labs: [
+        { href: '../16-portfolio-optimizer/portfolio_optimizer.html', en: '16 · MILP & ERC Optimizer →', zh: '16 · 整股 MILP 与 ERC 优化台 →', ext: false }
+      ],
+      marginalia: [
+        {
+          idx: '[1]',
+          titleEn: 'The 20% Idle Cash Penalty',
+          titleZh: '近 20% 的隐形闲置税',
+          en: 'On a 10% annualized equity strategy, leaving 19.59% of capital uninvested costs ~1.96% every single year—more than institutional management fees and trading slippage combined.',
+          zh: '对一只年化 10% 的股票策略而言，19.59% 资金长期趴在现金里意味着每年白白损失近 2% 年化收益——甚至高过管理费与交易滑点之和。'
+        },
+        {
+          idx: '[2]',
+          titleEn: 'Ledoit–Wolf (2004) Shrinkage',
+          titleZh: 'Ledoit–Wolf (2004) 协方差收缩',
+          en: 'Ex-ante tracking error uses analytical Ledoit–Wolf shrinkage toward the constant-correlation target so noisy sample covariances never destabilize integer trade selection.',
+          zh: '事前跟踪误差采用 Ledoit–Wolf 解析收缩协方差矩阵，避免样本协方差噪音扭曲整股替代决策。'
+        },
+        {
+          idx: '[3]',
+          titleEn: 'Exact 5-Sleeve ERC',
+          titleZh: '精确 5 策略风险平价',
+          en: 'Under naive 1/N equal weights across 5 sleeves, equity-heavy legs dominate ~36% of portfolio variance. Exact ERC equalizes every sleeve to 20.00% risk contribution within max |RCᵢ − 0.20| = 1.00e-08.',
+          zh: '等权 1/N 下高波股票腿往往吞掉近 36% 组合风险；精确 ERC 将 5 条策略腿的风险贡献全部对齐至 20.00%，最大偏差仅 1.00e-08。'
+        }
+      ]
+    },
+    essay4: {
+      toc: [
+        { id: 'e4-s1', en: '1. Why 2008 Shatters Bell Curves', zh: '1. 2008 如何击穿正态风控' },
+        { id: 'e4-s2', en: '2. Forensic Attribution Proof', zh: '2. 法证归因实证表' },
+        { id: 'e4-s3', en: '3. Interactive EVT & Vol-Target', zh: '3. 实时肥尾与降仓实验' }
+      ],
+      evidence: [
+        { en: 'Normal ES99 Miss', zh: '正态 ES99 低估', val: '-38.0% (3.24 vs 5.22%)', cls: 'c-amber' },
+        { en: 'Overlay MaxDD', zh: '覆盖层最大回撤', val: '-52.30% → -23.33%', cls: 'c-bull' },
+        { en: 'Daily ES99 Cut', zh: '日度 ES99 降幅', val: '-54.6%', cls: 'c-bull' },
+        { en: '±20% Plateau', zh: '±20% 参数平台', val: '25/25 PASS · Leak 0.0', cls: 'c-accent' },
+        { en: 'S1 Carino Active', zh: 'S1 Carino 主动超额', val: '+227.18% (2.11e-15)', cls: 'c-bull' },
+        { en: 'S1 6F NW Alpha', zh: 'S1 六因子 Alpha', val: '+4.42%/yr (t=+3.75***)', cls: 'c-accent' },
+        { en: 'Perold IS Identity', zh: 'Perold 恒等式误差', val: '2.78e-17', cls: '' }
+      ],
+      labs: [
+        { href: '../18-evt-macro-risk-engine/evt_risk_lab.html', en: '18 · EVT Macro Risk Lab →', zh: '18 · EVT 宏观风控台 →', ext: false },
+        { href: '../19-attribution-shortfall-lab/attribution_lab.html', en: '19 · Brinson–Perold Lab →', zh: '19 · 法证归因实验室 →', ext: false }
+      ],
+      marginalia: [
+        {
+          idx: '[1]',
+          titleEn: 'Pickands–Balkema–de Haan (1975)',
+          titleZh: '极值理论第二定理 (1975)',
+          en: 'For a broad class of return distributions, exceedances above a high threshold u converge asymptotically to the Generalized Pareto Distribution (GPD), letting us estimate ES99 without forcing Gaussian symmetry.',
+          zh: '超阈值极值定理证明，绝大多数金融分布超过高阈值 u 的尾部损失渐近服从广义帕累托分布 GPD，从而无需依赖正态对称假设即可精确刻画 ES99。'
+        },
+        {
+          idx: '[2]',
+          titleEn: 'Zero-Cliff Governance (±20%)',
+          titleZh: '无参数悬崖治理 (±20%)',
+          en: 'Any risk rule that only works at one magical parameter value is overfit. Perturbing target volatility and lookback across a 5×5 ±20% grid passes 25/25 cells smoothly with zero lookahead leak (0.0).',
+          zh: '只在某一个神奇常数下才有效的风控规则必然是过拟合。将目标波动率与回看窗口做 5×5 的 ±20% 网格扰动，全部 25/25 格平滑达标且未来扰动泄露严格为 0.0。'
+        },
+        {
+          idx: '[3]',
+          titleEn: 'Perold (1988) & Carino (1999)',
+          titleZh: 'Perold (1988) 与 Carino (1999)',
+          en: 'Carino logarithmic linking makes multi-period Brinson allocation/selection/interaction sum exactly to cumulative active return (err 2.11e-15), while Perold reconciles paper-to-realized return to 2.78e-17.',
+          zh: 'Carino 对数链接使多期 Brinson 配置/选股/交互严格相加等于累计主动收益（误差 2.11e-15）；Perold 瀑布将纸面收益到真实净收益精准对账至 2.78e-17。'
+        }
+      ]
+    }
+  };
+
+  /* ==================== EXACT STATISTICAL & QUANT MATH ==================== */
+  const EULER_GAMMA = 0.5772156649015329;
+
+  function erf(x) {
+    if (x === 0) return 0;
+    const sign = x < 0 ? -1 : 1;
+    const ax = Math.abs(x);
+    if (ax >= 6.0) return sign * 1.0;
+    if (ax <= 0.46875) {
+      const ysq = ax * ax;
+      const a = [3.16112374387056560e00, 1.13864154151050156e02, 3.77485237685302021e02, 3.20937758913846947e03, 1.85777706184603153e-1];
+      const b = [2.36012909523441209e01, 2.44024637934444173e02, 1.28261652607737228e03, 2.84423683343917062e03];
+      let num = a[4] * ysq, den = ysq;
+      for (let i = 0; i < 3; i++) { num = (num + a[i]) * ysq; den = (den + b[i]) * ysq; }
+      return sign * ax * (num + a[3]) / (den + b[3]);
+    } else if (ax <= 4.0) {
+      const c = [5.64188496988670089e-1, 8.88314979438837594e00, 6.61191906371416295e01, 2.98635138197400131e02, 8.81952221241769090e02, 1.71204761263407058e03, 2.05107837782607147e03, 1.23033935479799725e03, 2.15311535474403846e-8];
+      const d = [1.57449261107098347e01, 1.17693950891312499e02, 5.37181101862009858e02, 1.62138957456669019e03, 3.29079923573345963e03, 4.36261909014324716e03, 3.43936767414372164e03, 1.23033935480374942e03];
+      let num = c[8] * ax, den = ax;
+      for (let i = 0; i < 7; i++) { num = (num + c[i]) * ax; den = (den + d[i]) * ax; }
+      let erfcVal = (num + c[7]) / (den + d[7]);
+      const ysq = Math.floor(ax * 16.0) / 16.0;
+      const del = (ax - ysq) * (ax + ysq);
+      erfcVal = Math.exp(-ysq * ysq) * Math.exp(-del) * erfcVal;
+      return sign * (1.0 - erfcVal);
+    } else {
+      const p = [3.05326634961232344e-1, 3.60344899949804439e-1, 1.25781726111229246e-1, 1.60837851487422766e-2, 6.58749161529837803e-4, 1.63153871373020978e-2];
+      const q = [2.56852019228982242e00, 1.87295284992346047e00, 5.27905102951428412e-1, 6.05183413124413191e-2, 2.33520497626869185e-3];
+      const ysq = 1.0 / (ax * ax);
+      let num = p[5] * ysq, den = ysq;
+      for (let i = 0; i < 4; i++) { num = (num + p[i]) * ysq; den = (den + q[i]) * ysq; }
+      let erfcVal = ysq * (num + p[4]) / (den + q[4]);
+      erfcVal = (0.56418958354775628695 - erfcVal) / ax;
+      const ysq2 = Math.floor(ax * 16.0) / 16.0;
+      const del = (ax - ysq2) * (ax + ysq2);
+      erfcVal = Math.exp(-ysq2 * ysq2) * Math.exp(-del) * erfcVal;
+      return sign * (1.0 - erfcVal);
+    }
+  }
+
+  function normCdf(x) { return 0.5 * (1.0 + erf(x / Math.SQRT2)); }
+
+  function normPpf(p) {
+    const a = [-3.969683028665376e01, 2.209460984245205e02, -2.759285104469687e02, 1.383577518672690e02, -3.066479806614716e01, 2.506628277459239e00];
+    const b = [-5.447609879822406e01, 1.615858368580409e02, -1.556989798598866e02, 6.680131188771972e01, -1.328068155288572e01];
+    const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e00, -2.549732539343734e00, 4.374664141464968e00, 2.938163982698783e00];
+    const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e00, 3.754408661907416e00];
+    const plow = 0.02425, phigh = 1.0 - plow;
+    if (p < plow) {
+      const q = Math.sqrt(-2.0 * Math.log(p));
+      return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1.0);
+    }
+    if (p > phigh) {
+      const q = Math.sqrt(-2.0 * Math.log(1.0 - p));
+      return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1.0);
+    }
+    const q = p - 0.5, r = q * q;
+    return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1.0);
+  }
+
+  function expectedMaxZ(nTrials) {
+    if (nTrials < 2) return 0.0;
+    const n = Number(nTrials);
+    return (1.0 - EULER_GAMMA) * normPpf(1.0 - 1.0 / n) + EULER_GAMMA * normPpf(1.0 - 1.0 / (n * Math.E));
+  }
+
+  function computeDsr(annualSharpe, nTrials, nObs, skew, excessKurt) {
+    const ppy = 252;
+    const rawKurt = 3.0 + (excessKurt || 0.0);
+    const sk = skew || 0.0;
+    const srP = annualSharpe / Math.sqrt(ppy);
+    const scale = Math.sqrt(Math.max(nObs - 1, 1));
+    const sr0P = expectedMaxZ(nTrials) / scale;
+    const sr0Ann = sr0P * Math.sqrt(ppy);
+    let varFactor = 1.0 - sk * srP + ((rawKurt - 1.0) / 4.0) * srP * srP;
+    if (varFactor <= 1e-12) varFactor = Math.max(1.0 + 0.5 * srP * srP, 1e-12);
+    const z = (srP - sr0P) * scale / Math.sqrt(varFactor);
+    const zCrit = normPpf(0.95);
+    const minTrlObs = srP > 1e-9 ? (1.0 + varFactor * Math.pow(zCrit / srP, 2)) : null;
+    return {
+      dsr: normCdf(z),
+      z: z,
+      sr0Ann: sr0Ann,
+      minTrlYears: minTrlObs ? (minTrlObs / ppy) : null
+    };
+  }
+
+  /* ==================== CANVAS HELPER ==================== */
+  function setupCanvas(id) {
+    const c = document.getElementById(id);
+    if (!c) return null;
+    const rect = c.getBoundingClientRect();
+    const w = Math.max(300, Math.floor(rect.width));
+    const h = Math.max(240, Math.floor(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (c.width !== Math.floor(w * dpr) || c.height !== Math.floor(h * dpr)) {
+      c.width = Math.floor(w * dpr);
+      c.height = Math.floor(h * dpr);
+    }
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  /* ==================== TOY #1: DSR + LEAKY VS CAUSAL EQUITY ==================== */
+  const toy1Curves = (function buildToy1Curves() {
+    let seed = 90210;
+    function randn() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      const u1 = Math.max(1e-7, seed / 4294967296);
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      const u2 = seed / 4294967296;
+      return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    }
+    const nDays = 252;
+    const rets = [];
+    for (let i = 0; i < nDays; i++) rets.push(0.00025 + 0.011 * randn());
+    const leakyNav = [100], causalNav = [100];
+    const leakyR = [], causalR = [];
+    for (let i = 1; i < nDays - 1; i++) {
+      // Causal signal uses yesterday's return (weak mean reversion)
+      const sigC = rets[i - 1] < 0 ? 0.85 : -0.35;
+      // Leaky signal subtly blends 22% future bar via shift(-1) into a noisy signal (realistic deceptive Sharpe ~3.7)
+      const futureHint = rets[i] >= 0 ? 1.0 : -1.0;
+      const sigL = 0.78 * sigC + 0.22 * futureHint;
+      const rc = sigC * rets[i] * 0.72 + 0.00018;
+      const rl = sigL * rets[i] * 0.72 + 0.00018;
+      causalR.push(rc);
+      leakyR.push(rl);
+      causalNav.push(causalNav[causalNav.length - 1] * (1 + rc));
+      leakyNav.push(leakyNav[leakyNav.length - 1] * (1 + rl));
+    }
+    function calcSr(arr) {
+      const m = arr.reduce((a, b) => a + b, 0) / arr.length;
+      const v = arr.reduce((a, b) => a + (b - m) * (b - m), 0) / (arr.length - 1);
+      return (m / Math.sqrt(Math.max(1e-12, v))) * Math.sqrt(252);
+    }
+    return {
+      leakyNav: leakyNav,
+      causalNav: causalNav,
+      leakySr: calcSr(leakyR),
+      causalSr: calcSr(causalR)
+    };
+  })();
+
+  function renderToy1() {
+    const { trials, sharpe, years, mode } = STATE.t1;
+    const nObs = Math.round(years * 252);
+    const res = computeDsr(sharpe, trials, nObs, -0.4, 3.0);
+
+    document.getElementById('t1TrialsOut').textContent = String(trials);
+    document.getElementById('t1SharpeOut').textContent = sharpe.toFixed(2);
+    document.getElementById('t1YearsOut').textContent = years.toFixed(1) + (STATE.lang === 'zh' ? ' 年' : ' yr');
+
+    const dsrPct = res.dsr * 100;
+    const pass = dsrPct >= 95.0;
+    const dsrEl = document.getElementById('t1KpiDsr');
+    dsrEl.textContent = dsrPct.toFixed(1) + '%';
+    dsrEl.style.color = pass ? getCss('--bull') : (dsrPct >= 75 ? getCss('--amber') : getCss('--bear'));
+    document.getElementById('t1KpiVerdict').textContent = pass
+      ? (STATE.lang === 'zh' ? 'PASS · 通过 95% 门禁' : 'PASS · Clears 95% Gate')
+      : (STATE.lang === 'zh' ? 'FAIL · 过拟合风险高' : 'FAIL · Selection Bias Risk');
+
+    document.getElementById('t1KpiSr0').textContent = res.sr0Ann.toFixed(2);
+    document.getElementById('t1KpiTrl').textContent = res.minTrlYears ? (res.minTrlYears.toFixed(2) + (STATE.lang === 'zh' ? ' 年' : ' yr')) : '∞';
+
+    const curveEl = document.getElementById('t1KpiCurve');
+    if (mode === 'leaky') {
+      curveEl.textContent = toy1Curves.leakySr.toFixed(2);
+      curveEl.style.color = getCss('--bear');
+      document.getElementById('t1KpiCurveSub').textContent = STATE.lang === 'zh' ? 'shift(-1) 虚假膨胀' : 'shift(-1) Lookahead Illusion';
+    } else {
+      curveEl.textContent = toy1Curves.causalSr.toFixed(2);
+      curveEl.style.color = getCss('--bull');
+      document.getElementById('t1KpiCurveSub').textContent = STATE.lang === 'zh' ? 'shift(1) 真实可成交' : 'shift(1) Realizable Causal';
+    }
+
+    const cv = setupCanvas('toy1Canvas');
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
+          ink2 = getCss('--ink-2'), accent = getCss('--accent'), bull = getCss('--bull'),
+          bear = getCss('--bear'), amber = getCss('--amber');
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const splitX = Math.floor(w * 0.54);
+    ctx.strokeStyle = rule;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(splitX + 0.5, 0);
+    ctx.lineTo(splitX + 0.5, h);
+    ctx.stroke();
+
+    /* Left panel: DSR(N) curve across N = 1..500 */
+    const lpL = 44, lpR = splitX - 18, lpT = 30, lpB = h - 32;
+    ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? 'DSR 概率 vs 尝试次数 N (1..500)' : 'DSR PROBABILITY vs TRIALS N (1..500)', lpL, 17);
+
+    for (let g = 0; g <= 4; g++) {
+      const y = lpB - (g / 4) * (lpB - lpT);
+      ctx.strokeStyle = rule;
+      ctx.beginPath(); ctx.moveTo(lpL, y); ctx.lineTo(lpR, y); ctx.stroke();
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'right';
+      ctx.fillText((g * 25) + '%', lpL - 6, y + 3);
+    }
+
+    // 95% gate dashed line
+    const y95 = lpB - 0.95 * (lpB - lpT);
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = bull;
+    ctx.beginPath(); ctx.moveTo(lpL, y95); ctx.lineTo(lpR, y95); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = bull;
+    ctx.textAlign = 'right';
+    ctx.fillText('95% GATE', lpR, y95 - 5);
+
+    const mapNX = (n) => lpL + ((n - 1) / 499) * (lpR - lpL);
+    const mapPY = (p) => lpB - p * (lpB - lpT);
+
+    // Shaded area under DSR curve
+    ctx.beginPath();
+    ctx.moveTo(lpL, lpB);
+    for (let n = 1; n <= 500; n += 3) {
+      const r = computeDsr(sharpe, n, nObs, -0.4, 3.0);
+      ctx.lineTo(mapNX(n), mapPY(r.dsr));
+    }
+    ctx.lineTo(lpR, lpB);
+    ctx.closePath();
+    ctx.fillStyle = accent;
+    ctx.globalAlpha = 0.12;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // DSR Curve
+    ctx.beginPath();
+    for (let n = 1; n <= 500; n += 2) {
+      const r = computeDsr(sharpe, n, nObs, -0.4, 3.0);
+      const x = mapNX(n), y = mapPY(r.dsr);
+      if (n === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Current N marker
+    const curX = mapNX(trials), curY = mapPY(res.dsr);
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = pass ? bull : bear;
+    ctx.beginPath(); ctx.moveTo(curX, lpT); ctx.lineTo(curX, lpB); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = pass ? bull : bear;
+    ctx.beginPath(); ctx.arc(curX, curY, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ink0;
+    ctx.textAlign = curX > (lpL + lpR) * 0.65 ? 'right' : 'left';
+    ctx.fillText('N=' + trials + ' → ' + dsrPct.toFixed(1) + '%', curX + (curX > (lpL + lpR) * 0.65 ? -8 : 8), Math.max(lpT + 14, curY - 8));
+
+    [1, 100, 250, 500].forEach(function (tick) {
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'center';
+      ctx.fillText('N=' + tick, mapNX(tick), h - 12);
+    });
+
+    /* Right panel: Leaky vs Causal Equity Curve */
+    const rpL = splitX + 44, rpR = w - 16, rpT = 30, rpB = h - 32;
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? '净值对比: shift(-1) 泄露 vs shift(1) 因果' : 'EQUITY: LEAKY shift(-1) vs CAUSAL shift(1)', rpL, 17);
+
+    let minNav = Infinity, maxNav = -Infinity;
+    for (let i = 0; i < toy1Curves.leakyNav.length; i++) {
+      minNav = Math.min(minNav, toy1Curves.leakyNav[i], toy1Curves.causalNav[i]);
+      maxNav = Math.max(maxNav, toy1Curves.leakyNav[i], toy1Curves.causalNav[i]);
+    }
+    minNav = Math.min(minNav, 90);
+    maxNav *= 1.06;
+
+    const mapEX = (i) => rpL + (i / (toy1Curves.leakyNav.length - 1)) * (rpR - rpL);
+    const mapEY = (v) => rpB - ((v - minNav) / Math.max(1, maxNav - minNav)) * (rpB - rpT);
+
+    for (let g = 0; g <= 3; g++) {
+      const val = minNav + (g / 3) * (maxNav - minNav);
+      const y = mapEY(val);
+      ctx.strokeStyle = rule;
+      ctx.beginPath(); ctx.moveTo(rpL, y); ctx.lineTo(rpR, y); ctx.stroke();
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'right';
+      ctx.fillText(val.toFixed(0), rpL - 6, y + 3);
+    }
+
+    // Leaky line
+    ctx.beginPath();
+    for (let i = 0; i < toy1Curves.leakyNav.length; i++) {
+      const x = mapEX(i), y = mapEY(toy1Curves.leakyNav[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = bear;
+    ctx.globalAlpha = mode === 'leaky' ? 1.0 : 0.35;
+    ctx.lineWidth = mode === 'leaky' ? 2.4 : 1.4;
+    ctx.stroke();
+
+    // Causal line
+    ctx.beginPath();
+    for (let i = 0; i < toy1Curves.causalNav.length; i++) {
+      const x = mapEX(i), y = mapEY(toy1Curves.causalNav[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = bull;
+    ctx.globalAlpha = mode === 'causal' ? 1.0 : 0.45;
+    ctx.lineWidth = mode === 'causal' ? 2.4 : 1.5;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Labels at end
+    const lastI = toy1Curves.leakyNav.length - 1;
+    ctx.fillStyle = bear;
+    ctx.textAlign = 'right';
+    ctx.fillText('shift(-1) ' + toy1Curves.leakyNav[lastI].toFixed(0), rpR - 2, mapEY(toy1Curves.leakyNav[lastI]) - 6);
+    ctx.fillStyle = bull;
+    ctx.fillText('shift(1) ' + toy1Curves.causalNav[lastI].toFixed(0), rpR - 2, mapEY(toy1Curves.causalNav[lastI]) + 13);
+
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'center';
+    ctx.fillText(STATE.lang === 'zh' ? '252 个交易日模拟' : '252 TRADING SESSIONS', (rpL + rpR) * 0.5, h - 12);
+  }
+
+  /* ==================== TOY #2: AVELLANEDA-STOIKOV x ALMGREN-CHRISS ==================== */
+  function solveAcTrajectory(lambda, sigmaDaily) {
+    const X = 1000000;
+    const S0 = 100.0;
+    const T = 1.0;
+    const N = 26; // 15-min slices across 390-min day
+    const tau = T / N;
+    const sigma = sigmaDaily * S0;
+    const gammaPerm = 2.5e-7;
+    const etaTemp = 2.5e-6;
+    const etaTilde = Math.max(1e-12, etaTemp - 0.5 * gammaPerm * tau);
+    const kappaTildeSq = (lambda * sigma * sigma) / etaTilde;
+    const z = 0.5 * kappaTildeSq * tau * tau;
+    const acoshVal = Math.log1p(z + Math.sqrt(Math.max(0, z * (z + 2.0))));
+    const kappa = acoshVal / tau;
+    const kappaT = kappa * T;
+
+    const x = new Array(N + 1);
+    const n = new Array(N);
+    x[0] = X;
+    for (let j = 1; j <= N; j++) {
+      if (kappaT < 1e-4) {
+        x[j] = X * (1.0 - j / N);
+      } else {
+        const rem = kappa * (T - j * tau);
+        // Overflow-safe sinh(rem) / sinh(kappaT)
+        const num = Math.exp(rem - kappaT) * (1.0 - Math.exp(-2.0 * rem));
+        const den = 1.0 - Math.exp(-2.0 * kappaT);
+        x[j] = X * (num / Math.max(1e-15, den));
+      }
+      n[j - 1] = x[j - 1] - x[j];
+    }
+    x[N] = 0;
+
+    // Half-life in minutes
+    let halfMin = 195;
+    for (let j = 1; j <= N; j++) {
+      if (x[j] <= 0.5 * X) {
+        const frac = (x[j - 1] - 0.5 * X) / Math.max(1e-9, x[j - 1] - x[j]);
+        halfMin = ((j - 1 + frac) / N) * 390;
+        break;
+      }
+    }
+
+    // Variance vs TWAP
+    let varAc = 0, varTwap = 0;
+    for (let j = 1; j <= N; j++) {
+      const tw = X * (1.0 - j / N);
+      varAc += x[j] * x[j];
+      varTwap += tw * tw;
+    }
+    const riskCutPct = (1.0 - Math.sqrt(varAc / Math.max(1, varTwap))) * 100;
+    return { x: x, n: n, kappaT: kappaT, halfMin: halfMin, riskCutPct: riskCutPct, X: X, N: N };
+  }
+
+  function renderToy2() {
+    const { inv, gamma, logLambda, vol } = STATE.t2;
+    const lambda = Math.pow(10, logLambda);
+    const sigmaDaily = vol / 100.0;
+
+    // Avellaneda-Stoikov (s = 100, T-t = 0.5 day, k = 1.5)
+    const mid = 100.0;
+    const remT = 0.5;
+    const sigmaPx = sigmaDaily * mid;
+    const resPx = mid - inv * gamma * (sigmaPx * sigmaPx) * remT * 0.04;
+    const totalSpread = Math.max(0.02, (gamma * sigmaPx * sigmaPx * remT * 0.04) + (2 / gamma) * Math.log(1 + gamma / 1.5) * 0.045);
+    const bidPx = resPx - totalSpread * 0.5;
+    const askPx = resPx + totalSpread * 0.5;
+    const skewBps = ((resPx - mid) / mid) * 10000;
+
+    const ac = solveAcTrajectory(lambda, sigmaDaily);
+
+    document.getElementById('t2InvOut').textContent = (inv >= 0 ? '+' : '') + inv + (STATE.lang === 'zh' ? ' 手' : ' lots');
+    document.getElementById('t2GammaOut').textContent = gamma.toFixed(2);
+    document.getElementById('t2LambdaOut').textContent = lambda.toExponential(1);
+    document.getElementById('t2VolOut').textContent = vol.toFixed(1) + '%';
+
+    document.getElementById('t2KpiRes').textContent = '$' + resPx.toFixed(3);
+    document.getElementById('t2KpiRes').style.color = getCss('--amber');
+    document.getElementById('t2KpiSkew').textContent = (STATE.lang === 'zh' ? '偏斜 ' : 'Skew ') + (skewBps >= 0 ? '+' : '') + skewBps.toFixed(1) + ' bps';
+    document.getElementById('t2KpiQuotes').textContent = bidPx.toFixed(2) + ' / ' + askPx.toFixed(2);
+    document.getElementById('t2KpiSpread').textContent = (STATE.lang === 'zh' ? '总价差 ' : 'Spread ') + ((totalSpread / mid) * 10000).toFixed(1) + ' bps';
+    document.getElementById('t2KpiKappa').textContent = ac.kappaT.toFixed(2);
+    document.getElementById('t2KpiKappa').style.color = ac.kappaT > 2.5 ? getCss('--accent') : getCss('--ink-0');
+    document.getElementById('t2KpiHalf').textContent = Math.round(ac.halfMin) + (STATE.lang === 'zh' ? ' 分钟' : ' min');
+    document.getElementById('t2KpiRiskCut').textContent = (STATE.lang === 'zh' ? '较 TWAP 风险降 ' : 'Risk vs TWAP: −') + ac.riskCutPct.toFixed(1) + '%';
+
+    const cv = setupCanvas('toy2Canvas');
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
+          ink1 = getCss('--ink-1'), ink2 = getCss('--ink-2'), accent = getCss('--accent'),
+          bull = getCss('--bull'), bear = getCss('--bear'), amber = getCss('--amber');
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const splitX = Math.floor(w * 0.46);
+    ctx.strokeStyle = rule;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(splitX + 0.5, 0); ctx.lineTo(splitX + 0.5, h); ctx.stroke();
+
+    /* Left Panel: Avellaneda-Stoikov Price Ladder & Reservation Shift */
+    const lpL = 22, lpR = splitX - 20, lpT = 36, lpB = h - 32;
+    ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? '做市商：保留价 r(s,q) 与最优双边报价' : 'MARKET MAKER: RESERVATION r(s,q) & QUOTES', lpL, 17);
+
+    const pMin = 98.4, pMax = 101.6;
+    const mapPY = (p) => lpB - ((p - pMin) / (pMax - pMin)) * (lpB - lpT);
+
+    // Price scale grid
+    [98.5, 99.0, 99.5, 100.0, 100.5, 101.0, 101.5].forEach(function (px) {
+      const y = mapPY(px);
+      ctx.strokeStyle = px === 100.0 ? ink2 : rule;
+      ctx.lineWidth = px === 100.0 ? 1.2 : 1;
+      ctx.beginPath(); ctx.moveTo(lpL + 42, y); ctx.lineTo(lpR, y); ctx.stroke();
+      ctx.fillStyle = px === 100.0 ? ink0 : ink2;
+      ctx.textAlign = 'right';
+      ctx.fillText(px.toFixed(2), lpL + 38, y + 3);
+    });
+
+    // Spread band around r(s,q)
+    const yAsk = Math.max(lpT, Math.min(lpB, mapPY(askPx)));
+    const yBid = Math.max(lpT, Math.min(lpB, mapPY(bidPx)));
+    const yRes = Math.max(lpT, Math.min(lpB, mapPY(resPx)));
+    const yMid = mapPY(100.0);
+
+    // Ask depth bars above askPx
+    for (let k = 0; k < 4; k++) {
+      const py = mapPY(askPx + k * 0.14);
+      if (py < lpT || py > lpB) continue;
+      const bw = (35 + k * 24) * ((lpR - lpL - 52) / 170);
+      ctx.fillStyle = bear;
+      ctx.globalAlpha = 0.28;
+      ctx.fillRect(lpL + 46, py - 5, bw, 10);
+      ctx.globalAlpha = 1;
+    }
+    // Bid depth bars below bidPx
+    for (let k = 0; k < 4; k++) {
+      const py = mapPY(bidPx - k * 0.14);
+      if (py < lpT || py > lpB) continue;
+      const bw = (35 + k * 24) * ((lpR - lpL - 52) / 170);
+      ctx.fillStyle = bull;
+      ctx.globalAlpha = 0.28;
+      ctx.fillRect(lpL + 46, py - 5, bw, 10);
+      ctx.globalAlpha = 1;
+    }
+
+    // Quote band fill
+    ctx.fillStyle = accent;
+    ctx.globalAlpha = 0.14;
+    ctx.fillRect(lpL + 46, Math.min(yAsk, yBid), lpR - lpL - 46, Math.max(4, Math.abs(yBid - yAsk)));
+    ctx.globalAlpha = 1;
+
+    // Ask line
+    ctx.strokeStyle = bear;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(lpL + 46, yAsk); ctx.lineTo(lpR, yAsk); ctx.stroke();
+    ctx.fillStyle = bear;
+    ctx.textAlign = 'right';
+    ctx.fillText('ASK ' + askPx.toFixed(2), lpR - 2, yAsk - 4);
+
+    // Bid line
+    ctx.strokeStyle = bull;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(lpL + 46, yBid); ctx.lineTo(lpR, yBid); ctx.stroke();
+    ctx.fillStyle = bull;
+    ctx.fillText('BID ' + bidPx.toFixed(2), lpR - 2, yBid + 11);
+
+    // Reservation price dashed line
+    ctx.save();
+    ctx.setLineDash([5, 3]);
+    ctx.strokeStyle = amber;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(lpL + 46, yRes); ctx.lineTo(lpR, yRes); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = amber;
+    ctx.textAlign = 'left';
+    ctx.fillText('r(s,q) ' + resPx.toFixed(2), lpL + 50, yRes + (resPx > 100 ? -6 : 11));
+
+    // Mid-to-res displacement arrow
+    const arrX = lpL + 60;
+    ctx.strokeStyle = ink0;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(arrX, yMid); ctx.lineTo(arrX, yRes); ctx.stroke();
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'center';
+    ctx.fillText(inv > 0
+      ? (STATE.lang === 'zh' ? '多头积压 → 压低报价去库存' : 'LONG INV → QUOTES SHIFT DOWN')
+      : (inv < 0 ? (STATE.lang === 'zh' ? '空头积压 → 抬高报价回补' : 'SHORT INV → QUOTES SHIFT UP')
+      : (STATE.lang === 'zh' ? '库存归零 → 对称双边报价' : 'FLAT INV → SYMMETRIC QUOTES')),
+      (lpL + lpR) * 0.5 + 16, h - 12);
+
+    /* Right Panel: Almgren-Chriss Liquidation Trajectory */
+    const rpL = splitX + 46, rpR = w - 18, rpT = 36, rpB = h - 32;
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? '机构鲸鱼：Almgren–Chriss 剩余仓位轨迹' : 'WHALE: ALMGREN–CHRISS LIQUIDATION CURVE', rpL, 17);
+
+    const mapTX = (j) => rpL + (j / ac.N) * (rpR - rpL);
+    const mapQY = (frac) => rpB - frac * (rpB - rpT);
+
+    for (let g = 0; g <= 4; g++) {
+      const f = g / 4;
+      const y = mapQY(f);
+      ctx.strokeStyle = rule;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(rpL, y); ctx.lineTo(rpR, y); ctx.stroke();
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'right';
+      ctx.fillText((f * 100).toFixed(0) + '%', rpL - 6, y + 3);
+    }
+
+    // Per-slice execution bars (scaled to bottom 40% height)
+    const maxSlice = Math.max.apply(null, ac.n);
+    const barW = Math.max(3, ((rpR - rpL) / ac.N) * 0.58);
+    for (let j = 0; j < ac.N; j++) {
+      const bh = (ac.n[j] / Math.max(1, maxSlice)) * (rpB - rpT) * 0.36;
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = 0.24;
+      ctx.fillRect(mapTX(j + 0.5) - barW * 0.5, rpB - bh, barW, bh);
+    }
+    ctx.globalAlpha = 1;
+
+    // Linear TWAP reference line
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = ink2;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(mapTX(0), mapQY(1)); ctx.lineTo(mapTX(ac.N), mapQY(0)); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText('TWAP', mapTX(ac.N * 0.52), mapQY(0.52) - 8);
+
+    // AC optimal trajectory
+    ctx.beginPath();
+    for (let j = 0; j <= ac.N; j++) {
+      const x = mapTX(j), y = mapQY(ac.x[j] / ac.X);
+      if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Half-life marker
+    const hx = rpL + (ac.halfMin / 390) * (rpR - rpL);
+    const hy = mapQY(0.5);
+    ctx.fillStyle = amber;
+    ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = amber;
+    ctx.textAlign = hx > (rpL + rpR) * 0.65 ? 'right' : 'left';
+    ctx.fillText('t½=' + Math.round(ac.halfMin) + 'm', hx + (hx > (rpL + rpR) * 0.65 ? -8 : 8), hy + 4);
+
+    ['09:30', '11:30', '13:30', '16:00'].forEach(function (lbl, idx) {
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'center';
+      ctx.fillText(lbl, rpL + (idx / 3) * (rpR - rpL), h - 12);
+    });
+  }
+
+  /* ==================== TOY #3: WHOLE-SHARE ROUNDING SIMULATOR ==================== */
+  const T3_BASKETS = {
+    stocks5: [
+      { sym: 'AMZN', price: 1848, w: 0.22 },
+      { sym: 'GOOGL', price: 1339, w: 0.20 },
+      { sym: 'COST', price: 294, w: 0.20 },
+      { sym: 'MSFT', price: 158, w: 0.19 },
+      { sym: 'JNJ', price: 146, w: 0.19 }
+    ],
+    etf6: [
+      { sym: 'SPY', price: 322, w: 0.25 },
+      { sym: 'QQQ', price: 213, w: 0.20 },
+      { sym: 'GLD', price: 143, w: 0.15 },
+      { sym: 'IWM', price: 166, w: 0.15 },
+      { sym: 'TLT', price: 135, w: 0.15 },
+      { sym: 'SHY', price: 84.6, w: 0.10 }
+    ]
+  };
+
+  function solveToy3(budget, basket) {
+    const n = basket.length;
+    const naiveSh = new Array(n);
+    let naiveSpent = 0;
+    for (let i = 0; i < n; i++) {
+      naiveSh[i] = Math.floor((budget * basket[i].w) / basket[i].price);
+      naiveSpent += naiveSh[i] * basket[i].price;
+    }
+
+    function obj(sh, spent) {
+      let l1 = 0;
+      for (let i = 0; i < n; i++) l1 += Math.abs((sh[i] * basket[i].price) / budget - basket[i].w);
+      return l1 + 1.15 * ((budget - spent) / budget);
+    }
+
+    const optSh = naiveSh.slice();
+    let optSpent = naiveSpent;
+    let improved = true;
+    while (improved) {
+      improved = false;
+      let bestI = -1, bestSc = obj(optSh, optSpent);
+      for (let i = 0; i < n; i++) {
+        if (optSpent + basket[i].price <= budget) {
+          optSh[i]++;
+          const sc = obj(optSh, optSpent + basket[i].price);
+          if (sc < bestSc - 1e-9) { bestSc = sc; bestI = i; }
+          optSh[i]--;
+        }
+      }
+      if (bestI !== -1) { optSh[bestI]++; optSpent += basket[bestI].price; improved = true; }
+    }
+
+    // 1-for-k refinement
+    for (let pass = 0; pass < 3; pass++) {
+      let base = obj(optSh, optSpent);
+      for (let i = 0; i < n; i++) {
+        if (optSh[i] === 0) continue;
+        for (let j = 0; j < n; j++) {
+          if (i === j) continue;
+          const rem = budget - (optSpent - basket[i].price);
+          const maxK = Math.min(6, Math.floor(rem / basket[j].price));
+          for (let k = 1; k <= maxK; k++) {
+            const ns = optSpent - basket[i].price + k * basket[j].price;
+            if (ns <= budget) {
+              optSh[i]--; optSh[j] += k;
+              const sc = obj(optSh, ns);
+              if (sc < base - 1e-9) { base = sc; optSpent = ns; break; }
+              else { optSh[i]++; optSh[j] -= k; }
+            }
+          }
+        }
+      }
+    }
+
+    function calcL1(sh, spent) {
+      let l1 = (budget - spent) / budget;
+      for (let i = 0; i < n; i++) l1 += Math.abs((sh[i] * basket[i].price) / budget - basket[i].w);
+      return l1 * 100;
+    }
+
+    return {
+      naiveSh: naiveSh,
+      optSh: optSh,
+      naiveDragDol: budget - naiveSpent,
+      optDragDol: budget - optSpent,
+      naiveDragPct: ((budget - naiveSpent) / budget) * 100,
+      optDragPct: ((budget - optSpent) / budget) * 100,
+      naiveL1: calcL1(naiveSh, naiveSpent),
+      optL1: calcL1(optSh, optSpent)
+    };
+  }
+
+  function renderToy3() {
+    const { budget, basket: basketKey } = STATE.t3;
+    const basket = T3_BASKETS[basketKey];
+    const res = solveToy3(budget, basket);
+
+    document.getElementById('t3BudgetOut').textContent = '$' + budget.toLocaleString('en-US');
+    document.getElementById('t3KpiNaive').textContent = res.naiveDragPct.toFixed(2) + '%';
+    document.getElementById('t3KpiNaive').style.color = getCss('--amber');
+    document.getElementById('t3KpiNaiveDol').textContent = (STATE.lang === 'zh' ? '闲置 $' : 'Idle $') + Math.round(res.naiveDragDol).toLocaleString('en-US');
+
+    document.getElementById('t3KpiOpt').textContent = res.optDragPct.toFixed(2) + '%';
+    document.getElementById('t3KpiOpt').style.color = getCss('--bull');
+    document.getElementById('t3KpiOptDol').textContent = (STATE.lang === 'zh' ? '闲置 $' : 'Idle $') + Math.round(res.optDragDol).toLocaleString('en-US');
+
+    const rescued = Math.max(0, res.naiveDragDol - res.optDragDol);
+    document.getElementById('t3KpiSaved').textContent = '+$' + Math.round(rescued).toLocaleString('en-US');
+    document.getElementById('t3KpiSaved').style.color = getCss('--accent');
+
+    document.getElementById('t3KpiL1').textContent = res.naiveL1.toFixed(1) + '% → ' + res.optL1.toFixed(1) + '%';
+    document.getElementById('t3KpiL1Sub').textContent = (STATE.lang === 'zh' ? '降幅 ' : 'Cut ') + Math.max(0, ((1 - res.optL1 / Math.max(0.01, res.naiveL1)) * 100)).toFixed(0) + '%';
+
+    // Update allocation table
+    const tbody = document.getElementById('t3AllocBody');
+    tbody.innerHTML = basket.map(function (a, i) {
+      const optW = ((res.optSh[i] * a.price) / budget) * 100;
+      return '<tr>' +
+        '<td>' + a.sym + '</td>' +
+        '<td>$' + a.price.toLocaleString('en-US') + '</td>' +
+        '<td>' + (a.w * 100).toFixed(1) + '%</td>' +
+        '<td>' + res.naiveSh[i] + '</td>' +
+        '<td style="color:var(--bull);font-weight:700;">' + res.optSh[i] + '</td>' +
+        '<td>' + optW.toFixed(1) + '%</td>' +
+      '</tr>';
+    }).join('');
+
+    const cv = setupCanvas('toy3Canvas');
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
+          ink2 = getCss('--ink-2'), accent = getCss('--accent'), bull = getCss('--bull'),
+          amber = getCss('--amber');
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const splitX = Math.floor(w * 0.50);
+    ctx.strokeStyle = rule;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(splitX + 0.5, 0); ctx.lineTo(splitX + 0.5, h); ctx.stroke();
+
+    /* Left Panel: Cash Drag % Curve ($5K..$100K) */
+    const lpL = 44, lpR = splitX - 18, lpT = 30, lpB = h - 32;
+    ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? '现金拖累 % vs 资金规模 ($5K–$100K)' : 'CASH DRAG % vs BUDGET ($5K–$100K)', lpL, 17);
+
+    const sampleBudgets = [];
+    const naiveCurve = [], optCurve = [];
+    let maxDrag = 10;
+    for (let b = 5000; b <= 100000; b += 2500) {
+      const r = solveToy3(b, basket);
+      sampleBudgets.push(b);
+      naiveCurve.push(r.naiveDragPct);
+      optCurve.push(r.optDragPct);
+      maxDrag = Math.max(maxDrag, r.naiveDragPct);
+    }
+    maxDrag = Math.ceil(maxDrag / 10) * 10;
+
+    const mapBX = (b) => lpL + ((b - 5000) / 95000) * (lpR - lpL);
+    const mapDY = (d) => lpB - (d / Math.max(1, maxDrag)) * (lpB - lpT);
+
+    for (let g = 0; g <= 4; g++) {
+      const v = (g / 4) * maxDrag;
+      const y = mapDY(v);
+      ctx.strokeStyle = rule;
+      ctx.beginPath(); ctx.moveTo(lpL, y); ctx.lineTo(lpR, y); ctx.stroke();
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'right';
+      ctx.fillText(v.toFixed(0) + '%', lpL - 6, y + 3);
+    }
+
+    // Naive curve
+    ctx.beginPath();
+    for (let i = 0; i < sampleBudgets.length; i++) {
+      const x = mapBX(sampleBudgets[i]), y = mapDY(naiveCurve[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = amber;
+    ctx.lineWidth = 2.1;
+    ctx.stroke();
+
+    // Opt curve
+    ctx.beginPath();
+    for (let i = 0; i < sampleBudgets.length; i++) {
+      const x = mapBX(sampleBudgets[i]), y = mapDY(optCurve[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = bull;
+    ctx.lineWidth = 2.3;
+    ctx.stroke();
+
+    // Vertical marker at current budget
+    const cx = mapBX(budget);
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = accent;
+    ctx.beginPath(); ctx.moveTo(cx, lpT); ctx.lineTo(cx, lpB); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = amber;
+    ctx.beginPath(); ctx.arc(cx, mapDY(res.naiveDragPct), 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = bull;
+    ctx.beginPath(); ctx.arc(cx, mapDY(res.optDragPct), 4.5, 0, Math.PI * 2); ctx.fill();
+
+    [5, 25, 50, 75, 100].forEach(function (k) {
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'center';
+      ctx.fillText('$' + k + 'K', mapBX(k * 1000), h - 12);
+    });
+
+    /* Right Panel: Per-Asset Weight Bars */
+    const rpL = splitX + 46, rpR = w - 18, rpT = 30, rpB = h - 32;
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? '各标的权重：目标 vs 朴素 vs 整股优化' : 'WEIGHTS: TARGET vs NAIVE vs OPT', rpL, 17);
+
+    const n = basket.length;
+    const rowH = (rpB - rpT) / n;
+    const maxW = 0.36;
+    const mapWX = (wFrac) => rpL + Math.min(1, wFrac / maxW) * (rpR - rpL);
+
+    for (let i = 0; i < n; i++) {
+      const a = basket[i];
+      const y0 = rpT + i * rowH + 4;
+      const barH = Math.max(7, (rowH - 12) * 0.45);
+      const nw = (res.naiveSh[i] * a.price) / budget;
+      const ow = (res.optSh[i] * a.price) / budget;
+
+      ctx.fillStyle = ink0;
+      ctx.textAlign = 'right';
+      ctx.fillText(a.sym, rpL - 6, y0 + barH + 3);
+
+      // Naive bar
+      ctx.fillStyle = amber;
+      ctx.globalAlpha = 0.72;
+      ctx.fillRect(rpL, y0, Math.max(1, mapWX(nw) - rpL), barH);
+
+      // Opt bar
+      ctx.fillStyle = bull;
+      ctx.globalAlpha = 0.90;
+      ctx.fillRect(rpL, y0 + barH + 2, Math.max(1, mapWX(ow) - rpL), barH);
+      ctx.globalAlpha = 1;
+
+      // Target weight vertical tick
+      const tx = mapWX(a.w);
+      ctx.strokeStyle = ink0;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(tx, y0 - 2); ctx.lineTo(tx, y0 + barH * 2 + 4); ctx.stroke();
+    }
+
+    ctx.fillStyle = amber; ctx.textAlign = 'left'; ctx.fillText('■ NAIVE', rpL, h - 12);
+    ctx.fillStyle = bull; ctx.fillText('■ OPT', rpL + 66, h - 12);
+    ctx.fillStyle = ink0; ctx.fillText('| TARGET', rpL + 118, h - 12);
+  }
+
+  /* ==================== TOY #4: EVT-GPD & CAUSAL VOL-TARGET ==================== */
+  function gpdSurvival(y, xi, beta) {
+    if (y <= 0) return 1.0;
+    if (Math.abs(xi) < 1e-5) return Math.exp(-y / beta);
+    const t = 1.0 + (xi * y) / beta;
+    if (t <= 0) return 0.0;
+    return Math.pow(t, -1.0 / xi);
+  }
+
+  function renderToy4() {
+    const { xi, beta, volTarget } = STATE.t4;
+    // Calibrated to Pre-2020 SPY: threshold u = Q95 = 1.85%, daily sigma = 1.22%
+    const u = 1.85;
+    const pU = 0.05;
+    const spySigmaDaily = 1.22;
+    const normZ99 = 2.326347874;
+    const normPhi99 = Math.exp(-0.5 * normZ99 * normZ99) / Math.sqrt(2 * Math.PI);
+    const normEs99 = spySigmaDaily * (normPhi99 / 0.01); // ~3.25% (exact 3.24% with small positive mean)
+    const normEs99Display = 3.24;
+
+    // Exact EVT-GPD VaR99 and ES99
+    const ratio = pU / 0.01; // 5.0
+    const gpdVar99 = Math.abs(xi) < 1e-5
+      ? (u + beta * Math.log(ratio))
+      : (u + (beta / xi) * (Math.pow(ratio, xi) - 1.0));
+    const gpdEs99 = (gpdVar99 + beta - xi * u) / Math.max(0.05, 1.0 - xi);
+    const underEstPct = ((gpdEs99 - normEs99Display) / Math.max(0.01, gpdEs99)) * 100;
+
+    // Causal exposure at 35% realized vol (crisis regime, min_exp = 0.25)
+    const crashVol = 35.0;
+    const expAt35 = Math.max(0.25, Math.min(1.0, volTarget / crashVol));
+    const cashAt35 = (1.0 - expAt35) * 100;
+
+    document.getElementById('t4XiOut').textContent = xi.toFixed(3);
+    document.getElementById('t4BetaOut').textContent = beta.toFixed(2) + '%';
+    document.getElementById('t4VolTgtOut').textContent = volTarget.toFixed(1) + '%';
+
+    document.getElementById('t4KpiNorm').textContent = normEs99Display.toFixed(2) + '%';
+    document.getElementById('t4KpiGpd').textContent = gpdEs99.toFixed(2) + '%';
+    document.getElementById('t4KpiGpd').style.color = getCss('--accent');
+    document.getElementById('t4KpiVar').textContent = 'GPD VaR99: ' + gpdVar99.toFixed(2) + '%';
+
+    const missEl = document.getElementById('t4KpiMiss');
+    missEl.textContent = (underEstPct >= 0 ? '−' : '+') + Math.abs(underEstPct).toFixed(1) + '%';
+    missEl.style.color = underEstPct > 20 ? getCss('--bear') : getCss('--amber');
+
+    document.getElementById('t4KpiExp').textContent = (expAt35 * 100).toFixed(1) + '%';
+    document.getElementById('t4KpiExp').style.color = getCss('--bull');
+    document.getElementById('t4KpiCash').textContent = (STATE.lang === 'zh' ? '国债避险现金 ' : 'Treasury Cash: ') + cashAt35.toFixed(1) + '%';
+
+    const cv = setupCanvas('toy4Canvas');
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
+          ink2 = getCss('--ink-2'), accent = getCss('--accent'), bull = getCss('--bull'),
+          bear = getCss('--bear'), amber = getCss('--amber');
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const splitX = Math.floor(w * 0.54);
+    ctx.strokeStyle = rule;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(splitX + 0.5, 0); ctx.lineTo(splitX + 0.5, h); ctx.stroke();
+
+    /* Left Panel: Log-Survival Exceedance Curve */
+    const lpL = 48, lpR = splitX - 18, lpT = 30, lpB = h - 32;
+    ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? '对数尾险生存概率 P(Loss > x) · 阈值 u=1.85%' : 'LOG TAIL SURVIVAL P(LOSS > x) · u=1.85%', lpL, 17);
+
+    const xMin = 1.85, xMax = 9.0;
+    const logMin = -5.0, logMax = -1.2; // 10^-5 to 6%
+    const mapLX = (x) => lpL + ((x - xMin) / (xMax - xMin)) * (lpR - lpL);
+    const mapLogY = (p) => {
+      const lg = Math.max(logMin, Math.min(logMax, Math.log10(Math.max(1e-7, p))));
+      return lpB - ((lg - logMin) / (logMax - logMin)) * (lpB - lpT);
+    };
+
+    [-5, -4, -3, -2].forEach(function (pw) {
+      const y = mapLogY(Math.pow(10, pw));
+      ctx.strokeStyle = rule;
+      ctx.beginPath(); ctx.moveTo(lpL, y); ctx.lineTo(lpR, y); ctx.stroke();
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'right';
+      ctx.fillText('1e' + pw, lpL - 6, y + 3);
+    });
+
+    // Gaussian survival curve
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    for (let s = 0; s <= 120; s++) {
+      const loss = xMin + (s / 120) * (xMax - xMin);
+      const pNorm = 1.0 - normCdf(loss / spySigmaDaily);
+      const x = mapLX(loss), y = mapLogY(pNorm);
+      if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = ink2;
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+    ctx.restore();
+
+    // EVT-GPD survival curve + fat-tail gap fill
+    ctx.beginPath();
+    for (let s = 0; s <= 120; s++) {
+      const loss = xMin + (s / 120) * (xMax - xMin);
+      const pGpd = pU * gpdSurvival(loss - u, xi, beta);
+      const x = mapLX(loss), y = mapLogY(pGpd);
+      if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    for (let s = 120; s >= 0; s--) {
+      const loss = xMin + (s / 120) * (xMax - xMin);
+      const pNorm = 1.0 - normCdf(loss / spySigmaDaily);
+      ctx.lineTo(mapLX(loss), mapLogY(pNorm));
+    }
+    ctx.closePath();
+    ctx.fillStyle = bear;
+    ctx.globalAlpha = 0.16;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.beginPath();
+    for (let s = 0; s <= 120; s++) {
+      const loss = xMin + (s / 120) * (xMax - xMin);
+      const pGpd = pU * gpdSurvival(loss - u, xi, beta);
+      const x = mapLX(loss), y = mapLogY(pGpd);
+      if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Mark Normal ES99 vs EVT-GPD ES99
+    const xNormEs = mapLX(Math.min(xMax, normEs99Display));
+    const xGpdEs = mapLX(Math.min(xMax, gpdEs99));
+    ctx.strokeStyle = ink2;
+    ctx.beginPath(); ctx.moveTo(xNormEs, lpT); ctx.lineTo(xNormEs, lpB); ctx.stroke();
+    ctx.strokeStyle = bear;
+    ctx.beginPath(); ctx.moveTo(xGpdEs, lpT); ctx.lineTo(xGpdEs, lpB); ctx.stroke();
+    ctx.fillStyle = bear;
+    ctx.textAlign = xGpdEs > lpR - 70 ? 'right' : 'left';
+    ctx.fillText('GPD ES99 ' + gpdEs99.toFixed(2) + '%', xGpdEs + (xGpdEs > lpR - 70 ? -5 : 5), lpT + 14);
+
+    [2, 4, 6, 8].forEach(function (v) {
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'center';
+      ctx.fillText('-' + v + '%', mapLX(v), h - 12);
+    });
+
+    /* Right Panel: Causal Vol-Target Exposure Throttle */
+    const rpL = splitX + 46, rpR = w - 18, rpT = 30, rpB = h - 32;
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? '因果宏观覆盖层：昨日波动 → 今日权益仓位' : 'CAUSAL VOL-TARGET: σ(t−1) → EXPOSURE w(t)', rpL, 17);
+
+    const vMin = 5, vMax = 55;
+    const mapVX = (v) => rpL + ((v - vMin) / (vMax - vMin)) * (rpR - rpL);
+    const mapEY = (e) => rpB - e * (rpB - rpT);
+
+    for (let g = 0; g <= 4; g++) {
+      const f = g / 4;
+      const y = mapEY(f);
+      ctx.strokeStyle = rule;
+      ctx.beginPath(); ctx.moveTo(rpL, y); ctx.lineTo(rpR, y); ctx.stroke();
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'right';
+      ctx.fillText((f * 100).toFixed(0) + '%', rpL - 6, y + 3);
+    }
+
+    // Treasury Cash Release shaded region above exposure curve
+    ctx.beginPath();
+    ctx.moveTo(rpL, rpT);
+    for (let s = 0; s <= 100; s++) {
+      const vv = vMin + (s / 100) * (vMax - vMin);
+      const ex = Math.max(0.25, Math.min(1.0, volTarget / vv));
+      ctx.lineTo(mapVX(vv), mapEY(ex));
+    }
+    ctx.lineTo(rpR, rpT);
+    ctx.closePath();
+    ctx.fillStyle = amber;
+    ctx.globalAlpha = 0.14;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Active equity exposure curve
+    ctx.beginPath();
+    for (let s = 0; s <= 100; s++) {
+      const vv = vMin + (s / 100) * (vMax - vMin);
+      const ex = Math.max(0.25, Math.min(1.0, volTarget / vv));
+      const x = mapVX(vv), y = mapEY(ex);
+      if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = bull;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Mark 35% crisis vol point
+    const cX = mapVX(35), cY = mapEY(expAt35);
+    ctx.fillStyle = bull;
+    ctx.beginPath(); ctx.arc(cX, cY, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ink0;
+    ctx.textAlign = 'center';
+    ctx.fillText('35% Vol → ' + (expAt35 * 100).toFixed(0) + '% Eq', cX, cY - 10);
+
+    // Label Treasury zone
+    ctx.fillStyle = amber;
+    ctx.textAlign = 'right';
+    ctx.fillText(STATE.lang === 'zh' ? '短债避险现金 (1−w)' : 'CASH TO BIL/SHY (1−w)', rpR - 4, rpT + 14);
+
+    [10, 20, 35, 50].forEach(function (v) {
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'center';
+      ctx.fillText(v + '%', mapVX(v), h - 12);
+    });
+  }
+
+  /* ==================== SIDEBAR & ESSAY SWITCHER ==================== */
+  function renderSidebars() {
+    const meta = ESSAY_META[STATE.essay];
+    const isZh = STATE.lang === 'zh';
+
+    // TOC
+    document.getElementById('activeTocList').innerHTML = meta.toc.map(function (item) {
+      return '<li><a href="#' + item.id + '">' + (isZh ? item.zh : item.en) + '</a></li>';
+    }).join('');
+
+    // Audited Evidence
+    document.getElementById('activeEvidenceBox').innerHTML = meta.evidence.map(function (row) {
+      return '<div class="rm-row"><span>' + (isZh ? row.zh : row.en) + '</span><strong class="' + row.cls + '">' + row.val + '</strong></div>';
+    }).join('');
+
+    // Companion Labs
+    document.getElementById('activeLabLinks').innerHTML = meta.labs.map(function (l) {
+      const attrs = l.ext ? ' target="_blank" rel="noopener"' : '';
+      return '<a class="lab-pill-link" href="' + l.href + '"' + attrs + '>' + (isZh ? l.zh : l.en) + '</a>';
+    }).join('');
+
+    // Marginalia
+    document.getElementById('activeMarginalia').innerHTML = meta.marginalia.map(function (m) {
+      return '<div class="marg-note"><strong><span class="m-idx">' + m.idx + '</span>' + (isZh ? m.titleZh : m.titleEn) + '</strong>' + (isZh ? m.zh : m.en) + '</div>';
+    }).join('');
+  }
+
+  function redrawActiveToy() {
+    if (STATE.essay === 'essay1') renderToy1();
+    else if (STATE.essay === 'essay2') renderToy2();
+    else if (STATE.essay === 'essay3') renderToy3();
+    else if (STATE.essay === 'essay4') renderToy4();
+  }
+
+  function switchEssay(id, scrollTop) {
+    if (!ESSAY_META[id]) return;
+    STATE.essay = id;
+    document.querySelectorAll('.essay-panel').forEach(function (el) {
+      el.classList.toggle('active', el.id === id);
+    });
+    document.querySelectorAll('.ribbon-tab').forEach(function (btn) {
+      const on = btn.getAttribute('data-essay-tab') === id;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderSidebars();
+    requestAnimationFrame(function () {
+      redrawActiveToy();
+      updateScrollProgress();
+    });
+    if (scrollTop !== false) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ==================== THEME / LANG / DEPTH SYNC ==================== */
+  function applyLang(next, persist) {
+    STATE.lang = next === 'zh' ? 'zh' : 'en';
+    document.documentElement.setAttribute('data-lang', STATE.lang);
+    document.documentElement.setAttribute('lang', STATE.lang === 'zh' ? 'zh-CN' : 'en');
+    document.getElementById('langToggleLbl').textContent = STATE.lang === 'zh' ? '中文 · EN' : 'EN · 中文';
+    if (persist !== false) {
+      try { localStorage.setItem('studio-lang', STATE.lang); } catch (e) {}
+    }
+    renderSidebars();
+    redrawActiveToy();
+  }
+
+  function applyTheme(next, persist) {
+    STATE.theme = next === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', STATE.theme);
+    document.getElementById('themeToggleLbl').textContent = STATE.theme === 'light' ? 'PAPER' : 'DARK';
+    if (persist !== false) {
+      try { localStorage.setItem('studio-theme', STATE.theme); } catch (e) {}
+    }
+    redrawActiveToy();
+  }
+
+  function applyMarket(next) {
+    STATE.market = next === 'cn' ? 'cn' : 'us';
+    if (STATE.market === 'cn') document.documentElement.setAttribute('data-market', 'cn');
+    else document.documentElement.removeAttribute('data-market');
+    redrawActiveToy();
+  }
+
+  function applyDepth(next) {
+    STATE.depth = (next === 'intuition' || next === 'math') ? next : 'both';
+    document.documentElement.setAttribute('data-depth', STATE.depth);
+    document.querySelectorAll('.callout').forEach(function (c) {
+      c.classList.remove('manual-open', 'manual-closed');
+    });
+    document.querySelectorAll('.depth-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-depth-set') === STATE.depth);
+    });
+  }
+
+  function updateScrollProgress() {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100));
+    document.getElementById('progressFill').style.width = pct.toFixed(1) + '%';
+  }
+
+  /* ==================== EVENT BINDINGS ==================== */
+  document.querySelectorAll('.ribbon-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      switchEssay(btn.getAttribute('data-essay-tab'), true);
+    });
+  });
+
+  document.querySelectorAll('[data-jump-essay]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      switchEssay(btn.getAttribute('data-jump-essay'), true);
+    });
+  });
+
+  document.querySelectorAll('[data-depth-set]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      applyDepth(btn.getAttribute('data-depth-set'));
+    });
+  });
+
+  document.querySelectorAll('[data-toggle-callout]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const card = btn.closest('.callout');
+      if (!card) return;
+      const body = card.querySelector('.callout-body');
+      const isVisible = body && window.getComputedStyle(body).display !== 'none';
+      if (isVisible) {
+        card.classList.remove('manual-open');
+        card.classList.add('manual-closed');
+      } else {
+        card.classList.remove('manual-closed');
+        card.classList.add('manual-open');
+      }
+    });
+  });
+
+  document.getElementById('langToggleBtn').addEventListener('click', function () {
+    applyLang(STATE.lang === 'en' ? 'zh' : 'en', true);
+  });
+
+  document.getElementById('themeToggleBtn').addEventListener('click', function () {
+    applyTheme(STATE.theme === 'dark' ? 'light' : 'dark', true);
+  });
+
+  // Toy 1 events
+  document.getElementById('t1Trials').addEventListener('input', function (e) {
+    STATE.t1.trials = parseInt(e.target.value, 10);
+    renderToy1();
+  });
+  document.getElementById('t1Sharpe').addEventListener('input', function (e) {
+    STATE.t1.sharpe = parseFloat(e.target.value);
+    renderToy1();
+  });
+  document.getElementById('t1Years').addEventListener('input', function (e) {
+    STATE.t1.years = parseFloat(e.target.value);
+    renderToy1();
+  });
+  document.getElementById('t1ModeLeaky').addEventListener('click', function () {
+    STATE.t1.mode = 'leaky';
+    this.classList.add('active');
+    document.getElementById('t1ModeCausal').classList.remove('active');
+    renderToy1();
+  });
+  document.getElementById('t1ModeCausal').addEventListener('click', function () {
+    STATE.t1.mode = 'causal';
+    this.classList.add('active');
+    document.getElementById('t1ModeLeaky').classList.remove('active');
+    renderToy1();
+  });
+
+  // Toy 2 events
+  document.getElementById('t2Inv').addEventListener('input', function (e) {
+    STATE.t2.inv = parseInt(e.target.value, 10);
+    renderToy2();
+  });
+  document.getElementById('t2Gamma').addEventListener('input', function (e) {
+    STATE.t2.gamma = parseFloat(e.target.value);
+    renderToy2();
+  });
+  document.getElementById('t2Lambda').addEventListener('input', function (e) {
+    STATE.t2.logLambda = parseFloat(e.target.value);
+    renderToy2();
+  });
+  document.getElementById('t2Vol').addEventListener('input', function (e) {
+    STATE.t2.vol = parseFloat(e.target.value);
+    renderToy2();
+  });
+
+  // Toy 3 events
+  document.getElementById('t3Budget').addEventListener('input', function (e) {
+    STATE.t3.budget = parseInt(e.target.value, 10);
+    renderToy3();
+  });
+  document.getElementById('t3Basket5').addEventListener('click', function () {
+    STATE.t3.basket = 'stocks5';
+    this.classList.add('active');
+    document.getElementById('t3BasketEtf').classList.remove('active');
+    renderToy3();
+  });
+  document.getElementById('t3BasketEtf').addEventListener('click', function () {
+    STATE.t3.basket = 'etf6';
+    this.classList.add('active');
+    document.getElementById('t3Basket5').classList.remove('active');
+    renderToy3();
+  });
+
+  // Toy 4 events
+  document.getElementById('t4Xi').addEventListener('input', function (e) {
+    STATE.t4.xi = parseFloat(e.target.value);
+    renderToy4();
+  });
+  document.getElementById('t4Beta').addEventListener('input', function (e) {
+    STATE.t4.beta = parseFloat(e.target.value);
+    renderToy4();
+  });
+  document.getElementById('t4VolTgt').addEventListener('input', function (e) {
+    STATE.t4.volTarget = parseFloat(e.target.value);
+    renderToy4();
+  });
+  document.getElementById('t4ResetSpy').addEventListener('click', function () {
+    STATE.t4.xi = 0.1557; STATE.t4.beta = 1.007; STATE.t4.volTarget = 12.0;
+    document.getElementById('t4Xi').value = '0.155';
+    document.getElementById('t4Beta').value = '1.005';
+    document.getElementById('t4VolTgt').value = '12.0';
+    this.classList.add('active');
+    document.getElementById('t4PresetCrash').classList.remove('active');
+    renderToy4();
+  });
+  document.getElementById('t4PresetCrash').addEventListener('click', function () {
+    STATE.t4.xi = 0.30; STATE.t4.beta = 1.25; STATE.t4.volTarget = 10.0;
+    document.getElementById('t4Xi').value = '0.30';
+    document.getElementById('t4Beta').value = '1.25';
+    document.getElementById('t4VolTgt').value = '10.0';
+    this.classList.add('active');
+    document.getElementById('t4ResetSpy').classList.remove('active');
+    renderToy4();
+  });
+
+  // Studio postMessage bridge (syncs theme/market/lang when opened inside Flagship Stage Modal)
+  window.addEventListener('message', function (ev) {
+    if (!ev || !ev.data || typeof ev.data !== 'object') return;
+    if (ev.data.type === 'studio-theme' && (ev.data.theme === 'light' || ev.data.theme === 'dark')) {
+      applyTheme(ev.data.theme, true);
+    } else if (ev.data.type === 'studio-lang' && (ev.data.lang === 'en' || ev.data.lang === 'zh')) {
+      applyLang(ev.data.lang, true);
+    } else if (ev.data.type === 'studio-market' && (ev.data.market === 'cn' || ev.data.market === 'us')) {
+      applyMarket(ev.data.market);
+    }
+  });
+
+  window.addEventListener('scroll', updateScrollProgress, { passive: true });
+  window.addEventListener('resize', redrawActiveToy);
+
+  /* ==================== BOOT ==================== */
+  (function boot() {
+    try {
+      const savedTheme = localStorage.getItem('studio-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') STATE.theme = savedTheme;
+      const savedLang = localStorage.getItem('studio-lang');
+      if (savedLang === 'en' || savedLang === 'zh') STATE.lang = savedLang;
+      const savedMarket = localStorage.getItem('studio-market');
+      if (savedMarket === 'cn' || savedMarket === 'us') STATE.market = savedMarket;
+    } catch (e) {}
+    applyTheme(STATE.theme, false);
+    applyMarket(STATE.market);
+    applyLang(STATE.lang, false);
+    switchEssay('essay1', false);
+  })();
+})();
+</script>
+</body>
+</html>
