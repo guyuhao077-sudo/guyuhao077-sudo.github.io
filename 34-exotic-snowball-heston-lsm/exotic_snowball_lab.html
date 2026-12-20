@@ -1,0 +1,4567 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-market="us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>M34 · Exotic Snowball, Heston SV &amp; American Put LSM Multi-Core Lab · Quant Ecosystem Studio</title>
+  <style>
+    /* Minimal standalone fallback tokens when studio_theme.css is absent */
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --qs-canvas: #08090c; --qs-bg: #0b0c10; --qs-surface-1: #0f1115; --qs-surface-2: #13151b;
+      --qs-surface-3: #181b22; --qs-surface-hover: #1e212a; --qs-surface-inset: #050608;
+      --qs-glass: rgba(15, 17, 21, 0.84);
+      --qs-line-1: rgba(255, 255, 255, 0.06); --qs-line-2: rgba(255, 255, 255, 0.11); --qs-line-3: rgba(255, 255, 255, 0.18);
+      --qs-line-focus: rgba(139, 147, 255, 0.55);
+      --qs-text-1: #eceef2; --qs-text-2: #b4bac5; --qs-text-3: #8a919e; --qs-text-4: #5d6472;
+      --qs-accent: #8b93ff; --qs-accent-strong: #6e78ff; --qs-accent-soft: rgba(139, 147, 255, 0.13);
+      --qs-bull: #34d399; --qs-bull-soft: rgba(52, 211, 153, 0.13); --qs-bull-line: rgba(52, 211, 153, 0.36);
+      --qs-bear: #ff6b7a; --qs-bear-soft: rgba(255, 107, 122, 0.13); --qs-bear-line: rgba(255, 107, 122, 0.36);
+      --qs-warn: #f7b955; --qs-warn-soft: rgba(247, 185, 85, 0.13); --qs-warn-line: rgba(247, 185, 85, 0.36);
+      --qs-info: #5cb8ff; --qs-info-soft: rgba(92, 184, 255, 0.13); --qs-info-line: rgba(92, 184, 255, 0.34);
+      --qs-chart-1: #8b93ff; --qs-chart-2: #3fd6d0; --qs-chart-3: #f7b955; --qs-chart-4: #ff8fc7;
+      --qs-grid: rgba(255, 255, 255, 0.055); --qs-axis: rgba(255, 255, 255, 0.20);
+      --qs-tooltip-bg: rgba(8, 9, 12, 0.95);
+      --qs-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --qs-font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --qs-canvas: #f3f4f6; --qs-bg: #f8f9fb; --qs-surface-1: #ffffff; --qs-surface-2: #ffffff;
+      --qs-surface-3: #f2f4f7; --qs-surface-hover: #edf0f4; --qs-surface-inset: #e8ebf0;
+      --qs-glass: rgba(255, 255, 255, 0.88);
+      --qs-line-1: rgba(13, 15, 20, 0.08); --qs-line-2: rgba(13, 15, 20, 0.13); --qs-line-3: rgba(13, 15, 20, 0.20);
+      --qs-line-focus: rgba(85, 96, 240, 0.50);
+      --qs-text-1: #0d0f14; --qs-text-2: #2b303b; --qs-text-3: #5a6170; --qs-text-4: #7c8392;
+      --qs-accent: #5560f0; --qs-accent-strong: #4b55e6; --qs-accent-soft: rgba(85, 96, 240, 0.10);
+      --qs-bull: #0f9f6c; --qs-bull-soft: rgba(15, 159, 108, 0.10); --qs-bull-line: rgba(15, 159, 108, 0.34);
+      --qs-bear: #d8364a; --qs-bear-soft: rgba(216, 54, 74, 0.09); --qs-bear-line: rgba(216, 54, 74, 0.32);
+      --qs-warn: #c9840f; --qs-warn-soft: rgba(201, 132, 15, 0.11); --qs-warn-line: rgba(201, 132, 15, 0.34);
+      --qs-info: #2b8be0; --qs-info-soft: rgba(43, 139, 224, 0.10); --qs-info-line: rgba(43, 139, 224, 0.32);
+      --qs-chart-1: #5560f0; --qs-chart-2: #0fa7a0; --qs-chart-3: #d48a0c; --qs-chart-4: #e0559b;
+      --qs-grid: rgba(13, 15, 20, 0.065); --qs-axis: rgba(13, 15, 20, 0.22);
+      --qs-tooltip-bg: rgba(255, 255, 255, 0.97);
+    }
+    [data-market="cn"] {
+      --qs-bull: #ff6b7a; --qs-bull-soft: rgba(255, 107, 122, 0.13); --qs-bull-line: rgba(255, 107, 122, 0.36);
+      --qs-bear: #34d399; --qs-bear-soft: rgba(52, 211, 153, 0.13); --qs-bear-line: rgba(52, 211, 153, 0.36);
+    }
+    [data-theme="light"][data-market="cn"] {
+      --qs-bull: #d8364a; --qs-bull-soft: rgba(216, 54, 74, 0.09); --qs-bull-line: rgba(216, 54, 74, 0.32);
+      --qs-bear: #0f9f6c; --qs-bear-soft: rgba(15, 159, 108, 0.10); --qs-bear-line: rgba(15, 159, 108, 0.34);
+    }
+  </style>
+  <link rel="stylesheet" href="../design-system/studio_theme.css">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        var t = localStorage.getItem('studio-theme');
+        if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+        var m = localStorage.getItem('studio-market');
+        if (m === 'cn' || m === 'us') root.setAttribute('data-market', m);
+        var l = localStorage.getItem('studio-lang');
+        if (l === 'en' || l === 'zh') root.setAttribute('lang', l === 'en' ? 'en' : 'zh-CN');
+      } catch (_) {}
+      window.addEventListener('message', function (e) {
+        var d = e.data || {};
+        if (d.type === 'studio-theme') {
+          if (d.theme === 'light' || d.theme === 'dark') root.setAttribute('data-theme', d.theme);
+          if (d.market === 'cn' || d.market === 'us') root.setAttribute('data-market', d.market);
+          if (window.__exoticSyncExternal) window.__exoticSyncExternal();
+        } else if (d.type === 'studio-market' && (d.market === 'cn' || d.market === 'us')) {
+          root.setAttribute('data-market', d.market);
+          if (window.__exoticSyncExternal) window.__exoticSyncExternal();
+        } else if (d.type === 'studio-lang' && (d.lang === 'zh' || d.lang === 'en')) {
+          root.setAttribute('lang', d.lang === 'en' ? 'en' : 'zh-CN');
+          if (window.__exoticSyncExternal) window.__exoticSyncExternal(d.lang);
+        }
+      });
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body.ex-body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--qs-canvas);
+      color: var(--qs-text-1);
+      font-family: var(--qs-font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    .mono, .num {
+      font-family: var(--qs-font-mono);
+      font-variant-numeric: tabular-nums slashed-zero;
+      font-feature-settings: "tnum" 1, "zero" 1;
+    }
+    .micro {
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--qs-text-3);
+    }
+
+    /* Sticky 52px Swiss Editorial Masthead */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      min-height: 52px;
+      background: var(--qs-glass);
+      backdrop-filter: saturate(150%) blur(14px);
+      -webkit-backdrop-filter: saturate(150%) blur(14px);
+      border-bottom: 1px solid var(--qs-line-1);
+    }
+    .masthead-inner {
+      max-width: 1460px;
+      min-height: 52px;
+      margin: 0 auto;
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mast-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      color: var(--qs-text-2);
+      text-decoration: none;
+      padding: 4px 8px;
+      border: 1px solid var(--qs-line-2);
+      border-radius: 4px;
+      background: var(--qs-surface-2);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+    .back-link:hover {
+      color: var(--qs-text-1);
+      border-color: var(--qs-line-3);
+      background: var(--qs-surface-hover);
+      text-decoration: none;
+    }
+    .mast-sep { width: 1px; height: 15px; background: var(--qs-line-2); flex-shrink: 0; }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--qs-font-mono);
+      font-weight: 700;
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      color: var(--qs-text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sq {
+      width: 7px;
+      height: 7px;
+      background: var(--qs-accent);
+      border-radius: 1px;
+      flex-shrink: 0;
+    }
+    .worker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--qs-bull-line);
+      background: var(--qs-bull-soft);
+      color: var(--qs-bull);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .worker-pill.is-parity {
+      border-color: var(--qs-info-line);
+      background: var(--qs-info-soft);
+      color: var(--qs-info);
+    }
+    .worker-pill.is-busy {
+      border-color: var(--qs-warn-line);
+      background: var(--qs-warn-soft);
+      color: var(--qs-warn);
+    }
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .mast-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .ctrl-group {
+      display: inline-flex;
+      border: 1px solid var(--qs-line-2);
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--qs-surface-inset);
+    }
+    .ctrl-btn {
+      height: 26px;
+      padding: 0 8px;
+      border: 0;
+      background: transparent;
+      color: var(--qs-text-3);
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .ctrl-btn:hover { color: var(--qs-text-1); }
+    .ctrl-btn.is-active {
+      background: var(--qs-surface-2);
+      color: var(--qs-text-1);
+    }
+
+    /* Main Container */
+    .ex-shell {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    /* Editorial Header + Multi-Core Telemetry Banner */
+    .hero-band {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: end;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--qs-line-1);
+      margin-bottom: 18px;
+    }
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .hero-title {
+      margin: 0 0 6px;
+      font-size: clamp(20px, 2.3vw, 28px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      font-weight: 650;
+      color: var(--qs-text-1);
+    }
+    .hero-sub {
+      margin: 0;
+      color: var(--qs-text-2);
+      font-size: 13px;
+      max-width: 78ch;
+      text-wrap: pretty;
+    }
+    .telemetry-card {
+      background: var(--qs-surface-1);
+      border: 1px solid var(--qs-line-2);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tele-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tele-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .tele-cell {
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 6px;
+      padding: 7px 9px;
+      min-width: 0;
+    }
+    .tele-cell .micro { font-size: 9.5px; display: block; margin-bottom: 2px; }
+    .tele-val {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--qs-text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tele-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-primary-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: var(--qs-accent-strong);
+      color: #fff;
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 140ms ease, transform 100ms ease;
+    }
+    .btn-primary-sm:hover { background: var(--qs-accent); }
+    .btn-primary-sm:active { transform: translateY(0.5px); }
+    .btn-ghost-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 5px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-2);
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+    .btn-ghost-sm:hover { color: var(--qs-text-1); border-color: var(--qs-line-3); background: var(--qs-surface-hover); }
+
+    /* Tab Bar */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--qs-line-1);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-1);
+      color: var(--qs-text-2);
+      font-size: 12.5px;
+      font-weight: 560;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+    }
+    .tab-btn:hover { border-color: var(--qs-line-3); color: var(--qs-text-1); }
+    .tab-btn[aria-selected="true"] {
+      border-color: var(--qs-accent);
+      background: var(--qs-accent-soft);
+      color: var(--qs-text-1);
+    }
+    .tab-idx {
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 3px;
+      background: var(--qs-surface-inset);
+      color: var(--qs-accent);
+      font-weight: 700;
+    }
+
+    /* Tab Panels */
+    .tab-panel { display: none; }
+    .tab-panel.is-active { display: block; }
+
+    /* 2-Column Lab Layout */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .panel-card {
+      background: var(--qs-surface-1);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .panel-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-2);
+    }
+    .panel-title {
+      font-size: 12.5px;
+      font-weight: 620;
+      color: var(--qs-text-1);
+      margin: 0;
+    }
+    .panel-bd { padding: 14px; }
+
+    /* Preset Chips */
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .preset-btn {
+      text-align: left;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-inset);
+      color: var(--qs-text-2);
+      font-size: 11px;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: border-color 130ms ease, background 130ms ease, color 130ms ease;
+    }
+    .preset-btn:hover { border-color: var(--qs-accent); color: var(--qs-text-1); background: var(--qs-surface-hover); }
+    .preset-btn strong { display: block; font-size: 11.5px; color: var(--qs-text-1); font-weight: 600; margin-bottom: 2px; }
+    .preset-btn span { font-family: var(--qs-font-mono); font-size: 10px; color: var(--qs-text-3); }
+
+    /* Sliders */
+    .slider-list { display: flex; flex-direction: column; gap: 11px; }
+    .slider-item { display: flex; flex-direction: column; gap: 4px; }
+    .slider-hd {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .slider-label { font-size: 12px; color: var(--qs-text-2); }
+    .slider-val {
+      font-family: var(--qs-font-mono);
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--qs-text-1);
+    }
+    input[type="range"].ex-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-2);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].ex-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--qs-accent);
+      border: 2px solid var(--qs-surface-1);
+      box-shadow: 0 0 0 1px var(--qs-accent);
+      cursor: pointer;
+    }
+    input[type="range"].ex-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--qs-accent);
+      border: 2px solid var(--qs-surface-1);
+      cursor: pointer;
+    }
+
+    /* Right Workspace Stack */
+    .stage-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--qs-surface-1);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 9px;
+      padding: 11px 12px;
+      min-width: 0;
+    }
+    .kpi-card .micro { display: block; margin-bottom: 4px; font-size: 9.8px; }
+    .kpi-v {
+      font-size: 20px;
+      font-weight: 660;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--qs-text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-sub {
+      margin-top: 4px;
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      color: var(--qs-text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .c-bull { color: var(--qs-bull); }
+    .c-bear { color: var(--qs-bear); }
+    .c-warn { color: var(--qs-warn); }
+    .c-info { color: var(--qs-info); }
+    .c-accent { color: var(--qs-accent); }
+
+    /* Charts Grid & HiDPI Canvas Containers */
+    .charts-two {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      background: var(--qs-bg);
+    }
+    .chart-box--tall { height: 340px; }
+    .chart-box--short { height: 245px; }
+    .chart-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      color: var(--qs-text-3);
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-swatch { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+    .leg-swatch--dash {
+      width: 12px;
+      height: 0;
+      border-top: 2px dashed currentColor;
+      background: transparent;
+    }
+    .float-tip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 10;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--qs-tooltip-bg);
+      border: 1px solid var(--qs-line-2);
+      color: var(--qs-text-1);
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      white-space: nowrap;
+      display: none;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .float-tip.is-show { display: block; }
+
+    /* Compact Data Table */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    .ex-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .ex-table th {
+      text-align: right;
+      padding: 8px 10px;
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--qs-text-3);
+      border-bottom: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      white-space: nowrap;
+    }
+    .ex-table th:first-child, .ex-table td:first-child { text-align: left; }
+    .ex-table td {
+      text-align: right;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--qs-line-1);
+      color: var(--qs-text-2);
+      font-family: var(--qs-font-mono);
+      white-space: nowrap;
+    }
+    .ex-table tr.is-atm td { background: var(--qs-accent-soft); color: var(--qs-text-1); font-weight: 600; }
+
+    /* Plain-Chinese Institutional Guide ("人话"指南) */
+    .guide-section {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--qs-line-1);
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .guide-card {
+      background: var(--qs-surface-1);
+      border: 1px solid var(--qs-line-1);
+      border-left: 3px solid var(--qs-accent);
+      border-radius: 9px;
+      padding: 14px 16px;
+    }
+    .guide-card--bear { border-left-color: var(--qs-bear); }
+    .guide-card--warn { border-left-color: var(--qs-warn); }
+    .guide-card--bull { border-left-color: var(--qs-bull); }
+    .guide-card h3 {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 640;
+      color: var(--qs-text-1);
+    }
+    .guide-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--qs-text-2);
+      line-height: 1.6;
+    }
+    .guide-formula {
+      margin-top: 8px;
+      padding: 6px 9px;
+      border-radius: 5px;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      color: var(--qs-text-2);
+      overflow-x: auto;
+    }
+
+    /* Footer */
+    .ex-footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--qs-line-1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      color: var(--qs-text-3);
+    }
+
+    /* Responsive Breakpoints (1440px Desktop & 390px Mobile Zero Overflow) */
+    @media (max-width: 1120px) {
+      .hero-band { grid-template-columns: 1fr; }
+      .lab-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .charts-two { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .masthead-inner { padding: 6px 12px; gap: 6px; }
+      .brand-mark { display: none; }
+      .worker-pill { font-size: 9px; padding: 0 7px; }
+      .ex-shell { padding: 14px 12px 36px; }
+      .tele-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .guide-grid { grid-template-columns: 1fr; }
+      .chart-box { height: 260px; }
+      .chart-box--tall { height: 280px; }
+      .tab-btn { font-size: 11.5px; padding: 6px 10px; }
+    }
+  </style>
+</head>
+<body class="qs-root qs-atmosphere ex-body">
+  <!-- Sticky 52px Masthead -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="mast-left">
+        <a class="back-link" href="../index.html" data-i18n="backHub">← STUDIO HUB</a>
+        <span class="mast-sep" aria-hidden="true"></span>
+        <span class="brand-mark">
+          <span class="brand-sq" aria-hidden="true"></span>
+          <span>M34 · EXOTIC SNOWBALL · HESTON · LSM</span>
+        </span>
+        <span id="workerStatusPill" class="worker-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="workerStatusText">INIT WORKERS</span>
+        </span>
+      </div>
+      <div class="mast-right">
+        <div class="ctrl-group" role="group" aria-label="Language">
+          <button type="button" class="ctrl-btn is-active" data-set-lang="zh">中文</button>
+          <button type="button" class="ctrl-btn" data-set-lang="en">EN</button>
+        </div>
+        <div class="ctrl-group" role="group" aria-label="Market Convention">
+          <button type="button" class="ctrl-btn is-active" data-set-market="us">US</button>
+          <button type="button" class="ctrl-btn" data-set-market="cn">CN</button>
+        </div>
+        <div class="ctrl-group" role="group" aria-label="Theme">
+          <button type="button" class="ctrl-btn is-active" data-set-theme="dark">DARK</button>
+          <button type="button" class="ctrl-btn" data-set-theme="light">LIGHT</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="ex-shell">
+    <!-- Hero & Multi-Core Worker Telemetry -->
+    <section class="hero-band">
+      <div>
+        <div class="hero-kicker">
+          <span class="qs-badge qs-badge--accent">MODULE 34</span>
+          <span class="qs-badge qs-badge--info">MULBERRY32 · PYTHON↔JS &lt; 1e-9 PARITY</span>
+          <span class="qs-badge qs-badge--bull">INLINE BLOB WEB WORKERS · ZERO CDN</span>
+        </div>
+        <h1 class="hero-title" data-i18n="heroTitle">奇异期权雪球结构、Heston 随机波动率与美式期权 LSM 多核蒙特卡洛实验室</h1>
+        <p class="hero-sub" data-i18n="heroSub">
+          面向机构衍生品柜台的浏览器多核并行定价引擎：实时拆解雪球敲入 Gamma 翻转、Heston 负偏度隐含波动率微笑，以及 Longstaff–Schwartz 加权拉盖尔回归提取的美式看跌最优提前行权边界 S*(t)。
+        </p>
+      </div>
+      <div class="telemetry-card" aria-label="Multi-Core Worker Telemetry">
+        <div class="tele-top">
+          <span class="micro" data-i18n="teleHeading">MULTI-CORE BLOB WORKER TELEMETRY</span>
+          <div class="tele-actions">
+            <div class="ctrl-group" role="group" aria-label="Execution Mode">
+              <button type="button" class="ctrl-btn is-active" id="btnModeWorker" data-exec-mode="worker" data-i18n="modeWorker">MULTI-CORE</button>
+              <button type="button" class="ctrl-btn" id="btnModeParity" data-exec-mode="parity" data-i18n="modeParity">1-SEED PARITY</button>
+            </div>
+            <button type="button" class="btn-primary-sm" id="btnRun50k" data-i18n="btnRun50k">⚡ RUN 50,000 PATHS</button>
+          </div>
+        </div>
+        <div class="tele-grid">
+          <div class="tele-cell">
+            <span class="micro" data-i18n="teleCores">ACTIVE CORES</span>
+            <div class="tele-val mono" id="teleCoresVal">--</div>
+          </div>
+          <div class="tele-cell">
+            <span class="micro" data-i18n="teleThroughput">PATHS / SEC</span>
+            <div class="tele-val mono c-bull" id="teleThroughputVal">--</div>
+          </div>
+          <div class="tele-cell">
+            <span class="micro" data-i18n="teleElapsed">ELAPSED MS</span>
+            <div class="tele-val mono c-info" id="teleElapsedVal">--</div>
+          </div>
+          <div class="tele-cell">
+            <span class="micro" data-i18n="telePaths">SIMULATED PATHS</span>
+            <div class="tele-val mono" id="telePathsVal">--</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Interactive Engine Tabs -->
+    <nav class="tab-bar" role="tablist" aria-label="Exotic Engines">
+      <button type="button" class="tab-btn" role="tab" id="tabBtnSnowball" data-tab="snowball" aria-selected="true" aria-controls="panelSnowball">
+        <span class="tab-idx">01</span>
+        <span data-i18n="tabSnowball">雪球结构 · 敲出/敲入与 Gamma 翻转</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tabBtnHeston" data-tab="heston" aria-selected="false" aria-controls="panelHeston">
+        <span class="tab-idx">02</span>
+        <span data-i18n="tabHeston">Heston 随机波动率 · 偏度与微笑</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tabBtnLsm" data-tab="lsm" aria-selected="false" aria-controls="panelLsm">
+        <span class="tab-idx">03</span>
+        <span data-i18n="tabLsm">美式看跌期权 · LSM 提前行权边界 S*(t)</span>
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: AUTOCALLABLE SNOWBALL PRICER & GAMMA-FLIP LAB                -->
+    <!-- =================================================================== -->
+    <section id="panelSnowball" class="tab-panel is-active" role="tabpanel" aria-labelledby="tabBtnSnowball">
+      <div class="lab-grid">
+        <aside class="panel-card">
+          <div class="panel-hd">
+            <h2 class="panel-title" data-i18n="sbParamsTitle">雪球合约与市场参数</h2>
+            <button type="button" class="btn-ghost-sm" id="sbResetBtn" data-i18n="resetBtn">RESET</button>
+          </div>
+          <div class="panel-bd">
+            <div class="micro" style="margin-bottom:6px;" data-i18n="presetsLabel">INSTITUTIONAL PRESETS</div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-sb-preset="csi500">
+                <strong data-i18n="sbPre1Title">标准中证 500 雪球</strong>
+                <span>KO 103% / KI 80% / 14%</span>
+              </button>
+              <button type="button" class="preset-btn" data-sb-preset="cushion">
+                <strong data-i18n="sbPre2Title">深安全垫低波</strong>
+                <span>KO 103% / KI 70% / 9.5%</span>
+              </button>
+              <button type="button" class="preset-btn" data-sb-preset="highvol">
+                <strong data-i18n="sbPre3Title">高波压力测试</strong>
+                <span>σ 36% / KI 80% / 22%</span>
+              </button>
+              <button type="button" class="preset-btn" data-sb-preset="nearki">
+                <strong data-i18n="sbPre4Title">临近敲入警戒区</strong>
+                <span>S0 84 / T 0.5y / KI 80</span>
+              </button>
+            </div>
+            <div class="slider-list">
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="sbS0" data-i18n="lblSpot">当前标的价格 S0 (基准 100)</label><span class="slider-val" id="sbS0Val">100.0</span></div>
+                <input class="ex-range" id="sbS0" type="range" min="65" max="115" step="1" value="100">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="sbKO" data-i18n="lblKO">敲出线 KO Barrier (%)</label><span class="slider-val" id="sbKOVal">103%</span></div>
+                <input class="ex-range" id="sbKO" type="range" min="100" max="120" step="1" value="103">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="sbKI" data-i18n="lblKI">敲入线 KI Barrier (%)</label><span class="slider-val" id="sbKIVal">80%</span></div>
+                <input class="ex-range" id="sbKI" type="range" min="60" max="95" step="1" value="80">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="sbCoupon" data-i18n="lblCoupon">年化票息 Coupon c</label><span class="slider-val" id="sbCouponVal">14.0%</span></div>
+                <input class="ex-range" id="sbCoupon" type="range" min="4" max="30" step="0.5" value="14">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="sbSigma" data-i18n="lblSigma">年化波动率 σ</label><span class="slider-val" id="sbSigmaVal">24.0%</span></div>
+                <input class="ex-range" id="sbSigma" type="range" min="10" max="55" step="1" value="24">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="sbR" data-i18n="lblR">无风险利率 r</label><span class="slider-val" id="sbRVal">2.5%</span></div>
+                <input class="ex-range" id="sbR" type="range" min="0" max="8" step="0.25" value="2.5">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="sbQ" data-i18n="lblQ">贴水 / 股息率 q</label><span class="slider-val" id="sbQVal">1.5%</span></div>
+                <input class="ex-range" id="sbQ" type="range" min="-4" max="8" step="0.5" value="1.5">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="sbT" data-i18n="lblT">剩余期限 T (年 / 月度观察)</label><span class="slider-val" id="sbTVal">1.0 yr (12m)</span></div>
+                <input class="ex-range" id="sbT" type="range" min="0.5" max="2.0" step="0.5" value="1.0">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="sbPaths" data-i18n="lblPaths">蒙特卡洛路径数 N</label><span class="slider-val" id="sbPathsVal">20,000</span></div>
+                <input class="ex-range" id="sbPaths" type="range" min="5000" max="50000" step="5000" value="20000">
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="stage-stack">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="micro" data-i18n="kpiSbPv">FAIR VALUE (PV / PAR)</span>
+              <div class="kpi-v mono" id="kpiSbPv">--</div>
+              <div class="kpi-sub" id="kpiSbPvSub">SE ±--</div>
+            </div>
+            <div class="kpi-card">
+              <span class="micro" data-i18n="kpiSbKo">P(KNOCK-OUT 敲出)</span>
+              <div class="kpi-v mono c-bull" id="kpiSbKo">--</div>
+              <div class="kpi-sub" id="kpiSbKoSub">Early Autocall</div>
+            </div>
+            <div class="kpi-card">
+              <span class="micro" data-i18n="kpiSbCpn">P(FULL COUPON 红利)</span>
+              <div class="kpi-v mono c-warn" id="kpiSbCpn">--</div>
+              <div class="kpi-sub" id="kpiSbCpnSub">Never KO &amp; Never KI</div>
+            </div>
+            <div class="kpi-card">
+              <span class="micro" data-i18n="kpiSbKi">P(KI LOSS 敲入未敲出)</span>
+              <div class="kpi-v mono c-bear" id="kpiSbKi">--</div>
+              <div class="kpi-sub" id="kpiSbKiSub">∑P = 100.00%</div>
+            </div>
+            <div class="kpi-card">
+              <span class="micro" data-i18n="kpiSbDur">EXPECTED DURATION E[τ]</span>
+              <div class="kpi-v mono c-info" id="kpiSbDur">--</div>
+              <div class="kpi-sub" id="kpiSbDurSub">Gamma Flip @ --</div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-hd">
+              <h3 class="panel-title" data-i18n="sbFanTitle">多路径蒙特卡洛扇形演化 (敲出 / 安全红利 / 敲入亏损)</h3>
+              <div class="chart-legend">
+                <span class="leg-item"><span class="leg-swatch" style="background:var(--qs-bull)"></span><span data-i18n="legKo">敲出 KO</span></span>
+                <span class="leg-item"><span class="leg-swatch" style="background:var(--qs-warn)"></span><span data-i18n="legCpn">红利 Full Coupon</span></span>
+                <span class="leg-item"><span class="leg-swatch" style="background:var(--qs-bear)"></span><span data-i18n="legKi">敲入亏损 KI Loss</span></span>
+              </div>
+            </div>
+            <div class="chart-box" id="wrapSbFan">
+              <canvas id="canvasSbFan"></canvas>
+            </div>
+          </div>
+
+          <div class="charts-two">
+            <div class="panel-card">
+              <div class="panel-hd">
+                <h3 class="panel-title" data-i18n="sbGammaTitle">标的现货 vs Delta &amp; Gamma 翻转曲线 (CRN 5-pt LSQ)</h3>
+                <div class="chart-legend">
+                  <span class="leg-item"><span class="leg-swatch" style="background:var(--qs-accent)"></span><span>Delta</span></span>
+                  <span class="leg-item"><span class="leg-swatch" style="background:var(--qs-bear)"></span><span data-i18n="legDealerGamma">Gamma (投资者)</span></span>
+                </div>
+              </div>
+              <div class="chart-box" id="wrapSbGamma">
+                <canvas id="canvasSbGamma"></canvas>
+                <div class="float-tip" id="tipSbGamma"></div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-hd">
+                <h3 class="panel-title" data-i18n="sbHistTitle">月度敲出概率分布与到期状态拆解</h3>
+                <span class="micro" id="sbProbCheck">∑P = 1.000000</span>
+              </div>
+              <div class="chart-box" id="wrapSbHist">
+                <canvas id="canvasSbHist"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: HESTON STOCHASTIC VOLATILITY SMILE LAB                       -->
+    <!-- =================================================================== -->
+    <section id="panelHeston" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnHeston">
+      <div class="lab-grid">
+        <aside class="panel-card">
+          <div class="panel-hd">
+            <h2 class="panel-title" data-i18n="hsParamsTitle">Heston 随机波动率参数</h2>
+            <button type="button" class="btn-ghost-sm" id="hsResetBtn" data-i18n="resetBtn">RESET</button>
+          </div>
+          <div class="panel-bd">
+            <div class="micro" style="margin-bottom:6px;" data-i18n="presetsLabel">INSTITUTIONAL PRESETS</div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-hs-preset="equity">
+                <strong data-i18n="hsPre1Title">美股/指崩盘负偏</strong>
+                <span>ρ -0.70 / ξ 0.50</span>
+              </button>
+              <button type="button" class="preset-btn" data-hs-preset="smile">
+                <strong data-i18n="hsPre2Title">对称胖尾微笑</strong>
+                <span>ρ 0.00 / ξ 0.75</span>
+              </button>
+              <button type="button" class="preset-btn" data-hs-preset="fx">
+                <strong data-i18n="hsPre3Title">正相关右偏 (商品)</strong>
+                <span>ρ +0.55 / ξ 0.50</span>
+              </button>
+              <button type="button" class="preset-btn" data-hs-preset="bsm">
+                <strong data-i18n="hsPre4Title">退化平直 BSM</strong>
+                <span>ρ 0.00 / ξ 0.05</span>
+              </button>
+            </div>
+            <div class="slider-list">
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="hsRho" data-i18n="lblRho">杠杆相关性 ρ (Spot-Vol Corr)</label><span class="slider-val" id="hsRhoVal">-0.70</span></div>
+                <input class="ex-range" id="hsRho" type="range" min="-0.95" max="0.95" step="0.05" value="-0.70">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="hsXi" data-i18n="lblXi">波动率的波动率 ξ (Vol-of-Vol)</label><span class="slider-val" id="hsXiVal">0.50</span></div>
+                <input class="ex-range" id="hsXi" type="range" min="0.05" max="1.20" step="0.05" value="0.50">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="hsKappa" data-i18n="lblKappa">均值回归速度 κ</label><span class="slider-val" id="hsKappaVal">2.00</span></div>
+                <input class="ex-range" id="hsKappa" type="range" min="0.50" max="6.00" step="0.25" value="2.00">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="hsTheta" data-i18n="lblTheta">长期均衡波动率 √θ</label><span class="slider-val" id="hsThetaVal">20.0%</span></div>
+                <input class="ex-range" id="hsTheta" type="range" min="10" max="45" step="1" value="20">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="hsV0" data-i18n="lblV0">初始瞬间波动率 √v0</label><span class="slider-val" id="hsV0Val">20.0%</span></div>
+                <input class="ex-range" id="hsV0" type="range" min="10" max="45" step="1" value="20">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="hsR" data-i18n="lblR">无风险利率 r</label><span class="slider-val" id="hsRVal">3.0%</span></div>
+                <input class="ex-range" id="hsR" type="range" min="0" max="8" step="0.25" value="3.0">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="hsT" data-i18n="lblMaturity">期限 T (年)</label><span class="slider-val" id="hsTVal">1.00 yr</span></div>
+                <input class="ex-range" id="hsT" type="range" min="0.25" max="2.00" step="0.25" value="1.00">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="hsPaths" data-i18n="lblPaths">蒙特卡洛路径数 N</label><span class="slider-val" id="hsPathsVal">20,000</span></div>
+                <input class="ex-range" id="hsPaths" type="range" min="5000" max="50000" step="5000" value="20000">
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="stage-stack">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="micro" data-i18n="kpiHsAtm">ATM IMPLIED VOL</span>
+              <div class="kpi-v mono c-accent" id="kpiHsAtm">--</div>
+              <div class="kpi-sub" id="kpiHsBsmSub">BSM RMS Flat --</div>
+            </div>
+            <div class="kpi-card">
+              <span class="micro" data-i18n="kpiHsSkew">85%–115% SKEW</span>
+              <div class="kpi-v mono c-bear" id="kpiHsSkew">--</div>
+              <div class="kpi-sub" id="kpiHsSkewSub">IV(0.85) - IV(1.15)</div>
+            </div>
+            <div class="kpi-card">
+              <span class="micro" data-i18n="kpiHsFly">SMILE CURVATURE (FLY)</span>
+              <div class="kpi-v mono c-warn" id="kpiHsFly">--</div>
+              <div class="kpi-sub">½(IV85+IV115) - ATM</div>
+            </div>
+            <div class="kpi-card">
+              <span class="micro" data-i18n="kpiHsFeller">FELLER RATIO 2κθ/ξ²</span>
+              <div class="kpi-v mono" id="kpiHsFeller">--</div>
+              <div class="kpi-sub" id="kpiHsFellerSub">Full-Truncation Safe</div>
+            </div>
+            <div class="kpi-card">
+              <span class="micro" data-i18n="kpiHsMart">MARTINGALE E[e^-rT S_T]/S0</span>
+              <div class="kpi-v mono c-bull" id="kpiHsMart">--</div>
+              <div class="kpi-sub">Exact = 1.0000</div>
+            </div>
+          </div>
+
+          <div class="charts-two">
+            <div class="panel-card">
+              <div class="panel-hd">
+                <h3 class="panel-title" data-i18n="hsSmileTitle">Heston 隐含波动率微笑 vs 平直 BSM 基准</h3>
+                <div class="chart-legend">
+                  <span class="leg-item"><span class="leg-swatch" style="background:var(--qs-accent)"></span><span>Heston IV</span></span>
+                  <span class="leg-item" style="color:var(--qs-warn)"><span class="leg-swatch--dash"></span><span>Flat BSM</span></span>
+                </div>
+              </div>
+              <div class="chart-box chart-box--tall" id="wrapHsSmile">
+                <canvas id="canvasHsSmile"></canvas>
+                <div class="float-tip" id="tipHsSmile"></div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-hd">
+                <h3 class="panel-title" data-i18n="hsVolTitle">随机瞬间波动率 √v_t 路径云与 5%–95% 分位带</h3>
+                <div class="chart-legend">
+                  <span class="leg-item"><span class="leg-swatch" style="background:var(--qs-chart-2)"></span><span>Mean √v_t</span></span>
+                  <span class="leg-item" style="color:var(--qs-warn)"><span class="leg-swatch--dash"></span><span>√θ</span></span>
+                </div>
+              </div>
+              <div class="chart-box chart-box--tall" id="wrapHsVol">
+                <canvas id="canvasHsVol"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-hd">
+              <h3 class="panel-title" data-i18n="hsTableTitle">行权价截面定价与 BSM 反推隐含波动率明细 (K/S0 ∈ [0.75, 1.25])</h3>
+              <span class="micro">NEWTON–RAPHSON + BRENT HYBRID · OTM WING INVERSION</span>
+            </div>
+            <div class="table-wrap">
+              <table class="ex-table" id="hestonTable">
+                <thead>
+                  <tr>
+                    <th>K / S0</th>
+                    <th data-i18n="thStrike">Strike K</th>
+                    <th data-i18n="thCall">Heston Call</th>
+                    <th data-i18n="thPut">Heston Put</th>
+                    <th data-i18n="thIv">Heston IV</th>
+                    <th data-i18n="thFlat">Flat BSM</th>
+                    <th data-i18n="thSpread">Spread (vol pts)</th>
+                  </tr>
+                </thead>
+                <tbody id="hestonTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: AMERICAN PUT LONGSTAFF–SCHWARTZ (LSM) BOUNDARY LAB           -->
+    <!-- =================================================================== -->
+    <section id="panelLsm" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnLsm">
+      <div class="lab-grid">
+        <aside class="panel-card">
+          <div class="panel-hd">
+            <h2 class="panel-title" data-i18n="lsmParamsTitle">美式看跌期权与 LSM 回归参数</h2>
+            <button type="button" class="btn-ghost-sm" id="lsmResetBtn" data-i18n="resetBtn">RESET</button>
+          </div>
+          <div class="panel-bd">
+            <div class="micro" style="margin-bottom:6px;" data-i18n="presetsLabel">INSTITUTIONAL PRESETS</div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-lsm-preset="atm">
+                <strong data-i18n="lsmPre1Title">标准平值美式看跌</strong>
+                <span>S0 100 / K 100 / r 5%</span>
+              </button>
+              <button type="button" class="preset-btn" data-lsm-preset="highrate">
+                <strong data-i18n="lsmPre2Title">高利率强提前行权</strong>
+                <span>r 9% / σ 22% / T 1.5y</span>
+              </button>
+              <button type="button" class="preset-btn" data-lsm-preset="zerorate">
+                <strong data-i18n="lsmPre3Title">零利率边界退化</strong>
+                <span>r 0.0% / EEP → 0</span>
+              </button>
+              <button type="button" class="preset-btn" data-lsm-preset="deepitm">
+                <strong data-i18n="lsmPre4Title">深度实值看跌</strong>
+                <span>S0 82 / K 100 / r 5%</span>
+              </button>
+            </div>
+            <div class="slider-list">
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="lsmS0" data-i18n="lblLsmS0">初始标的价格 S0</label><span class="slider-val" id="lsmS0Val">100.0</span></div>
+                <input class="ex-range" id="lsmS0" type="range" min="65" max="135" step="1" value="100">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="lsmK" data-i18n="lblLsmK">行权价 Strike K</label><span class="slider-val" id="lsmKVal">100.0</span></div>
+                <input class="ex-range" id="lsmK" type="range" min="70" max="130" step="1" value="100">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="lsmR" data-i18n="lblR">无风险利率 r</label><span class="slider-val" id="lsmRVal">5.0%</span></div>
+                <input class="ex-range" id="lsmR" type="range" min="0" max="12" step="0.5" value="5.0">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="lsmSigma" data-i18n="lblSigma">年化波动率 σ</label><span class="slider-val" id="lsmSigmaVal">25.0%</span></div>
+                <input class="ex-range" id="lsmSigma" type="range" min="10" max="55" step="1" value="25">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="lsmT" data-i18n="lblMaturity">期限 T (年)</label><span class="slider-val" id="lsmTVal">1.00 yr</span></div>
+                <input class="ex-range" id="lsmT" type="range" min="0.25" max="2.50" step="0.25" value="1.00">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="lsmSteps" data-i18n="lblSteps">倒推步数 Steps</label><span class="slider-val" id="lsmStepsVal">50</span></div>
+                <input class="ex-range" id="lsmSteps" type="range" min="20" max="80" step="10" value="50">
+              </div>
+              <div class="slider-item">
+                <div class="slider-hd"><label class="slider-label" for="lsmPaths" data-i18n="lblPaths">蒙特卡洛路径数 N</label><span class="slider-val" id="lsmPathsVal">20,000</span></div>
+                <input class="ex-range" id="lsmPaths" type="range" min="5000" max="50000" step="5000" value="20000">
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="stage-stack">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="micro" data-i18n="kpiLsmAm">AMERICAN PUT (LSM-CV)</span>
+              <div class="kpi-v mono c-accent" id="kpiLsmAm">--</div>
+              <div class="kpi-sub" id="kpiLsmAmSub">Raw -- · SE ±--</div>
+            </div>
+            <div class="kpi-card">
+              <span class="micro" data-i18n="kpiLsmEu">EUROPEAN PUT (BSM)</span>
+              <div class="kpi-v mono" id="kpiLsmEu">--</div>
+              <div class="kpi-sub" id="kpiLsmEuSub">CRR Ref --</div>
+            </div>
+            <div class="kpi-card">
+              <span class="micro" data-i18n="kpiLsmEep">EARLY EXERCISE PREMIUM</span>
+              <div class="kpi-v mono c-bull" id="kpiLsmEep">--</div>
+              <div class="kpi-sub" id="kpiLsmEepSub">P_Am - P_Eu &gt;= 0</div>
+            </div>
+            <div class="kpi-card">
+              <span class="micro" data-i18n="kpiLsmProb">EARLY EXERCISED PATHS</span>
+              <div class="kpi-v mono c-warn" id="kpiLsmProb">--</div>
+              <div class="kpi-sub" id="kpiLsmProbSub">Mean Stop t = --</div>
+            </div>
+            <div class="kpi-card">
+              <span class="micro" data-i18n="kpiLsmStar">CRITICAL BOUNDARY S*(0+)</span>
+              <div class="kpi-v mono c-bear" id="kpiLsmStar">--</div>
+              <div class="kpi-sub" id="kpiLsmStarSub">Exercise if S ≤ S*(t)</div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-hd">
+              <h3 class="panel-title" data-i18n="lsmBoundTitle">最优提前行权边界 S*(t) 与样本停时路径 (阴影区 = 立即行权区)</h3>
+              <div class="chart-legend">
+                <span class="leg-item"><span class="leg-swatch" style="background:var(--qs-bear)"></span><span>S*(t) Boundary</span></span>
+                <span class="leg-item"><span class="leg-swatch" style="background:var(--qs-warn)"></span><span data-i18n="legStopped">提前停时路径</span></span>
+                <span class="leg-item"><span class="leg-swatch" style="background:var(--qs-info)"></span><span data-i18n="legCont">持有至到期路径</span></span>
+              </div>
+            </div>
+            <div class="chart-box chart-box--tall" id="wrapLsmBound">
+              <canvas id="canvasLsmBound"></canvas>
+              <div class="float-tip" id="tipLsmBound"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-hd">
+              <h3 class="panel-title" data-i18n="lsmRegTitle">LSM 中期截面回归诊断 (t = T/2)：加权拉盖尔继续持有价值 Ĉ(S) vs 内在价值 K − S</h3>
+              <div class="chart-legend">
+                <span class="leg-item"><span class="leg-swatch" style="background:var(--qs-accent)"></span><span>Ĉ(S) Laguerre Fit</span></span>
+                <span class="leg-item" style="color:var(--qs-bear)"><span class="leg-swatch--dash"></span><span>Intrinsic K − S</span></span>
+              </div>
+            </div>
+            <div class="chart-box chart-box--short" id="wrapLsmReg">
+              <canvas id="canvasLsmReg"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plain-Chinese ("人话") Institutional Derivatives Desk Guide -->
+    <section class="guide-section" aria-label="Institutional Desk Guide">
+      <div class="micro" data-i18n="guideKicker">INSTITUTIONAL DESK FIELD NOTES · 人话原理速读</div>
+      <div class="guide-grid">
+        <article class="guide-card guide-card--bear">
+          <h3 data-i18n="g1Title">1. 为什么做市商（券商柜台）最怕雪球临近敲入时的 Gamma 翻转？</h3>
+          <p data-i18n="g1Body">
+            投资者买雪球，本质是“收高息票 + 卖出一条向下敲入看跌期权（Down-and-In Put）”；券商做市商则在反面做 Delta 动态对冲。当标的跌到敲入线（如 80%）上方一点点时，一旦再跌破就会瞬间失去全部票息并承担下跌亏损，投资者仓位 Delta 飙升到 1.2–1.5（超过 100% 名义本金），券商被迫多买超额股指期货对冲。可一旦真正跌破敲入线，向下敲入期权变成普通线性看跌，Delta 骤然回落回 1.0 —— 券商此时处在高危 Short Gamma 区间，被迫在市场大跌瞬间反手“集中抛售”多余的多头期货，反而进一步砸穿盘面，形成经典的雪球敲入踩踏（Gamma 翻转）。
+          </p>
+          <div class="guide-formula">Investor Payoff = 1 + c·τ (KO) | 1 + c·T (Safe) | min(1, S_T/S_init) (KI &amp; No KO) · Dealer Gamma = −∂²V/∂S²</div>
+        </article>
+
+        <article class="guide-card">
+          <h3 data-i18n="g2Title">2. 为什么股票期权隐含波动率总是“左高右低”，BSM 却是水平直线？</h3>
+          <p data-i18n="g2Body">
+            Black–Scholes 假设波动率 σ 永远是个常数，所以画出来的 IV 曲线永远是平的。但在真实权益市场中，“暴跌必伴随恐慌（波动率飙升）”，即现货收益与方差冲击存在强烈的负相关（杠杆效应 ρ ≈ −0.70）。Heston 模型用第二个随机过程刻画方差 v_t：ρ &lt; 0 拉肥左尾、抬高低行权价虚值看跌期权的价格，形成“左高右低”的偏度（Skew）；而波动率的波动率 ξ 越大，左右极端尾巴越厚，把整条曲线弯成“微笑（Smile）”。
+          </p>
+          <div class="guide-formula">dS_t = (r−q)S_t dt + √v_t S_t dW^S · dv_t = κ(θ−v_t)dt + ξ√v_t dW^v · d⟨W^S,W^v⟩ = ρ dt</div>
+        </article>
+
+        <article class="guide-card guide-card--bull">
+          <h3 data-i18n="g3Title">3. 为什么正利率下美式看跌期权值得提前行权，却存在临界边界 S*(t)？</h3>
+          <p data-i18n="g3Body">
+            手里攥着一张深度实值的美式看跌期权（比如行权价 K=100、现价跌到 70），立刻行权就能把 100 元现金落袋、马上去赚无风险利息 r·K·dt；继续拿着虽然还保留一丝“万一反弹回 100 以上可以不行权”的保险价值，但当 S 足够低时这份反弹保险微乎其微，白白损失的现金利息远大于保险价值，于是“现在拿钱”严格优于“继续等”。Longstaff–Schwartz 算法在每个时间截面用加权拉盖尔多项式回归出继续持有价值 Ĉ(S)，找出 Ĉ(S) = K − S 的交点，便精确刻画出整条最优提前行权边界 S*(t)。一旦 r = 0，提前拿钱没有利息优势，提前行权溢价 EEP 自动归零。
+          </p>
+          <div class="guide-formula">Optimal Stop: Exercise iff (K − S_t) &gt; Ĉ(S_t) = Σ β_k L_k(S_t/K)·e^(−S_t/2K) · EEP = P_Am − P_Eu ≥ 0</div>
+        </article>
+
+        <article class="guide-card guide-card--warn">
+          <h3 data-i18n="g4Title">4. 零外部依赖的内联 Blob 多核并行 + 确定性 Python↔JS 对齐</h3>
+          <p data-i18n="g4Body">
+            单线程跑 50,000 条 252 步的日频敲入雪球路径会瞬间卡死页面交互。本实验室将完全相同的引擎源码封装进内联 Blob Web Worker 池，把 50,000 条路径按核心数切分到多核并行计算（LSM 使用 Transferable ArrayBuffer 零拷贝回传路径矩阵），并用确定性 Weyl 哈希分片种子保证每次结果可复现；切换至 1-Seed Parity 模式时则与后端 Python 参考求解器逐比特同源（Mulberry32 + Box–Muller），误差严格低于 10⁻⁹。
+          </p>
+          <div class="guide-formula">chunkSeed(s, w) = (s ^ imul(w+1, 0x9E3779B1)) &gt;&gt;&gt; 0 · Parity |PY − JS| &lt; 1e-9 · Zero CDN</div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="ex-footer">
+      <span>QUANT ECOSYSTEM STUDIO · MODULE 34 · EXOTIC SNOWBALL / HESTON SV / AMERICAN PUT LSM</span>
+      <span id="footerParityTag">SYNTHETIC MONTE CARLO SANDBOX · ZERO EXTERNAL CDN · DETERMINISTIC MULBERRY32</span>
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- ENGINE SCRIPT (Shared verbatim by Browser, Node Parity & Blob Workers)-->
+  <!-- ===================================================================== -->
+  <script id="exotic-mc-engine">
+  (function (rootScope) {
+    'use strict';
+
+    var TWO_PI = 2.0 * Math.PI;
+    var INV_SQRT_2PI = 1.0 / Math.sqrt(TWO_PI);
+    var INV_SQRT_2 = 1.0 / Math.sqrt(2.0);
+    var TWO_OVER_SQRT_PI = 2.0 / Math.sqrt(Math.PI);
+
+    var DEFAULT_SNOWBALL_PARAMS = {
+      S0: 100.0,
+      S_init: 100.0,
+      ko_pct: 1.03,
+      ki_pct: 0.80,
+      coupon: 0.14,
+      T: 1.0,
+      obs_months: 12,
+      ko_lock_months: 0,
+      steps_per_obs: 21,
+      r: 0.025,
+      q: 0.015,
+      sigma: 0.24,
+      notional: 100.0,
+      n_paths: 4000,
+      seed: 20261220,
+      sample_count: 90
+    };
+
+    var DEFAULT_HESTON_PARAMS = {
+      S0: 100.0,
+      v0: 0.04,
+      theta: 0.04,
+      kappa: 2.0,
+      xi: 0.50,
+      rho: -0.70,
+      r: 0.03,
+      q: 0.00,
+      T: 1.0,
+      n_steps: 80,
+      n_paths: 6000,
+      seed: 20261221,
+      moneyness_grid: [0.75, 0.80, 0.85, 0.90, 0.95, 1.00, 1.05, 1.10, 1.15, 1.20, 1.25],
+      sample_count: 60
+    };
+
+    var DEFAULT_LSM_PARAMS = {
+      S0: 100.0,
+      K: 100.0,
+      r: 0.05,
+      q: 0.00,
+      sigma: 0.25,
+      T: 1.0,
+      n_steps: 50,
+      n_paths: 6000,
+      seed: 20261222,
+      sample_count: 64
+    };
+
+    function deriveChunkSeed(baseSeed, chunkIndex, totalChunks) {
+      var s = (baseSeed >>> 0);
+      var tc = totalChunks === undefined ? 1 : totalChunks;
+      if (tc <= 1 && chunkIndex === 0) return s;
+      return (s ^ (Math.imul(((chunkIndex + 1) >>> 0), 0x9E3779B1) >>> 0)) >>> 0;
+    }
+
+    function createMulberry32(seed) {
+      var a = (seed >>> 0);
+      return function nextFloat() {
+        a = (a + 0x6D2B79F5) >>> 0;
+        var t = Math.imul(a ^ (a >>> 15), (a | 1)) >>> 0;
+        t = ((t + (Math.imul(t ^ (t >>> 7), (t | 61)) >>> 0)) ^ t) >>> 0;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296.0;
+      };
+    }
+
+    function createNormalRng(seed) {
+      var rand = createMulberry32(seed);
+      var hasSpare = false;
+      var spare = 0.0;
+      return function nextNormal() {
+        if (hasSpare) {
+          hasSpare = false;
+          return spare;
+        }
+        var u1 = rand();
+        if (u1 < 1e-12) u1 = 1e-12;
+        var u2 = rand();
+        var rad = Math.sqrt(-2.0 * Math.log(u1));
+        var theta = TWO_PI * u2;
+        spare = rad * Math.sin(theta);
+        hasSpare = true;
+        return rad * Math.cos(theta);
+      };
+    }
+
+    function erfExact(x) {
+      if (x === 0.0) return 0.0;
+      var sign = x < 0.0 ? -1.0 : 1.0;
+      var ax = Math.abs(x);
+      if (ax <= 4.0) {
+        var x2 = ax * ax;
+        var term = ax;
+        var total = ax;
+        for (var n = 1; n < 70; n++) {
+          term *= (2.0 * x2) / (2.0 * n + 1.0);
+          total += term;
+          if (term <= total * 1e-16) break;
+        }
+        var val = TWO_OVER_SQRT_PI * Math.exp(-x2) * total;
+        if (val > 1.0) val = 1.0;
+        return sign * val;
+      }
+      if (ax >= 6.5) return sign * 1.0;
+      var tiny = 1e-30;
+      var c = 1.0 / tiny;
+      var d = 1.0 / ax;
+      var h = d;
+      for (var k = 1; k < 50; k++) {
+        var an = 0.5 * k;
+        d = ax + an * d;
+        if (Math.abs(d) < tiny) d = tiny;
+        c = ax + an / c;
+        if (Math.abs(c) < tiny) c = tiny;
+        d = 1.0 / d;
+        var delta = c * d;
+        h *= delta;
+        if (Math.abs(delta - 1.0) < 1e-15) break;
+      }
+      var erfcVal = (Math.exp(-ax * ax) / Math.sqrt(Math.PI)) * h;
+      return sign * (1.0 - erfcVal);
+    }
+
+    function normCdf(x) {
+      return 0.5 * (1.0 + erfExact(x * INV_SQRT_2));
+    }
+
+    function normPdf(x) {
+      return INV_SQRT_2PI * Math.exp(-0.5 * x * x);
+    }
+
+    function bsmPrice(S, K, T, r, q, sigma, optType) {
+      var type = optType || 'call';
+      var dfR = Math.exp(-r * T);
+      var dfQ = Math.exp(-q * T);
+      if (T <= 0.0 || sigma <= 1e-12) {
+        var fwdDiff = S * dfQ - K * dfR;
+        return type === 'call' ? Math.max(0.0, fwdDiff) : Math.max(0.0, -fwdDiff);
+      }
+      var volSqrt = sigma * Math.sqrt(T);
+      var d1 = (Math.log(S / K) + (r - q + 0.5 * sigma * sigma) * T) / volSqrt;
+      var d2 = d1 - volSqrt;
+      if (type === 'call') {
+        return S * dfQ * normCdf(d1) - K * dfR * normCdf(d2);
+      }
+      return K * dfR * normCdf(-d2) - S * dfQ * normCdf(-d1);
+    }
+
+    function bsmVega(S, K, T, r, q, sigma) {
+      if (T <= 0.0 || sigma <= 1e-12) return 0.0;
+      var sqrtT = Math.sqrt(T);
+      var volSqrt = sigma * sqrtT;
+      var d1 = (Math.log(S / K) + (r - q + 0.5 * sigma * sigma) * T) / volSqrt;
+      return S * Math.exp(-q * T) * normPdf(d1) * sqrtT;
+    }
+
+    function bsmImpliedVol(targetPrice, S, K, T, r, q, optType, tol, maxIter) {
+      var type = optType || 'call';
+      var eps = tol === undefined ? 1e-11 : tol;
+      var iters = maxIter === undefined ? 80 : maxIter;
+      if (T <= 0.0 || S <= 0.0 || K <= 0.0) return null;
+      var dfR = Math.exp(-r * T);
+      var dfQ = Math.exp(-q * T);
+      var intrinsic = type === 'call' ? Math.max(0.0, S * dfQ - K * dfR) : Math.max(0.0, K * dfR - S * dfQ);
+      var upper = type === 'call' ? S * dfQ : K * dfR;
+      if (targetPrice <= intrinsic + 1e-12 || targetPrice >= upper - 1e-12) return null;
+
+      var lo = 1e-4;
+      var hi = 3.5;
+      var fLo = bsmPrice(S, K, T, r, q, lo, type) - targetPrice;
+      var fHi = bsmPrice(S, K, T, r, q, hi, type) - targetPrice;
+      if (fLo * fHi > 0.0) return null;
+
+      var sig = Math.sqrt(TWO_PI / T) * (targetPrice / Math.max(S, K));
+      if (sig <= lo || sig >= hi) sig = 0.25;
+      for (var i = 0; i < iters; i++) {
+        var price = bsmPrice(S, K, T, r, q, sig, type);
+        var diff = price - targetPrice;
+        if (Math.abs(diff) < eps) return sig;
+        if (diff < 0.0) lo = sig; else hi = sig;
+        var vega = bsmVega(S, K, T, r, q, sig);
+        if (vega > 1e-12) {
+          var cand = sig - diff / vega;
+          sig = (cand > lo && cand < hi) ? cand : 0.5 * (lo + hi);
+        } else {
+          sig = 0.5 * (lo + hi);
+        }
+        if ((hi - lo) < eps) return sig;
+      }
+      return 0.5 * (lo + hi);
+    }
+
+    // -------------------------------------------------------------------------
+    // Engine (A): Autocallable Snowball
+    // -------------------------------------------------------------------------
+    function normalizeSnowballCfg(params) {
+      var cfg = Object.assign({}, DEFAULT_SNOWBALL_PARAMS, params || {});
+      cfg.S0 = Number(cfg.S0);
+      cfg.S_init = cfg.S_init !== undefined ? Number(cfg.S_init) : cfg.S0;
+      cfg.ko_pct = Number(cfg.ko_pct);
+      cfg.ki_pct = Number(cfg.ki_pct);
+      cfg.coupon = Number(cfg.coupon);
+      cfg.T = Number(cfg.T);
+      cfg.obs_months = Math.max(1, Math.round(Number(cfg.obs_months)));
+      cfg.ko_lock_months = Math.max(0, Math.min(cfg.obs_months - 1, Math.round(Number(cfg.ko_lock_months || 0))));
+      cfg.steps_per_obs = Math.max(1, Math.round(Number(cfg.steps_per_obs)));
+      cfg.r = Number(cfg.r);
+      cfg.q = Number(cfg.q);
+      cfg.sigma = Number(cfg.sigma);
+      cfg.notional = Number(cfg.notional);
+      cfg.n_paths = Math.max(1, Math.round(Number(cfg.n_paths)));
+      cfg.seed = (Number(cfg.seed) >>> 0);
+      cfg.sample_count = Math.max(0, Math.min(cfg.n_paths, Math.round(Number(cfg.sample_count !== undefined ? cfg.sample_count : 90))));
+      cfg.ko_level = cfg.ko_pct * cfg.S_init;
+      cfg.ki_level = cfg.ki_pct * cfg.S_init;
+      return cfg;
+    }
+
+    function snowballSimulateChunk(cfg, nPaths, seed, sampleCount) {
+      var obsMonths = cfg.obs_months;
+      var stepsPerObs = cfg.steps_per_obs;
+      var totalSteps = obsMonths * stepsPerObs;
+      var dt = cfg.T / totalSteps;
+      var drift = (cfg.r - cfg.q - 0.5 * cfg.sigma * cfg.sigma) * dt;
+      var volDt = cfg.sigma * Math.sqrt(dt);
+      var dfT = Math.exp(-cfg.r * cfg.T);
+      var koDfs = new Float64Array(obsMonths + 1);
+      var koTaus = new Float64Array(obsMonths + 1);
+      for (var m = 0; m <= obsMonths; m++) {
+        koTaus[m] = cfg.T * m / obsMonths;
+        koDfs[m] = Math.exp(-cfg.r * koTaus[m]);
+      }
+
+      var alreadyKiInit = cfg.S0 <= cfg.ki_level;
+      var nextNormal = createNormalRng(seed);
+      var sumPv = 0.0;
+      var sumPv2 = 0.0;
+      var sumDur = 0.0;
+      var countKo = 0;
+      var countCoupon = 0;
+      var countKiLoss = 0;
+      var countKiAny = 0;
+      var countKiPrincipalLoss = 0;
+      var koMonthCounts = new Array(obsMonths).fill(0);
+      var samples = [];
+      var plotStride = Math.max(1, Math.floor(totalSteps / 63));
+      var sc = Math.max(0, Math.min(nPaths, sampleCount || 0));
+
+      for (var p = 0; p < nPaths; p++) {
+        var S = cfg.S0;
+        var knockedIn = alreadyKiInit;
+        var knockedOut = false;
+        var koMonth = 0;
+        var stopStep = totalSteps;
+        var record = p < sc;
+        var series = record ? [[0.0, cfg.S0]] : null;
+
+        for (var step = 1; step <= totalSteps; step++) {
+          var z = nextNormal();
+          S *= Math.exp(drift + volDt * z);
+          if (S <= cfg.ki_level) knockedIn = true;
+          if (record && (step % plotStride === 0 || step === totalSteps)) {
+            series.push([step * dt, S]);
+          }
+          if (step % stepsPerObs === 0) {
+            var mo = step / stepsPerObs;
+            if (mo > cfg.ko_lock_months && S >= cfg.ko_level) {
+              knockedOut = true;
+              koMonth = mo;
+              stopStep = step;
+              if (record && series[series.length - 1][0] !== step * dt) {
+                series.push([step * dt, S]);
+              }
+              break;
+            }
+          }
+        }
+
+        if (knockedIn) countKiAny += 1;
+
+        var payoff, pv, outcome;
+        if (knockedOut) {
+          var tau = koTaus[koMonth];
+          payoff = cfg.notional * (1.0 + cfg.coupon * tau);
+          pv = koDfs[koMonth] * payoff;
+          countKo += 1;
+          koMonthCounts[koMonth - 1] += 1;
+          sumDur += tau;
+          outcome = 'ko';
+        } else if (!knockedIn) {
+          payoff = cfg.notional * (1.0 + cfg.coupon * cfg.T);
+          pv = dfT * payoff;
+          countCoupon += 1;
+          sumDur += cfg.T;
+          outcome = 'coupon';
+        } else {
+          var ratio = S / cfg.S_init;
+          if (ratio > 1.0) {
+            ratio = 1.0;
+          } else {
+            countKiPrincipalLoss += 1;
+          }
+          payoff = cfg.notional * ratio;
+          pv = dfT * payoff;
+          countKiLoss += 1;
+          sumDur += cfg.T;
+          outcome = 'ki_loss';
+        }
+
+        sumPv += pv;
+        sumPv2 += pv * pv;
+        if (record) {
+          samples.push({
+            outcome: outcome,
+            stop_step: stopStep,
+            ko_month: koMonth,
+            knocked_in: knockedIn,
+            payoff: payoff,
+            pv: pv,
+            series: series
+          });
+        }
+      }
+
+      return {
+        n_paths: nPaths,
+        sum_pv: sumPv,
+        sum_pv2: sumPv2,
+        sum_dur: sumDur,
+        count_ko: countKo,
+        count_coupon: countCoupon,
+        count_ki_loss: countKiLoss,
+        count_ki_any: countKiAny,
+        count_ki_principal_loss: countKiPrincipalLoss,
+        ko_month_counts: koMonthCounts,
+        samples: samples
+      };
+    }
+
+    function mergeSnowballChunks(chunks, cfg) {
+      var nPaths = 0;
+      var sumPv = 0.0;
+      var sumPv2 = 0.0;
+      var sumDur = 0.0;
+      var countKo = 0;
+      var countCoupon = 0;
+      var countKiLoss = 0;
+      var countKiAny = 0;
+      var countKiPL = 0;
+      var koMonthCounts = new Array(cfg.obs_months).fill(0);
+      var samples = [];
+
+      for (var c = 0; c < chunks.length; c++) {
+        var ch = chunks[c];
+        nPaths += ch.n_paths;
+        sumPv += ch.sum_pv;
+        sumPv2 += ch.sum_pv2;
+        sumDur += ch.sum_dur;
+        countKo += ch.count_ko;
+        countCoupon += ch.count_coupon;
+        countKiLoss += ch.count_ki_loss;
+        countKiAny += ch.count_ki_any;
+        countKiPL += ch.count_ki_principal_loss;
+        for (var m = 0; m < cfg.obs_months; m++) {
+          koMonthCounts[m] += ch.ko_month_counts[m];
+        }
+        for (var s = 0; s < ch.samples.length; s++) {
+          if (samples.length < cfg.sample_count) samples.push(ch.samples[s]);
+        }
+      }
+
+      var pv = sumPv / nPaths;
+      var varPv = Math.max(0.0, (sumPv2 / nPaths) - pv * pv);
+      var pvSe = Math.sqrt(varPv / nPaths);
+      var expDurYr = sumDur / nPaths;
+      var koMonthProbs = koMonthCounts.map(function (cnt) { return cnt / nPaths; });
+
+      return {
+        pv: pv,
+        pv_se: pvSe,
+        pv_pct_par: (pv / cfg.notional) * 100.0,
+        p_ko: countKo / nPaths,
+        p_coupon_full: countCoupon / nPaths,
+        p_ki_loss: countKiLoss / nPaths,
+        p_ki_any: countKiAny / nPaths,
+        p_ki_principal_loss: countKiPL / nPaths,
+        expected_duration_yr: expDurYr,
+        expected_duration_mo: expDurYr * 12.0,
+        ko_month_probs: koMonthProbs,
+        ko_level: cfg.ko_level,
+        ki_level: cfg.ki_level,
+        n_paths: nPaths,
+        total_steps: cfg.obs_months * cfg.steps_per_obs,
+        seed: cfg.seed,
+        sample_paths: samples
+      };
+    }
+
+    function priceSnowball(params) {
+      var cfg = normalizeSnowballCfg(params);
+      var chunk = snowballSimulateChunk(cfg, cfg.n_paths, cfg.seed, cfg.sample_count);
+      return mergeSnowballChunks([chunk], cfg);
+    }
+
+    function buildSnowballProfileRatios(cfg, spotRatios) {
+      if (spotRatios && spotRatios.length >= 3) return spotRatios.map(Number);
+      var loRatio = Math.max(0.55, cfg.ki_pct - 0.16);
+      var hiRatio = Math.min(1.30, cfg.ko_pct + 0.12);
+      var nPts = 25;
+      var stepR = (hiRatio - loRatio) / (nPts - 1);
+      var ratios = [];
+      for (var i = 0; i < nPts; i++) ratios.push(loRatio + i * stepR);
+      return ratios;
+    }
+
+    function snowballGammaProfileChunk(cfg, ratios, nPairs, seed) {
+      var nSpots = ratios.length;
+      var spots = ratios.map(function (x) { return x * cfg.S_init; });
+      var obsMonths = cfg.obs_months;
+      var stepsPerObs = cfg.steps_per_obs;
+      var totalSteps = obsMonths * stepsPerObs;
+      var dt = cfg.T / totalSteps;
+      var drift = (cfg.r - cfg.q - 0.5 * cfg.sigma * cfg.sigma) * dt;
+      var volDt = cfg.sigma * Math.sqrt(dt);
+      var dfT = Math.exp(-cfg.r * cfg.T);
+      var koDfs = new Float64Array(obsMonths + 1);
+      var koTaus = new Float64Array(obsMonths + 1);
+      for (var m = 0; m <= obsMonths; m++) {
+        koTaus[m] = cfg.T * m / obsMonths;
+        koDfs[m] = Math.exp(-cfg.r * koTaus[m]);
+      }
+
+      var nextNormal = createNormalRng(seed);
+      var sumPv = new Float64Array(nSpots);
+      var sumKo = new Float64Array(nSpots);
+      var sumKi = new Float64Array(nSpots);
+      var zs = new Float64Array(totalSteps);
+      var monthlyG = new Float64Array(obsMonths);
+
+      for (var pair = 0; pair < nPairs; pair++) {
+        for (var k = 0; k < totalSteps; k++) zs[k] = nextNormal();
+        for (var b = 0; b < 2; b++) {
+          var sign = b === 0 ? 1.0 : -1.0;
+          var gMin = 1.0;
+          var g = 1.0;
+          for (var step = 1; step <= totalSteps; step++) {
+            g *= Math.exp(drift + sign * volDt * zs[step - 1]);
+            if (g < gMin) gMin = g;
+            if (step % stepsPerObs === 0) {
+              monthlyG[(step / stepsPerObs) - 1] = g;
+            }
+          }
+          var gFinal = g;
+          for (var j = 0; j < nSpots; j++) {
+            var sStart = spots[j];
+            var koThresh = cfg.ko_level / sStart;
+            var kiThresh = cfg.ki_level / sStart;
+            var knockedIn = (sStart <= cfg.ki_level) || (gMin <= kiThresh);
+            var koM = 0;
+            for (var mi = cfg.ko_lock_months; mi < obsMonths; mi++) {
+              if (monthlyG[mi] >= koThresh) {
+                koM = mi + 1;
+                break;
+              }
+            }
+            var pv;
+            if (koM > 0) {
+              pv = koDfs[koM] * cfg.notional * (1.0 + cfg.coupon * koTaus[koM]);
+              sumKo[j] += 1.0;
+            } else if (!knockedIn) {
+              pv = dfT * cfg.notional * (1.0 + cfg.coupon * cfg.T);
+            } else {
+              var ratioT = (sStart * gFinal) / cfg.S_init;
+              if (ratioT > 1.0) ratioT = 1.0;
+              pv = dfT * cfg.notional * ratioT;
+              sumKi[j] += 1.0;
+            }
+            sumPv[j] += pv;
+          }
+        }
+      }
+
+      return {
+        n_eff: nPairs * 2,
+        sum_pv: Array.from(sumPv),
+        sum_ko: Array.from(sumKo),
+        sum_ki: Array.from(sumKi)
+      };
+    }
+
+    function mergeSnowballGammaChunks(chunks, cfg, ratios) {
+      var nSpots = ratios.length;
+      var spots = ratios.map(function (x) { return x * cfg.S_init; });
+      var nEff = 0;
+      var sumPv = new Array(nSpots).fill(0.0);
+      var sumKo = new Array(nSpots).fill(0.0);
+      var sumKi = new Array(nSpots).fill(0.0);
+      for (var c = 0; c < chunks.length; c++) {
+        nEff += chunks[c].n_eff;
+        for (var j = 0; j < nSpots; j++) {
+          sumPv[j] += chunks[c].sum_pv[j];
+          sumKo[j] += chunks[c].sum_ko[j];
+          sumKi[j] += chunks[c].sum_ki[j];
+        }
+      }
+      var prices = sumPv.map(function (s) { return s / nEff; });
+      var pKos = sumKo.map(function (s) { return s / nEff; });
+      var pKis = sumKi.map(function (s) { return s / nEff; });
+
+      var h = nSpots >= 2 ? (spots[1] - spots[0]) : 1.0;
+      var deltas = new Array(nSpots).fill(0.0);
+      var gammas = new Array(nSpots).fill(0.0);
+      for (var idx = 0; idx < nSpots; idx++) {
+        if (idx >= 2 && idx <= nSpots - 3) {
+          var v0 = prices[idx - 2], v1 = prices[idx - 1], v2 = prices[idx], v3 = prices[idx + 1], v4 = prices[idx + 2];
+          deltas[idx] = (-2.0 * v0 - v1 + v3 + 2.0 * v4) / (10.0 * h);
+          gammas[idx] = (2.0 * v0 - v1 - 2.0 * v2 - v3 + 2.0 * v4) / (7.0 * h * h);
+        } else if (idx === 0 && nSpots >= 3) {
+          deltas[idx] = (-3.0 * prices[0] + 4.0 * prices[1] - prices[2]) / (2.0 * h);
+          gammas[idx] = (prices[0] - 2.0 * prices[1] + prices[2]) / (h * h);
+        } else if (idx === 1 && nSpots >= 4) {
+          deltas[idx] = (prices[2] - prices[0]) / (2.0 * h);
+          gammas[idx] = (prices[0] - 2.0 * prices[1] + prices[2]) / (h * h);
+        } else if (idx === nSpots - 2 && nSpots >= 4) {
+          deltas[idx] = (prices[nSpots - 1] - prices[nSpots - 3]) / (2.0 * h);
+          gammas[idx] = (prices[nSpots - 3] - 2.0 * prices[nSpots - 2] + prices[nSpots - 1]) / (h * h);
+        } else if (idx === nSpots - 1 && nSpots >= 3) {
+          deltas[idx] = (prices[nSpots - 3] - 4.0 * prices[nSpots - 2] + 3.0 * prices[nSpots - 1]) / (2.0 * h);
+          gammas[idx] = (prices[nSpots - 3] - 2.0 * prices[nSpots - 2] + prices[nSpots - 1]) / (h * h);
+        }
+      }
+
+      var gammaFlipSpot = null;
+      for (var gIdx = 1; gIdx < nSpots - 2; gIdx++) {
+        if (spots[gIdx] >= cfg.ki_level * 0.88 && spots[gIdx] <= cfg.ko_level * 1.05) {
+          if (gammas[gIdx] > 0.0 && gammas[gIdx + 1] <= 0.0) {
+            var frac = gammas[gIdx] / (gammas[gIdx] - gammas[gIdx + 1]);
+            gammaFlipSpot = spots[gIdx] + frac * (spots[gIdx + 1] - spots[gIdx]);
+            break;
+          }
+        }
+      }
+
+      var maxDeltaIdx = 0;
+      for (var dIdx = 1; dIdx < nSpots; dIdx++) {
+        if (deltas[dIdx] > deltas[maxDeltaIdx]) maxDeltaIdx = dIdx;
+      }
+
+      var points = [];
+      for (var pIdx = 0; pIdx < nSpots; pIdx++) {
+        points.push({
+          spot: spots[pIdx],
+          spot_ratio: ratios[pIdx],
+          price: prices[pIdx],
+          delta: deltas[pIdx],
+          gamma: gammas[pIdx],
+          gamma_1pct: gammas[pIdx] * (0.01 * cfg.S_init),
+          p_ko: pKos[pIdx],
+          p_ki_loss: pKis[pIdx]
+        });
+      }
+
+      return {
+        points: points,
+        ko_level: cfg.ko_level,
+        ki_level: cfg.ki_level,
+        gamma_flip_spot: gammaFlipSpot,
+        max_delta_spot: spots[maxDeltaIdx],
+        max_delta: deltas[maxDeltaIdx],
+        min_gamma: Math.min.apply(null, gammas),
+        max_gamma: Math.max.apply(null, gammas),
+        n_profile_paths: nEff
+      };
+    }
+
+    function snowballGammaProfile(params, spotRatios, nProfilePaths) {
+      var cfg = normalizeSnowballCfg(params);
+      var ratios = buildSnowballProfileRatios(cfg, spotRatios);
+      var nPairs = Math.max(1, Math.floor((nProfilePaths || 2400) / 2));
+      var seed = deriveChunkSeed(cfg.seed, 77, 2);
+      var ch = snowballGammaProfileChunk(cfg, ratios, nPairs, seed);
+      return mergeSnowballGammaChunks([ch], cfg, ratios);
+    }
+
+    // -------------------------------------------------------------------------
+    // Engine (B): Heston Stochastic Volatility (Full-Truncation Euler + IV)
+    // -------------------------------------------------------------------------
+    function hestonRmsVol(v0, theta, kappa, T) {
+      if (T <= 0.0) return Math.sqrt(Math.max(v0, 0.0));
+      var vBar = Math.abs(kappa * T) < 1e-8
+        ? 0.5 * (v0 + theta)
+        : theta + (v0 - theta) * ((1.0 - Math.exp(-kappa * T)) / (kappa * T));
+      return Math.sqrt(Math.max(vBar, 1e-12));
+    }
+
+    function normalizeHestonCfg(params) {
+      var cfg = Object.assign({}, DEFAULT_HESTON_PARAMS, params || {});
+      cfg.S0 = Number(cfg.S0);
+      cfg.v0 = Number(cfg.v0);
+      cfg.theta = Number(cfg.theta);
+      cfg.kappa = Number(cfg.kappa);
+      cfg.xi = Number(cfg.xi);
+      cfg.rho = Math.max(-0.999, Math.min(0.999, Number(cfg.rho)));
+      cfg.r = Number(cfg.r);
+      cfg.q = Number(cfg.q);
+      cfg.T = Number(cfg.T);
+      cfg.n_steps = Math.max(10, Math.round(Number(cfg.n_steps)));
+      cfg.n_paths = Math.max(2, Math.round(Number(cfg.n_paths)));
+      cfg.seed = (Number(cfg.seed) >>> 0);
+      cfg.moneyness_grid = (cfg.moneyness_grid || DEFAULT_HESTON_PARAMS.moneyness_grid).map(Number);
+      cfg.strikes = cfg.moneyness_grid.map(function (m) { return m * cfg.S0; });
+      cfg.sample_count = Math.max(0, Math.min(cfg.n_paths, Math.round(Number(cfg.sample_count !== undefined ? cfg.sample_count : 60))));
+      return cfg;
+    }
+
+    function hestonSimulateChunk(cfg, nPaths, seed, sampleCount) {
+      var nSteps = cfg.n_steps;
+      var dt = cfg.T / nSteps;
+      var sqrtDt = Math.sqrt(dt);
+      var rhoBar = Math.sqrt(Math.max(0.0, 1.0 - cfg.rho * cfg.rho));
+      var logS0 = Math.log(cfg.S0);
+      var strikes = cfg.strikes;
+      var nStrikes = strikes.length;
+      var nPairs = Math.max(1, Math.floor(nPaths / 2));
+      var nEff = nPairs * 2;
+      var sc = Math.max(0, Math.min(nEff, sampleCount || 0));
+
+      var nextNormal = createNormalRng(seed);
+      var callSum = new Float64Array(nStrikes);
+      var callSum2 = new Float64Array(nStrikes);
+      var putSum = new Float64Array(nStrikes);
+      var putSum2 = new Float64Array(nStrikes);
+      var sumST = 0.0;
+      var sumVolT = new Float64Array(nSteps + 1);
+      var sampleVolPaths = [];
+      var z1Arr = new Float64Array(nSteps);
+      var z2Arr = new Float64Array(nSteps);
+
+      for (var pair = 0; pair < nPairs; pair++) {
+        for (var k = 0; k < nSteps; k++) {
+          z1Arr[k] = nextNormal();
+          z2Arr[k] = nextNormal();
+        }
+        for (var branch = 0; branch < 2; branch++) {
+          var sign = branch === 0 ? 1.0 : -1.0;
+          var pathIdx = pair * 2 + branch;
+          var record = pathIdx < sc;
+          var logS = logS0;
+          var v = cfg.v0;
+          var vol0 = Math.sqrt(v > 0.0 ? v : 0.0);
+          sumVolT[0] += vol0;
+          var vSeries = record ? [vol0] : null;
+
+          for (var step = 0; step < nSteps; step++) {
+            var zv = sign * z1Arr[step];
+            var zs = cfg.rho * zv + rhoBar * (sign * z2Arr[step]);
+            var vPos = v > 0.0 ? v : 0.0;
+            var sv = Math.sqrt(vPos);
+            logS += (cfg.r - cfg.q - 0.5 * vPos) * dt + sv * sqrtDt * zs;
+            v = v + cfg.kappa * (cfg.theta - vPos) * dt + cfg.xi * sv * sqrtDt * zv;
+            var volNow = Math.sqrt(v > 0.0 ? v : 0.0);
+            sumVolT[step + 1] += volNow;
+            if (record) vSeries.push(volNow);
+          }
+
+          var ST = Math.exp(logS);
+          sumST += ST;
+          for (var j = 0; j < nStrikes; j++) {
+            var K = strikes[j];
+            var cPay = ST > K ? (ST - K) : 0.0;
+            var pPay = K > ST ? (K - ST) : 0.0;
+            callSum[j] += cPay;
+            callSum2[j] += cPay * cPay;
+            putSum[j] += pPay;
+            putSum2[j] += pPay * pPay;
+          }
+          if (record) sampleVolPaths.push(vSeries);
+        }
+      }
+
+      return {
+        n_paths: nEff,
+        call_sum: Array.from(callSum),
+        call_sum2: Array.from(callSum2),
+        put_sum: Array.from(putSum),
+        put_sum2: Array.from(putSum2),
+        sum_ST: sumST,
+        sum_vol_t: Array.from(sumVolT),
+        sample_vol_paths: sampleVolPaths
+      };
+    }
+
+    function mergeHestonChunks(chunks, cfg) {
+      var nStrikes = cfg.strikes.length;
+      var nSteps = cfg.n_steps;
+      var nEff = 0;
+      var callSum = new Array(nStrikes).fill(0.0);
+      var callSum2 = new Array(nStrikes).fill(0.0);
+      var putSum = new Array(nStrikes).fill(0.0);
+      var putSum2 = new Array(nStrikes).fill(0.0);
+      var sumST = 0.0;
+      var sumVolT = new Array(nSteps + 1).fill(0.0);
+      var samples = [];
+
+      for (var c = 0; c < chunks.length; c++) {
+        var ch = chunks[c];
+        nEff += ch.n_paths;
+        sumST += ch.sum_ST;
+        for (var j = 0; j < nStrikes; j++) {
+          callSum[j] += ch.call_sum[j];
+          callSum2[j] += ch.call_sum2[j];
+          putSum[j] += ch.put_sum[j];
+          putSum2[j] += ch.put_sum2[j];
+        }
+        for (var t = 0; t <= nSteps; t++) {
+          sumVolT[t] += ch.sum_vol_t[t];
+        }
+        for (var s = 0; s < ch.sample_vol_paths.length; s++) {
+          if (samples.length < cfg.sample_count) samples.push(ch.sample_vol_paths[s]);
+        }
+      }
+
+      var dfR = Math.exp(-cfg.r * cfg.T);
+      var fwd = cfg.S0 * Math.exp((cfg.r - cfg.q) * cfg.T);
+      var bsmFlat = hestonRmsVol(cfg.v0, cfg.theta, cfg.kappa, cfg.T);
+      var martingaleRatio = (Math.exp(-(cfg.r - cfg.q) * cfg.T) * (sumST / nEff)) / cfg.S0;
+
+      var smileRows = [];
+      var ivByM = {};
+      for (var idx = 0; idx < nStrikes; idx++) {
+        var m = cfg.moneyness_grid[idx];
+        var K = cfg.strikes[idx];
+        var cMean = dfR * (callSum[idx] / nEff);
+        var pMean = dfR * (putSum[idx] / nEff);
+        var cVar = Math.max(0.0, (dfR * dfR) * (callSum2[idx] / nEff) - cMean * cMean);
+        var pVar = Math.max(0.0, (dfR * dfR) * (putSum2[idx] / nEff) - pMean * pMean);
+        var iv = K < fwd
+          ? bsmImpliedVol(pMean, cfg.S0, K, cfg.T, cfg.r, cfg.q, 'put')
+          : bsmImpliedVol(cMean, cfg.S0, K, cfg.T, cfg.r, cfg.q, 'call');
+        if (iv !== null) ivByM[m.toFixed(4)] = iv;
+        smileRows.push({
+          moneyness: m,
+          strike: K,
+          call_price: cMean,
+          put_price: pMean,
+          call_se: Math.sqrt(cVar / nEff),
+          put_se: Math.sqrt(pVar / nEff),
+          iv: iv,
+          bsm_flat_iv: bsmFlat,
+          iv_spread_vol_pts: iv !== null ? (iv - bsmFlat) * 100.0 : null
+        });
+      }
+
+      var atmIv = ivByM['1.0000'] !== undefined ? ivByM['1.0000'] : null;
+      var iv85 = ivByM['0.8500'] !== undefined ? ivByM['0.8500'] : null;
+      var iv115 = ivByM['1.1500'] !== undefined ? ivByM['1.1500'] : null;
+      var skew85115 = (iv85 !== null && iv115 !== null) ? (iv85 - iv115) : null;
+      var fly85115 = (iv85 !== null && iv115 !== null && atmIv !== null) ? (0.5 * (iv85 + iv115) - atmIv) : null;
+      var fellerRatio = (2.0 * cfg.kappa * cfg.theta) / Math.max(cfg.xi * cfg.xi, 1e-12);
+
+      var times = [];
+      var meanVolCurve = [];
+      for (var k = 0; k <= nSteps; k++) {
+        times.push(cfg.T * k / nSteps);
+        meanVolCurve.push(sumVolT[k] / nEff);
+      }
+
+      var q05 = [], q50 = [], q95 = [];
+      if (samples.length > 0) {
+        var ns = samples.length;
+        for (var step = 0; step <= nSteps; step++) {
+          var col = new Array(ns);
+          for (var si = 0; si < ns; si++) col[si] = samples[si][step];
+          col.sort(function (a, b) { return a - b; });
+          q05.push(col[Math.floor(0.05 * (ns - 1))]);
+          q50.push(col[Math.floor(0.50 * (ns - 1))]);
+          q95.push(col[Math.floor(0.95 * (ns - 1))]);
+        }
+      }
+
+      return {
+        strikes: smileRows,
+        bsm_flat_vol: bsmFlat,
+        atm_iv: atmIv,
+        skew_85_115: skew85115,
+        butterfly_85_115: fly85115,
+        feller_ratio: fellerRatio,
+        feller_satisfied: fellerRatio >= 1.0,
+        martingale_ratio: martingaleRatio,
+        times: times,
+        mean_vol_curve: meanVolCurve,
+        vol_q05: q05,
+        vol_q50: q50,
+        vol_q95: q95,
+        sample_vol_paths: samples,
+        n_paths: nEff,
+        n_steps: nSteps,
+        seed: cfg.seed
+      };
+    }
+
+    function priceHestonSmile(params) {
+      var cfg = normalizeHestonCfg(params);
+      var chunk = hestonSimulateChunk(cfg, cfg.n_paths, cfg.seed, cfg.sample_count);
+      return mergeHestonChunks([chunk], cfg);
+    }
+
+    // -------------------------------------------------------------------------
+    // Engine (C): American Put Longstaff–Schwartz (LSM) Monte Carlo
+    // -------------------------------------------------------------------------
+    function solve3x3(A, b) {
+      var M = [
+        [A[0][0], A[0][1], A[0][2], b[0]],
+        [A[1][0], A[1][1], A[1][2], b[1]],
+        [A[2][0], A[2][1], A[2][2], b[2]]
+      ];
+      for (var col = 0; col < 3; col++) {
+        var piv = col;
+        var best = Math.abs(M[col][col]);
+        for (var row = col + 1; row < 3; row++) {
+          var v = Math.abs(M[row][col]);
+          if (v > best) { best = v; piv = row; }
+        }
+        if (best < 1e-14) return null;
+        if (piv !== col) {
+          var tmp = M[col]; M[col] = M[piv]; M[piv] = tmp;
+        }
+        var diag = M[col][col];
+        for (var r2 = col + 1; r2 < 3; r2++) {
+          var factor = M[r2][col] / diag;
+          for (var k = col; k < 4; k++) M[r2][k] -= factor * M[col][k];
+        }
+      }
+      var x = [0.0, 0.0, 0.0];
+      for (var r3 = 2; r3 >= 0; r3--) {
+        var s = M[r3][3];
+        for (var k2 = r3 + 1; k2 < 3; k2++) s -= M[r3][k2] * x[k2];
+        x[r3] = s / M[r3][r3];
+      }
+      return x;
+    }
+
+    function laguerreEval(x, beta) {
+      var w = Math.exp(-0.5 * x);
+      var p0 = w;
+      var p1 = w * (1.0 - x);
+      var p2 = w * (1.0 - 2.0 * x + 0.5 * x * x);
+      return beta[0] * p0 + beta[1] * p1 + beta[2] * p2;
+    }
+
+    function extractLsmBoundaryRoot(beta, K, sMin, sMaxItm) {
+      var hiLim = Math.min(K, Math.max(sMaxItm, K));
+      var loLim = Math.max(1e-6, Math.min(sMin, 0.25 * K));
+      var nScan = 200;
+      var step = (hiLim - loLim) / nScan;
+
+      var prevS = hiLim;
+      var prevG = (K - prevS) - laguerreEval(prevS / K, beta);
+      var bracketLo = null;
+      var bracketHi = null;
+      for (var idx = 1; idx <= nScan; idx++) {
+        var sCur = hiLim - idx * step;
+        var gCur = (K - sCur) - laguerreEval(sCur / K, beta);
+        if (prevG <= 0.0 && gCur > 0.0) {
+          bracketLo = sCur;
+          bracketHi = prevS;
+          break;
+        }
+        prevS = sCur;
+        prevG = gCur;
+      }
+
+      if (bracketLo === null || bracketHi === null) {
+        if (prevG > 0.0 && ((K - hiLim) - laguerreEval(hiLim / K, beta)) > 0.0) {
+          return hiLim;
+        }
+        return null;
+      }
+
+      var lo = bracketLo;
+      var hi = bracketHi;
+      for (var it = 0; it < 44; it++) {
+        var mid = 0.5 * (lo + hi);
+        var gMid = (K - mid) - laguerreEval(mid / K, beta);
+        if (gMid > 0.0) lo = mid; else hi = mid;
+      }
+      return 0.5 * (lo + hi);
+    }
+
+    function normalizeLsmCfg(params) {
+      var cfg = Object.assign({}, DEFAULT_LSM_PARAMS, params || {});
+      cfg.S0 = Number(cfg.S0);
+      cfg.K = Number(cfg.K);
+      cfg.r = Number(cfg.r);
+      cfg.q = Number(cfg.q);
+      cfg.sigma = Number(cfg.sigma);
+      cfg.T = Number(cfg.T);
+      cfg.n_steps = Math.max(4, Math.round(Number(cfg.n_steps)));
+      cfg.n_paths = Math.max(20, Math.round(Number(cfg.n_paths)));
+      cfg.seed = (Number(cfg.seed) >>> 0);
+      cfg.sample_count = Math.max(0, Math.min(cfg.n_paths, Math.round(Number(cfg.sample_count !== undefined ? cfg.sample_count : 64))));
+      return cfg;
+    }
+
+    function lsmGeneratePathChunk(cfg, nPaths, seed) {
+      var nPairs = Math.max(1, Math.floor(nPaths / 2));
+      var nEff = nPairs * 2;
+      var nSteps = cfg.n_steps;
+      var stride = nSteps + 1;
+      var dt = cfg.T / nSteps;
+      var drift = (cfg.r - cfg.q - 0.5 * cfg.sigma * cfg.sigma) * dt;
+      var volDt = cfg.sigma * Math.sqrt(dt);
+
+      var paths = new Float64Array(nEff * stride);
+      var nextNormal = createNormalRng(seed);
+      for (var pair = 0; pair < nPairs; pair++) {
+        var i0 = (pair * 2) * stride;
+        var i1 = (pair * 2 + 1) * stride;
+        paths[i0] = cfg.S0;
+        paths[i1] = cfg.S0;
+        var sPos = cfg.S0;
+        var sNeg = cfg.S0;
+        for (var t = 1; t <= nSteps; t++) {
+          var z = nextNormal();
+          sPos *= Math.exp(drift + volDt * z);
+          sNeg *= Math.exp(drift - volDt * z);
+          paths[i0 + t] = sPos;
+          paths[i1 + t] = sNeg;
+        }
+      }
+      return { n_paths: nEff, stride: stride, paths: paths };
+    }
+
+    function lsmSolveFromChunks(chunkObjs, cfg) {
+      var nSteps = cfg.n_steps;
+      var stride = nSteps + 1;
+      var dt = cfg.T / nSteps;
+      var df = Math.exp(-cfg.r * dt);
+      var dfT = Math.exp(-cfg.r * cfg.T);
+      var K = cfg.K;
+
+      var nEff = 0;
+      for (var c = 0; c < chunkObjs.length; c++) nEff += chunkObjs[c].n_paths;
+      var nPairs = nEff / 2;
+
+      var cf = new Float64Array(nEff);
+      var euPv = new Float64Array(nEff);
+      var exStep = new Int32Array(nEff);
+      exStep.fill(-1);
+
+      var offset = 0;
+      var termItm = 0;
+      var termEx = 0;
+      for (var c0 = 0; c0 < chunkObjs.length; c0++) {
+        var arr0 = chunkObjs[c0].paths;
+        var np0 = chunkObjs[c0].n_paths;
+        for (var i = 0; i < np0; i++) {
+          var sT = arr0[i * stride + nSteps];
+          if (sT < K) termItm += 1;
+          var pay = K > sT ? (K - sT) : 0.0;
+          cf[offset + i] = pay;
+          euPv[offset + i] = dfT * pay;
+          if (pay > 0.0) {
+            exStep[offset + i] = nSteps;
+            termEx += 1;
+          }
+        }
+        offset += np0;
+      }
+
+      var sStarT = cfg.q <= 1e-12 ? K : Math.min(K, (cfg.r / cfg.q) * K);
+      var boundaryRev = [{
+        step: nSteps,
+        t: cfg.T,
+        s_star: sStarT,
+        n_itm: termItm,
+        n_exercised: termEx,
+        coeffs: null
+      }];
+
+      var midStep = Math.floor(nSteps / 2);
+      var midCrossSection = null;
+      var itmBuf = new Int32Array(nEff);
+      var itmChunkIdx = new Int32Array(nEff);
+      var itmLocalIdx = new Int32Array(nEff);
+      var minExForBoundary = Math.max(12, Math.floor(0.004 * nEff));
+
+      for (var t = nSteps - 1; t >= 1; t--) {
+        for (var idx0 = 0; idx0 < nEff; idx0++) cf[idx0] *= df;
+
+        var a00 = 0.0, a01 = 0.0, a02 = 0.0, a11 = 0.0, a12 = 0.0, a22 = 0.0;
+        var b0 = 0.0, b1 = 0.0, b2 = 0.0;
+        var nItm = 0;
+        var sMinItm = K;
+        var sMaxItm = 0.0;
+
+        var off = 0;
+        for (var cw = 0; cw < chunkObjs.length; cw++) {
+          var pArr = chunkObjs[cw].paths;
+          var np = chunkObjs[cw].n_paths;
+          for (var li = 0; li < np; li++) {
+            var s = pArr[li * stride + t];
+            if (s < K) {
+              var gi = off + li;
+              itmBuf[nItm] = gi;
+              itmChunkIdx[nItm] = cw;
+              itmLocalIdx[nItm] = li;
+              nItm += 1;
+              if (s < sMinItm) sMinItm = s;
+              if (s > sMaxItm) sMaxItm = s;
+              var x = s / K;
+              var w = Math.exp(-0.5 * x);
+              var p0 = w;
+              var p1 = w * (1.0 - x);
+              var p2 = w * (1.0 - 2.0 * x + 0.5 * x * x);
+              var y = cf[gi];
+              a00 += p0 * p0; a01 += p0 * p1; a02 += p0 * p2;
+              a11 += p1 * p1; a12 += p1 * p2; a22 += p2 * p2;
+              b0 += p0 * y; b1 += p1 * y; b2 += p2 * y;
+            }
+          }
+          off += np;
+        }
+
+        var beta = null;
+        if (nItm >= 5) {
+          var A = [[a00, a01, a02], [a01, a11, a12], [a02, a12, a22]];
+          beta = solve3x3(A, [b0, b1, b2]);
+          if (beta === null) {
+            A[0][0] += 1e-10; A[1][1] += 1e-10; A[2][2] += 1e-10;
+            beta = solve3x3(A, [b0, b1, b2]);
+          }
+        }
+
+        var nExHere = 0;
+        var maxExSpot = 0.0;
+        var midScatter = [];
+        var sStar = null;
+
+        if (beta !== null) {
+          var scatterStride = Math.max(1, Math.floor(nItm / 160));
+          for (var pos = 0; pos < nItm; pos++) {
+            var gIdx = itmBuf[pos];
+            var sVal = chunkObjs[itmChunkIdx[pos]].paths[itmLocalIdx[pos] * stride + t];
+            var intrinsic = K - sVal;
+            var contHat = laguerreEval(sVal / K, beta);
+            var doEx = intrinsic > contHat;
+            if (t === midStep && midScatter.length < 160 && (pos % scatterStride === 0)) {
+              midScatter.push({
+                s: sVal,
+                discounted_cf: cf[gIdx],
+                intrinsic: intrinsic,
+                cont_hat: contHat,
+                exercised: doEx
+              });
+            }
+            if (doEx) {
+              cf[gIdx] = intrinsic;
+              exStep[gIdx] = t;
+              nExHere += 1;
+              if (sVal > maxExSpot) maxExSpot = sVal;
+            }
+          }
+          if (nItm >= 25 && nExHere >= minExForBoundary) {
+            sStar = extractLsmBoundaryRoot(beta, K, sMinItm, sMaxItm);
+          }
+        }
+
+        if (t === midStep) {
+          var curvePts = [];
+          if (beta !== null && nItm >= 5) {
+            var sLo = Math.max(0.35 * K, sMinItm * 0.96);
+            for (var kp = 0; kp <= 40; kp++) {
+              var sv = sLo + (K - sLo) * (kp / 40.0);
+              curvePts.push({
+                s: sv,
+                intrinsic: K - sv,
+                continuation: laguerreEval(sv / K, beta)
+              });
+            }
+          }
+          midCrossSection = {
+            step: t,
+            t: t * dt,
+            s_star: sStar,
+            coeffs: beta,
+            curve_points: curvePts,
+            scatter: midScatter
+          };
+        }
+
+        boundaryRev.push({
+          step: t,
+          t: t * dt,
+          s_star: sStar,
+          max_ex_spot: nExHere > 0 ? maxExSpot : null,
+          n_itm: nItm,
+          n_exercised: nExHere,
+          coeffs: beta
+        });
+      }
+
+      var sumAm = 0.0;
+      var sumEu = 0.0;
+      var sumPairDiff = 0.0;
+      var sumPairDiff2 = 0.0;
+      var earlyExCount = 0;
+      var sumEarlyT = 0.0;
+
+      for (var pair = 0; pair < nPairs; pair++) {
+        var i0 = pair * 2;
+        var i1 = i0 + 1;
+        var pv0 = df * cf[i0];
+        var pv1 = df * cf[i1];
+        sumAm += pv0 + pv1;
+        sumEu += euPv[i0] + euPv[i1];
+        var pairD = 0.5 * ((pv0 - euPv[i0]) + (pv1 - euPv[i1]));
+        sumPairDiff += pairD;
+        sumPairDiff2 += pairD * pairD;
+        if (exStep[i0] > 0 && exStep[i0] < nSteps) { earlyExCount += 1; sumEarlyT += exStep[i0] * dt; }
+        if (exStep[i1] > 0 && exStep[i1] < nSteps) { earlyExCount += 1; sumEarlyT += exStep[i1] * dt; }
+      }
+
+      var amCont = sumAm / nEff;
+      var euMc = sumEu / nEff;
+      var euBsm = bsmPrice(cfg.S0, K, cfg.T, cfg.r, cfg.q, cfg.sigma, 'put');
+      var immediatePay = Math.max(0.0, K - cfg.S0);
+      var amPriceRaw = Math.max(immediatePay, amCont);
+      var amPriceCv = Math.max(immediatePay, amCont + (euBsm - euMc));
+      if (amPriceCv < euBsm && amPriceCv > euBsm - 0.05) amPriceCv = euBsm;
+
+      var meanPairD = sumPairDiff / nPairs;
+      var varPairD = Math.max(0.0, (sumPairDiff2 / nPairs) - meanPairD * meanPairD);
+      var amSe = Math.sqrt(varPairD / nPairs);
+
+      var boundary = boundaryRev.reverse();
+      var sStarNear0 = null;
+      for (var bi = 0; bi < boundary.length; bi++) {
+        if (boundary[bi].s_star !== null) {
+          sStarNear0 = boundary[bi].s_star;
+          break;
+        }
+      }
+
+      // Extract sample paths from the first chunk(s)
+      var samplePaths = [];
+      var targetSamples = Math.min(cfg.sample_count, nEff);
+      var gBase = 0;
+      for (var cs = 0; cs < chunkObjs.length && samplePaths.length < targetSamples; cs++) {
+        var arrS = chunkObjs[cs].paths;
+        var npS = chunkObjs[cs].n_paths;
+        for (var liS = 0; liS < npS && samplePaths.length < targetSamples; liS++) {
+          var giS = gBase + liS;
+          var es = exStep[giS];
+          var stoppedEarly = es > 0 && es < nSteps;
+          var stopK = stoppedEarly ? es : nSteps;
+          var series = [];
+          for (var tk = 0; tk <= stopK; tk++) {
+            series.push([tk * dt, arrS[liS * stride + tk]]);
+          }
+          samplePaths.push({
+            stopped_early: stoppedEarly,
+            exercise_step: es,
+            exercise_t: es > 0 ? es * dt : null,
+            exercise_spot: es > 0 ? arrS[liS * stride + es] : null,
+            series: series
+          });
+        }
+        gBase += npS;
+      }
+
+      return {
+        am_price_raw: amPriceRaw,
+        am_price_cv: amPriceCv,
+        am_se: amSe,
+        eu_bsm: euBsm,
+        eu_mc: euMc,
+        eep: Math.max(0.0, amPriceCv - euBsm),
+        eep_raw: amPriceRaw - euMc,
+        immediate_exercise: immediatePay > amCont,
+        early_exercise_prob: earlyExCount / nEff,
+        mean_exercise_time: earlyExCount > 0 ? (sumEarlyT / earlyExCount) : null,
+        s_star_near0: sStarNear0,
+        boundary: boundary,
+        mid_cross_section: midCrossSection,
+        sample_paths: samplePaths,
+        n_paths: nEff,
+        n_steps: nSteps,
+        seed: cfg.seed
+      };
+    }
+
+    function priceAmericanPutLsm(params) {
+      var cfg = normalizeLsmCfg(params);
+      var chunk = lsmGeneratePathChunk(cfg, cfg.n_paths, cfg.seed);
+      return lsmSolveFromChunks([chunk], cfg);
+    }
+
+    function crrAmericanPutBenchmark(S0, K, T, r, q, sigma, steps) {
+      var N = steps || 300;
+      var dt = T / N;
+      var u = Math.exp(sigma * Math.sqrt(dt));
+      var d = 1.0 / u;
+      var disc = Math.exp(-r * dt);
+      var p = (Math.exp((r - q) * dt) - d) / (u - d);
+      var vals = new Float64Array(N + 1);
+      for (var j = 0; j <= N; j++) {
+        vals[j] = Math.max(0.0, K - S0 * Math.pow(u, N - 2 * j));
+      }
+      for (var step = N - 1; step >= 0; step--) {
+        for (var k = 0; k <= step; k++) {
+          var spot = S0 * Math.pow(u, step - 2 * k);
+          var hold = disc * (p * vals[k] + (1.0 - p) * vals[k + 1]);
+          var ex = Math.max(0.0, K - spot);
+          vals[k] = ex > hold ? ex : hold;
+        }
+      }
+      return vals[0];
+    }
+
+    rootScope.ExoticMCEngine = {
+      DEFAULT_SNOWBALL_PARAMS: DEFAULT_SNOWBALL_PARAMS,
+      DEFAULT_HESTON_PARAMS: DEFAULT_HESTON_PARAMS,
+      DEFAULT_LSM_PARAMS: DEFAULT_LSM_PARAMS,
+      deriveChunkSeed: deriveChunkSeed,
+      createMulberry32: createMulberry32,
+      createNormalRng: createNormalRng,
+      erfExact: erfExact,
+      normCdf: normCdf,
+      normPdf: normPdf,
+      bsmPrice: bsmPrice,
+      bsmVega: bsmVega,
+      bsmImpliedVol: bsmImpliedVol,
+      normalizeSnowballCfg: normalizeSnowballCfg,
+      snowballSimulateChunk: snowballSimulateChunk,
+      mergeSnowballChunks: mergeSnowballChunks,
+      priceSnowball: priceSnowball,
+      buildSnowballProfileRatios: buildSnowballProfileRatios,
+      snowballGammaProfileChunk: snowballGammaProfileChunk,
+      mergeSnowballGammaChunks: mergeSnowballGammaChunks,
+      snowballGammaProfile: snowballGammaProfile,
+      hestonRmsVol: hestonRmsVol,
+      normalizeHestonCfg: normalizeHestonCfg,
+      hestonSimulateChunk: hestonSimulateChunk,
+      mergeHestonChunks: mergeHestonChunks,
+      priceHestonSmile: priceHestonSmile,
+      normalizeLsmCfg: normalizeLsmCfg,
+      lsmGeneratePathChunk: lsmGeneratePathChunk,
+      lsmSolveFromChunks: lsmSolveFromChunks,
+      priceAmericanPutLsm: priceAmericanPutLsm,
+      crrAmericanPutBenchmark: crrAmericanPutBenchmark
+    };
+  })(typeof self !== 'undefined' ? self : globalThis);
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- UI CONTROLLER, MULTI-CORE BLOB WORKER POOL & HiDPI CANVAS RENDERERS   -->
+  <!-- ===================================================================== -->
+  <script id="exotic-lab-app">
+  (function () {
+    'use strict';
+
+    var E = window.ExoticMCEngine;
+
+    // -------------------------------------------------------------------------
+    // 1. Bilingual I18N Dictionary (zh / en)
+    // -------------------------------------------------------------------------
+    var I18N = {
+      zh: {
+        backHub: '← 返回总控台',
+        heroTitle: '奇异期权雪球结构、Heston 随机波动率与美式期权 LSM 多核蒙特卡洛实验室',
+        heroSub: '面向机构衍生品柜台的浏览器多核并行定价引擎：实时拆解雪球敲入 Gamma 翻转、Heston 负偏度隐含波动率微笑，以及 Longstaff–Schwartz 加权拉盖尔回归提取的美式看跌最优提前行权边界 S*(t)。',
+        teleHeading: 'MULTI-CORE BLOB WORKER 实时算力遥测',
+        modeWorker: '多核并行',
+        modeParity: '单核精确对齐',
+        btnRun50k: '⚡ 50,000 路径并行测算',
+        teleCores: '活跃核心数',
+        teleThroughput: '每秒路径数',
+        teleElapsed: '计算耗时',
+        telePaths: '本次模拟路径',
+        tabSnowball: '雪球结构 · 敲出/敲入与 Gamma 翻转',
+        tabHeston: 'Heston 随机波动率 · 偏度与微笑',
+        tabLsm: '美式看跌期权 · LSM 提前行权边界 S*(t)',
+        sbParamsTitle: '雪球合约与市场参数',
+        hsParamsTitle: 'Heston 随机波动率参数',
+        lsmParamsTitle: '美式看跌期权与 LSM 回归参数',
+        resetBtn: '重置默认',
+        presetsLabel: '机构标准场景预设',
+        sbPre1Title: '标准中证 500 雪球',
+        sbPre2Title: '深安全垫低波结构',
+        sbPre3Title: '高波压力测试',
+        sbPre4Title: '临近敲入警戒区',
+        hsPre1Title: '美股/指崩盘负偏',
+        hsPre2Title: '对称胖尾微笑',
+        hsPre3Title: '正相关右偏 (商品)',
+        hsPre4Title: '退化平直 BSM',
+        lsmPre1Title: '标准平值美式看跌',
+        lsmPre2Title: '高利率强提前行权',
+        lsmPre3Title: '零利率边界退化',
+        lsmPre4Title: '深度实值看跌',
+        lblSpot: '当前标的价格 S0 (基准 100)',
+        lblKO: '敲出线 KO Barrier (%)',
+        lblKI: '敲入线 KI Barrier (%)',
+        lblCoupon: '年化票息 Coupon c',
+        lblSigma: '年化波动率 σ',
+        lblR: '无风险利率 r',
+        lblQ: '贴水 / 股息率 q',
+        lblT: '剩余期限 T (年 / 月度观察)',
+        lblPaths: '蒙特卡洛路径数 N',
+        lblRho: '杠杆相关性 ρ (Spot-Vol)',
+        lblXi: '波动率的波动率 ξ',
+        lblKappa: '均值回归速度 κ',
+        lblTheta: '长期均衡波动率 √θ',
+        lblV0: '初始瞬间波动率 √v0',
+        lblMaturity: '期限 T (年)',
+        lblLsmS0: '初始标的价格 S0',
+        lblLsmK: '行权价 Strike K',
+        lblSteps: 'LSM 倒推步数',
+        kpiSbPv: '公允估值 (PV / 面值)',
+        kpiSbKo: '敲出概率 P(KO)',
+        kpiSbCpn: '红利票息概率 P(Full)',
+        kpiSbKi: '敲入未敲出 P(KI Loss)',
+        kpiSbDur: '期望存续期 E[τ]',
+        sbFanTitle: '多路径蒙特卡洛扇形演化 (敲出 / 安全红利 / 敲入亏损)',
+        sbGammaTitle: '标的现货 vs Delta & Gamma 翻转曲线 (CRN 5点 LSQ)',
+        sbHistTitle: '月度敲出概率分布与到期状态拆解',
+        legKo: '敲出 KO',
+        legCpn: '红利 Full Coupon',
+        legKi: '敲入未敲出 KI Loss',
+        legDealerGamma: '投资者 Gamma',
+        kpiHsAtm: '平值隐含波动率 ATM IV',
+        kpiHsSkew: '85%–115% 偏度 SKEW',
+        kpiHsFly: '微笑曲率 BUTTERFLY',
+        kpiHsFeller: 'Feller 判别式 2κθ/ξ²',
+        kpiHsMart: '鞅检验 E[e^-rT S_T]/S0',
+        hsSmileTitle: 'Heston 隐含波动率微笑 vs 平直 BSM 基准',
+        hsVolTitle: '随机瞬间波动率 √v_t 路径云与 5%–95% 分位带',
+        hsTableTitle: '行权价截面定价与 BSM 反推隐含波动率明细 (K/S0 ∈ [0.75, 1.25])',
+        thStrike: '行权价 K',
+        thCall: 'Heston 看涨',
+        thPut: 'Heston 看跌',
+        thIv: 'Heston IV',
+        thFlat: '平直 BSM',
+        thSpread: '利差 (vol pts)',
+        kpiLsmAm: '美式看跌估值 (LSM-CV)',
+        kpiLsmEu: '欧式看跌基准 (BSM)',
+        kpiLsmEep: '提前行权溢价 EEP',
+        kpiLsmProb: '提前行权路径占比',
+        kpiLsmStar: '临界边界 S*(0+)',
+        lsmBoundTitle: '最优提前行权边界 S*(t) 与样本停时路径 (阴影区 = 立即行权区)',
+        lsmRegTitle: 'LSM 中期截面回归诊断 (t = T/2)：加权拉盖尔继续持有价值 Ĉ(S) vs 内在价值 K − S',
+        legStopped: '提前停时路径',
+        legCont: '持有至到期路径',
+        guideKicker: 'INSTITUTIONAL DESK FIELD NOTES · 人话原理速读',
+        g1Title: '1. 为什么做市商（券商柜台）最怕雪球临近敲入时的 Gamma 翻转？',
+        g1Body: '投资者买雪球，本质是“收高息票 + 卖出一条向下敲入看跌期权（Down-and-In Put）”；券商做市商则在反面做 Delta 动态对冲。当标的跌到敲入线（如 80%）上方一点点时，一旦再跌破就会瞬间失去全部票息并承担下跌亏损，投资者仓位 Delta 飙升到 1.2–1.5（超过 100% 名义本金），券商被迫多买超额股指期货对冲。可一旦真正跌破敲入线，向下敲入期权变成普通线性看跌，Delta 骤然回落回 1.0 —— 券商此时处在高危 Short Gamma 区间，被迫在市场大跌瞬间反手“集中抛售”多余的多头期货，反而进一步砸穿盘面，形成经典的雪球敲入踩踏（Gamma 翻转）。',
+        g2Title: '2. 为什么股票期权隐含波动率总是“左高右低”，BSM 却是水平直线？',
+        g2Body: 'Black–Scholes 假设波动率 σ 永远是个常数，所以画出来的 IV 曲线永远是平的。但在真实权益市场中，“暴跌必伴随恐慌（波动率飙升）”，即现货收益与方差冲击存在强烈的负相关（杠杆效应 ρ ≈ −0.70）。Heston 模型用第二个随机过程刻画方差 v_t：ρ < 0 拉肥左尾、抬高低行权价虚值看跌期权的价格，形成“左高右低”的偏度（Skew）；而波动率的波动率 ξ 越大，左右极端尾巴越厚，把整条曲线弯成“微笑（Smile）”。',
+        g3Title: '3. 为什么正利率下美式看跌期权值得提前行权，却存在临界边界 S*(t)？',
+        g3Body: '手里攥着一张深度实值的美式看跌期权（比如行权价 K=100、现价跌到 70），立刻行权就能把 100 元现金落袋、马上去赚无风险利息 r·K·dt；继续拿着虽然还保留一丝“万一反弹回 100 以上可以不行权”的保险价值，但当 S 足够低时这份反弹保险微乎其微，白白损失的现金利息远大于保险价值，于是“现在拿钱”严格优于“继续等”。Longstaff–Schwartz 算法在每个时间截面用加权拉盖尔多项式回归出继续持有价值 Ĉ(S)，找出 Ĉ(S) = K − S 的交点，便精确刻画出整条最优提前行权边界 S*(t)。一旦 r = 0，提前拿钱没有利息优势，提前行权溢价 EEP 自动归零。',
+        g4Title: '4. 零外部依赖的内联 Blob 多核并行 + 确定性 Python↔JS 对齐',
+        g4Body: '单线程跑 50,000 条 252 步的日频敲入雪球路径会瞬间卡死页面交互。本实验室将完全相同的引擎源码封装进内联 Blob Web Worker 池，把 50,000 条路径按核心数切分到多核并行计算（LSM 使用 Transferable ArrayBuffer 零拷贝回传路径矩阵），并用确定性 Weyl 哈希分片种子保证每次结果可复现；切换至单核精确对齐模式时则与后端 Python 参考求解器逐比特同源（Mulberry32 + Box–Muller），误差严格低于 10⁻⁹。'
+      },
+      en: {
+        backHub: '← STUDIO HUB',
+        heroTitle: 'Exotic Autocallable Snowball, Heston SV & American Put LSM Multi-Core Monte Carlo Lab',
+        heroSub: 'Institutional browser-native multi-core derivatives desk: dissect Snowball knock-in Gamma flips, Heston leverage skew & volatility smiles, and Longstaff–Schwartz weighted-Laguerre optimal early-exercise boundaries S*(t).',
+        teleHeading: 'MULTI-CORE BLOB WORKER TELEMETRY',
+        modeWorker: 'MULTI-CORE',
+        modeParity: '1-SEED PARITY',
+        btnRun50k: '⚡ RUN 50,000 PATHS',
+        teleCores: 'ACTIVE CORES',
+        teleThroughput: 'PATHS / SEC',
+        teleElapsed: 'ELAPSED MS',
+        telePaths: 'SIMULATED PATHS',
+        tabSnowball: 'Autocallable Snowball · KO/KI & Gamma Flip',
+        tabHeston: 'Heston Stochastic Vol · Skew & Smile',
+        tabLsm: 'American Put LSM · Exercise Boundary S*(t)',
+        sbParamsTitle: 'Snowball Contract & Market Inputs',
+        hsParamsTitle: 'Heston Stochastic Volatility Inputs',
+        lsmParamsTitle: 'American Put & LSM Regression Inputs',
+        resetBtn: 'RESET',
+        presetsLabel: 'INSTITUTIONAL PRESETS',
+        sbPre1Title: 'Std CSI500 Snowball',
+        sbPre2Title: 'Deep Cushion Low-Vol',
+        sbPre3Title: 'High-Vol Stress',
+        sbPre4Title: 'Near-KI Danger Zone',
+        hsPre1Title: 'Equity Crash Skew',
+        hsPre2Title: 'Symmetric Fat-Tail',
+        hsPre3Title: 'Positive Corr (Cmdty)',
+        hsPre4Title: 'Flat BSM Limit',
+        lsmPre1Title: 'Standard ATM Put',
+        lsmPre2Title: 'High-Rate Early Ex',
+        lsmPre3Title: 'Zero-Rate Limit',
+        lsmPre4Title: 'Deep ITM Put',
+        lblSpot: 'Current Spot S0 (Ref 100)',
+        lblKO: 'Knock-Out Barrier KO (%)',
+        lblKI: 'Knock-In Barrier KI (%)',
+        lblCoupon: 'Annualized Coupon c',
+        lblSigma: 'Volatility σ',
+        lblR: 'Risk-Free Rate r',
+        lblQ: 'Dividend / Basis Yield q',
+        lblT: 'Maturity T (yr / monthly obs)',
+        lblPaths: 'Monte Carlo Paths N',
+        lblRho: 'Leverage Corr ρ (Spot-Vol)',
+        lblXi: 'Vol-of-Vol ξ',
+        lblKappa: 'Mean-Reversion κ',
+        lblTheta: 'Long-Run Vol √θ',
+        lblV0: 'Initial Vol √v0',
+        lblMaturity: 'Maturity T (yr)',
+        lblLsmS0: 'Initial Spot S0',
+        lblLsmK: 'Strike Price K',
+        lblSteps: 'LSM Backward Steps',
+        kpiSbPv: 'FAIR VALUE (PV / PAR)',
+        kpiSbKo: 'P(KNOCK-OUT)',
+        kpiSbCpn: 'P(FULL COUPON)',
+        kpiSbKi: 'P(KI & NO-KO)',
+        kpiSbDur: 'EXPECTED DURATION E[τ]',
+        sbFanTitle: 'Monte Carlo Path Fan (Knock-Out / Safe Full-Coupon / Knock-In Loss)',
+        sbGammaTitle: 'Spot vs Investor Delta & Gamma-Flip Profile (CRN 5-pt LSQ)',
+        sbHistTitle: 'Monthly Knock-Out Distribution & Terminal Outcome Mass',
+        legKo: 'Knock-Out',
+        legCpn: 'Full Coupon',
+        legKi: 'KI Loss',
+        legDealerGamma: 'Investor Gamma',
+        kpiHsAtm: 'ATM IMPLIED VOL',
+        kpiHsSkew: '85%–115% SKEW',
+        kpiHsFly: 'SMILE CURVATURE (FLY)',
+        kpiHsFeller: 'FELLER RATIO 2κθ/ξ²',
+        kpiHsMart: 'MARTINGALE E[e^-rT S_T]/S0',
+        hsSmileTitle: 'Heston Implied Volatility Smile vs Flat BSM Benchmark',
+        hsVolTitle: 'Instantaneous Vol √v_t Path Cloud & 5%–95% Quantile Band',
+        hsTableTitle: 'Strike Surface Prices & Inverted BSM Implied Volatilities (K/S0 ∈ [0.75, 1.25])',
+        thStrike: 'Strike K',
+        thCall: 'Heston Call',
+        thPut: 'Heston Put',
+        thIv: 'Heston IV',
+        thFlat: 'Flat BSM',
+        thSpread: 'Spread (vol pts)',
+        kpiLsmAm: 'AMERICAN PUT (LSM-CV)',
+        kpiLsmEu: 'EUROPEAN PUT (BSM)',
+        kpiLsmEep: 'EARLY EXERCISE PREMIUM',
+        kpiLsmProb: 'EARLY EXERCISED PATHS',
+        kpiLsmStar: 'CRITICAL BOUNDARY S*(0+)',
+        lsmBoundTitle: 'Optimal Early-Exercise Boundary S*(t) & Stopped Paths (Shaded = Exercise Zone)',
+        lsmRegTitle: 'LSM Mid-Life Cross-Section (t = T/2): Weighted Laguerre Ĉ(S) vs Intrinsic K − S',
+        legStopped: 'Early-Stopped Paths',
+        legCont: 'Continued Paths',
+        guideKicker: 'INSTITUTIONAL DESK FIELD NOTES',
+        g1Title: '1. Why Structured-Products Dealers Fear the Snowball Knock-In Gamma Flip',
+        g1Body: 'Buying a Snowball embeds a short Down-and-In Put funded by high coupons; dealers hedge the opposite side dynamically. As spot drops just above the KI barrier (e.g. 80%), investor Delta spikes above 1.2–1.5x notional, forcing dealers to carry oversized index futures hedges. Once spot breaches KI, the barrier disappears and Delta collapses back toward 1.0x — dealers sit in acute Short Gamma right across KI and must dump excess long futures into a falling market, amplifying index sell-offs.',
+        g2Title: '2. Why Equity Implied Volatility Slopes Downward While BSM Predicts a Flat Line',
+        g2Body: 'Black–Scholes assumes constant volatility σ, yielding a flat IV line across strikes. Real equity markets exhibit the leverage effect (ρ ≈ −0.70): sell-offs ignite variance spikes, fattening the left tail and lifting OTM put implied vols into a negative skew. Increasing vol-of-vol ξ thickens both tails symmetrically, bending the curve into an unmistakable smile.',
+        g3Title: '3. Why Positive Interest Rates Create an Optimal Early-Exercise Boundary S*(t) for American Puts',
+        g3Body: 'For a deep-ITM American put, exercising immediately captures cash K that earns risk-free interest r·K·dt, whereas holding retains only minimal upside insurance above K. Whenever interest carry outweighs remaining insurance value, immediate exercise dominates. Longstaff–Schwartz regresses continuation value Ĉ(S) on weighted Laguerre polynomials at each step and solves Ĉ(S) = K − S to trace S*(t). When r = 0, cash earns zero carry and the Early Exercise Premium vanishes.',
+        g4Title: '4. Zero-CDN Inline Blob Multi-Core Pool & Bit-Exact Python↔JS Parity',
+        g4Body: 'Running 50,000 daily-monitored 252-step Snowball paths on the main UI thread stalls rendering. This lab serializes the exact shared engine into an inline Blob Web Worker pool across CPU cores (with zero-copy Transferable Float64Array path matrices for LSM) using deterministic per-chunk Weyl seeds. Switching to 1-Seed Parity reproduces the Python reference solver to < 1e-9.'
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. Inline Blob Multi-Core Web Worker Pool (ZERO CDN, automatic fallback)
+    // -------------------------------------------------------------------------
+    var WORKER_GLUE = '\n' + [
+      'self.onmessage = function(ev) {',
+      '  var d = ev.data;',
+      '  var eng = self.ExoticMCEngine;',
+      '  try {',
+      '    if (d.cmd === "snowball_chunk") {',
+      '      var out = eng.snowballSimulateChunk(d.cfg, d.nPaths, d.seed, d.sampleCount);',
+      '      self.postMessage({ id: d.id, ok: true, result: out });',
+      '    } else if (d.cmd === "snowball_profile_chunk") {',
+      '      var outP = eng.snowballGammaProfileChunk(d.cfg, d.ratios, d.nPairs, d.seed);',
+      '      self.postMessage({ id: d.id, ok: true, result: outP });',
+      '    } else if (d.cmd === "heston_chunk") {',
+      '      var outH = eng.hestonSimulateChunk(d.cfg, d.nPaths, d.seed, d.sampleCount);',
+      '      self.postMessage({ id: d.id, ok: true, result: outH });',
+      '    } else if (d.cmd === "lsm_paths_chunk") {',
+      '      var outL = eng.lsmGeneratePathChunk(d.cfg, d.nPaths, d.seed);',
+      '      self.postMessage({ id: d.id, ok: true, result: outL }, [outL.paths.buffer]);',
+      '    } else {',
+      '      self.postMessage({ id: d.id, ok: false, error: "Unknown cmd: " + d.cmd });',
+      '    }',
+      '  } catch (err) {',
+      '    self.postMessage({ id: d.id, ok: false, error: String(err && err.message || err) });',
+      '  }',
+      '};'
+    ].join('\n');
+
+    var WorkerPool = (function () {
+      var workers = [];
+      var blobUrl = null;
+      var available = false;
+      var initAttempted = false;
+      var msgId = 1;
+      var pending = {};
+
+      function init() {
+        if (initAttempted) return available;
+        initAttempted = true;
+        try {
+          if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined') {
+            return false;
+          }
+          var engineEl = document.getElementById('exotic-mc-engine');
+          if (!engineEl || !engineEl.textContent) return false;
+          var src = engineEl.textContent + WORKER_GLUE;
+          var blob = new Blob([src], { type: 'application/javascript' });
+          blobUrl = URL.createObjectURL(blob);
+          var hw = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) ? navigator.hardwareConcurrency : 4;
+          var count = Math.max(2, Math.min(8, hw));
+          for (var i = 0; i < count; i++) {
+            var w = new Worker(blobUrl);
+            w.onmessage = function (ev) {
+              var msg = ev.data || {};
+              var entry = pending[msg.id];
+              if (!entry) return;
+              delete pending[msg.id];
+              if (msg.ok) entry.resolve(msg.result);
+              else entry.reject(new Error(msg.error || 'Worker error'));
+            };
+            w.onerror = function (err) {
+              // Fail gracefully to main-thread fallback
+              available = false;
+              Object.keys(pending).forEach(function (k) {
+                pending[k].reject(new Error(err && err.message ? err.message : 'Worker runtime error'));
+                delete pending[k];
+              });
+            };
+            workers.push(w);
+          }
+          available = workers.length >= 2;
+        } catch (_) {
+          available = false;
+          workers = [];
+        }
+        return available;
+      }
+
+      function dispatch(workerIdx, payload) {
+        return new Promise(function (resolve, reject) {
+          var id = msgId++;
+          pending[id] = { resolve: resolve, reject: reject };
+          payload.id = id;
+          workers[workerIdx].postMessage(payload);
+        });
+      }
+
+      function getCount() {
+        init();
+        return available ? workers.length : 1;
+      }
+
+      function isAvailable() {
+        init();
+        return available;
+      }
+
+      return { init: init, dispatch: dispatch, getCount: getCount, isAvailable: isAvailable };
+    })();
+
+    // -------------------------------------------------------------------------
+    // 3. Application State
+    // -------------------------------------------------------------------------
+    var state = {
+      tab: 'snowball',
+      lang: document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'zh',
+      theme: document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
+      market: document.documentElement.getAttribute('data-market') === 'cn' ? 'cn' : 'us',
+      execMode: 'worker',
+      runToken: 0,
+      telemetry: {
+        cores: 1,
+        pathsPerSec: 0,
+        elapsedMs: 0,
+        totalPaths: 0,
+        usedWorkers: false,
+        lastTab: 'snowball'
+      },
+      sb: {
+        S0: 100.0,
+        S_init: 100.0,
+        ko_pct: 1.03,
+        ki_pct: 0.80,
+        coupon: 0.14,
+        T: 1.0,
+        obs_months: 12,
+        ko_lock_months: 0,
+        steps_per_obs: 21,
+        r: 0.025,
+        q: 0.015,
+        sigma: 0.24,
+        notional: 100.0,
+        n_paths: 20000,
+        seed: 20261220,
+        sample_count: 96
+      },
+      hs: {
+        S0: 100.0,
+        v0: 0.04,
+        theta: 0.04,
+        kappa: 2.0,
+        xi: 0.50,
+        rho: -0.70,
+        r: 0.03,
+        q: 0.00,
+        T: 1.0,
+        n_steps: 80,
+        n_paths: 20000,
+        seed: 20261221,
+        moneyness_grid: [0.75, 0.80, 0.85, 0.90, 0.95, 1.00, 1.05, 1.10, 1.15, 1.20, 1.25],
+        sample_count: 64
+      },
+      lsm: {
+        S0: 100.0,
+        K: 100.0,
+        r: 0.05,
+        q: 0.00,
+        sigma: 0.25,
+        T: 1.0,
+        n_steps: 50,
+        n_paths: 20000,
+        seed: 20261222,
+        sample_count: 64
+      },
+      results: {
+        sb: null,
+        sbProfile: null,
+        hs: null,
+        lsm: null,
+        lsmCrr: null
+      },
+      hover: {
+        sbGammaIdx: -1,
+        hsSmileIdx: -1,
+        lsmBoundIdx: -1
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 4. Parallel Multi-Core Task Runners (with 1-Seed Parity & Fallback)
+    // -------------------------------------------------------------------------
+    function useMultiCore() {
+      return state.execMode === 'worker' && WorkerPool.isAvailable();
+    }
+
+    async function runSnowballEngine() {
+      var cfg = E.normalizeSnowballCfg(state.sb);
+      var ratios = E.buildSnowballProfileRatios(cfg, null);
+      var nProfilePaths = Math.min(4800, Math.max(2400, Math.floor(cfg.n_paths * 0.16)));
+      var nPairsTotal = Math.max(100, Math.floor(nProfilePaths / 2));
+      var t0 = performance.now();
+
+      var res, prof, coresUsed, usedW = false;
+      if (useMultiCore()) {
+        try {
+          var W = WorkerPool.getCount();
+          coresUsed = W;
+          usedW = true;
+          // 1) Split main Snowball paths deterministically across W workers
+          var base = Math.floor(cfg.n_paths / W);
+          var rem = cfg.n_paths % W;
+          var mainJobs = [];
+          for (var w = 0; w < W; w++) {
+            var np = base + (w < rem ? 1 : 0);
+            var sc = w === 0 ? cfg.sample_count : 0;
+            mainJobs.push(WorkerPool.dispatch(w, {
+              cmd: 'snowball_chunk',
+              cfg: cfg,
+              nPaths: np,
+              seed: E.deriveChunkSeed(cfg.seed, w, W),
+              sampleCount: sc
+            }));
+          }
+          // 2) Split CRN Gamma-Flip profile across W workers
+          var pBase = Math.floor(nPairsTotal / W);
+          var pRem = nPairsTotal % W;
+          var profJobs = [];
+          var profBaseSeed = E.deriveChunkSeed(cfg.seed, 77, 2);
+          for (var wp = 0; wp < W; wp++) {
+            var npr = pBase + (wp < pRem ? 1 : 0);
+            profJobs.push(WorkerPool.dispatch(wp, {
+              cmd: 'snowball_profile_chunk',
+              cfg: cfg,
+              ratios: ratios,
+              nPairs: npr,
+              seed: E.deriveChunkSeed(profBaseSeed, wp, W)
+            }));
+          }
+          var allDone = await Promise.all([Promise.all(mainJobs), Promise.all(profJobs)]);
+          res = E.mergeSnowballChunks(allDone[0], cfg);
+          prof = E.mergeSnowballGammaChunks(allDone[1], cfg, ratios);
+        } catch (_) {
+          coresUsed = 1;
+          usedW = false;
+          res = E.priceSnowball(cfg);
+          prof = E.snowballGammaProfile(cfg, ratios, nPairsTotal * 2);
+        }
+      } else {
+        coresUsed = 1;
+        res = E.priceSnowball(cfg);
+        prof = E.snowballGammaProfile(cfg, ratios, nPairsTotal * 2);
+      }
+
+      var elapsed = Math.max(0.1, performance.now() - t0);
+      var totalWorkPaths = res.n_paths + prof.n_profile_paths;
+      return {
+        res: res,
+        prof: prof,
+        telemetry: {
+          cores: coresUsed,
+          usedWorkers: usedW,
+          elapsedMs: elapsed,
+          totalPaths: res.n_paths,
+          pathsPerSec: Math.round((totalWorkPaths / elapsed) * 1000.0),
+          lastTab: 'snowball'
+        }
+      };
+    }
+
+    async function runHestonEngine() {
+      var cfg = E.normalizeHestonCfg(state.hs);
+      var t0 = performance.now();
+      var res, coresUsed, usedW = false;
+
+      if (useMultiCore()) {
+        try {
+          var W = WorkerPool.getCount();
+          coresUsed = W;
+          usedW = true;
+          var totalPairs = Math.max(W, Math.floor(cfg.n_paths / 2));
+          var pBase = Math.floor(totalPairs / W);
+          var pRem = totalPairs % W;
+          var jobs = [];
+          for (var w = 0; w < W; w++) {
+            var np = (pBase + (w < pRem ? 1 : 0)) * 2;
+            var sc = w === 0 ? cfg.sample_count : 0;
+            jobs.push(WorkerPool.dispatch(w, {
+              cmd: 'heston_chunk',
+              cfg: cfg,
+              nPaths: np,
+              seed: E.deriveChunkSeed(cfg.seed, w, W),
+              sampleCount: sc
+            }));
+          }
+          var chunks = await Promise.all(jobs);
+          res = E.mergeHestonChunks(chunks, cfg);
+        } catch (_) {
+          coresUsed = 1;
+          usedW = false;
+          res = E.priceHestonSmile(cfg);
+        }
+      } else {
+        coresUsed = 1;
+        res = E.priceHestonSmile(cfg);
+      }
+
+      var elapsed = Math.max(0.1, performance.now() - t0);
+      return {
+        res: res,
+        telemetry: {
+          cores: coresUsed,
+          usedWorkers: usedW,
+          elapsedMs: elapsed,
+          totalPaths: res.n_paths,
+          pathsPerSec: Math.round((res.n_paths / elapsed) * 1000.0),
+          lastTab: 'heston'
+        }
+      };
+    }
+
+    async function runLsmEngine() {
+      var cfg = E.normalizeLsmCfg(state.lsm);
+      var t0 = performance.now();
+      var res, coresUsed, usedW = false;
+
+      if (useMultiCore()) {
+        try {
+          var W = WorkerPool.getCount();
+          coresUsed = W;
+          usedW = true;
+          var totalPairs = Math.max(W, Math.floor(cfg.n_paths / 2));
+          var pBase = Math.floor(totalPairs / W);
+          var pRem = totalPairs % W;
+          var jobs = [];
+          for (var w = 0; w < W; w++) {
+            var np = (pBase + (w < pRem ? 1 : 0)) * 2;
+            jobs.push(WorkerPool.dispatch(w, {
+              cmd: 'lsm_paths_chunk',
+              cfg: cfg,
+              nPaths: np,
+              seed: E.deriveChunkSeed(cfg.seed, w, W)
+            }));
+          }
+          var pathChunks = await Promise.all(jobs);
+          res = E.lsmSolveFromChunks(pathChunks, cfg);
+        } catch (_) {
+          coresUsed = 1;
+          usedW = false;
+          res = E.priceAmericanPutLsm(cfg);
+        }
+      } else {
+        coresUsed = 1;
+        res = E.priceAmericanPutLsm(cfg);
+      }
+
+      var crr = E.crrAmericanPutBenchmark(cfg.S0, cfg.K, cfg.T, cfg.r, cfg.q, cfg.sigma, 260);
+      var elapsed = Math.max(0.1, performance.now() - t0);
+      return {
+        res: res,
+        crr: crr,
+        telemetry: {
+          cores: coresUsed,
+          usedWorkers: usedW,
+          elapsedMs: elapsed,
+          totalPaths: res.n_paths,
+          pathsPerSec: Math.round((res.n_paths / elapsed) * 1000.0),
+          lastTab: 'lsm'
+        }
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. Canvas Theme Helpers & HiDPI Sizing
+    // -------------------------------------------------------------------------
+    function getThemeColors() {
+      var cs = getComputedStyle(document.documentElement);
+      function g(name, fallback) {
+        var v = cs.getPropertyValue(name);
+        return (v && v.trim()) ? v.trim() : fallback;
+      }
+      return {
+        bg: g('--qs-bg', '#0b0c10'),
+        surface: g('--qs-surface-1', '#0f1115'),
+        grid: g('--qs-grid', 'rgba(255,255,255,0.06)'),
+        axis: g('--qs-axis', 'rgba(255,255,255,0.22)'),
+        text1: g('--qs-text-1', '#eceef2'),
+        text2: g('--qs-text-2', '#b4bac5'),
+        text3: g('--qs-text-3', '#8a919e'),
+        accent: g('--qs-accent', '#8b93ff'),
+        bull: g('--qs-bull', '#34d399'),
+        bear: g('--qs-bear', '#ff6b7a'),
+        warn: g('--qs-warn', '#f7b955'),
+        info: g('--qs-info', '#5cb8ff'),
+        chart2: g('--qs-chart-2', '#3fd6d0'),
+        mono: g('--qs-font-mono', 'ui-monospace, Menlo, monospace')
+      };
+    }
+
+    function withAlpha(hexOrRgb, alpha) {
+      if (!hexOrRgb) return 'rgba(139,147,255,' + alpha + ')';
+      var s = hexOrRgb.trim();
+      if (s.startsWith('#')) {
+        var hex = s.slice(1);
+        if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+        var num = parseInt(hex, 16);
+        var r = (num >> 16) & 255;
+        var g = (num >> 8) & 255;
+        var b = num & 255;
+        return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+      }
+      if (s.startsWith('rgb(')) {
+        return s.replace('rgb(', 'rgba(').replace(')', ',' + alpha + ')');
+      }
+      return s;
+    }
+
+    function setupCanvas(canvas) {
+      if (!canvas || !canvas.parentElement) return null;
+      var rect = canvas.parentElement.getBoundingClientRect();
+      var w = Math.floor(rect.width);
+      var h = Math.floor(rect.height);
+      if (w <= 10 || h <= 10) return null;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      var pw = Math.round(w * dpr);
+      var ph = Math.round(h * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
+      }
+      var ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx: ctx, w: w, h: h };
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. Canvas Renderers (Tab 1 Snowball, Tab 2 Heston, Tab 3 LSM)
+    // -------------------------------------------------------------------------
+    function renderSnowballFan() {
+      var res = state.results.sb;
+      var canvas = document.getElementById('canvasSbFan');
+      var info = setupCanvas(canvas);
+      if (!info || !res) return;
+      var ctx = info.ctx, w = info.w, h = info.h;
+      var C = getThemeColors();
+      var pad = { l: 50, r: 22, t: 18, b: 32 };
+      var pw = w - pad.l - pad.r;
+      var ph = h - pad.t - pad.b;
+
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      var yMin = Math.min(res.ki_level * 0.68, state.sb.S0 * 0.65);
+      var yMax = Math.max(res.ko_level * 1.18, state.sb.S0 * 1.18);
+      var T = state.sb.T;
+
+      function xOf(t) { return pad.l + (t / T) * pw; }
+      function yOf(s) { return pad.t + (1.0 - (s - yMin) / (yMax - yMin)) * ph; }
+
+      // Grid & axes
+      ctx.strokeStyle = C.grid;
+      ctx.lineWidth = 1;
+      var yTicks = 5;
+      ctx.font = '10.5px ' + C.mono;
+      ctx.fillStyle = C.text3;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (var i = 0; i <= yTicks; i++) {
+        var yVal = yMin + (yMax - yMin) * (i / yTicks);
+        var yy = Math.round(yOf(yVal)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+        ctx.fillText(yVal.toFixed(0), pad.l - 7, yy);
+      }
+
+      // Monthly KO observation vertical ticks
+      var obsM = state.sb.obs_months;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      var mStep = obsM > 12 ? 3 : 2;
+      for (var m = 1; m <= obsM; m++) {
+        var xm = Math.round(xOf(T * m / obsM)) + 0.5;
+        ctx.strokeStyle = C.grid;
+        ctx.beginPath(); ctx.moveTo(xm, pad.t); ctx.lineTo(xm, h - pad.b); ctx.stroke();
+        if (m % mStep === 0 || m === obsM) {
+          ctx.fillStyle = C.text3;
+          ctx.fillText('M' + m, xm, h - pad.b + 7);
+        }
+      }
+
+      // Shaded KI danger zone below KI barrier
+      var yKi = yOf(res.ki_level);
+      var yKo = yOf(res.ko_level);
+      ctx.fillStyle = withAlpha(C.bear, 0.08);
+      ctx.fillRect(pad.l, yKi, pw, (h - pad.b) - yKi);
+      ctx.fillStyle = withAlpha(C.bull, 0.07);
+      ctx.fillRect(pad.l, pad.t, pw, Math.max(0, yKo - pad.t));
+
+      // Draw sampled paths (layer: ki_loss -> coupon -> ko)
+      var order = ['ki_loss', 'coupon', 'ko'];
+      var colorMap = {
+        ko: withAlpha(C.bull, 0.36),
+        coupon: withAlpha(C.warn, 0.62),
+        ki_loss: withAlpha(C.bear, 0.45)
+      };
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.l, pad.t, pw, ph);
+      ctx.clip();
+
+      for (var oi = 0; oi < order.length; oi++) {
+        var targetOut = order[oi];
+        ctx.strokeStyle = colorMap[targetOut];
+        ctx.lineWidth = targetOut === 'coupon' ? 1.35 : 1.05;
+        for (var p = 0; p < res.sample_paths.length; p++) {
+          var sp = res.sample_paths[p];
+          if (sp.outcome !== targetOut) continue;
+          var ser = sp.series;
+          if (ser.length < 2) continue;
+          ctx.beginPath();
+          ctx.moveTo(xOf(ser[0][0]), yOf(ser[0][1]));
+          for (var k = 1; k < ser.length; k++) {
+            ctx.lineTo(xOf(ser[k][0]), yOf(ser[k][1]));
+          }
+          ctx.stroke();
+          if (targetOut === 'ko') {
+            var last = ser[ser.length - 1];
+            ctx.fillStyle = C.bull;
+            ctx.beginPath();
+            ctx.arc(xOf(last[0]), yOf(last[1]), 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+
+      // KO & KI Barrier horizontal dashed lines
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = C.bull;
+      ctx.beginPath(); ctx.moveTo(pad.l, yKo); ctx.lineTo(w - pad.r, yKo); ctx.stroke();
+      ctx.strokeStyle = C.bear;
+      ctx.beginPath(); ctx.moveTo(pad.l, yKi); ctx.lineTo(w - pad.r, yKi); ctx.stroke();
+      ctx.restore();
+
+      // Barrier callout tags with translucent backdrop pills for 100% crisp contrast
+      ctx.font = '600 10.5px ' + C.mono;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      var koLabel = 'KO ' + res.ko_level.toFixed(1) + ' (' + (state.sb.ko_pct * 100).toFixed(0) + '%)';
+      var kiLabel = 'KI ' + res.ki_level.toFixed(1) + ' (' + (state.sb.ki_pct * 100).toFixed(0) + '%)';
+      var koW = ctx.measureText(koLabel).width + 12;
+      var kiW = ctx.measureText(kiLabel).width + 12;
+      var koTagY = Math.max(pad.t + 12, yKo - 11);
+      var kiTagY = Math.min(h - pad.b - 12, yKi + 12);
+      ctx.fillStyle = withAlpha(C.bg, 0.86);
+      ctx.fillRect(w - pad.r - koW - 4, koTagY - 9, koW, 18);
+      ctx.fillRect(w - pad.r - kiW - 4, kiTagY - 9, kiW, 18);
+      ctx.fillStyle = C.bull;
+      ctx.fillText(koLabel, w - pad.r - 10, koTagY);
+      ctx.fillStyle = C.bear;
+      ctx.fillText(kiLabel, w - pad.r - 10, kiTagY);
+
+      // Frame border
+      ctx.strokeStyle = C.axis;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.stroke();
+    }
+
+    function renderSnowballGamma() {
+      var prof = state.results.sbProfile;
+      var canvas = document.getElementById('canvasSbGamma');
+      var info = setupCanvas(canvas);
+      if (!info || !prof || !prof.points.length) return;
+      var ctx = info.ctx, w = info.w, h = info.h;
+      var C = getThemeColors();
+      var pad = { l: 48, r: 52, t: 22, b: 34 };
+      var pw = w - pad.l - pad.r;
+      var ph = h - pad.t - pad.b;
+
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      var pts = prof.points;
+      var sMin = pts[0].spot;
+      var sMax = pts[pts.length - 1].spot;
+      var dMin = Math.min(-0.05, Math.min.apply(null, pts.map(function (p) { return p.delta; })) - 0.1);
+      var dMax = Math.max(1.35, Math.max.apply(null, pts.map(function (p) { return p.delta; })) + 0.12);
+      var gAbs = Math.max(0.04, Math.max.apply(null, pts.map(function (p) { return Math.abs(p.gamma); })) * 1.2);
+
+      function xOf(s) { return pad.l + ((s - sMin) / (sMax - sMin)) * pw; }
+      function yDelta(d) { return pad.t + (1.0 - (d - dMin) / (dMax - dMin)) * ph; }
+      function yGamma(g) { return pad.t + (1.0 - (g + gAbs) / (2.0 * gAbs)) * ph; }
+
+      // Grid lines
+      ctx.strokeStyle = C.grid;
+      ctx.lineWidth = 1;
+      ctx.font = '10px ' + C.mono;
+      for (var i = 0; i <= 4; i++) {
+        var yy = Math.round(pad.t + (ph * i) / 4) + 0.5;
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+        var dTick = dMax - (dMax - dMin) * (i / 4);
+        ctx.fillStyle = C.accent;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(dTick.toFixed(2), pad.l - 6, yy);
+
+        var gTick = gAbs - (2.0 * gAbs) * (i / 4);
+        ctx.fillStyle = C.bear;
+        ctx.textAlign = 'left';
+        ctx.fillText((gTick >= 0 ? '+' : '') + (gTick * 100).toFixed(1), w - pad.r + 6, yy);
+      }
+
+      // Zero Gamma axis line
+      var yG0 = Math.round(yGamma(0.0)) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = C.axis;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(pad.l, yG0); ctx.lineTo(w - pad.r, yG0); ctx.stroke();
+      ctx.restore();
+
+      // Vertical KI & KO markers
+      var xKi = xOf(prof.ki_level);
+      var xKo = xOf(prof.ko_level);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.25;
+      if (xKi >= pad.l && xKi <= w - pad.r) {
+        ctx.strokeStyle = C.bear;
+        ctx.beginPath(); ctx.moveTo(xKi, pad.t); ctx.lineTo(xKi, h - pad.b); ctx.stroke();
+        ctx.fillStyle = C.bear;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('KI ' + prof.ki_level.toFixed(0), xKi, pad.t - 3);
+      }
+      if (xKo >= pad.l && xKo <= w - pad.r) {
+        ctx.strokeStyle = C.bull;
+        ctx.beginPath(); ctx.moveTo(xKo, pad.t); ctx.lineTo(xKo, h - pad.b); ctx.stroke();
+        ctx.fillStyle = C.bull;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('KO ' + prof.ko_level.toFixed(0), xKo, pad.t - 3);
+      }
+      ctx.restore();
+
+      // Gamma area fill (positive = dealer short gamma danger; negative = dealer long gamma)
+      for (var j = 0; j < pts.length - 1; j++) {
+        var x1 = xOf(pts[j].spot), x2 = xOf(pts[j + 1].spot);
+        var g1 = pts[j].gamma, g2 = pts[j + 1].gamma;
+        ctx.fillStyle = (g1 + g2) >= 0 ? withAlpha(C.bear, 0.20) : withAlpha(C.bull, 0.14);
+        ctx.beginPath();
+        ctx.moveTo(x1, yG0);
+        ctx.lineTo(x1, yGamma(g1));
+        ctx.lineTo(x2, yGamma(g2));
+        ctx.lineTo(x2, yG0);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Gamma curve stroke
+      ctx.strokeStyle = C.bear;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      for (var k = 0; k < pts.length; k++) {
+        var xg = xOf(pts[k].spot), yg = yGamma(pts[k].gamma);
+        if (k === 0) ctx.moveTo(xg, yg); else ctx.lineTo(xg, yg);
+      }
+      ctx.stroke();
+
+      // Delta curve stroke
+      ctx.strokeStyle = C.accent;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (var d = 0; d < pts.length; d++) {
+        var xd = xOf(pts[d].spot), yd = yDelta(pts[d].delta);
+        if (d === 0) ctx.moveTo(xd, yd); else ctx.lineTo(xd, yd);
+      }
+      ctx.stroke();
+
+      // Highlight Gamma-Flip point
+      if (prof.gamma_flip_spot !== null) {
+        var xFlip = xOf(prof.gamma_flip_spot);
+        ctx.fillStyle = C.warn;
+        ctx.beginPath();
+        ctx.arc(xFlip, yG0, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '600 10px ' + C.mono;
+        ctx.textAlign = xFlip > w * 0.65 ? 'right' : 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('GAMMA FLIP ' + prof.gamma_flip_spot.toFixed(1), xFlip + (xFlip > w * 0.65 ? -7 : 7), yG0 - 6);
+      }
+
+      // X-axis spot labels
+      ctx.fillStyle = C.text3;
+      ctx.font = '10px ' + C.mono;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (var xi = 0; xi <= 5; xi++) {
+        var sv = sMin + (sMax - sMin) * (xi / 5);
+        ctx.fillText(sv.toFixed(0), xOf(sv), h - pad.b + 7);
+      }
+
+      // Hover crosshair
+      if (state.hover.sbGammaIdx >= 0 && state.hover.sbGammaIdx < pts.length) {
+        var hp = pts[state.hover.sbGammaIdx];
+        var hx = xOf(hp.spot);
+        ctx.strokeStyle = C.text2;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, h - pad.b); ctx.stroke();
+        ctx.fillStyle = C.accent;
+        ctx.beginPath(); ctx.arc(hx, yDelta(hp.delta), 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = C.bear;
+        ctx.beginPath(); ctx.arc(hx, yGamma(hp.gamma), 4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.strokeStyle = C.axis;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.stroke();
+
+      canvas._plotMeta = { pad: pad, pw: pw, sMin: sMin, sMax: sMax };
+    }
+
+    function renderSnowballHist() {
+      var res = state.results.sb;
+      var canvas = document.getElementById('canvasSbHist');
+      var info = setupCanvas(canvas);
+      if (!info || !res) return;
+      var ctx = info.ctx, w = info.w, h = info.h;
+      var C = getThemeColors();
+      var pad = { l: 44, r: 16, t: 20, b: 36 };
+      var pw = w - pad.l - pad.r;
+      var ph = h - pad.t - pad.b;
+
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      var bars = [];
+      for (var m = 0; m < res.ko_month_probs.length; m++) {
+        bars.push({ label: 'M' + (m + 1), val: res.ko_month_probs[m] * 100.0, color: C.bull });
+      }
+      bars.push({ label: 'CPN', val: res.p_coupon_full * 100.0, color: C.warn });
+      bars.push({ label: 'KI', val: res.p_ki_loss * 100.0, color: C.bear });
+
+      var maxVal = Math.max(25.0, Math.max.apply(null, bars.map(function (b) { return b.val; })) * 1.18);
+      ctx.strokeStyle = C.grid;
+      ctx.lineWidth = 1;
+      ctx.font = '10px ' + C.mono;
+      ctx.fillStyle = C.text3;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (var i = 0; i <= 4; i++) {
+        var v = maxVal * (i / 4);
+        var yy = Math.round(pad.t + ph * (1 - i / 4)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+        ctx.fillText(v.toFixed(0) + '%', pad.l - 6, yy);
+      }
+
+      var slotW = pw / bars.length;
+      var barW = Math.max(4, slotW * 0.68);
+      ctx.textAlign = 'center';
+      for (var b = 0; b < bars.length; b++) {
+        var bx = pad.l + b * slotW + (slotW - barW) * 0.5;
+        var bh = (bars[b].val / maxVal) * ph;
+        var by = pad.t + ph - bh;
+        ctx.fillStyle = withAlpha(bars[b].color, 0.85);
+        ctx.fillRect(bx, by, barW, bh);
+
+        if (bars.length <= 16 || b % 2 === 0 || b >= bars.length - 2) {
+          ctx.fillStyle = b >= bars.length - 2 ? bars[b].color : C.text3;
+          ctx.textBaseline = 'top';
+          ctx.fillText(bars[b].label, bx + barW * 0.5, h - pad.b + 7);
+        }
+        if (bars[b].val >= 4.0 && bars.length <= 18) {
+          ctx.fillStyle = C.text2;
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(bars[b].val.toFixed(1), bx + barW * 0.5, by - 3);
+        }
+      }
+
+      ctx.strokeStyle = C.axis;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.stroke();
+    }
+
+    function renderHestonSmile() {
+      var res = state.results.hs;
+      var canvas = document.getElementById('canvasHsSmile');
+      var info = setupCanvas(canvas);
+      if (!info || !res) return;
+      var ctx = info.ctx, w = info.w, h = info.h;
+      var C = getThemeColors();
+      var pad = { l: 50, r: 20, t: 20, b: 34 };
+      var pw = w - pad.l - pad.r;
+      var ph = h - pad.t - pad.b;
+
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      var rows = res.strikes.filter(function (r) { return r.iv !== null; });
+      if (!rows.length) return;
+      var mMin = rows[0].moneyness;
+      var mMax = rows[rows.length - 1].moneyness;
+      var ivs = rows.map(function (r) { return r.iv * 100.0; });
+      var flatPct = res.bsm_flat_vol * 100.0;
+      var yMin = Math.max(0, Math.min(flatPct, Math.min.apply(null, ivs)) - 3.0);
+      var yMax = Math.max(flatPct, Math.max.apply(null, ivs)) + 3.0;
+
+      function xOf(m) { return pad.l + ((m - mMin) / (mMax - mMin)) * pw; }
+      function yOf(v) { return pad.t + (1.0 - (v - yMin) / (yMax - yMin)) * ph; }
+
+      // Grid
+      ctx.strokeStyle = C.grid;
+      ctx.lineWidth = 1;
+      ctx.font = '10.5px ' + C.mono;
+      ctx.fillStyle = C.text3;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (var i = 0; i <= 5; i++) {
+        var vTick = yMin + (yMax - yMin) * (i / 5);
+        var yy = Math.round(yOf(vTick)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+        ctx.fillText(vTick.toFixed(1) + '%', pad.l - 7, yy);
+      }
+
+      // Vertical ATM line
+      var xAtm = Math.round(xOf(1.0)) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = C.axis;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(xAtm, pad.t); ctx.lineTo(xAtm, h - pad.b); ctx.stroke();
+      ctx.restore();
+
+      // Flat BSM horizontal line
+      var yFlat = yOf(flatPct);
+      ctx.save();
+      ctx.strokeStyle = C.warn;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(pad.l, yFlat); ctx.lineTo(w - pad.r, yFlat); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = C.warn;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('BSM Flat ' + flatPct.toFixed(1) + '%', w - pad.r - 4, yFlat - 4);
+
+      // Shaded spread between Heston Smile and Flat BSM
+      ctx.fillStyle = withAlpha(C.accent, 0.14);
+      ctx.beginPath();
+      ctx.moveTo(xOf(rows[0].moneyness), yFlat);
+      for (var a = 0; a < rows.length; a++) {
+        ctx.lineTo(xOf(rows[a].moneyness), yOf(rows[a].iv * 100.0));
+      }
+      ctx.lineTo(xOf(rows[rows.length - 1].moneyness), yFlat);
+      ctx.closePath();
+      ctx.fill();
+
+      // Heston IV Smile Curve + nodes
+      ctx.strokeStyle = C.accent;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (var k = 0; k < rows.length; k++) {
+        var rx = xOf(rows[k].moneyness);
+        var ry = yOf(rows[k].iv * 100.0);
+        if (k === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+      }
+      ctx.stroke();
+
+      for (var n = 0; n < rows.length; n++) {
+        var nx = xOf(rows[n].moneyness);
+        var ny = yOf(rows[n].iv * 100.0);
+        ctx.fillStyle = rows[n].moneyness === 1.0 ? C.warn : C.accent;
+        ctx.beginPath();
+        ctx.arc(nx, ny, rows[n].moneyness === 1.0 ? 4.5 : 3.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // X-axis moneyness ticks
+      ctx.fillStyle = C.text3;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (var xi = 0; xi < rows.length; xi += 2) {
+        ctx.fillText((rows[xi].moneyness * 100).toFixed(0) + '%', xOf(rows[xi].moneyness), h - pad.b + 7);
+      }
+
+      // Hover crosshair
+      if (state.hover.hsSmileIdx >= 0 && state.hover.hsSmileIdx < rows.length) {
+        var hr = rows[state.hover.hsSmileIdx];
+        var hx = xOf(hr.moneyness);
+        var hy = yOf(hr.iv * 100.0);
+        ctx.strokeStyle = C.text2;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, h - pad.b); ctx.stroke();
+        ctx.fillStyle = C.text1;
+        ctx.beginPath(); ctx.arc(hx, hy, 5.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.strokeStyle = C.axis;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.stroke();
+
+      canvas._plotMeta = { pad: pad, pw: pw, mMin: mMin, mMax: mMax, rows: rows };
+    }
+
+    function renderHestonVolCloud() {
+      var res = state.results.hs;
+      var canvas = document.getElementById('canvasHsVol');
+      var info = setupCanvas(canvas);
+      if (!info || !res) return;
+      var ctx = info.ctx, w = info.w, h = info.h;
+      var C = getThemeColors();
+      var pad = { l: 48, r: 18, t: 20, b: 34 };
+      var pw = w - pad.l - pad.r;
+      var ph = h - pad.t - pad.b;
+
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      var times = res.times;
+      var T = state.hs.T;
+      var maxVol = Math.max(Math.sqrt(state.hs.theta) * 1.8, Math.max.apply(null, res.vol_q95) * 1.25, 0.35) * 100.0;
+
+      function xOf(t) { return pad.l + (t / T) * pw; }
+      function yOf(vPct) { return pad.t + (1.0 - vPct / maxVol) * ph; }
+
+      // Grid
+      ctx.strokeStyle = C.grid;
+      ctx.lineWidth = 1;
+      ctx.font = '10px ' + C.mono;
+      ctx.fillStyle = C.text3;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (var i = 0; i <= 4; i++) {
+        var vt = maxVol * (i / 4);
+        var yy = Math.round(yOf(vt)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+        ctx.fillText(vt.toFixed(0) + '%', pad.l - 6, yy);
+      }
+
+      // 5%-95% quantile band
+      if (res.vol_q95.length === times.length) {
+        ctx.fillStyle = withAlpha(C.chart2, 0.14);
+        ctx.beginPath();
+        for (var k = 0; k < times.length; k++) {
+          var xq = xOf(times[k]), yq = yOf(res.vol_q95[k] * 100.0);
+          if (k === 0) ctx.moveTo(xq, yq); else ctx.lineTo(xq, yq);
+        }
+        for (var k2 = times.length - 1; k2 >= 0; k2--) {
+          ctx.lineTo(xOf(times[k2]), yOf(res.vol_q05[k2] * 100.0));
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Sample vol paths
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+      ctx.strokeStyle = withAlpha(C.info, 0.25);
+      ctx.lineWidth = 1.0;
+      for (var s = 0; s < res.sample_vol_paths.length; s++) {
+        var path = res.sample_vol_paths[s];
+        ctx.beginPath();
+        for (var p = 0; p < path.length; p++) {
+          var xp = xOf(times[p]), yp = yOf(path[p] * 100.0);
+          if (p === 0) ctx.moveTo(xp, yp); else ctx.lineTo(xp, yp);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Long-run sqrt(theta) dashed line
+      var yTheta = yOf(Math.sqrt(state.hs.theta) * 100.0);
+      ctx.save();
+      ctx.strokeStyle = C.warn;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(pad.l, yTheta); ctx.lineTo(w - pad.r, yTheta); ctx.stroke();
+      ctx.restore();
+
+      // Mean sqrt(v_t) line
+      ctx.strokeStyle = C.chart2;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (var m = 0; m < times.length; m++) {
+        var xm = xOf(times[m]), ym = yOf(res.mean_vol_curve[m] * 100.0);
+        if (m === 0) ctx.moveTo(xm, ym); else ctx.lineTo(xm, ym);
+      }
+      ctx.stroke();
+
+      // X-axis time ticks
+      ctx.fillStyle = C.text3;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (var ti = 0; ti <= 4; ti++) {
+        var tv = T * (ti / 4);
+        ctx.fillText(tv.toFixed(2) + 'y', xOf(tv), h - pad.b + 7);
+      }
+
+      ctx.strokeStyle = C.axis;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.stroke();
+    }
+
+    function renderLsmBoundary() {
+      var res = state.results.lsm;
+      var canvas = document.getElementById('canvasLsmBound');
+      var info = setupCanvas(canvas);
+      if (!info || !res) return;
+      var ctx = info.ctx, w = info.w, h = info.h;
+      var C = getThemeColors();
+      var pad = { l: 50, r: 22, t: 20, b: 34 };
+      var pw = w - pad.l - pad.r;
+      var ph = h - pad.t - pad.b;
+
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      var K = state.lsm.K;
+      var S0 = state.lsm.S0;
+      var T = state.lsm.T;
+      var validB = res.boundary.filter(function (b) { return b.s_star !== null; });
+      var yMin = Math.min(K * 0.55, S0 * 0.60);
+      var yMax = Math.max(K * 1.32, S0 * 1.32);
+
+      function xOf(t) { return pad.l + (t / T) * pw; }
+      function yOf(s) { return pad.t + (1.0 - (s - yMin) / (yMax - yMin)) * ph; }
+
+      // Grid
+      ctx.strokeStyle = C.grid;
+      ctx.lineWidth = 1;
+      ctx.font = '10.5px ' + C.mono;
+      ctx.fillStyle = C.text3;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (var i = 0; i <= 5; i++) {
+        var sv = yMin + (yMax - yMin) * (i / 5);
+        var yy = Math.round(yOf(sv)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+        ctx.fillText(sv.toFixed(0), pad.l - 7, yy);
+      }
+
+      // Shaded Early-Exercise Region below S*(t)
+      if (validB.length >= 2) {
+        ctx.fillStyle = withAlpha(C.bear, 0.15);
+        ctx.beginPath();
+        ctx.moveTo(xOf(validB[0].t), h - pad.b);
+        for (var b = 0; b < validB.length; b++) {
+          ctx.lineTo(xOf(validB[b].t), yOf(validB[b].s_star));
+        }
+        ctx.lineTo(xOf(validB[validB.length - 1].t), h - pad.b);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Sample trajectories
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+      for (var p = 0; p < res.sample_paths.length; p++) {
+        var sp = res.sample_paths[p];
+        var ser = sp.series;
+        if (ser.length < 2) continue;
+        ctx.strokeStyle = sp.stopped_early ? withAlpha(C.warn, 0.58) : withAlpha(C.info, 0.28);
+        ctx.lineWidth = sp.stopped_early ? 1.3 : 1.0;
+        ctx.beginPath();
+        ctx.moveTo(xOf(ser[0][0]), yOf(ser[0][1]));
+        for (var k = 1; k < ser.length; k++) {
+          ctx.lineTo(xOf(ser[k][0]), yOf(ser[k][1]));
+        }
+        ctx.stroke();
+        if (sp.stopped_early && sp.exercise_t !== null) {
+          ctx.fillStyle = C.warn;
+          ctx.beginPath();
+          ctx.arc(xOf(sp.exercise_t), yOf(sp.exercise_spot), 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      // Strike K dashed line
+      var yK = yOf(K);
+      ctx.save();
+      ctx.strokeStyle = C.axis;
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(pad.l, yK); ctx.lineTo(w - pad.r, yK); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = C.text2;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('Strike K = ' + K.toFixed(1), pad.l + 8, yK - 4);
+
+      // Optimal Exercise Boundary S*(t) bold line
+      if (validB.length >= 2) {
+        ctx.strokeStyle = C.bear;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (var j = 0; j < validB.length; j++) {
+          var xb = xOf(validB[j].t), yb = yOf(validB[j].s_star);
+          if (j === 0) ctx.moveTo(xb, yb); else ctx.lineTo(xb, yb);
+        }
+        ctx.stroke();
+
+        // Region Labels
+        ctx.font = '600 10.5px ' + C.mono;
+        ctx.fillStyle = C.bear;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        var midB = validB[Math.floor(validB.length * 0.55)];
+        var labelY = Math.min(h - pad.b - 14, yOf(midB.s_star) + 26);
+        ctx.fillText(state.lang === 'zh' ? '立即行权区  S ≤ S*(t)' : 'EXERCISE REGION  S ≤ S*(t)', xOf(T * 0.58), labelY);
+        ctx.fillStyle = C.info;
+        ctx.fillText(state.lang === 'zh' ? '继续持有区  S > S*(t)' : 'CONTINUATION REGION  S > S*(t)', xOf(T * 0.45), pad.t + 22);
+      }
+
+      // Hover marker
+      if (state.hover.lsmBoundIdx >= 0 && state.hover.lsmBoundIdx < validB.length) {
+        var hb = validB[state.hover.lsmBoundIdx];
+        var hx = xOf(hb.t);
+        ctx.strokeStyle = C.text2;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, h - pad.b); ctx.stroke();
+        ctx.fillStyle = C.bear;
+        ctx.beginPath(); ctx.arc(hx, yOf(hb.s_star), 4.8, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // X-axis time ticks
+      ctx.fillStyle = C.text3;
+      ctx.font = '10.5px ' + C.mono;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (var ti = 0; ti <= 5; ti++) {
+        var tv = T * (ti / 5);
+        ctx.fillText(tv.toFixed(2) + 'y', xOf(tv), h - pad.b + 7);
+      }
+
+      ctx.strokeStyle = C.axis;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.stroke();
+
+      canvas._plotMeta = { pad: pad, pw: pw, T: T, validB: validB };
+    }
+
+    function renderLsmRegression() {
+      var res = state.results.lsm;
+      var canvas = document.getElementById('canvasLsmReg');
+      var info = setupCanvas(canvas);
+      if (!info || !res || !res.mid_cross_section) return;
+      var ctx = info.ctx, w = info.w, h = info.h;
+      var C = getThemeColors();
+      var pad = { l: 48, r: 22, t: 18, b: 32 };
+      var pw = w - pad.l - pad.r;
+      var ph = h - pad.t - pad.b;
+
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      var mc = res.mid_cross_section;
+      var pts = mc.curve_points || [];
+      if (pts.length < 2) {
+        ctx.fillStyle = C.text3;
+        ctx.font = '12px ' + C.mono;
+        ctx.textAlign = 'center';
+        ctx.fillText('Insufficient ITM paths at t = T/2 for regression plot', w * 0.5, h * 0.5);
+        return;
+      }
+
+      var sMin = pts[0].s;
+      var sMax = pts[pts.length - 1].s;
+      var yMax = Math.max(
+        pts[0].intrinsic * 1.12,
+        Math.max.apply(null, pts.map(function (p) { return p.continuation; })) * 1.12,
+        5.0
+      );
+
+      function xOf(s) { return pad.l + ((s - sMin) / (sMax - sMin)) * pw; }
+      function yOf(v) { return pad.t + (1.0 - Math.max(0, v) / yMax) * ph; }
+
+      // Grid
+      ctx.strokeStyle = C.grid;
+      ctx.lineWidth = 1;
+      ctx.font = '10px ' + C.mono;
+      ctx.fillStyle = C.text3;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (var i = 0; i <= 4; i++) {
+        var yv = yMax * (i / 4);
+        var yy = Math.round(yOf(yv)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+        ctx.fillText(yv.toFixed(0), pad.l - 6, yy);
+      }
+
+      // Scatter ITM discounted cashflows
+      var scat = mc.scatter || [];
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+      for (var k = 0; k < scat.length; k++) {
+        var pt = scat[k];
+        ctx.fillStyle = pt.exercised ? withAlpha(C.bear, 0.55) : withAlpha(C.info, 0.40);
+        ctx.beginPath();
+        ctx.arc(xOf(pt.s), yOf(pt.discounted_cf), 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Intrinsic K - S dashed line
+      ctx.save();
+      ctx.strokeStyle = C.bear;
+      ctx.lineWidth = 1.9;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xOf(pts[0].s), yOf(pts[0].intrinsic));
+      ctx.lineTo(xOf(pts[pts.length - 1].s), yOf(pts[pts.length - 1].intrinsic));
+      ctx.stroke();
+      ctx.restore();
+
+      // Fitted Laguerre Continuation Curve C_hat(S)
+      ctx.strokeStyle = C.accent;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (var c = 0; c < pts.length; c++) {
+        var xc = xOf(pts[c].s), yc = yOf(pts[c].continuation);
+        if (c === 0) ctx.moveTo(xc, yc); else ctx.lineTo(xc, yc);
+      }
+      ctx.stroke();
+
+      // Intersection S*(T/2)
+      if (mc.s_star !== null && mc.s_star >= sMin && mc.s_star <= sMax) {
+        var xs = xOf(mc.s_star);
+        var ys = yOf(state.lsm.K - mc.s_star);
+        ctx.fillStyle = C.warn;
+        ctx.beginPath();
+        ctx.arc(xs, ys, 5.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '600 10.5px ' + C.mono;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('S*(T/2) = ' + mc.s_star.toFixed(2), xs + 7, ys - 4);
+      }
+
+      // X-axis spot labels
+      ctx.fillStyle = C.text3;
+      ctx.font = '10px ' + C.mono;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (var xi = 0; xi <= 5; xi++) {
+        var spv = sMin + (sMax - sMin) * (xi / 5);
+        ctx.fillText('S=' + spv.toFixed(0), xOf(spv), h - pad.b + 7);
+      }
+
+      ctx.strokeStyle = C.axis;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.stroke();
+    }
+
+    function renderActiveCanvases() {
+      if (state.tab === 'snowball') {
+        renderSnowballFan();
+        renderSnowballGamma();
+        renderSnowballHist();
+      } else if (state.tab === 'heston') {
+        renderHestonSmile();
+        renderHestonVolCloud();
+      } else if (state.tab === 'lsm') {
+        renderLsmBoundary();
+        renderLsmRegression();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. DOM Telemetry & KPI Updaters
+    // -------------------------------------------------------------------------
+    function updateTelemetryUI(busy) {
+      var pill = document.getElementById('workerStatusPill');
+      var pillTxt = document.getElementById('workerStatusText');
+      var t = state.telemetry;
+      if (busy) {
+        pill.className = 'worker-pill is-busy';
+        pillTxt.textContent = state.lang === 'zh' ? '并行测算中…' : 'COMPUTING…';
+        return;
+      }
+      if (state.execMode === 'parity') {
+        pill.className = 'worker-pill is-parity';
+        pillTxt.textContent = '1 CORE · PARITY';
+      } else if (t.usedWorkers) {
+        pill.className = 'worker-pill';
+        pillTxt.textContent = t.cores + ' CORES · BLOB POOL';
+      } else {
+        pill.className = 'worker-pill is-parity';
+        pillTxt.textContent = '1 CORE · MAIN THREAD';
+      }
+      document.getElementById('teleCoresVal').textContent = t.usedWorkers ? (t.cores + ' Workers') : '1 Core';
+      document.getElementById('teleThroughputVal').textContent = t.pathsPerSec ? (t.pathsPerSec.toLocaleString() + ' /s') : '--';
+      document.getElementById('teleElapsedVal').textContent = t.elapsedMs ? (t.elapsedMs.toFixed(1) + ' ms') : '--';
+      document.getElementById('telePathsVal').textContent = t.totalPaths ? t.totalPaths.toLocaleString() : '--';
+    }
+
+    function updateSnowballDOM() {
+      var res = state.results.sb;
+      var prof = state.results.sbProfile;
+      if (!res) return;
+      var edge = res.pv - state.sb.notional;
+      document.getElementById('kpiSbPv').textContent = res.pv.toFixed(2);
+      document.getElementById('kpiSbPvSub').textContent = (edge >= 0 ? '+' : '') + edge.toFixed(2) + ' vs Par · SE ±' + res.pv_se.toFixed(2);
+      document.getElementById('kpiSbKo').textContent = (res.p_ko * 100.0).toFixed(2) + '%';
+      document.getElementById('kpiSbKoSub').textContent = 'KO ≥ ' + res.ko_level.toFixed(1);
+      document.getElementById('kpiSbCpn').textContent = (res.p_coupon_full * 100.0).toFixed(2) + '%';
+      document.getElementById('kpiSbCpnSub').textContent = 'Coupon ' + (state.sb.coupon * 100).toFixed(1) + '% p.a.';
+      document.getElementById('kpiSbKi').textContent = (res.p_ki_loss * 100.0).toFixed(2) + '%';
+      document.getElementById('kpiSbKiSub').textContent = 'Any KI ' + (res.p_ki_any * 100.0).toFixed(1) + '%';
+      document.getElementById('kpiSbDur').textContent = res.expected_duration_mo.toFixed(2) + ' m';
+      document.getElementById('kpiSbDurSub').textContent = prof && prof.gamma_flip_spot !== null
+        ? ('Gamma Flip @ ' + prof.gamma_flip_spot.toFixed(1))
+        : ('Peak Δ ' + (prof ? prof.max_delta.toFixed(2) : '--'));
+      var pSum = res.p_ko + res.p_coupon_full + res.p_ki_loss;
+      document.getElementById('sbProbCheck').textContent = '∑P = ' + pSum.toFixed(6);
+    }
+
+    function updateHestonDOM() {
+      var res = state.results.hs;
+      if (!res) return;
+      document.getElementById('kpiHsAtm').textContent = res.atm_iv !== null ? (res.atm_iv * 100.0).toFixed(2) + '%' : '--';
+      document.getElementById('kpiHsBsmSub').textContent = 'Flat BSM ' + (res.bsm_flat_vol * 100.0).toFixed(2) + '%';
+      document.getElementById('kpiHsSkew').textContent = res.skew_85_115 !== null
+        ? ((res.skew_85_115 >= 0 ? '+' : '') + (res.skew_85_115 * 100.0).toFixed(2) + ' pts')
+        : '--';
+      document.getElementById('kpiHsFly').textContent = res.butterfly_85_115 !== null
+        ? ((res.butterfly_85_115 >= 0 ? '+' : '') + (res.butterfly_85_115 * 100.0).toFixed(2) + ' pts')
+        : '--';
+      document.getElementById('kpiHsFeller').textContent = res.feller_ratio.toFixed(2) + 'x';
+      document.getElementById('kpiHsFellerSub').textContent = res.feller_satisfied ? '2κθ ≥ ξ² (Strict >0)' : '2κθ < ξ² (FT Safe)';
+      document.getElementById('kpiHsMart').textContent = res.martingale_ratio.toFixed(5);
+
+      var tbody = document.getElementById('hestonTableBody');
+      tbody.innerHTML = res.strikes.map(function (row) {
+        var isAtm = Math.abs(row.moneyness - 1.0) < 1e-6;
+        var spreadStr = row.iv_spread_vol_pts !== null
+          ? ((row.iv_spread_vol_pts >= 0 ? '+' : '') + row.iv_spread_vol_pts.toFixed(2))
+          : '--';
+        var spreadCls = row.iv_spread_vol_pts !== null ? (row.iv_spread_vol_pts >= 0 ? 'c-bear' : 'c-bull') : '';
+        return '<tr' + (isAtm ? ' class="is-atm"' : '') + '>' +
+          '<td>' + (row.moneyness * 100).toFixed(0) + '%</td>' +
+          '<td>' + row.strike.toFixed(1) + '</td>' +
+          '<td>' + row.call_price.toFixed(3) + '</td>' +
+          '<td>' + row.put_price.toFixed(3) + '</td>' +
+          '<td>' + (row.iv !== null ? (row.iv * 100).toFixed(2) + '%' : '--') + '</td>' +
+          '<td>' + (row.bsm_flat_iv * 100).toFixed(2) + '%</td>' +
+          '<td class="' + spreadCls + '">' + spreadStr + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function updateLsmDOM() {
+      var res = state.results.lsm;
+      var crr = state.results.lsmCrr;
+      if (!res) return;
+      document.getElementById('kpiLsmAm').textContent = res.am_price_cv.toFixed(4);
+      document.getElementById('kpiLsmAmSub').textContent = 'Raw ' + res.am_price_raw.toFixed(3) + ' · SE ±' + res.am_se.toFixed(3);
+      document.getElementById('kpiLsmEu').textContent = res.eu_bsm.toFixed(4);
+      document.getElementById('kpiLsmEuSub').textContent = 'CRR Ref ' + (crr !== null ? crr.toFixed(4) : '--');
+      document.getElementById('kpiLsmEep').textContent = '+' + res.eep.toFixed(4);
+      var eepPct = res.eu_bsm > 1e-6 ? (res.eep / res.eu_bsm) * 100.0 : 0.0;
+      document.getElementById('kpiLsmEepSub').textContent = '+' + eepPct.toFixed(2) + '% over European';
+      document.getElementById('kpiLsmProb').textContent = (res.early_exercise_prob * 100.0).toFixed(1) + '%';
+      document.getElementById('kpiLsmProbSub').textContent = res.mean_exercise_time !== null
+        ? ('Mean Stop t = ' + res.mean_exercise_time.toFixed(2) + 'y')
+        : 'Never Early Exercised';
+      document.getElementById('kpiLsmStar').textContent = res.s_star_near0 !== null ? res.s_star_near0.toFixed(2) : 'None';
+      document.getElementById('kpiLsmStarSub').textContent = res.immediate_exercise ? 'IMMEDIATE EXERCISE AT t=0' : ('K = ' + state.lsm.K.toFixed(1));
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. Orchestrator (Compute -> Update DOM -> Draw Canvases)
+    // -------------------------------------------------------------------------
+    async function computeActiveTab() {
+      var token = ++state.runToken;
+      updateTelemetryUI(true);
+      try {
+        if (state.tab === 'snowball') {
+          var outSb = await runSnowballEngine();
+          if (token !== state.runToken) return null;
+          state.results.sb = outSb.res;
+          state.results.sbProfile = outSb.prof;
+          state.telemetry = outSb.telemetry;
+          updateSnowballDOM();
+        } else if (state.tab === 'heston') {
+          var outHs = await runHestonEngine();
+          if (token !== state.runToken) return null;
+          state.results.hs = outHs.res;
+          state.telemetry = outHs.telemetry;
+          updateHestonDOM();
+        } else if (state.tab === 'lsm') {
+          var outLsm = await runLsmEngine();
+          if (token !== state.runToken) return null;
+          state.results.lsm = outLsm.res;
+          state.results.lsmCrr = outLsm.crr;
+          state.telemetry = outLsm.telemetry;
+          updateLsmDOM();
+        }
+        updateTelemetryUI(false);
+        renderActiveCanvases();
+        return state.telemetry;
+      } catch (_) {
+        updateTelemetryUI(false);
+        return null;
+      }
+    }
+
+    var debounceTimer = null;
+    function scheduleCompute(delayMs) {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function () { computeActiveTab(); }, delayMs === undefined ? 65 : delayMs);
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. Controls, Presets, Theme/Lang/Market Sync & Canvas Hover Interactivity
+    // -------------------------------------------------------------------------
+    function applyLanguage(lang, persist) {
+      state.lang = (lang === 'en') ? 'en' : 'zh';
+      document.documentElement.setAttribute('lang', state.lang === 'en' ? 'en' : 'zh-CN');
+      if (persist !== false) {
+        try { localStorage.setItem('studio-lang', state.lang); } catch (_) {}
+      }
+      var dict = I18N[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+      document.querySelectorAll('[data-set-lang]').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-set-lang') === state.lang);
+      });
+      updateTelemetryUI(false);
+      renderActiveCanvases();
+    }
+
+    function applyTheme(theme) {
+      state.theme = (theme === 'light') ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      try { localStorage.setItem('studio-theme', state.theme); } catch (_) {}
+      document.querySelectorAll('[data-set-theme]').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-set-theme') === state.theme);
+      });
+      renderActiveCanvases();
+    }
+
+    function applyMarket(market) {
+      state.market = (market === 'cn') ? 'cn' : 'us';
+      document.documentElement.setAttribute('data-market', state.market);
+      try { localStorage.setItem('studio-market', state.market); } catch (_) {}
+      document.querySelectorAll('[data-set-market]').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-set-market') === state.market);
+      });
+      renderActiveCanvases();
+    }
+
+    window.__exoticSyncExternal = function (langOpt) {
+      var t = document.documentElement.getAttribute('data-theme');
+      var m = document.documentElement.getAttribute('data-market');
+      state.theme = t === 'light' ? 'light' : 'dark';
+      state.market = m === 'cn' ? 'cn' : 'us';
+      document.querySelectorAll('[data-set-theme]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-set-theme') === state.theme); });
+      document.querySelectorAll('[data-set-market]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-set-market') === state.market); });
+      if (langOpt === 'en' || langOpt === 'zh') applyLanguage(langOpt);
+      else renderActiveCanvases();
+    };
+
+    function syncSliderLabels() {
+      // Tab 1 Snowball
+      document.getElementById('sbS0').value = state.sb.S0;
+      document.getElementById('sbS0Val').textContent = state.sb.S0.toFixed(1);
+      document.getElementById('sbKO').value = Math.round(state.sb.ko_pct * 100);
+      document.getElementById('sbKOVal').textContent = Math.round(state.sb.ko_pct * 100) + '%';
+      document.getElementById('sbKI').value = Math.round(state.sb.ki_pct * 100);
+      document.getElementById('sbKIVal').textContent = Math.round(state.sb.ki_pct * 100) + '%';
+      document.getElementById('sbCoupon').value = (state.sb.coupon * 100).toFixed(1);
+      document.getElementById('sbCouponVal').textContent = (state.sb.coupon * 100).toFixed(1) + '%';
+      document.getElementById('sbSigma').value = Math.round(state.sb.sigma * 100);
+      document.getElementById('sbSigmaVal').textContent = (state.sb.sigma * 100).toFixed(1) + '%';
+      document.getElementById('sbR').value = (state.sb.r * 100).toFixed(2);
+      document.getElementById('sbRVal').textContent = (state.sb.r * 100).toFixed(2) + '%';
+      document.getElementById('sbQ').value = (state.sb.q * 100).toFixed(1);
+      document.getElementById('sbQVal').textContent = (state.sb.q * 100).toFixed(1) + '%';
+      document.getElementById('sbT').value = state.sb.T.toFixed(1);
+      document.getElementById('sbTVal').textContent = state.sb.T.toFixed(1) + ' yr (' + state.sb.obs_months + 'm)';
+      document.getElementById('sbPaths').value = state.sb.n_paths;
+      document.getElementById('sbPathsVal').textContent = state.sb.n_paths.toLocaleString();
+
+      // Tab 2 Heston
+      document.getElementById('hsRho').value = state.hs.rho.toFixed(2);
+      document.getElementById('hsRhoVal').textContent = (state.hs.rho >= 0 ? '+' : '') + state.hs.rho.toFixed(2);
+      document.getElementById('hsXi').value = state.hs.xi.toFixed(2);
+      document.getElementById('hsXiVal').textContent = state.hs.xi.toFixed(2);
+      document.getElementById('hsKappa').value = state.hs.kappa.toFixed(2);
+      document.getElementById('hsKappaVal').textContent = state.hs.kappa.toFixed(2);
+      var rtTh = Math.round(Math.sqrt(state.hs.theta) * 100);
+      var rtV0 = Math.round(Math.sqrt(state.hs.v0) * 100);
+      document.getElementById('hsTheta').value = rtTh;
+      document.getElementById('hsThetaVal').textContent = rtTh.toFixed(1) + '%';
+      document.getElementById('hsV0').value = rtV0;
+      document.getElementById('hsV0Val').textContent = rtV0.toFixed(1) + '%';
+      document.getElementById('hsR').value = (state.hs.r * 100).toFixed(2);
+      document.getElementById('hsRVal').textContent = (state.hs.r * 100).toFixed(2) + '%';
+      document.getElementById('hsT').value = state.hs.T.toFixed(2);
+      document.getElementById('hsTVal').textContent = state.hs.T.toFixed(2) + ' yr';
+      document.getElementById('hsPaths').value = state.hs.n_paths;
+      document.getElementById('hsPathsVal').textContent = state.hs.n_paths.toLocaleString();
+
+      // Tab 3 LSM
+      document.getElementById('lsmS0').value = state.lsm.S0;
+      document.getElementById('lsmS0Val').textContent = state.lsm.S0.toFixed(1);
+      document.getElementById('lsmK').value = state.lsm.K;
+      document.getElementById('lsmKVal').textContent = state.lsm.K.toFixed(1);
+      document.getElementById('lsmR').value = (state.lsm.r * 100).toFixed(1);
+      document.getElementById('lsmRVal').textContent = (state.lsm.r * 100).toFixed(1) + '%';
+      document.getElementById('lsmSigma').value = Math.round(state.lsm.sigma * 100);
+      document.getElementById('lsmSigmaVal').textContent = (state.lsm.sigma * 100).toFixed(1) + '%';
+      document.getElementById('lsmT').value = state.lsm.T.toFixed(2);
+      document.getElementById('lsmTVal').textContent = state.lsm.T.toFixed(2) + ' yr';
+      document.getElementById('lsmSteps').value = state.lsm.n_steps;
+      document.getElementById('lsmStepsVal').textContent = String(state.lsm.n_steps);
+      document.getElementById('lsmPaths').value = state.lsm.n_paths;
+      document.getElementById('lsmPathsVal').textContent = state.lsm.n_paths.toLocaleString();
+    }
+
+    function switchTab(tabId) {
+      if (tabId !== 'snowball' && tabId !== 'heston' && tabId !== 'lsm') return Promise.resolve();
+      state.tab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        b.setAttribute('aria-selected', b.getAttribute('data-tab') === tabId ? 'true' : 'false');
+      });
+      document.getElementById('panelSnowball').classList.toggle('is-active', tabId === 'snowball');
+      document.getElementById('panelHeston').classList.toggle('is-active', tabId === 'heston');
+      document.getElementById('panelLsm').classList.toggle('is-active', tabId === 'lsm');
+
+      var hasData = (tabId === 'snowball' && state.results.sb) ||
+        (tabId === 'heston' && state.results.hs) ||
+        (tabId === 'lsm' && state.results.lsm);
+      if (!hasData) return computeActiveTab();
+      renderActiveCanvases();
+      return Promise.resolve(state.telemetry);
+    }
+
+    function bindEvents() {
+      // Masthead controls
+      document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+        b.addEventListener('click', function () { applyLanguage(b.getAttribute('data-set-lang')); });
+      });
+      document.querySelectorAll('[data-set-theme]').forEach(function (b) {
+        b.addEventListener('click', function () { applyTheme(b.getAttribute('data-set-theme')); });
+      });
+      document.querySelectorAll('[data-set-market]').forEach(function (b) {
+        b.addEventListener('click', function () { applyMarket(b.getAttribute('data-set-market')); });
+      });
+
+      // Exec Mode & 50k Parallel Button
+      document.querySelectorAll('[data-exec-mode]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.execMode = b.getAttribute('data-exec-mode');
+          document.querySelectorAll('[data-exec-mode]').forEach(function (x) {
+            x.classList.toggle('is-active', x.getAttribute('data-exec-mode') === state.execMode);
+          });
+          computeActiveTab();
+        });
+      });
+
+      document.getElementById('btnRun50k').addEventListener('click', function () {
+        state.execMode = 'worker';
+        document.querySelectorAll('[data-exec-mode]').forEach(function (x) {
+          x.classList.toggle('is-active', x.getAttribute('data-exec-mode') === 'worker');
+        });
+        if (state.tab === 'snowball') state.sb.n_paths = 50000;
+        else if (state.tab === 'heston') state.hs.n_paths = 50000;
+        else if (state.tab === 'lsm') state.lsm.n_paths = 50000;
+        syncSliderLabels();
+        computeActiveTab();
+      });
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
+      });
+
+      // Snowball Sliders
+      function bindRange(id, handler) {
+        document.getElementById(id).addEventListener('input', function (ev) {
+          handler(Number(ev.target.value));
+          syncSliderLabels();
+          scheduleCompute(70);
+        });
+      }
+      bindRange('sbS0', function (v) { state.sb.S0 = v; });
+      bindRange('sbKO', function (v) { state.sb.ko_pct = v / 100.0; });
+      bindRange('sbKI', function (v) { state.sb.ki_pct = v / 100.0; });
+      bindRange('sbCoupon', function (v) { state.sb.coupon = v / 100.0; });
+      bindRange('sbSigma', function (v) { state.sb.sigma = v / 100.0; });
+      bindRange('sbR', function (v) { state.sb.r = v / 100.0; });
+      bindRange('sbQ', function (v) { state.sb.q = v / 100.0; });
+      bindRange('sbT', function (v) { state.sb.T = v; state.sb.obs_months = Math.round(v * 12); });
+      bindRange('sbPaths', function (v) { state.sb.n_paths = v; });
+
+      // Heston Sliders
+      bindRange('hsRho', function (v) { state.hs.rho = v; });
+      bindRange('hsXi', function (v) { state.hs.xi = v; });
+      bindRange('hsKappa', function (v) { state.hs.kappa = v; });
+      bindRange('hsTheta', function (v) { var s = v / 100.0; state.hs.theta = s * s; });
+      bindRange('hsV0', function (v) { var s = v / 100.0; state.hs.v0 = s * s; });
+      bindRange('hsR', function (v) { state.hs.r = v / 100.0; });
+      bindRange('hsT', function (v) { state.hs.T = v; });
+      bindRange('hsPaths', function (v) { state.hs.n_paths = v; });
+
+      // LSM Sliders
+      bindRange('lsmS0', function (v) { state.lsm.S0 = v; });
+      bindRange('lsmK', function (v) { state.lsm.K = v; });
+      bindRange('lsmR', function (v) { state.lsm.r = v / 100.0; });
+      bindRange('lsmSigma', function (v) { state.lsm.sigma = v / 100.0; });
+      bindRange('lsmT', function (v) { state.lsm.T = v; });
+      bindRange('lsmSteps', function (v) { state.lsm.n_steps = v; });
+      bindRange('lsmPaths', function (v) { state.lsm.n_paths = v; });
+
+      // Presets
+      var sbPresets = {
+        csi500: { S0: 100, ko_pct: 1.03, ki_pct: 0.80, coupon: 0.14, sigma: 0.24, r: 0.025, q: 0.015, T: 1.0, obs_months: 12 },
+        cushion: { S0: 100, ko_pct: 1.03, ki_pct: 0.70, coupon: 0.095, sigma: 0.20, r: 0.025, q: 0.015, T: 1.0, obs_months: 12 },
+        highvol: { S0: 100, ko_pct: 1.03, ki_pct: 0.80, coupon: 0.22, sigma: 0.36, r: 0.025, q: 0.015, T: 1.0, obs_months: 12 },
+        nearki: { S0: 84, ko_pct: 1.03, ki_pct: 0.80, coupon: 0.14, sigma: 0.24, r: 0.025, q: 0.015, T: 0.5, obs_months: 6 }
+      };
+      document.querySelectorAll('[data-sb-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          Object.assign(state.sb, sbPresets[btn.getAttribute('data-sb-preset')]);
+          syncSliderLabels();
+          computeActiveTab();
+        });
+      });
+      document.getElementById('sbResetBtn').addEventListener('click', function () {
+        Object.assign(state.sb, sbPresets.csi500, { n_paths: 20000 });
+        syncSliderLabels();
+        computeActiveTab();
+      });
+
+      var hsPresets = {
+        equity: { rho: -0.70, xi: 0.50, kappa: 2.0, theta: 0.04, v0: 0.04, r: 0.03, T: 1.0 },
+        smile: { rho: 0.00, xi: 0.75, kappa: 2.0, theta: 0.04, v0: 0.04, r: 0.03, T: 1.0 },
+        fx: { rho: 0.55, xi: 0.50, kappa: 2.0, theta: 0.04, v0: 0.04, r: 0.03, T: 1.0 },
+        bsm: { rho: 0.00, xi: 0.05, kappa: 2.0, theta: 0.04, v0: 0.04, r: 0.03, T: 1.0 }
+      };
+      document.querySelectorAll('[data-hs-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          Object.assign(state.hs, hsPresets[btn.getAttribute('data-hs-preset')]);
+          syncSliderLabels();
+          computeActiveTab();
+        });
+      });
+      document.getElementById('hsResetBtn').addEventListener('click', function () {
+        Object.assign(state.hs, hsPresets.equity, { n_paths: 20000 });
+        syncSliderLabels();
+        computeActiveTab();
+      });
+
+      var lsmPresets = {
+        atm: { S0: 100, K: 100, r: 0.05, sigma: 0.25, T: 1.0, n_steps: 50 },
+        highrate: { S0: 100, K: 100, r: 0.09, sigma: 0.22, T: 1.5, n_steps: 50 },
+        zerorate: { S0: 100, K: 100, r: 0.00, sigma: 0.25, T: 1.0, n_steps: 50 },
+        deepitm: { S0: 82, K: 100, r: 0.05, sigma: 0.25, T: 1.0, n_steps: 50 }
+      };
+      document.querySelectorAll('[data-lsm-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          Object.assign(state.lsm, lsmPresets[btn.getAttribute('data-lsm-preset')]);
+          syncSliderLabels();
+          computeActiveTab();
+        });
+      });
+      document.getElementById('lsmResetBtn').addEventListener('click', function () {
+        Object.assign(state.lsm, lsmPresets.atm, { n_paths: 20000 });
+        syncSliderLabels();
+        computeActiveTab();
+      });
+
+      // Interactive Hover Tooltips
+      var cSbGamma = document.getElementById('canvasSbGamma');
+      var tipSbGamma = document.getElementById('tipSbGamma');
+      cSbGamma.addEventListener('mousemove', function (ev) {
+        var meta = cSbGamma._plotMeta;
+        var prof = state.results.sbProfile;
+        if (!meta || !prof) return;
+        var rect = cSbGamma.getBoundingClientRect();
+        var mx = ev.clientX - rect.left;
+        var my = ev.clientY - rect.top;
+        var frac = (mx - meta.pad.l) / meta.pw;
+        if (frac < 0 || frac > 1) { state.hover.sbGammaIdx = -1; tipSbGamma.classList.remove('is-show'); renderSnowballGamma(); return; }
+        var idx = Math.round(frac * (prof.points.length - 1));
+        state.hover.sbGammaIdx = idx;
+        var pt = prof.points[idx];
+        tipSbGamma.innerHTML =
+          'Spot: <strong>' + pt.spot.toFixed(1) + '</strong> (' + (pt.spot_ratio * 100).toFixed(1) + '%)<br>' +
+          'PV: ' + pt.price.toFixed(2) + ' · P(KO): ' + (pt.p_ko * 100).toFixed(1) + '%<br>' +
+          'Delta: ' + pt.delta.toFixed(3) + ' · Inv Gamma: ' + (pt.gamma * 100).toFixed(2) + '<br>' +
+          'Dealer Gamma: ' + (-pt.gamma * 100).toFixed(2);
+        tipSbGamma.style.left = Math.min(rect.width - 190, Math.max(8, mx + 12)) + 'px';
+        tipSbGamma.style.top = Math.max(8, my - 40) + 'px';
+        tipSbGamma.classList.add('is-show');
+        renderSnowballGamma();
+      });
+      cSbGamma.addEventListener('mouseleave', function () {
+        state.hover.sbGammaIdx = -1;
+        tipSbGamma.classList.remove('is-show');
+        renderSnowballGamma();
+      });
+
+      var cHsSmile = document.getElementById('canvasHsSmile');
+      var tipHsSmile = document.getElementById('tipHsSmile');
+      cHsSmile.addEventListener('mousemove', function (ev) {
+        var meta = cHsSmile._plotMeta;
+        if (!meta || !meta.rows.length) return;
+        var rect = cHsSmile.getBoundingClientRect();
+        var mx = ev.clientX - rect.left;
+        var my = ev.clientY - rect.top;
+        var frac = (mx - meta.pad.l) / meta.pw;
+        if (frac < 0 || frac > 1) { state.hover.hsSmileIdx = -1; tipHsSmile.classList.remove('is-show'); renderHestonSmile(); return; }
+        var idx = Math.round(frac * (meta.rows.length - 1));
+        state.hover.hsSmileIdx = idx;
+        var r = meta.rows[idx];
+        tipHsSmile.innerHTML =
+          'K/S0: <strong>' + (r.moneyness * 100).toFixed(0) + '%</strong> (K=' + r.strike.toFixed(1) + ')<br>' +
+          'Heston IV: ' + (r.iv * 100).toFixed(2) + '% · Flat: ' + (r.bsm_flat_iv * 100).toFixed(2) + '%<br>' +
+          'Call: ' + r.call_price.toFixed(3) + ' · Put: ' + r.put_price.toFixed(3);
+        tipHsSmile.style.left = Math.min(rect.width - 190, Math.max(8, mx + 12)) + 'px';
+        tipHsSmile.style.top = Math.max(8, my - 36) + 'px';
+        tipHsSmile.classList.add('is-show');
+        renderHestonSmile();
+      });
+      cHsSmile.addEventListener('mouseleave', function () {
+        state.hover.hsSmileIdx = -1;
+        tipHsSmile.classList.remove('is-show');
+        renderHestonSmile();
+      });
+
+      var cLsmBound = document.getElementById('canvasLsmBound');
+      var tipLsmBound = document.getElementById('tipLsmBound');
+      cLsmBound.addEventListener('mousemove', function (ev) {
+        var meta = cLsmBound._plotMeta;
+        if (!meta || !meta.validB.length) return;
+        var rect = cLsmBound.getBoundingClientRect();
+        var mx = ev.clientX - rect.left;
+        var my = ev.clientY - rect.top;
+        var frac = (mx - meta.pad.l) / meta.pw;
+        if (frac < 0 || frac > 1) { state.hover.lsmBoundIdx = -1; tipLsmBound.classList.remove('is-show'); renderLsmBoundary(); return; }
+        var targetT = frac * meta.T;
+        var bestIdx = 0, bestDiff = Infinity;
+        for (var i = 0; i < meta.validB.length; i++) {
+          var df = Math.abs(meta.validB[i].t - targetT);
+          if (df < bestDiff) { bestDiff = df; bestIdx = i; }
+        }
+        state.hover.lsmBoundIdx = bestIdx;
+        var hb = meta.validB[bestIdx];
+        tipLsmBound.innerHTML =
+          't = <strong>' + hb.t.toFixed(2) + ' yr</strong> (Step ' + hb.step + ')<br>' +
+          'S*(t) = <strong>' + hb.s_star.toFixed(2) + '</strong><br>' +
+          'Exercised: ' + hb.n_exercised + ' / ' + hb.n_itm + ' ITM';
+        tipLsmBound.style.left = Math.min(rect.width - 170, Math.max(8, mx + 12)) + 'px';
+        tipLsmBound.style.top = Math.max(8, my - 36) + 'px';
+        tipLsmBound.classList.add('is-show');
+        renderLsmBoundary();
+      });
+      cLsmBound.addEventListener('mouseleave', function () {
+        state.hover.lsmBoundIdx = -1;
+        tipLsmBound.classList.remove('is-show');
+        renderLsmBoundary();
+      });
+
+      // Debounced ResizeObserver (zero flicker)
+      if (typeof ResizeObserver !== 'undefined') {
+        var rafPending = false;
+        var ro = new ResizeObserver(function () {
+          if (rafPending) return;
+          rafPending = true;
+          requestAnimationFrame(function () {
+            rafPending = false;
+            renderActiveCanvases();
+          });
+        });
+        ['wrapSbFan', 'wrapSbGamma', 'wrapSbHist', 'wrapHsSmile', 'wrapHsVol', 'wrapLsmBound', 'wrapLsmReg'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) ro.observe(el);
+        });
+      }
+    }
+
+    // Public verification & programmatic API
+    window.__exoticLabApi = {
+      getState: function () { return state; },
+      getTelemetry: function () { return state.telemetry; },
+      switchTab: switchTab,
+      runActiveTab: computeActiveTab,
+      setPaths: function (n) {
+        state.sb.n_paths = n;
+        state.hs.n_paths = n;
+        state.lsm.n_paths = n;
+        syncSliderLabels();
+      },
+      setExecMode: function (mode) {
+        state.execMode = mode === 'parity' ? 'parity' : 'worker';
+        document.querySelectorAll('[data-exec-mode]').forEach(function (x) {
+          x.classList.toggle('is-active', x.getAttribute('data-exec-mode') === state.execMode);
+        });
+      }
+    };
+
+    // Boot
+    WorkerPool.init();
+    applyTheme(state.theme);
+    applyMarket(state.market);
+    applyLanguage(state.lang, false);
+    syncSliderLabels();
+    bindEvents();
+    computeActiveTab();
+  })();
+  </script>
+</body>
+</html>

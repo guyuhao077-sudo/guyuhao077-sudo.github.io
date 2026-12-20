@@ -1,0 +1,47 @@
+{
+  "name": "GU YUHAO · Quantitative Systems & Market Microstructure Lab",
+  "short_name": "Quant Lab",
+  "description": "39 zero-CDN interactive quantitative research systems across 5 institutional desks: WebGL2 SVI surface, live Coinbase L2 LOB & Triangular Arb, FIX 4.2/SBE, Snowball/Heston/LSM Web Workers, DeFi v3 LVR, News PIT Risk, and 10-Stage Quant Arena.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07090e",
+  "theme_color": "#07090e",
+  "lang": "zh-CN",
+  "categories": [
+    "finance",
+    "education",
+    "developer"
+  ],
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Quant Desk v3",
+      "short_name": "Desk v3",
+      "url": "./12-public-demos/quant_desk_demo.html"
+    },
+    {
+      "name": "Trading Floor Wall",
+      "short_name": "Floor Wall",
+      "url": "./36-trading-floor-wall/trading_floor_wall.html"
+    },
+    {
+      "name": "BM25 Guide & 10-Stage Arena",
+      "short_name": "Guide & Arena",
+      "url": "./33-quant-guide-arena/quant_guide_arena.html"
+    },
+    {
+      "name": "30s Portfolio & PDF CV",
+      "short_name": "Portfolio CV",
+      "url": "./29-portfolio-cv/portfolio_cv.html"
+    }
+  ]
+}

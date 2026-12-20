@@ -1,0 +1,3255 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-market="us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>M31 · Crypto/FX Triangular Arbitrage &amp; Bellman–Ford Lab · Quant Ecosystem Studio</title>
+  <style>
+    /* Minimal standalone fallback tokens in case studio_theme.css is absent */
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --qs-canvas: #08090c; --qs-bg: #0b0c10; --qs-surface-1: #0f1115; --qs-surface-2: #13151b;
+      --qs-surface-3: #181b22; --qs-surface-hover: #1e212a; --qs-surface-inset: #050608;
+      --qs-glass: rgba(15, 17, 21, 0.84);
+      --qs-line-1: rgba(255, 255, 255, 0.06); --qs-line-2: rgba(255, 255, 255, 0.11); --qs-line-3: rgba(255, 255, 255, 0.17);
+      --qs-line-focus: rgba(139, 147, 255, 0.55);
+      --qs-text-1: #eceef2; --qs-text-2: #b4bac5; --qs-text-3: #8a919e; --qs-text-4: #5d6472;
+      --qs-accent: #8b93ff; --qs-accent-strong: #6e78ff; --qs-accent-soft: rgba(139, 147, 255, 0.13);
+      --qs-bull: #34d399; --qs-bull-soft: rgba(52, 211, 153, 0.13); --qs-bull-line: rgba(52, 211, 153, 0.36);
+      --qs-bear: #ff6b7a; --qs-bear-soft: rgba(255, 107, 122, 0.13); --qs-bear-line: rgba(255, 107, 122, 0.36);
+      --qs-warn: #f7b955; --qs-warn-soft: rgba(247, 185, 85, 0.13); --qs-warn-line: rgba(247, 185, 85, 0.36);
+      --qs-info: #5cb8ff; --qs-info-soft: rgba(92, 184, 255, 0.13); --qs-info-line: rgba(92, 184, 255, 0.34);
+      --qs-grid: rgba(255, 255, 255, 0.055); --qs-axis: rgba(255, 255, 255, 0.18);
+      --qs-tooltip-bg: rgba(8, 9, 12, 0.95);
+      --qs-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --qs-font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --qs-canvas: #f3f4f6; --qs-bg: #f8f9fb; --qs-surface-1: #ffffff; --qs-surface-2: #ffffff;
+      --qs-surface-3: #f2f4f7; --qs-surface-hover: #edf0f4; --qs-surface-inset: #e8ebf0;
+      --qs-glass: rgba(255, 255, 255, 0.88);
+      --qs-line-1: rgba(13, 15, 20, 0.08); --qs-line-2: rgba(13, 15, 20, 0.13); --qs-line-3: rgba(13, 15, 20, 0.20);
+      --qs-line-focus: rgba(85, 96, 240, 0.50);
+      --qs-text-1: #0d0f14; --qs-text-2: #2b303b; --qs-text-3: #5a6170; --qs-text-4: #7c8392;
+      --qs-accent: #5560f0; --qs-accent-strong: #4b55e6; --qs-accent-soft: rgba(85, 96, 240, 0.10);
+      --qs-bull: #0f9f6c; --qs-bull-soft: rgba(15, 159, 108, 0.10); --qs-bull-line: rgba(15, 159, 108, 0.34);
+      --qs-bear: #d8364a; --qs-bear-soft: rgba(216, 54, 74, 0.09); --qs-bear-line: rgba(216, 54, 74, 0.32);
+      --qs-warn: #c9840f; --qs-warn-soft: rgba(201, 132, 15, 0.11); --qs-warn-line: rgba(201, 132, 15, 0.34);
+      --qs-info: #2b8be0; --qs-info-soft: rgba(43, 139, 224, 0.10); --qs-info-line: rgba(43, 139, 224, 0.32);
+      --qs-grid: rgba(13, 15, 20, 0.065); --qs-axis: rgba(13, 15, 20, 0.22);
+      --qs-tooltip-bg: rgba(255, 255, 255, 0.97);
+    }
+    [data-market="cn"] {
+      --qs-bull: #ff6b7a; --qs-bull-soft: rgba(255, 107, 122, 0.13); --qs-bull-line: rgba(255, 107, 122, 0.36);
+      --qs-bear: #34d399; --qs-bear-soft: rgba(52, 211, 153, 0.13); --qs-bear-line: rgba(52, 211, 153, 0.36);
+    }
+    [data-theme="light"][data-market="cn"] {
+      --qs-bull: #d8364a; --qs-bull-soft: rgba(216, 54, 74, 0.09); --qs-bull-line: rgba(216, 54, 74, 0.32);
+      --qs-bear: #0f9f6c; --qs-bear-soft: rgba(15, 159, 108, 0.10); --qs-bear-line: rgba(15, 159, 108, 0.34);
+    }
+  </style>
+  <link rel="stylesheet" href="../design-system/studio_theme.css">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        var t = localStorage.getItem('studio-theme');
+        if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+        var m = localStorage.getItem('studio-market');
+        if (m === 'cn' || m === 'us') root.setAttribute('data-market', m);
+        var l = localStorage.getItem('studio-lang');
+        if (l === 'en' || l === 'zh') root.setAttribute('lang', l === 'en' ? 'en' : 'zh-CN');
+      } catch (_) {}
+      window.addEventListener('message', function (e) {
+        var d = e.data || {};
+        if (d.type === 'studio-theme') {
+          if (d.theme === 'light' || d.theme === 'dark') root.setAttribute('data-theme', d.theme);
+          if (d.market === 'cn' || d.market === 'us') root.setAttribute('data-market', d.market);
+          if (window.__arbSyncExternal) window.__arbSyncExternal();
+        } else if (d.type === 'studio-market' && (d.market === 'cn' || d.market === 'us')) {
+          root.setAttribute('data-market', d.market);
+          if (window.__arbSyncExternal) window.__arbSyncExternal();
+        } else if (d.type === 'studio-lang' && (d.lang === 'zh' || d.lang === 'en')) {
+          root.setAttribute('lang', d.lang === 'en' ? 'en' : 'zh-CN');
+          if (window.__arbSyncExternal) window.__arbSyncExternal(d.lang);
+        }
+      });
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body.arb-body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--qs-canvas);
+      color: var(--qs-text-1);
+      font-family: var(--qs-font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    .mono, .num {
+      font-family: var(--qs-font-mono);
+      font-variant-numeric: tabular-nums slashed-zero;
+      font-feature-settings: "tnum" 1, "zero" 1;
+    }
+    .micro {
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--qs-text-3);
+    }
+
+    /* Sticky 52px Swiss Editorial Masthead */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      min-height: 52px;
+      background: var(--qs-glass);
+      backdrop-filter: saturate(150%) blur(14px);
+      -webkit-backdrop-filter: saturate(150%) blur(14px);
+      border-bottom: 1px solid var(--qs-line-1);
+    }
+    .masthead-inner {
+      max-width: 1460px;
+      min-height: 52px;
+      margin: 0 auto;
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mast-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      color: var(--qs-text-2);
+      text-decoration: none;
+      padding: 4px 8px;
+      border: 1px solid var(--qs-line-2);
+      border-radius: 4px;
+      background: var(--qs-surface-2);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+    .back-link:hover {
+      color: var(--qs-text-1);
+      border-color: var(--qs-line-3);
+      background: var(--qs-surface-hover);
+      text-decoration: none;
+    }
+    .mast-sep { width: 1px; height: 15px; background: var(--qs-line-2); flex-shrink: 0; }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--qs-font-mono);
+      font-weight: 700;
+      font-size: 11.5px;
+      letter-spacing: 0.09em;
+      color: var(--qs-text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sq {
+      width: 7px;
+      height: 7px;
+      background: var(--qs-accent);
+      border-radius: 1px;
+      flex-shrink: 0;
+    }
+    .feed-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-2);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .feed-pill--live {
+      border-color: var(--qs-bull-line);
+      background: var(--qs-bull-soft);
+      color: var(--qs-bull);
+    }
+    .feed-pill--sim {
+      border-color: var(--qs-info-line);
+      background: var(--qs-info-soft);
+      color: var(--qs-info);
+    }
+    .feed-pill--warn {
+      border-color: var(--qs-warn-line);
+      background: var(--qs-warn-soft);
+      color: var(--qs-warn);
+    }
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .mast-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .mast-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .mast-nav a {
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.07em;
+      color: var(--qs-text-3);
+      text-decoration: none;
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      white-space: nowrap;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+    .mast-nav a:hover {
+      color: var(--qs-text-1);
+      border-bottom-color: var(--qs-accent);
+      text-decoration: none;
+    }
+    .feed-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 4px;
+      border: 1px solid var(--qs-accent);
+      background: var(--qs-accent-soft);
+      color: var(--qs-accent);
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms ease, transform 120ms ease;
+    }
+    .feed-toggle-btn:hover { background: var(--qs-surface-hover); }
+    .feed-toggle-btn.is-live {
+      border-color: var(--qs-bull-line);
+      background: var(--qs-bull-soft);
+      color: var(--qs-bull);
+    }
+    .mast-controls {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--qs-line-2);
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--qs-surface-2);
+    }
+    .mast-btn {
+      appearance: none;
+      border: 0;
+      border-right: 1px solid var(--qs-line-1);
+      background: transparent;
+      color: var(--qs-text-2);
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.05em;
+      height: 28px;
+      padding: 0 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .mast-btn:last-child { border-right: 0; }
+    .mast-btn:hover { background: var(--qs-surface-hover); color: var(--qs-text-1); }
+    .pol-bars { display: inline-flex; gap: 2px; align-items: center; }
+    .pol-bars i { width: 3.5px; height: 9px; display: block; border-radius: 1px; }
+    .pol-bars .p-up { background: var(--qs-bull); }
+    .pol-bars .p-dn { background: var(--qs-bear); }
+
+    /* Shell */
+    .shell {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 18px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Hero */
+    .hero-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--qs-line-1);
+    }
+    .hero-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 3px;
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-3);
+    }
+    .tag-chip--accent {
+      border-color: var(--qs-line-focus);
+      background: var(--qs-accent-soft);
+      color: var(--qs-accent);
+    }
+    .hero-h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.24;
+      color: var(--qs-text-1);
+    }
+    .hero-sub {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--qs-text-2);
+      max-width: 820px;
+    }
+    .provenance-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-1);
+      font-size: 12px;
+      color: var(--qs-text-2);
+    }
+    .provenance-bar code {
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--qs-surface-3);
+      color: var(--qs-text-1);
+    }
+
+    /* 5-KPI Telemetry Ribbon */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--qs-surface-1);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .kpi-card--active {
+      border-color: var(--qs-bull-line);
+      background: linear-gradient(180deg, var(--qs-bull-soft), var(--qs-surface-1) 65%);
+    }
+    .kpi-label {
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--qs-text-3);
+    }
+    .kpi-val {
+      font-family: var(--qs-font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--qs-text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-sub {
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      color: var(--qs-text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .val-bull { color: var(--qs-bull) !important; }
+    .val-bear { color: var(--qs-bear) !important; }
+    .val-warn { color: var(--qs-warn) !important; }
+    .val-accent { color: var(--qs-accent) !important; }
+
+    /* Cards & Grids */
+    .panel {
+      background: var(--qs-surface-1);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 11px 15px;
+      border-bottom: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-2);
+    }
+    .panel-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .panel-title {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--qs-text-1);
+      letter-spacing: -0.01em;
+    }
+    .panel-body {
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+    .board-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    /* Canvas Wrappers */
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .canvas-box--graph { height: 430px; }
+    .canvas-box--chart { height: 270px; }
+    .canvas-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .graph-tooltip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      z-index: 10;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: var(--qs-tooltip-bg);
+      border: 1px solid var(--qs-line-2);
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      color: var(--qs-text-1);
+      line-height: 1.45;
+      max-width: 240px;
+    }
+
+    /* Leg Flow Strip */
+    .leg-flow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 9px 11px;
+      border-radius: 6px;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      font-family: var(--qs-font-mono);
+      font-size: 11.5px;
+      color: var(--qs-text-2);
+    }
+    .leg-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--qs-surface-2);
+      border: 1px solid var(--qs-line-2);
+      color: var(--qs-text-1);
+    }
+    .leg-arrow { color: var(--qs-text-3); font-size: 11px; }
+
+    /* Control Deck */
+    .ctrl-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--qs-line-1);
+    }
+    .ctrl-section:last-child { border-bottom: 0; padding-bottom: 0; }
+    .ctrl-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 5px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-1);
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .act-btn:hover { background: var(--qs-surface-hover); border-color: var(--qs-line-3); }
+    .act-btn.is-active {
+      border-color: var(--qs-accent);
+      background: var(--qs-accent-soft);
+      color: var(--qs-accent);
+      font-weight: 600;
+    }
+    .act-btn--shock {
+      border-color: var(--qs-warn-line);
+      background: var(--qs-warn-soft);
+      color: var(--qs-warn);
+    }
+    .act-btn--shock:hover { border-color: var(--qs-warn); }
+    .act-btn--bull {
+      border-color: var(--qs-bull-line);
+      background: var(--qs-bull-soft);
+      color: var(--qs-bull);
+    }
+    .act-btn--ghost {
+      background: transparent;
+      color: var(--qs-text-2);
+    }
+
+    /* Sliders */
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--qs-text-2);
+    }
+    .slider-val {
+      font-family: var(--qs-font-mono);
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--qs-text-1);
+    }
+    input[type="range"].arb-range {
+      width: 100%;
+      margin: 0;
+      accent-color: var(--qs-accent);
+      cursor: pointer;
+    }
+
+    /* Diagnostic Callout */
+    .diag-box {
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--qs-line-1);
+      border-left: 3px solid var(--qs-accent);
+      background: var(--qs-surface-2);
+      font-size: 12.5px;
+      color: var(--qs-text-2);
+      line-height: 1.5;
+    }
+    .diag-box--bull { border-left-color: var(--qs-bull); background: var(--qs-bull-soft); }
+    .diag-box--bear { border-left-color: var(--qs-bear); background: var(--qs-bear-soft); }
+    .diag-box--warn { border-left-color: var(--qs-warn); background: var(--qs-warn-soft); }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--qs-line-1);
+      border-radius: 6px;
+      background: var(--qs-surface-inset);
+    }
+    .arb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .arb-table th {
+      text-align: left;
+      padding: 6px 8px;
+      background: var(--qs-surface-2);
+      border-bottom: 1px solid var(--qs-line-2);
+      font-family: var(--qs-font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--qs-text-3);
+      white-space: nowrap;
+    }
+    .arb-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--qs-line-1);
+      color: var(--qs-text-2);
+      white-space: nowrap;
+    }
+    .arb-table th.num, .arb-table td.num {
+      text-align: right;
+      font-family: var(--qs-font-mono);
+    }
+    .arb-table tbody tr { transition: background 110ms ease; }
+    .arb-table tbody tr.is-clickable { cursor: pointer; }
+    .arb-table tbody tr.is-clickable:hover td { background: var(--qs-surface-hover); }
+    .arb-table tbody tr.is-selected td {
+      background: var(--qs-accent-soft);
+      color: var(--qs-text-1);
+    }
+    .arb-table tbody tr.is-prof td:first-child {
+      box-shadow: inset 3px 0 0 var(--qs-bull);
+    }
+
+    /* Tabs */
+    .seg-tabs {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 5px;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      gap: 2px;
+    }
+    .seg-tabs button {
+      border: 0;
+      background: transparent;
+      color: var(--qs-text-3);
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg-tabs button.is-active {
+      background: var(--qs-surface-2);
+      color: var(--qs-text-1);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.is-active { display: block; }
+
+    /* Tape */
+    .tape-list {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tape-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-inset);
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+    }
+    .tape-item--arb { border-left: 3px solid var(--qs-bull); }
+    .tape-item--shock { border-left: 3px solid var(--qs-warn); }
+
+    /* Math & Plain Guide */
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .guide-item {
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--qs-surface-2);
+      border: 1px solid var(--qs-line-1);
+    }
+    .guide-item h4 {
+      margin: 0 0 4px;
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--qs-text-1);
+    }
+    .guide-item p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--qs-text-2);
+      line-height: 1.55;
+    }
+    .formula-block {
+      padding: 12px 14px;
+      border-radius: 6px;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      font-family: var(--qs-font-mono);
+      font-size: 11.5px;
+      color: var(--qs-text-1);
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+    }
+    .formula-block .f-comment { color: var(--qs-text-3); }
+    .formula-block .f-hi { color: var(--qs-bull); font-weight: 600; }
+    .formula-block .f-acc { color: var(--qs-accent); font-weight: 600; }
+
+    /* Responsive Breakpoints (Zero Horizontal Overflow down to 390x844) */
+    @media (max-width: 1140px) {
+      .mast-nav { display: none; }
+      .stage-grid, .two-col-grid, .board-grid { grid-template-columns: minmax(0, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .masthead-inner {
+        padding: 6px 10px;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .mast-left { width: 100%; justify-content: space-between; }
+      .mast-sep, .feed-pill { display: none; }
+      .brand-mark { font-size: 10.5px; letter-spacing: 0.05em; }
+      .mast-right { width: 100%; justify-content: space-between; gap: 6px; }
+      .feed-toggle-btn { font-size: 9.5px; padding: 0 7px; height: 26px; }
+      .mast-btn { font-size: 9.5px; padding: 0 6px; height: 26px; }
+      .shell { padding: 12px 10px 36px; gap: 12px; }
+      .hero-h1 { font-size: 18px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .kpi-grid .kpi-card:last-child { grid-column: span 2; }
+      .kpi-val { font-size: 17px; }
+      .canvas-box--graph { height: 330px; }
+      .canvas-box--chart { height: 230px; }
+      .panel-head { padding: 10px 12px; }
+      .panel-body { padding: 11px 12px; }
+    }
+  </style>
+</head>
+<body class="arb-body">
+  <!-- Sticky 52px Swiss Editorial Masthead -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="mast-left">
+        <a class="back-link" href="../index.html" data-i18n="backStudio">← 返回主站</a>
+        <span class="mast-sep" aria-hidden="true"></span>
+        <span class="brand-mark">
+          <span class="brand-sq" aria-hidden="true"></span>
+          <span>M31 · BELLMAN–FORD ARB LAB</span>
+        </span>
+        <span class="feed-pill feed-pill--sim" id="feedStatusPill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="feedStatusText">SIM · DETERMINISTIC</span>
+        </span>
+      </div>
+      <div class="mast-right">
+        <nav class="mast-nav" aria-label="Section navigation">
+          <a href="#graph-stage" data-i18n="navGraph">有向图引擎</a>
+          <a href="#waterfall-proof" data-i18n="navWaterfall">利润蒸发证明</a>
+          <a href="#leaderboard" data-i18n="navBoard">环路榜单</a>
+          <a href="#math-guide" data-i18n="navMath">人话与数学证明</a>
+        </nav>
+        <button type="button" class="feed-toggle-btn" id="feedToggleBtn" title="Toggle Deterministic Sim vs Live Coinbase Exchange WebSocket">
+          <span id="feedToggleLabel">SIM ↔ LIVE COINBASE WSS</span>
+        </button>
+        <div class="mast-controls">
+          <button type="button" class="mast-btn" id="langBtn" aria-label="Toggle language">EN</button>
+          <button type="button" class="mast-btn" id="marketBtn" aria-label="Toggle US/CN polarity">
+            <span class="pol-bars" aria-hidden="true"><i class="p-up"></i><i class="p-dn"></i></span>
+            <span id="marketBtnLabel">US</span>
+          </button>
+          <button type="button" class="mast-btn" id="themeBtn" aria-label="Toggle dark/light theme">LIGHT</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Hero & Provenance -->
+    <section class="hero-panel">
+      <div class="hero-top">
+        <div>
+          <div class="hero-kicker">
+            <span class="tag-chip tag-chip--accent">MODULE 31 · CRYPTO / FX MICROSTRUCTURE</span>
+            <span class="tag-chip">6 CURRENCIES · 13 COINBASE PAIRS · 26 DIRECTED EDGES</span>
+            <span class="tag-chip">BELLMAN–FORD O(|V|·|E|) = 156 OPS</span>
+          </div>
+          <h1 class="hero-h1" data-i18n="heroTitle">多币种三角套利与 Bellman–Ford 负权环检测实验室</h1>
+          <p class="hero-sub" data-i18n="heroSub">
+            基于 13 个真实 Coinbase Exchange 现货交易对（USD / EUR / BTC / ETH / SOL / LINK）构建 26 条真实买卖盘口有向边，将汇率连乘转化为 −ln(r) 最短路问题，实证检验点差、3×手续费、滑点与毫秒级延迟如何令散户眼中的“无风险套利”彻底蒸发。
+          </p>
+        </div>
+      </div>
+      <div class="provenance-bar">
+        <span id="provenanceText"></span>
+        <span class="mono" id="clockReadout">SIM t = 0 ms · 5ms/tick</span>
+      </div>
+    </section>
+
+    <!-- 5-KPI Telemetry Strip -->
+    <section class="kpi-grid" aria-label="Real-time arbitrage telemetry">
+      <article class="kpi-card" id="kpiBfCard">
+        <span class="kpi-label" data-i18n="kpiBfLabel">BELLMAN–FORD 判定</span>
+        <span class="kpi-val" id="kpiBfStatus">NO ARBITRAGE</span>
+        <span class="kpi-sub" id="kpiBfMeta">6V · 26E · 0 neg cycles</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiEdgeLabel">最优环路净收益 (BPS)</span>
+        <span class="kpi-val" id="kpiTopEdge">-3.90 bps</span>
+        <span class="kpi-sub" id="kpiTopPath">USD → ETH → BTC → USD</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiWeightLabel">环路对数总权 Σ −ln(r)</span>
+        <span class="kpi-val" id="kpiWeight">+0.000390</span>
+        <span class="kpi-sub" id="kpiGrossMult">Gross 0.999610×</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiPnlLabel">账面可执行净 PnL</span>
+        <span class="kpi-val" id="kpiNetPnl">-$38.99</span>
+        <span class="kpi-sub" id="kpiRealizablePnl">Realizable: -$38.99</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiBeLabel">单腿盈亏平衡费率</span>
+        <span class="kpi-val" id="kpiBreakEven">-1.30 bps</span>
+        <span class="kpi-sub" id="kpiFeeGap">vs Fee 0.0 bps/leg</span>
+      </article>
+    </section>
+
+    <!-- Main Interactive Stage: Graph Canvas + Control Deck -->
+    <section class="stage-grid" id="graph-stage">
+      <article class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-title" data-i18n="graphTitle">6 币种 26 边有向汇率图 · Bellman–Ford 实时负权环高亮</span>
+            <span class="micro" data-i18n="graphSub">HEXAGONAL TOPOLOGY · CURVED BID/ASK TWIN EDGES · CLICK NODE OR ROW TO INSPECT</span>
+          </div>
+          <div class="btn-row">
+            <span class="tag-chip tag-chip--accent" id="graphCycleBadge">TOP: USD → ETH → BTC → USD</span>
+            <button type="button" class="act-btn act-btn--ghost" id="unpinCycleBtn" style="display:none;" data-i18n="unpinBtn">取消锁定</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="canvas-box canvas-box--graph" id="graphWrap">
+            <canvas id="graphCanvas"></canvas>
+            <div class="graph-tooltip" id="graphTooltip"></div>
+          </div>
+          <div class="leg-flow" id="legFlowStrip"></div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-title" data-i18n="ctrlTitle">失衡冲击实验台与微观摩擦控制台</span>
+            <span class="micro" data-i18n="ctrlSub">ZERO HARDCODED CONSTANTS · ALL FRICTIONS PARAMETRIC</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="act-btn act-btn--bull" id="simPlayBtn">PAUSE</button>
+            <button type="button" class="act-btn" id="simStepBtn">+5ms</button>
+            <button type="button" class="act-btn act-btn--ghost" id="simResetBtn">RESET</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <!-- Shock Injector -->
+          <div class="ctrl-section" id="shockPanel">
+            <div class="ctrl-head">
+              <span class="micro" data-i18n="shockHeader">注入跨市场定价失衡冲击 (SIM 模式)</span>
+              <span class="micro" id="activeShockTag">Δ = 0.0 bps</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="act-btn act-btn--shock" id="btnShockEthBtc25" data-shock-pair="ETH-BTC" data-shock-bps="25">ETH-BTC +25bp</button>
+              <button type="button" class="act-btn act-btn--shock" id="btnShockEthBtc60" data-shock-pair="ETH-BTC" data-shock-bps="60">ETH-BTC +60bp</button>
+              <button type="button" class="act-btn act-btn--shock" id="btnShockSolEth25" data-shock-pair="SOL-ETH" data-shock-bps="25">SOL-ETH +25bp</button>
+              <button type="button" class="act-btn act-btn--shock" id="btnShockSolEth60" data-shock-pair="SOL-ETH" data-shock-bps="60">SOL-ETH +60bp</button>
+              <button type="button" class="act-btn act-btn--shock" id="btnShockBtcEur60" data-shock-pair="BTC-EUR" data-shock-bps="60">BTC-EUR +60bp (4-Hop)</button>
+              <button type="button" class="act-btn" id="btnShockEthBtcNeg60" data-shock-pair="ETH-BTC" data-shock-bps="-60">ETH-BTC -60bp</button>
+              <button type="button" class="act-btn act-btn--ghost" id="btnClearShocks" data-i18n="clearShocks">清除冲击</button>
+            </div>
+          </div>
+
+          <!-- Fee Tier Presets -->
+          <div class="ctrl-section">
+            <div class="ctrl-head">
+              <span class="micro" data-i18n="feePresetsLabel">手续费档位预设 (单腿 / PER LEG)</span>
+            </div>
+            <div class="btn-row" id="feePresetRow">
+              <button type="button" class="act-btn is-active" id="presetFee0" data-fee="0" data-i18n="fee0">0 bp 零费证明</button>
+              <button type="button" class="act-btn" id="presetFee4" data-fee="4" data-i18n="fee4">4 bp VIP Maker</button>
+              <button type="button" class="act-btn" id="presetFee10" data-fee="10" data-i18n="fee10">10 bp 机构 Taker</button>
+              <button type="button" class="act-btn" id="presetFee25" data-fee="25" data-i18n="fee25">25 bp 散户 Taker</button>
+            </div>
+          </div>
+
+          <!-- Interactive Parameter Sliders -->
+          <div class="ctrl-section">
+            <div class="slider-item">
+              <div class="slider-row">
+                <span data-i18n="lblFee">单腿手续费 (Maker/Taker Fee)</span>
+                <span class="slider-val" id="feeValOut">0.0 bps (3× = 0.0 bps)</span>
+              </div>
+              <input type="range" class="arb-range" id="feeSlider" min="0" max="30" step="0.5" value="0">
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-row">
+                <span data-i18n="lblSlip">单腿执行滑点 (Execution Slippage)</span>
+                <span class="slider-val" id="slipValOut">0.0 bps</span>
+              </div>
+              <input type="range" class="arb-range" id="slipSlider" min="0" max="15" step="0.5" value="0">
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-row">
+                <span data-i18n="lblNotional">套利名义本金 (Notional Capital)</span>
+                <span class="slider-val" id="notionalValOut">$100,000</span>
+              </div>
+              <input type="range" class="arb-range" id="notionalSlider" min="1000" max="500000" step="1000" value="100000">
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-row">
+                <span data-i18n="lblLatency">往返执行延迟 (Execution Latency)</span>
+                <span class="slider-val" id="latencyValOut">20 ms</span>
+              </div>
+              <input type="range" class="arb-range" id="latencySlider" min="0" max="250" step="5" value="20">
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-row">
+                <span data-i18n="lblHalfLife">竞争者衰减半衰期 τ (Arb Decay Half-Life)</span>
+                <span class="slider-val" id="halfLifeValOut">50 ms</span>
+              </div>
+              <input type="range" class="arb-range" id="halfLifeSlider" min="10" max="200" step="5" value="50">
+            </div>
+          </div>
+
+          <div class="diag-box" id="econVerdictBox"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Section 2: Why Risk-Free Arb Vanishes Proof Panel -->
+    <section class="two-col-grid" id="waterfall-proof">
+      <article class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-title" data-i18n="wfTitle">“为什么无风险套利会瞬间消失” · 实时摩擦瀑布拆解</span>
+            <span class="micro" data-i18n="wfSub">MID EDGE → BID-ASK SPREAD → k× FEE → k× SLIPPAGE → LATENCY DECAY → REALIZABLE NET</span>
+          </div>
+          <span class="tag-chip" id="wfCycleTag">3-HOP</span>
+        </div>
+        <div class="panel-body">
+          <div class="canvas-box canvas-box--chart" id="wfWrap">
+            <canvas id="waterfallCanvas"></canvas>
+          </div>
+          <div class="table-wrap">
+            <table class="arb-table" id="legBreakdownTable">
+              <thead>
+                <tr>
+                  <th data-i18n="thLeg">腿</th>
+                  <th data-i18n="thHop">转换方向</th>
+                  <th data-i18n="thPair">交易对 / 动作</th>
+                  <th class="num" data-i18n="thQuote">真实盘口价</th>
+                  <th class="num" data-i18n="thEff">净有效汇率 r</th>
+                  <th class="num">-ln(r)</th>
+                  <th class="num" data-i18n="thBal">步进余额</th>
+                </tr>
+              </thead>
+              <tbody id="legBreakdownBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-title" data-i18n="decayTitle">跨市场失衡毫秒级衰减轨迹 vs 费率门槛</span>
+            <span class="micro" data-i18n="decaySub">GROSS BOOK EDGE VS NET AFTER-FEE EDGE OVER SIM / LIVE TICKS</span>
+          </div>
+          <span class="tag-chip" id="bfRelaxBadge">BF PASSES: 5 · OPS: 156</span>
+        </div>
+        <div class="panel-body">
+          <div class="canvas-box canvas-box--chart" id="decayWrap">
+            <canvas id="decayCanvas"></canvas>
+          </div>
+          <div class="table-wrap">
+            <table class="arb-table">
+              <thead>
+                <tr>
+                  <th data-i18n="thComp">瀑布成本项</th>
+                  <th class="num" data-i18n="thBps">变动 (bps)</th>
+                  <th class="num" data-i18n="thUsd">本金影响 ($)</th>
+                  <th class="num" data-i18n="thCum">累计净余 (bps)</th>
+                </tr>
+              </thead>
+              <tbody id="waterfallTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Section 3: Top-10 Cycle Leaderboard & Live Tape / 13-Pair Book -->
+    <section class="board-grid" id="leaderboard">
+      <article class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-title" data-i18n="lbTitle">全图简单环路 Top-10 实时排行榜</span>
+            <span class="micro" id="lbCountsMeta">ENUMERATED 70 SIMPLE CYCLES (24×3-HOP + 46×4-HOP)</span>
+          </div>
+          <div class="seg-tabs" id="hopFilterTabs">
+            <button type="button" class="is-active" data-hop="all" data-i18n="hopAll">全部 (70)</button>
+            <button type="button" data-hop="3" data-i18n="hop3">3跳 (24)</button>
+            <button type="button" data-hop="4" data-i18n="hop4">4跳 (46)</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="table-wrap">
+            <table class="arb-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th data-i18n="thCycle">套利环路序列</th>
+                  <th class="num" data-i18n="thHops">跳数</th>
+                  <th class="num" data-i18n="thGross">毛收益 bps</th>
+                  <th class="num" data-i18n="thDrag">费+点差拖累</th>
+                  <th class="num" data-i18n="thNet">净收益 bps</th>
+                  <th class="num">Σ -ln(r)</th>
+                  <th class="num" data-i18n="thBe">平衡费率/腿</th>
+                  <th class="num" data-i18n="thEstUsd">账面 PnL</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-title" data-i18n="tapePanelTitle">13 对实盘报价矩阵 &amp; 负权环检测流水</span>
+            <span class="micro" data-i18n="tapePanelSub">VERIFIED COINBASE EXCHANGE PRODUCTS · REAL BEST_BID / BEST_ASK</span>
+          </div>
+          <div class="seg-tabs" id="rightTabs">
+            <button type="button" class="is-active" data-rtab="quotes" data-i18n="tabQuotes">13对盘口矩阵</button>
+            <button type="button" data-rtab="tape" data-i18n="tabTape">实时检测流水</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="tab-pane is-active" id="paneQuotes">
+            <div class="table-wrap">
+              <table class="arb-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="thProduct">交易对</th>
+                    <th class="num">Best Bid</th>
+                    <th class="num">Best Ask</th>
+                    <th class="num" data-i18n="thSpread">点差 bps</th>
+                    <th class="num" data-i18n="thDisloc">失衡 Δ bps</th>
+                    <th class="num" data-i18n="thSrc">来源</th>
+                  </tr>
+                </thead>
+                <tbody id="quotesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="tab-pane" id="paneTape">
+            <div class="tape-list" id="detectionTape"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Section 4: Plain-Chinese Guide & Bellman-Ford Mathematical Proof -->
+    <section class="two-col-grid" id="math-guide">
+      <article class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-title" data-i18n="plainTitle">大白话讲透三角套利（人话版）</span>
+            <span class="micro" data-i18n="plainSub">INTUITION FIRST · NO BLACK-BOX JARGON</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="guide-list" id="plainGuideList"></div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-title" data-i18n="mathTitle">Bellman–Ford 负权环检测 · 严格数学证明</span>
+            <span class="micro" data-i18n="mathSub">LOG-ADDITIVE REDUCTION · SUPER-SOURCE RELAXATION · BREAK-EVEN BOUND</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="formula-block" id="mathProofBlock"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Pure Algorithmic Engine (100% Exact Parity with arb_engine.py) -->
+  <script id="arb-engine">
+  (function (root) {
+    'use strict';
+
+    const CURRENCIES = ['USD', 'EUR', 'BTC', 'ETH', 'SOL', 'LINK'];
+    const CURRENCY_INDEX = Object.fromEntries(CURRENCIES.map((c, i) => [c, i]));
+
+    const PRODUCTS = [
+      'BTC-USD', 'ETH-USD', 'SOL-USD', 'LINK-USD',
+      'BTC-EUR', 'ETH-EUR', 'SOL-EUR', 'LINK-EUR',
+      'ETH-BTC', 'SOL-BTC', 'LINK-BTC',
+      'SOL-ETH', 'LINK-ETH'
+    ];
+
+    const BASE_USD_PRICES = {
+      USD: 1.0,
+      EUR: 1.0665,
+      BTC: 46340.0,
+      ETH: 1537.0,
+      SOL: 59.56,
+      LINK: 7.89
+    };
+
+    const BASE_SPREAD_BPS = {
+      'BTC-USD': 0.5,
+      'ETH-USD': 0.8,
+      'SOL-USD': 1.8,
+      'LINK-USD': 4.0,
+      'BTC-EUR': 4.5,
+      'ETH-EUR': 2.2,
+      'SOL-EUR': 3.0,
+      'LINK-EUR': 16.0,
+      'ETH-BTC': 7.0,
+      'SOL-BTC': 14.0,
+      'LINK-BTC': 32.0,
+      'SOL-ETH': 28.0,
+      'LINK-ETH': 44.0
+    };
+
+    const RELAX_EPS = 1e-12;
+    const NEG_CYCLE_EPS = 1e-11;
+    const LN2 = Math.log(2.0);
+
+    function mulberry32Next(state) {
+      let t = (state + 0x6D2B79F5) >>> 0;
+      const nextState = t;
+      t = Math.imul(t ^ (t >>> 15), t | 1) >>> 0;
+      t = (t ^ ((t + Math.imul(t ^ (t >>> 7), t | 61)) >>> 0)) >>> 0;
+      const u = ((t ^ (t >>> 14)) >>> 0) / 4294967296.0;
+      return { state: nextState, u };
+    }
+
+    function parseProduct(productId) {
+      const idx = productId.indexOf('-');
+      return [productId.slice(0, idx), productId.slice(idx + 1)];
+    }
+
+    function buildDirectedEdges(quotes, feeBps = 0.0, slippageBps = 0.0) {
+      const feeRate = feeBps / 10000.0;
+      const slippageRate = slippageBps / 10000.0;
+      const netFactor = 1.0 - feeRate - slippageRate;
+      if (netFactor <= 0.0) {
+        throw new Error('fee_rate + slippage_rate must be < 1.0');
+      }
+      const edges = [];
+      for (let i = 0; i < PRODUCTS.length; i++) {
+        const productId = PRODUCTS[i];
+        const q = quotes[productId];
+        if (!q) continue;
+        const bid = Number(q.best_bid);
+        let ask = Number(q.best_ask);
+        if (!(bid > 0.0) || !(ask > 0.0)) continue;
+        if (ask < bid) ask = bid;
+        const mid = 0.5 * (bid + ask);
+        const spreadBps = mid > 0.0 ? ((ask - bid) / mid) * 10000.0 : 0.0;
+        const [base, quote] = parseProduct(productId);
+        const bi = CURRENCY_INDEX[base];
+        const qi = CURRENCY_INDEX[quote];
+
+        // 1) BASE -> QUOTE: SELL BASE at best_bid
+        const grossSell = bid;
+        const effSell = grossSell * netFactor;
+        edges.push({
+          u: base,
+          v: quote,
+          u_idx: bi,
+          v_idx: qi,
+          product_id: productId,
+          side: 'SELL',
+          quoted_price: bid,
+          mid_rate: mid,
+          gross_rate: grossSell,
+          eff_rate: effSell,
+          weight: -Math.log(effSell),
+          spread_bps: spreadBps
+        });
+
+        // 2) QUOTE -> BASE: BUY BASE at best_ask
+        const grossBuy = 1.0 / ask;
+        const effBuy = grossBuy * netFactor;
+        edges.push({
+          u: quote,
+          v: base,
+          u_idx: qi,
+          v_idx: bi,
+          product_id: productId,
+          side: 'BUY',
+          quoted_price: ask,
+          mid_rate: 1.0 / mid,
+          gross_rate: grossBuy,
+          eff_rate: effBuy,
+          weight: -Math.log(effBuy),
+          spread_bps: spreadBps
+        });
+      }
+      return edges;
+    }
+
+    function canonicalizeCycleNodes(nodes) {
+      const n = nodes.length;
+      if (n === 0) return [];
+      let minPos = 0;
+      let minIdx = CURRENCY_INDEX[nodes[0]];
+      for (let i = 1; i < n; i++) {
+        const idx = CURRENCY_INDEX[nodes[i]];
+        if (idx < minIdx) {
+          minIdx = idx;
+          minPos = i;
+        }
+      }
+      return nodes.slice(minPos).concat(nodes.slice(0, minPos));
+    }
+
+    function edgeKey(u, v) {
+      return u + '->' + v;
+    }
+
+    function evaluateCycle(cycleNodes, edgeLookup, opts) {
+      const feeBps = opts && opts.feeBps != null ? opts.feeBps : 0.0;
+      const slippageBps = opts && opts.slippageBps != null ? opts.slippageBps : 0.0;
+      const notionalUsd = opts && opts.notionalUsd != null ? opts.notionalUsd : 100000.0;
+      const latencyMs = opts && opts.latencyMs != null ? opts.latencyMs : 0.0;
+      const halfLifeMs = opts && opts.halfLifeMs != null ? opts.halfLifeMs : 50.0;
+      const usdPrices = (opts && opts.usdPrices) ? opts.usdPrices : BASE_USD_PRICES;
+
+      const canon = canonicalizeCycleNodes(cycleNodes);
+      const k = canon.length;
+      const feeRate = feeBps / 10000.0;
+
+      const legs = [];
+      let midMult = 1.0;
+      let grossMult = 1.0;
+      let netMult = 1.0;
+      let totalWeight = 0.0;
+      let sumHalfSpreadBps = 0.0;
+
+      const startCcy = canon[0];
+      const startUsdPrice = Number(usdPrices[startCcy] != null ? usdPrices[startCcy] : 1.0);
+      let runningQty = startUsdPrice > 0.0 ? notionalUsd / startUsdPrice : notionalUsd;
+
+      for (let i = 0; i < k; i++) {
+        const u = canon[i];
+        const v = canon[(i + 1) % k];
+        const e = edgeLookup.get(edgeKey(u, v));
+        midMult *= e.mid_rate;
+        grossMult *= e.gross_rate;
+        netMult *= e.eff_rate;
+        totalWeight += e.weight;
+        sumHalfSpreadBps += 0.5 * e.spread_bps;
+        const qtyIn = runningQty;
+        const qtyOut = runningQty * e.eff_rate;
+        runningQty = qtyOut;
+        legs.push({
+          leg: i + 1,
+          u: u,
+          v: v,
+          product_id: e.product_id,
+          side: e.side,
+          quoted_price: e.quoted_price,
+          mid_rate: e.mid_rate,
+          gross_rate: e.gross_rate,
+          eff_rate: e.eff_rate,
+          weight: e.weight,
+          spread_bps: e.spread_bps,
+          qty_in: qtyIn,
+          qty_out: qtyOut
+        });
+      }
+
+      const afterFeeMult = grossMult * Math.pow(1.0 - feeRate, k);
+      const midEdgeBps = (midMult - 1.0) * 10000.0;
+      const spreadDragBps = (grossMult - midMult) * 10000.0;
+      const grossPnlBps = (grossMult - 1.0) * 10000.0;
+      const feeDragBps = (afterFeeMult - grossMult) * 10000.0;
+      const slippageDragBps = (netMult - afterFeeMult) * 10000.0;
+      const netPnlBps = (netMult - 1.0) * 10000.0;
+      const feeSpreadDragBps = netPnlBps - midEdgeBps;
+
+      let retention = 1.0;
+      let realizableMult = netMult;
+      if (latencyMs > 0.0 && halfLifeMs > 0.0 && midMult > 1.0) {
+        retention = Math.exp(-LN2 * (latencyMs / halfLifeMs));
+        const decayedMidMult = Math.exp(Math.log(midMult) * retention);
+        realizableMult = netMult * (decayedMidMult / midMult);
+      }
+
+      const latencyDragBps = (realizableMult - netMult) * 10000.0;
+      const realizablePnlBps = (realizableMult - 1.0) * 10000.0;
+
+      const breakEvenFeeBps = (Math.pow(grossMult, 1.0 / k) - 1.0) * 10000.0;
+      const exactZeroNetFeeBps = (1.0 - Math.pow(grossMult, -1.0 / k)) * 10000.0;
+
+      const netPnlUsd = notionalUsd * (netMult - 1.0);
+      const realizablePnlUsd = notionalUsd * (realizableMult - 1.0);
+      const pathNodes = canon.concat([canon[0]]);
+      const pathStr = pathNodes.join(' → ');
+
+      return {
+        nodes: canon,
+        path: pathNodes,
+        path_str: pathStr,
+        hops: k,
+        mid_mult: midMult,
+        gross_mult: grossMult,
+        after_fee_mult: afterFeeMult,
+        net_mult: netMult,
+        realizable_mult: realizableMult,
+        total_weight: totalWeight,
+        mid_edge_bps: midEdgeBps,
+        spread_drag_bps: spreadDragBps,
+        gross_pnl_bps: grossPnlBps,
+        fee_drag_bps: feeDragBps,
+        slippage_drag_bps: slippageDragBps,
+        fee_spread_drag_bps: feeSpreadDragBps,
+        net_pnl_bps: netPnlBps,
+        latency_retention: retention,
+        latency_drag_bps: latencyDragBps,
+        realizable_pnl_bps: realizablePnlBps,
+        break_even_fee_bps: breakEvenFeeBps,
+        exact_zero_net_fee_bps: exactZeroNetFeeBps,
+        sum_half_spread_bps: sumHalfSpreadBps,
+        net_pnl_usd: netPnlUsd,
+        realizable_pnl_usd: realizablePnlUsd,
+        is_profitable: totalWeight < -NEG_CYCLE_EPS,
+        legs: legs
+      };
+    }
+
+    function compareCycles(a, b) {
+      if (a.net_pnl_bps !== b.net_pnl_bps) return b.net_pnl_bps - a.net_pnl_bps;
+      if (a.total_weight !== b.total_weight) return a.total_weight - b.total_weight;
+      return a.path_str < b.path_str ? -1 : (a.path_str > b.path_str ? 1 : 0);
+    }
+
+    function bellmanFordDetect(edges, opts) {
+      const nV = CURRENCIES.length;
+      const dist = new Array(nV).fill(0.0);
+      const parentNode = new Array(nV).fill(-1);
+      const edgeLookup = new Map();
+      for (let i = 0; i < edges.length; i++) {
+        edgeLookup.set(edgeKey(edges[i].u, edges[i].v), edges[i]);
+      }
+
+      const relaxationsPerPass = [];
+      for (let pass = 0; pass < nV - 1; pass++) {
+        let relCount = 0;
+        for (let i = 0; i < edges.length; i++) {
+          const e = edges[i];
+          const cand = dist[e.u_idx] + e.weight;
+          if (cand < dist[e.v_idx] - RELAX_EPS) {
+            dist[e.v_idx] = cand;
+            parentNode[e.v_idx] = e.u_idx;
+            relCount++;
+          }
+        }
+        relaxationsPerPass.push(relCount);
+      }
+
+      let witnessCount = 0;
+      const seenCycles = new Map();
+
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        if (dist[e.u_idx] + e.weight < dist[e.v_idx] - RELAX_EPS) {
+          witnessCount++;
+          const pCopy = parentNode.slice();
+          pCopy[e.v_idx] = e.u_idx;
+
+          let x = e.v_idx;
+          let validTrace = true;
+          for (let step = 0; step < nV; step++) {
+            const nxt = pCopy[x];
+            if (nxt === -1) { validTrace = false; break; }
+            x = nxt;
+          }
+          if (!validTrace) continue;
+
+          const order = [];
+          const posMap = new Map();
+          let cur = x;
+          while (!posMap.has(cur)) {
+            posMap.set(cur, order.length);
+            order.push(cur);
+            cur = pCopy[cur];
+            if (cur === -1) { validTrace = false; break; }
+          }
+          if (!validTrace) continue;
+
+          const backCycle = order.slice(posMap.get(cur));
+          const fwdIndices = backCycle.slice().reverse();
+          if (fwdIndices.length < 2) continue;
+
+          const nodes = fwdIndices.map((idx) => CURRENCIES[idx]);
+          let edgesOk = true;
+          for (let j = 0; j < nodes.length; j++) {
+            if (!edgeLookup.has(edgeKey(nodes[j], nodes[(j + 1) % nodes.length]))) {
+              edgesOk = false;
+              break;
+            }
+          }
+          if (!edgesOk) continue;
+
+          const canon = canonicalizeCycleNodes(nodes);
+          const key = canon.join('|');
+          if (!seenCycles.has(key)) {
+            const cyc = evaluateCycle(canon, edgeLookup, opts);
+            if (cyc.total_weight < -NEG_CYCLE_EPS) {
+              seenCycles.set(key, cyc);
+            }
+          }
+        }
+      }
+
+      const detectedCycles = Array.from(seenCycles.values()).sort(compareCycles);
+      const distMap = {};
+      for (let i = 0; i < nV; i++) distMap[CURRENCIES[i]] = dist[i];
+
+      return {
+        n_vertices: nV,
+        n_edges: edges.length,
+        ops_bound: nV * edges.length,
+        relaxations_per_pass: relaxationsPerPass,
+        witness_edge_count: witnessCount,
+        negative_cycle_found: detectedCycles.length > 0,
+        distances: distMap,
+        detected_cycles: detectedCycles
+      };
+    }
+
+    function enumerateSimpleCycles(edges, lengths, opts) {
+      const targetLens = new Set(lengths || [3, 4]);
+      let maxLen = 0;
+      targetLens.forEach((l) => { if (l > maxLen) maxLen = l; });
+
+      const edgeLookup = new Map();
+      const adj = Array.from({ length: CURRENCIES.length }, () => []);
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        edgeLookup.set(edgeKey(e.u, e.v), e);
+        adj[e.u_idx].push(e.v_idx);
+      }
+      for (let i = 0; i < adj.length; i++) adj[i].sort((a, b) => a - b);
+
+      const results = [];
+      function dfs(startIdx, currIdx, path, visited) {
+        const depth = path.length;
+        const neighbors = adj[currIdx];
+        for (let i = 0; i < neighbors.length; i++) {
+          const nxt = neighbors[i];
+          if (nxt === startIdx) {
+            if (targetLens.has(depth)) {
+              const nodes = path.map((idx) => CURRENCIES[idx]);
+              results.push(evaluateCycle(nodes, edgeLookup, opts));
+            }
+          } else if (nxt > startIdx && !visited.has(nxt) && depth < maxLen) {
+            visited.add(nxt);
+            path.push(nxt);
+            dfs(startIdx, nxt, path, visited);
+            path.pop();
+            visited.delete(nxt);
+          }
+        }
+      }
+
+      for (let s = 0; s < CURRENCIES.length; s++) {
+        dfs(s, s, [s], new Set([s]));
+      }
+      results.sort(compareCycles);
+      return results;
+    }
+
+    function analyzeSnapshot(quotes, opts) {
+      const feeBps = opts && opts.feeBps != null ? Number(opts.feeBps) : 0.0;
+      const slippageBps = opts && opts.slippageBps != null ? Number(opts.slippageBps) : 0.0;
+      const notionalUsd = opts && opts.notionalUsd != null ? Number(opts.notionalUsd) : 100000.0;
+      const latencyMs = opts && opts.latencyMs != null ? Number(opts.latencyMs) : 0.0;
+      const halfLifeMs = opts && opts.halfLifeMs != null ? Number(opts.halfLifeMs) : 50.0;
+
+      const inferredUsd = Object.assign({}, (opts && opts.usdPrices) ? opts.usdPrices : BASE_USD_PRICES);
+      const usdCcys = ['BTC', 'ETH', 'SOL', 'LINK'];
+      for (let i = 0; i < usdCcys.length; i++) {
+        const c = usdCcys[i];
+        const pid = c + '-USD';
+        if (quotes[pid] && quotes[pid].best_bid > 0 && quotes[pid].best_ask > 0) {
+          inferredUsd[c] = 0.5 * (Number(quotes[pid].best_bid) + Number(quotes[pid].best_ask));
+        }
+      }
+      if (quotes['BTC-USD'] && quotes['BTC-EUR']) {
+        const btcUsd = 0.5 * (Number(quotes['BTC-USD'].best_bid) + Number(quotes['BTC-USD'].best_ask));
+        const btcEur = 0.5 * (Number(quotes['BTC-EUR'].best_bid) + Number(quotes['BTC-EUR'].best_ask));
+        if (btcEur > 0.0) inferredUsd.EUR = btcUsd / btcEur;
+      }
+
+      const evalOpts = {
+        feeBps, slippageBps, notionalUsd, latencyMs, halfLifeMs,
+        usdPrices: inferredUsd
+      };
+      const edges = buildDirectedEdges(quotes, feeBps, slippageBps);
+      const bf = bellmanFordDetect(edges, evalOpts);
+      const allCycles = enumerateSimpleCycles(edges, [3, 4], evalOpts);
+      let total3 = 0;
+      let total4 = 0;
+      let profCount = 0;
+      for (let i = 0; i < allCycles.length; i++) {
+        if (allCycles[i].hops === 3) total3++;
+        else if (allCycles[i].hops === 4) total4++;
+        if (allCycles[i].is_profitable) profCount++;
+      }
+
+      return {
+        currencies: CURRENCIES.slice(),
+        products: PRODUCTS.slice(),
+        fee_bps: feeBps,
+        slippage_bps: slippageBps,
+        notional_usd: notionalUsd,
+        latency_ms: latencyMs,
+        half_life_ms: halfLifeMs,
+        usd_prices: inferredUsd,
+        edges: edges,
+        bellman_ford: bf,
+        top_cycle: allCycles.length > 0 ? allCycles[0] : null,
+        profitable_count: profCount,
+        total_3hop: total3,
+        total_4hop: total4,
+        cycles: allCycles
+      };
+    }
+
+    class MarketSim {
+      constructor(seed = 20261220, halfLifeMs = 50.0, dtMs = 5.0) {
+        this.initialSeed = seed >>> 0;
+        this.halfLifeMs = Number(halfLifeMs);
+        this.dtMs = Number(dtMs);
+        this.reset(seed);
+      }
+
+      reset(seed) {
+        if (seed != null) this.initialSeed = seed >>> 0;
+        this.rngState = this.initialSeed;
+        this.tickIndex = 0;
+        this.simTimeMs = 0.0;
+        this.usdPrices = Object.assign({}, BASE_USD_PRICES);
+        this.dislocationBps = {};
+        this.spreadMult = {};
+        for (let i = 0; i < PRODUCTS.length; i++) {
+          this.dislocationBps[PRODUCTS[i]] = 0.0;
+          this.spreadMult[PRODUCTS[i]] = 1.0;
+        }
+        return this.getQuotes();
+      }
+
+      _rand() {
+        const r = mulberry32Next(this.rngState);
+        this.rngState = r.state;
+        return r.u;
+      }
+
+      _randSym() {
+        return this._rand() - this._rand();
+      }
+
+      injectShock(productId, shockBps) {
+        if (!(productId in this.dislocationBps)) {
+          throw new Error('Unknown product_id: ' + productId);
+        }
+        this.dislocationBps[productId] += Number(shockBps);
+        return this.getQuotes();
+      }
+
+      clearShocks() {
+        for (let i = 0; i < PRODUCTS.length; i++) {
+          this.dislocationBps[PRODUCTS[i]] = 0.0;
+        }
+        return this.getQuotes();
+      }
+
+      step(allowAutoBurst = true) {
+        this.tickIndex += 1;
+        this.simTimeMs += this.dtMs;
+
+        const volBps = { EUR: 0.35, BTC: 1.8, ETH: 2.2, SOL: 3.0, LINK: 3.2 };
+        const driftCcys = ['EUR', 'BTC', 'ETH', 'SOL', 'LINK'];
+        for (let i = 0; i < driftCcys.length; i++) {
+          const ccy = driftCcys[i];
+          const retBps = this._randSym() * volBps[ccy];
+          this.usdPrices[ccy] *= Math.exp(retBps / 10000.0);
+        }
+
+        const decay = Math.exp(-LN2 * (this.dtMs / Math.max(1.0, this.halfLifeMs)));
+        for (let i = 0; i < PRODUCTS.length; i++) {
+          const p = PRODUCTS[i];
+          const jitterBps = this._randSym() * 0.55;
+          this.dislocationBps[p] = this.dislocationBps[p] * decay + jitterBps;
+          this.spreadMult[p] = 0.92 + 0.20 * this._rand();
+        }
+
+        if (allowAutoBurst && this.tickIndex % 45 === 0) {
+          const burstTargets = ['ETH-BTC', 'SOL-ETH', 'BTC-EUR', 'LINK-BTC'];
+          const target = burstTargets[Math.floor(this._rand() * burstTargets.length) % burstTargets.length];
+          const sign = this._rand() >= 0.5 ? 1.0 : -1.0;
+          const mag = 18.0 + 26.0 * this._rand();
+          this.dislocationBps[target] += sign * mag;
+        }
+
+        return this.getQuotes();
+      }
+
+      getQuotes() {
+        const quotes = {};
+        for (let i = 0; i < PRODUCTS.length; i++) {
+          const p = PRODUCTS[i];
+          const [base, quote] = parseProduct(p);
+          const fairMid = this.usdPrices[base] / this.usdPrices[quote];
+          const disloc = this.dislocationBps[p];
+          const mid = fairMid * Math.exp(disloc / 10000.0);
+          const spBps = BASE_SPREAD_BPS[p] * this.spreadMult[p];
+          const halfSp = 0.5 * spBps / 10000.0;
+          const bestBid = mid * (1.0 - halfSp);
+          const bestAsk = mid * (1.0 + halfSp);
+          quotes[p] = {
+            product_id: p,
+            best_bid: bestBid,
+            best_ask: bestAsk,
+            mid: mid,
+            spread_bps: ((bestAsk - bestBid) / mid) * 10000.0,
+            dislocation_bps: disloc
+          };
+        }
+        return quotes;
+      }
+    }
+
+    root.ArbEngine = {
+      CURRENCIES,
+      CURRENCY_INDEX,
+      PRODUCTS,
+      BASE_USD_PRICES,
+      BASE_SPREAD_BPS,
+      RELAX_EPS,
+      NEG_CYCLE_EPS,
+      mulberry32Next,
+      parseProduct,
+      buildDirectedEdges,
+      canonicalizeCycleNodes,
+      evaluateCycle,
+      bellmanFordDetect,
+      enumerateSimpleCycles,
+      analyzeSnapshot,
+      MarketSim
+    };
+  })(typeof globalThis !== 'undefined' ? globalThis : window);
+  </script>
+
+  <!-- Interactive Swiss-Editorial UI, High-DPI Canvas Renderer & Live Coinbase WSS Client -->
+  <script>
+  (function () {
+    'use strict';
+
+    const E = window.ArbEngine;
+    const el = (id) => document.getElementById(id);
+
+    // -------------------------------------------------------------------------
+    // 1. Bilingual i18n Dictionary (zh / en)
+    // -------------------------------------------------------------------------
+    const I18N = {
+      zh: {
+        backStudio: '← 返回主站',
+        navGraph: '有向图引擎',
+        navWaterfall: '利润蒸发证明',
+        navBoard: '环路榜单',
+        navMath: '人话与数学证明',
+        heroTitle: '多币种三角套利与 Bellman–Ford 负权环检测实验室',
+        heroSub: '基于 13 个真实 Coinbase Exchange 现货交易对（USD / EUR / BTC / ETH / SOL / LINK）构建 26 条真实买卖盘口有向边，将汇率连乘转化为 −ln(r) 最短路问题，实证检验点差、3×手续费、滑点与毫秒级延迟如何令散户眼中的“无风险套利”彻底蒸发。',
+        kpiBfLabel: 'BELLMAN–FORD 判定',
+        kpiEdgeLabel: '最优环路净收益 (BPS)',
+        kpiWeightLabel: '环路对数总权 Σ −ln(r)',
+        kpiPnlLabel: '账面可执行净 PnL',
+        kpiBeLabel: '单腿盈亏平衡费率',
+        graphTitle: '6 币种 26 边有向汇率图 · Bellman–Ford 实时负权环高亮',
+        graphSub: 'HEXAGONAL TOPOLOGY · CURVED BID/ASK TWIN EDGES · CLICK NODE OR ROW TO INSPECT',
+        unpinBtn: '取消锁定',
+        ctrlTitle: '失衡冲击实验台与微观摩擦控制台',
+        ctrlSub: 'ZERO HARDCODED CONSTANTS · ALL FRICTIONS PARAMETRIC',
+        shockHeader: '注入跨市场定价失衡冲击 (SIM 模式)',
+        clearShocks: '清除冲击',
+        feePresetsLabel: '手续费档位预设 (单腿 / PER LEG)',
+        fee0: '0 bp 零费证明',
+        fee4: '4 bp VIP Maker',
+        fee10: '10 bp 机构 Taker',
+        fee25: '25 bp 散户 Taker',
+        lblFee: '单腿手续费 (Maker/Taker Fee)',
+        lblSlip: '单腿执行滑点 (Execution Slippage)',
+        lblNotional: '套利名义本金 (Notional Capital)',
+        lblLatency: '往返执行延迟 (Execution Latency)',
+        lblHalfLife: '竞争者衰减半衰期 τ (Arb Decay Half-Life)',
+        wfTitle: '“为什么无风险套利会瞬间消失” · 实时摩擦瀑布拆解',
+        wfSub: 'MID EDGE → BID-ASK SPREAD → k× FEE → k× SLIPPAGE → LATENCY DECAY → REALIZABLE NET',
+        decayTitle: '跨市场失衡毫秒级衰减轨迹 vs 费率门槛',
+        decaySub: 'GROSS BOOK EDGE VS NET AFTER-FEE EDGE OVER SIM / LIVE TICKS',
+        thLeg: '腿', thHop: '转换方向', thPair: '交易对 / 动作', thQuote: '真实盘口价',
+        thEff: '净有效汇率 r', thBal: '步进余额',
+        thComp: '瀑布成本项', thBps: '变动 (bps)', thUsd: '本金影响 ($)', thCum: '累计净余 (bps)',
+        lbTitle: '全图简单环路 Top-10 实时排行榜',
+        hopAll: '全部 (70)', hop3: '3跳 (24)', hop4: '4跳 (46)',
+        thCycle: '套利环路序列', thHops: '跳', thGross: '毛 bp',
+        thDrag: '摩擦 bp', thNet: '净 bp', thBe: '平衡费/腿', thEstUsd: '账面 PnL',
+        tapePanelTitle: '13 对实盘报价矩阵 & 负权环检测流水',
+        tapePanelSub: 'VERIFIED COINBASE EXCHANGE PRODUCTS · REAL BEST_BID / BEST_ASK',
+        tabQuotes: '13对盘口矩阵', tabTape: '实时检测流水',
+        thProduct: '交易对', thSpread: '点差 bps', thDisloc: '失衡 Δ bps', thSrc: '来源',
+        plainTitle: '大白话讲透三角套利（人话版）',
+        plainSub: 'INTUITION FIRST · NO BLACK-BOX JARGON',
+        mathTitle: 'Bellman–Ford 负权环检测 · 严格数学证明',
+        mathSub: 'LOG-ADDITIVE REDUCTION · SUPER-SOURCE RELAXATION · BREAK-EVEN BOUND',
+        bfDetected: '发现负权套利环',
+        bfEfficient: '无套利 (有效市场)',
+        wfRowMid: '1. 中间价错位毛空间 (Mid Edge)',
+        wfRowSpread: '2. 穿越 k 条腿买卖点差 (Spread)',
+        wfRowGross: '   = 真实盘口毛收益 (Gross Book)',
+        wfRowFee: '3. k× 交易所手续费拖累 (Fee)',
+        wfRowSlip: '4. k× 盘口冲击滑点 (Slippage)',
+        wfRowNet: '   = Bellman–Ford 瞬时净收益',
+        wfRowLat: '5. 毫秒延迟衰减/逆向选择 (Latency)',
+        wfRowReal: '   = 延迟修正后可实现净收益',
+        plainItems: [
+          {
+            h: '1. 什么是三角套利？',
+            p: '假设你手里有 10 万美元：先用 USD 买 ETH，再用 ETH 换 BTC，最后把 BTC 卖回 USD。如果兜完这一圈回来的钱大于 10 万美元，就形成了一个闭合套利环。本实验还包含 4 跳跨法币环（如 USD → BTC → EUR → ETH → USD），因为 Coinbase 上没有直接的 USD-EUR 交易对。'
+          },
+          {
+            h: '2. 为什么不用暴力穷举而用 Bellman–Ford 负权环？',
+            p: '套利环赚钱的条件是几条腿的汇率连乘大于 1（r₁ × r₂ × r₃ > 1）。对两边同时取负自然对数 −ln(·)，乘法立刻变成加法：(-ln r₁) + (-ln r₂) + (-ln r₃) < 0。于是“寻找赚钱的汇率闭环”严格等价于“在有向图里找总权重为负的环”，用 Bellman–Ford 只需 |V|×|E| = 6×26 = 156 次运算即可在任意规模多币种网络中给出精确证明。'
+          },
+          {
+            h: '3. 为什么散户看到的“无风险三角套利”几乎全是海市蜃楼？',
+            p: '试着点击上方 “ETH-BTC +60bp” 冲击按钮：在 0 bps 手续费下你能看到 +56 bps 的耀眼绿光；但只要切到 25 bps 散户 Taker 费率，3 条腿就要扣掉 75 bps，利润瞬间变负！就算你是低费率账户，竞争高频做市商也会在 20~50 毫秒内吃干错价——等你 API 发出第二条腿时价差已经归零，留给你的不是无风险收益，而是单边持仓风险（Leg Risk）。'
+          },
+          {
+            h: '4. 真实专业做市/套利团队如何存活？',
+            p: '① 拿 VIP 0~2 bps 甚至 Maker 返佣费率；② 在交易所预先存好 USD / BTC / ETH 多币种库存同时并行发单（绝不链上跨所提币）；③ 机房托管压缩往返延迟至亚毫秒级；④ 用交叉腿价差作为信号指导做市报价偏移，而非盲目市价吃单。'
+          }
+        ],
+        mathHtml:
+          `<span class="f-comment">// 1. 真实盘口有向边权重映射 (26 条有向边, 严守 Best Bid / Best Ask)</span>\n` +
+          `SELL (BASE → QUOTE):  r_eff = best_bid · (1 − f − s),      <span class="f-acc">w = −ln(r_eff)</span>\n` +
+          `BUY  (QUOTE → BASE):  r_eff = (1 / best_ask) · (1 − f − s), <span class="f-acc">w = −ln(r_eff)</span>\n\n` +
+          `<span class="f-comment">// 2. 乘性套利 ⟺ 加性负权环 (Log-Additive Isomorphism)</span>\n` +
+          `∏_{i=1..k} r_eff,i > 1   ⟺   ln(∏ r_eff,i) > 0   ⟺   <span class="f-hi">∑_{i=1..k} (−ln r_eff,i) < 0</span>\n\n` +
+          `<span class="f-comment">// 3. Bellman–Ford 超级源点松弛定理 (|V|=6, |E|=26, O(|V|·|E|)=156 ops)</span>\n` +
+          `Init: d⁽⁰⁾(v) = 0  ∀v ∈ V   (等价于虚拟源点 s* 向所有币种连 0 权边)\n` +
+          `Pass 1..|V|−1: 若 d(u) + w(u,v) < d(v), 松弛 d(v) ← d(u)+w(u,v), parent(v) ← u\n` +
+          `Pass |V|:      ∃(u,v)∈E 使 d(u)+w(u,v) < d(v)  ⟺  <span class="f-hi">图中存在严格负权环</span>\n` +
+          `回溯: 沿 parent 指针回退 |V| 步必落入环内，反向提取唯一简单套利环。\n\n` +
+          `<span class="f-comment">// 4. k 腿盈亏平衡费率与毫秒级竞争衰减公式</span>\n` +
+          `break_even_fee_bps = (G^(1/k) − 1) × 10⁴   (G = ∏ r_gross,i)\n` +
+          `M_mid(Δt) = exp( ln(M_mid) · exp(−ln(2) · Δt / τ_half) )`
+      },
+      en: {
+        backStudio: '← STUDIO',
+        navGraph: 'Directed Graph',
+        navWaterfall: 'Friction Proof',
+        navBoard: 'Leaderboard',
+        navMath: 'Guide & Proof',
+        heroTitle: 'Crypto/FX Triangular Arbitrage & Bellman–Ford Negative-Cycle Lab',
+        heroSub: 'Builds a 6-currency, 26-directed-edge graph from 13 verified active Coinbase Exchange spot products (real best_bid / best_ask), maps multiplicative FX loops into −ln(r) negative-weight cycles, and proves step-by-step why bid-ask spread, 3× taker fees, slippage, and millisecond latency extinguish retail "risk-free arbitrage."',
+        kpiBfLabel: 'BELLMAN–FORD STATUS',
+        kpiEdgeLabel: 'TOP CYCLE NET EDGE (BPS)',
+        kpiWeightLabel: 'CYCLE LOG-WEIGHT Σ −ln(r)',
+        kpiPnlLabel: 'EXECUTABLE BOOK NET PNL',
+        kpiBeLabel: 'BREAK-EVEN FEE / LEG',
+        graphTitle: '6-Currency · 26-Edge Directed Graph · Live Bellman–Ford Cycle Detection',
+        graphSub: 'HEXAGONAL TOPOLOGY · CURVED BID/ASK TWIN EDGES · CLICK NODE OR ROW TO INSPECT',
+        unpinBtn: 'Unpin Cycle',
+        ctrlTitle: 'Dislocation Shock Lab & Friction Control Deck',
+        ctrlSub: 'ZERO HARDCODED CONSTANTS · ALL FRICTIONS PARAMETRIC',
+        shockHeader: 'INJECT SYNTHETIC DISLOCATION SHOCK (SIM MODE)',
+        clearShocks: 'Clear Shocks',
+        feePresetsLabel: 'FEE TIER PRESETS (PER LEG)',
+        fee0: '0 bp Zero-Fee',
+        fee4: '4 bp VIP Maker',
+        fee10: '10 bp Inst Taker',
+        fee25: '25 bp Retail Taker',
+        lblFee: 'Maker/Taker Fee per Leg',
+        lblSlip: 'Execution Slippage per Leg',
+        lblNotional: 'Notional Capital',
+        lblLatency: 'Execution Round-Trip Latency',
+        lblHalfLife: 'Arb Decay Half-Life τ',
+        wfTitle: '"Why Risk-Free Arb Vanishes" · Exact Friction Waterfall',
+        wfSub: 'MID EDGE → BID-ASK SPREAD → k× FEE → k× SLIPPAGE → LATENCY DECAY → REALIZABLE NET',
+        decayTitle: 'Millisecond Arb-Decay Trajectory vs Fee Threshold',
+        decaySub: 'GROSS BOOK EDGE VS NET AFTER-FEE EDGE OVER SIM / LIVE TICKS',
+        thLeg: 'Leg', thHop: 'Transition', thPair: 'Product / Side', thQuote: 'Quoted Book',
+        thEff: 'Eff. Rate r', thBal: 'Running Bal',
+        thComp: 'Waterfall Component', thBps: 'Delta (bps)', thUsd: 'Capital ($)', thCum: 'Cumulative (bps)',
+        lbTitle: 'Top-10 Simple Cycles Leaderboard',
+        hopAll: 'All (70)', hop3: '3-Hop (24)', hop4: '4-Hop (46)',
+        thCycle: 'Cycle Path', thHops: 'K', thGross: 'Gross bp',
+        thDrag: 'Drag bp', thNet: 'Net bp', thBe: 'BE Fee/Leg', thEstUsd: 'Book PnL',
+        tapePanelTitle: '13-Pair Verified Orderbook Matrix & Detection Tape',
+        tapePanelSub: 'VERIFIED COINBASE EXCHANGE PRODUCTS · REAL BEST_BID / BEST_ASK',
+        tabQuotes: '13-Pair Matrix', tabTape: 'Detection Tape',
+        thProduct: 'Product', thSpread: 'Spread bps', thDisloc: 'Disloc Δ bps', thSrc: 'Feed',
+        plainTitle: 'Plain-English Intuition Guide',
+        plainSub: 'INTUITION FIRST · NO BLACK-BOX JARGON',
+        mathTitle: 'Formal Bellman–Ford −ln(r) Mathematical Proof',
+        mathSub: 'LOG-ADDITIVE REDUCTION · SUPER-SOURCE RELAXATION · BREAK-EVEN BOUND',
+        bfDetected: 'NEGATIVE CYCLE FOUND',
+        bfEfficient: 'NO ARB (EFFICIENT)',
+        wfRowMid: '1. Mid-Price Dislocation Edge',
+        wfRowSpread: '2. Crossing k Half-Spreads (Bid/Ask)',
+        wfRowGross: '   = Executable Gross Book Edge',
+        wfRowFee: '3. k× Exchange Fee Drag',
+        wfRowSlip: '4. k× Slippage Drag',
+        wfRowNet: '   = Instant Bellman–Ford Net Edge',
+        wfRowLat: '5. Latency Adverse Selection Decay',
+        wfRowReal: '   = Latency-Adjusted Realizable Net',
+        plainItems: [
+          {
+            h: '1. What is Triangular (and 4-Hop) Arbitrage?',
+            p: 'Start with $100,000 USD: buy ETH with USD, trade ETH into BTC, then sell BTC back to USD. If you finish with more USD than you started, the loop is an arbitrage cycle. Because Coinbase has no direct USD-EUR pair, cross-fiat dislocations surface naturally as 4-hop cycles like USD → BTC → EUR → ETH → USD.'
+          },
+          {
+            h: '2. Why −ln(r) + Bellman–Ford Instead of Brute Force?',
+            p: 'A cycle is profitable iff the product of effective rates exceeds 1 (r₁ · r₂ · r₃ > 1). Taking negative logs turns multiplication into addition: (−ln r₁) + (−ln r₂) + (−ln r₃) < 0. Finding any profitable loop becomes exact negative-weight cycle detection via Bellman–Ford in O(|V|·|E|) = 6×26 = 156 operations.'
+          },
+          {
+            h: '3. Why Retail "Risk-Free Arbitrage" Vanishes in Practice',
+            p: 'Click "ETH-BTC +60bp": at 0 bps fee, Bellman–Ford lights up a +56 bps negative cycle. Switch to 25 bps Retail Taker: 3×25 = 75 bps in fees instantly turns the loop deeply negative (−19 bps). Even at institutional fees, competing HFTs collapse cross-pair dislocations within 20–50 ms, leaving slower API traders exposed to unhedged leg risk.'
+          },
+          {
+            h: '4. How Professional Desks Actually Trade Cross-Rates',
+            p: 'VIP 0–2 bps or maker-rebate fee tiers, pre-funded multi-currency inventory (zero on-chain transfers), co-located sub-millisecond execution, and quoting skew driven by synthetic fair values rather than chasing stale market sweeps.'
+          }
+        ],
+        mathHtml:
+          `<span class="f-comment">// 1. Directed Edge Construction (26 edges from 13 live Bid/Ask quotes)</span>\n` +
+          `SELL (BASE → QUOTE):  r_eff = best_bid · (1 − f − s),      <span class="f-acc">w = −ln(r_eff)</span>\n` +
+          `BUY  (QUOTE → BASE):  r_eff = (1 / best_ask) · (1 − f − s), <span class="f-acc">w = −ln(r_eff)</span>\n\n` +
+          `<span class="f-comment">// 2. Multiplicative Profit ⟺ Additive Negative-Weight Cycle</span>\n` +
+          `∏_{i=1..k} r_eff,i > 1   ⟺   ln(∏ r_eff,i) > 0   ⟺   <span class="f-hi">∑_{i=1..k} (−ln r_eff,i) < 0</span>\n\n` +
+          `<span class="f-comment">// 3. Bellman–Ford Super-Source Relaxation (|V|=6, |E|=26, O(|V|·|E|)=156)</span>\n` +
+          `Init: d⁽⁰⁾(v) = 0  ∀v ∈ V   (virtual super-source connected at weight 0)\n` +
+          `Passes 1..|V|−1: relax d(v) ← min(d(v), d(u) + w(u,v)), parent(v) ← u\n` +
+          `Pass |V|:        ∃(u,v)∈E with d(u)+w(u,v) < d(v)  ⟺  <span class="f-hi">negative cycle exists</span>\n` +
+          `Traceback: walk |V| parent hops to enter cycle, reverse to recover forward path.\n\n` +
+          `<span class="f-comment">// 4. Exact k-Leg Break-Even Fee & Exponential Decay Retention</span>\n` +
+          `break_even_fee_bps = (G^(1/k) − 1) × 10⁴   (G = ∏ r_gross,i)\n` +
+          `M_mid(Δt) = exp( ln(M_mid) · exp(−ln(2) · Δt / τ_half) )`
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. State, Cached Palette & Connectivity Discipline
+    // -------------------------------------------------------------------------
+    const isLocalHost = (
+      window.location.protocol === 'file:' ||
+      window.location.hostname === '127.0.0.1' ||
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '[::1]'
+    );
+    const autoConnectLive = (window.location.protocol === 'https:' && !isLocalHost);
+
+    const state = {
+      lang: (function () {
+        try {
+          const saved = localStorage.getItem('studio-lang');
+          if (saved === 'en' || saved === 'zh') return saved;
+        } catch (_) {}
+        return document.documentElement.lang === 'en' ? 'en' : 'zh';
+      })(),
+      feedMode: 'sim', // 'sim' | 'live'
+      simRunning: true,
+      feeBps: 0.0,
+      slippageBps: 0.0,
+      notionalUsd: 100000.0,
+      latencyMs: 20.0,
+      halfLifeMs: 50.0,
+      hopFilter: 'all',
+      rightTab: 'quotes',
+      pinnedPathStr: null,
+      hoverInfo: null,
+      animPhase: 0.0,
+      lastAnalysis: null,
+      history: [],
+      tape: [],
+      liveWs: null,
+      liveConnected: false,
+      liveTicks: 0,
+      livePairsSeen: new Set(),
+      liveQuotes: {},
+      liveLastFlush: 0,
+      liveFallbackTimer: null,
+      liveFallbackMsg: false
+    };
+
+    const sim = new E.MarketSim(20261220, state.halfLifeMs, 5.0);
+    // Seed liveQuotes baseline with sim quotes so incomplete live warmup never drops edges
+    Object.assign(state.liveQuotes, sim.getQuotes());
+
+    // Cached palette — refreshed ONLY on boot and theme/market switches (ZERO getComputedStyle in rAF!)
+    const palette = {};
+    function refreshPalette() {
+      const cs = getComputedStyle(document.documentElement);
+      const g = (v, fb) => (cs.getPropertyValue(v) || '').trim() || fb;
+      palette.canvas = g('--qs-canvas', '#08090c');
+      palette.bg = g('--qs-surface-inset', '#050608');
+      palette.surface1 = g('--qs-surface-1', '#0f1115');
+      palette.surface2 = g('--qs-surface-2', '#13151b');
+      palette.surface3 = g('--qs-surface-3', '#181b22');
+      palette.line1 = g('--qs-line-1', 'rgba(255,255,255,0.06)');
+      palette.line2 = g('--qs-line-2', 'rgba(255,255,255,0.12)');
+      palette.grid = g('--qs-grid', 'rgba(255,255,255,0.055)');
+      palette.axis = g('--qs-axis', 'rgba(255,255,255,0.18)');
+      palette.text1 = g('--qs-text-1', '#eceef2');
+      palette.text2 = g('--qs-text-2', '#b4bac5');
+      palette.text3 = g('--qs-text-3', '#8a919e');
+      palette.accent = g('--qs-accent', '#8b93ff');
+      palette.accentSoft = g('--qs-accent-soft', 'rgba(139,147,255,0.14)');
+      palette.bull = g('--qs-bull', '#34d399');
+      palette.bullSoft = g('--qs-bull-soft', 'rgba(52,211,153,0.14)');
+      palette.bear = g('--qs-bear', '#ff6b7a');
+      palette.bearSoft = g('--qs-bear-soft', 'rgba(255,107,122,0.14)');
+      palette.warn = g('--qs-warn', '#f7b955');
+      palette.warnSoft = g('--qs-warn-soft', 'rgba(247,185,85,0.14)');
+      palette.info = g('--qs-info', '#5cb8ff');
+      palette.fontMono = g('--qs-font-mono', 'ui-monospace, monospace');
+      palette.fontSans = g('--qs-font-sans', 'sans-serif');
+    }
+
+    // Cached HiDPI canvas geometry via debounced ResizeObserver (ZERO flicker!)
+    const canvasMeta = {
+      graph: { canvas: el('graphCanvas'), wrap: el('graphWrap'), w: 600, h: 430, dpr: 1 },
+      wf: { canvas: el('waterfallCanvas'), wrap: el('wfWrap'), w: 500, h: 270, dpr: 1 },
+      decay: { canvas: el('decayCanvas'), wrap: el('decayWrap'), w: 500, h: 270, dpr: 1 }
+    };
+    let nodeHitTargets = [];
+    let edgeHitTargets = [];
+
+    function syncCanvasSize(entry) {
+      const rect = entry.wrap.getBoundingClientRect();
+      const w = Math.max(240, Math.round(rect.width));
+      const h = Math.max(180, Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (entry.w !== w || entry.h !== h || entry.dpr !== dpr || entry.canvas.width !== Math.round(w * dpr)) {
+        entry.w = w;
+        entry.h = h;
+        entry.dpr = dpr;
+        entry.canvas.width = Math.round(w * dpr);
+        entry.canvas.height = Math.round(h * dpr);
+      }
+    }
+
+    function syncAllCanvases() {
+      syncCanvasSize(canvasMeta.graph);
+      syncCanvasSize(canvasMeta.wf);
+      syncCanvasSize(canvasMeta.decay);
+    }
+
+    let resizeTimer = null;
+    function scheduleResizeSync() {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        resizeTimer = null;
+        syncAllCanvases();
+        drawAllCanvases();
+      }, 85);
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(scheduleResizeSync);
+      ro.observe(canvasMeta.graph.wrap);
+      ro.observe(canvasMeta.wf.wrap);
+      ro.observe(canvasMeta.decay.wrap);
+    } else {
+      window.addEventListener('resize', scheduleResizeSync);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Formatting Helpers
+    // -------------------------------------------------------------------------
+    function fmtSigned(v, dec = 2) {
+      return (v >= 0 ? '+' : '') + v.toFixed(dec);
+    }
+    function fmtUsdSigned(v) {
+      const sign = v >= 0 ? '+$' : '-$';
+      return sign + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtPrice(p) {
+      if (p >= 1000) return p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (p >= 10) return p.toFixed(3);
+      if (p >= 0.1) return p.toFixed(5);
+      return p.toFixed(6);
+    }
+    function fmtQty(q, ccy) {
+      if (ccy === 'USD' || ccy === 'EUR') return q.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (q >= 100) return q.toFixed(2);
+      if (q >= 1) return q.toFixed(4);
+      return q.toFixed(6);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Core Recompute & Telemetry Update
+    // -------------------------------------------------------------------------
+    function getActiveQuotes() {
+      return state.feedMode === 'live' ? state.liveQuotes : sim.getQuotes();
+    }
+
+    function getInspectedCycle(analysis) {
+      if (!analysis || !analysis.cycles.length) return null;
+      if (state.pinnedPathStr) {
+        const found = analysis.cycles.find((c) => c.path_str === state.pinnedPathStr);
+        if (found) return found;
+      }
+      return analysis.top_cycle;
+    }
+
+    function pushTape(kind, title, detail, netBps) {
+      const stamp = state.feedMode === 'live'
+        ? new Date().toTimeString().slice(0, 8)
+        : `t=${Math.round(sim.simTimeMs)}ms`;
+      state.tape.unshift({ kind, stamp, title, detail, netBps });
+      if (state.tape.length > 36) state.tape.length = 36;
+    }
+
+    function recomputeAndRender(recordHistory = true) {
+      const quotes = getActiveQuotes();
+      const analysis = E.analyzeSnapshot(quotes, {
+        feeBps: state.feeBps,
+        slippageBps: state.slippageBps,
+        notionalUsd: state.notionalUsd,
+        latencyMs: state.latencyMs,
+        halfLifeMs: state.halfLifeMs
+      });
+      state.lastAnalysis = analysis;
+
+      const top = analysis.top_cycle;
+      if (recordHistory && top) {
+        state.history.push({
+          t: state.feedMode === 'live' ? state.liveTicks : sim.simTimeMs,
+          grossBps: top.gross_pnl_bps,
+          netBps: top.net_pnl_bps,
+          realBps: top.realizable_pnl_bps,
+          path: top.path_str,
+          bfFound: analysis.bellman_ford.negative_cycle_found
+        });
+        if (state.history.length > 90) state.history.shift();
+      }
+
+      if (recordHistory && analysis.bellman_ford.negative_cycle_found && top) {
+        const prev = state.tape[0];
+        if (!prev || prev.title !== top.path_str || Math.abs(prev.netBps - top.net_pnl_bps) > 1.2) {
+          pushTape(
+            'arb',
+            top.path_str,
+            `Gross ${fmtSigned(top.gross_pnl_bps, 2)}bp · ${fmtUsdSigned(top.net_pnl_usd)}`,
+            top.net_pnl_bps
+          );
+        }
+      }
+
+      renderDOM(analysis, quotes);
+      drawAllCanvases();
+    }
+
+    function renderDOM(analysis, quotes) {
+      const t = I18N[state.lang];
+      const bf = analysis.bellman_ford;
+      const top = analysis.top_cycle;
+      const active = getInspectedCycle(analysis) || top;
+
+      // Feed Status & Clock
+      const pill = el('feedStatusPill');
+      const pillTxt = el('feedStatusText');
+      const toggleBtn = el('feedToggleBtn');
+      const prov = el('provenanceText');
+      if (state.feedMode === 'live') {
+        pill.className = 'feed-pill ' + (state.liveConnected ? 'feed-pill--live' : 'feed-pill--warn');
+        pillTxt.textContent = state.liveConnected
+          ? `LIVE · COINBASE WSS (${state.livePairsSeen.size}/13)`
+          : 'CONNECTING · COINBASE WSS…';
+        toggleBtn.classList.add('is-live');
+        el('feedToggleLabel').textContent = 'LIVE WSS ↔ SIM';
+        prov.innerHTML = state.lang === 'zh'
+          ? `<strong>Coinbase Exchange 实盘 WebSocket</strong> · 直连 <code>wss://ws-feed.exchange.coinbase.com</code> 订阅 13 个现货交易对 <code>ticker (best_bid / best_ask)</code> · UI 重绘节流 ≥180ms`
+          : `<strong>Live Coinbase Exchange WebSocket</strong> · Direct <code>wss://ws-feed.exchange.coinbase.com</code> <code>ticker</code> on 13 verified products (<code>best_bid</code>/<code>best_ask</code>) · ≥180ms UI throttle`;
+        el('clockReadout').textContent = `WSS Ticks: ${state.liveTicks} · ${state.livePairsSeen.size}/13 live`;
+      } else {
+        pill.className = 'feed-pill feed-pill--sim';
+        pillTxt.textContent = state.liveFallbackMsg ? 'FALLBACK → SIM' : 'SIM · DETERMINISTIC';
+        toggleBtn.classList.remove('is-live');
+        el('feedToggleLabel').textContent = 'SIM ↔ LIVE COINBASE WSS';
+        prov.innerHTML = state.lang === 'zh'
+          ? `<strong>确定性微观结构仿真模式</strong>（零外部网络请求 · Mulberry32 种子可复现 · 13 对真实价差锚定 Coinbase 现货）· 点击右上角随时切换 <code>LIVE COINBASE WSS</code>`
+          : `<strong>Deterministic Microstructure Sim</strong> (Zero external network calls · Seeded Mulberry32 · 13-pair spreads anchored to Coinbase spot) · Toggle <code>LIVE COINBASE WSS</code> anytime`;
+        el('clockReadout').textContent = `SIM t = ${Math.round(sim.simTimeMs)} ms · ${sim.dtMs}ms/tick${state.simRunning ? '' : ' · PAUSED'}`;
+      }
+
+      // Max active shock tag
+      let maxDislocPair = '';
+      let maxDislocVal = 0.0;
+      for (let i = 0; i < E.PRODUCTS.length; i++) {
+        const p = E.PRODUCTS[i];
+        const d = quotes[p] ? (quotes[p].dislocation_bps || 0.0) : 0.0;
+        if (Math.abs(d) > Math.abs(maxDislocVal)) {
+          maxDislocVal = d;
+          maxDislocPair = p;
+        }
+      }
+      el('activeShockTag').textContent = Math.abs(maxDislocVal) >= 1.0
+        ? `${maxDislocPair} Δ=${fmtSigned(maxDislocVal, 1)} bps`
+        : 'Δ ≈ 0.0 bps';
+
+      // KPI Strip
+      const isArb = bf.negative_cycle_found;
+      el('kpiBfCard').className = 'kpi-card' + (isArb ? ' kpi-card--active' : '');
+      el('kpiBfStatus').textContent = isArb ? t.bfDetected : t.bfEfficient;
+      el('kpiBfStatus').className = 'kpi-val ' + (isArb ? 'val-bull' : 'val-bear');
+      el('kpiBfMeta').textContent = `${bf.n_vertices}V · ${bf.n_edges}E · ${bf.ops_bound} ops · ${analysis.profitable_count} +cyc`;
+      el('bfRelaxBadge').textContent = `BF PASSES: ${bf.relaxations_per_pass.length} · WITNESSES: ${bf.witness_edge_count}`;
+
+      if (active) {
+        el('kpiTopEdge').textContent = `${fmtSigned(active.net_pnl_bps, 2)} bps`;
+        el('kpiTopEdge').className = 'kpi-val ' + (active.net_pnl_bps > 0 ? 'val-bull' : 'val-bear');
+        el('kpiTopPath').textContent = active.path_str;
+
+        el('kpiWeight').textContent = fmtSigned(active.total_weight, 6);
+        el('kpiWeight').className = 'kpi-val ' + (active.total_weight < 0 ? 'val-bull' : 'val-bear');
+        el('kpiGrossMult').textContent = `Gross ${active.gross_mult.toFixed(6)}× · Spread ${fmtSigned(active.spread_drag_bps, 1)}bp`;
+
+        el('kpiNetPnl').textContent = fmtUsdSigned(active.net_pnl_usd);
+        el('kpiNetPnl').className = 'kpi-val ' + (active.net_pnl_usd > 0 ? 'val-bull' : 'val-bear');
+        el('kpiRealizablePnl').textContent = `Realizable @${state.latencyMs}ms: ${fmtUsdSigned(active.realizable_pnl_usd)}`;
+
+        el('kpiBreakEven').textContent = `${fmtSigned(active.break_even_fee_bps, 2)} bps`;
+        el('kpiBreakEven').className = 'kpi-val ' + (active.break_even_fee_bps > state.feeBps ? 'val-bull' : 'val-warn');
+        const margin = active.break_even_fee_bps - state.feeBps;
+        el('kpiFeeGap').textContent = `Fee ${state.feeBps.toFixed(1)} bps · Margin ${fmtSigned(margin, 2)} bps`;
+
+        el('graphCycleBadge').textContent = (state.pinnedPathStr ? 'PIN: ' : 'TOP: ') + active.path_str;
+        el('unpinCycleBtn').style.display = state.pinnedPathStr ? 'inline-flex' : 'none';
+        el('wfCycleTag').textContent = `${active.hops}-HOP · ${active.path_str}`;
+
+        // Slider labels
+        el('feeValOut').textContent = `${state.feeBps.toFixed(1)} bps (${active.hops}× = ${(active.hops * state.feeBps).toFixed(1)} bps)`;
+        el('slipValOut').textContent = `${state.slippageBps.toFixed(1)} bps (${active.hops}× = ${(active.hops * state.slippageBps).toFixed(1)} bps)`;
+        el('notionalValOut').textContent = '$' + state.notionalUsd.toLocaleString('en-US');
+        el('latencyValOut').textContent = `${state.latencyMs} ms (Retain ${(active.latency_retention * 100).toFixed(0)}%)`;
+        el('halfLifeValOut').textContent = `${state.halfLifeMs} ms`;
+
+        // Leg Flow Strip
+        const flowParts = [];
+        for (let i = 0; i < active.legs.length; i++) {
+          const lg = active.legs[i];
+          if (i === 0) {
+            flowParts.push(`<span class="leg-chip"><strong>${fmtQty(lg.qty_in, lg.u)}</strong> ${lg.u}</span>`);
+          }
+          flowParts.push(`<span class="leg-arrow">→ <span class="micro">${lg.side} ${lg.product_id}</span> →</span>`);
+          flowParts.push(`<span class="leg-chip"><strong>${fmtQty(lg.qty_out, lg.v)}</strong> ${lg.v}</span>`);
+        }
+        const netCls = active.net_pnl_bps > 0 ? 'val-bull' : 'val-bear';
+        flowParts.push(`<span class="leg-chip ${netCls}"><strong>${fmtSigned(active.net_pnl_bps, 2)} bps (${fmtUsdSigned(active.net_pnl_usd)})</strong></span>`);
+        el('legFlowStrip').innerHTML = flowParts.join(' ');
+
+        // Economic Verdict Box
+        const vBox = el('econVerdictBox');
+        if (active.net_pnl_bps > 0 && active.realizable_pnl_bps > 0) {
+          vBox.className = 'diag-box diag-box--bull';
+          vBox.innerHTML = state.lang === 'zh'
+            ? `<strong>负权套利窗口开启：</strong>Bellman–Ford 捕获 <code>${active.path_str}</code>（Σ −ln r = <code>${active.total_weight.toFixed(6)}</code> &lt; 0），扣减点差与 ${active.hops}×${state.feeBps.toFixed(1)} bps 手续费后仍净赚 <strong>${fmtSigned(active.net_pnl_bps, 2)} bps (${fmtUsdSigned(active.net_pnl_usd)})</strong>；但竞争者正以 τ=${state.halfLifeMs}ms 半衰期迅速吃平价差。`
+            : `<strong>Negative-Weight Arbitrage Open:</strong> Bellman–Ford flags <code>${active.path_str}</code> (Σ −ln r = <code>${active.total_weight.toFixed(6)}</code> &lt; 0). Net instant edge is <strong>${fmtSigned(active.net_pnl_bps, 2)} bps (${fmtUsdSigned(active.net_pnl_usd)})</strong>, decaying with half-life τ=${state.halfLifeMs}ms.`;
+        } else if (active.gross_pnl_bps > 0 && active.net_pnl_bps <= 0) {
+          vBox.className = 'diag-box diag-box--warn';
+          vBox.innerHTML = state.lang === 'zh'
+            ? `<strong>毛利存在但被手续费/滑点吞噬：</strong>真实盘口毛空间 <strong>${fmtSigned(active.gross_pnl_bps, 2)} bps</strong>（单腿盈亏平衡费率仅 <code>${active.break_even_fee_bps.toFixed(2)} bps</code>），但当前 ${active.hops} 腿费率+滑点拖累 <strong>${fmtSigned(active.fee_drag_bps + active.slippage_drag_bps, 2)} bps</strong>，导致最终净收益转负（<code>${fmtSigned(active.net_pnl_bps, 2)} bps</code>）——这就是为什么散户 25 bps 费率下几乎永无套利！`
+            : `<strong>Gross Edge Killed by Fee/Slippage Drag:</strong> Book gross edge is <strong>${fmtSigned(active.gross_pnl_bps, 2)} bps</strong> (break-even fee = <code>${active.break_even_fee_bps.toFixed(2)} bps/leg</code>), but ${active.hops}-leg fees + slippage cost <strong>${fmtSigned(active.fee_drag_bps + active.slippage_drag_bps, 2)} bps</strong>, flipping net PnL to <code>${fmtSigned(active.net_pnl_bps, 2)} bps</code>.`;
+        } else {
+          vBox.className = 'diag-box diag-box--bear';
+          vBox.innerHTML = state.lang === 'zh'
+            ? `<strong>有效市场均衡（无负权环）：</strong>即使 0 手续费，穿越 ${active.hops} 条腿的买卖点差（<strong>${fmtSigned(active.spread_drag_bps, 2)} bps</strong>）已使最优环路 <code>${active.path_str}</code> 净值低于 1.0（<code>${fmtSigned(active.net_pnl_bps, 2)} bps</code>）。点击上方 <strong>ETH-BTC +60bp</strong> 观察失衡冲击！`
+            : `<strong>Efficient Market Equilibrium (No Negative Cycle):</strong> Even before fees, crossing ${active.hops} bid-ask half-spreads (<strong>${fmtSigned(active.spread_drag_bps, 2)} bps</strong>) keeps <code>${active.path_str}</code> negative (<code>${fmtSigned(active.net_pnl_bps, 2)} bps</code>). Click <strong>ETH-BTC +60bp</strong> above to inject a dislocation!`;
+        }
+
+        // Leg Breakdown Table
+        el('legBreakdownBody').innerHTML = active.legs.map((lg) => `
+          <tr>
+            <td class="mono">#${lg.leg}</td>
+            <td class="mono"><strong>${lg.u} → ${lg.v}</strong></td>
+            <td class="mono">${lg.product_id} · <span class="${lg.side === 'SELL' ? 'val-warn' : 'val-accent'}">${lg.side}</span></td>
+            <td class="num">${fmtPrice(lg.quoted_price)}</td>
+            <td class="num">${lg.eff_rate.toPrecision(7)}</td>
+            <td class="num">${fmtSigned(lg.weight, 5)}</td>
+            <td class="num">${fmtQty(lg.qty_out, lg.v)} ${lg.v}</td>
+          </tr>
+        `).join('');
+
+        // Waterfall Table
+        const wfRows = [
+          { name: t.wfRowMid, delta: active.mid_edge_bps, cum: active.mid_edge_bps, bold: false },
+          { name: t.wfRowSpread, delta: active.spread_drag_bps, cum: active.gross_pnl_bps, bold: false },
+          { name: t.wfRowGross, delta: active.gross_pnl_bps, cum: active.gross_pnl_bps, bold: true },
+          { name: t.wfRowFee, delta: active.fee_drag_bps, cum: (active.after_fee_mult - 1) * 10000, bold: false },
+          { name: t.wfRowSlip, delta: active.slippage_drag_bps, cum: active.net_pnl_bps, bold: false },
+          { name: t.wfRowNet, delta: active.net_pnl_bps, cum: active.net_pnl_bps, bold: true },
+          { name: t.wfRowLat, delta: active.latency_drag_bps, cum: active.realizable_pnl_bps, bold: false },
+          { name: t.wfRowReal, delta: active.realizable_pnl_bps, cum: active.realizable_pnl_bps, bold: true }
+        ];
+        el('waterfallTableBody').innerHTML = wfRows.map((r) => {
+          const usd = state.notionalUsd * (r.delta / 10000.0);
+          const cls = r.delta > 0.005 ? 'val-bull' : (r.delta < -0.005 ? 'val-bear' : '');
+          const st = r.bold ? 'font-weight:700;color:var(--qs-text-1);background:var(--qs-surface-2);' : '';
+          return `<tr style="${st}">
+            <td>${r.name}</td>
+            <td class="num ${cls}">${fmtSigned(r.delta, 2)}</td>
+            <td class="num ${cls}">${fmtUsdSigned(usd)}</td>
+            <td class="num">${fmtSigned(r.cum, 2)}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      // Top-10 Cycle Leaderboard
+      const filtered = analysis.cycles.filter((c) => state.hopFilter === 'all' || String(c.hops) === state.hopFilter);
+      el('lbCountsMeta').textContent = `ENUMERATED ${analysis.cycles.length} SIMPLE CYCLES (${analysis.total_3hop}×3-HOP + ${analysis.total_4hop}×4-HOP)`;
+      el('leaderboardBody').innerHTML = filtered.slice(0, 10).map((c, idx) => {
+        const isSel = active && c.path_str === active.path_str;
+        const rowCls = ['is-clickable', isSel ? 'is-selected' : '', c.is_profitable ? 'is-prof' : ''].filter(Boolean).join(' ');
+        const netCls = c.net_pnl_bps > 0 ? 'val-bull' : 'val-bear';
+        const grossCls = c.gross_pnl_bps > 0 ? 'val-bull' : '';
+        return `<tr class="${rowCls}" data-cycle-path="${c.path_str}">
+          <td class="mono">${idx + 1}</td>
+          <td class="mono"><strong>${c.path_str}</strong></td>
+          <td class="num">${c.hops}</td>
+          <td class="num ${grossCls}">${fmtSigned(c.gross_pnl_bps, 2)}</td>
+          <td class="num">${fmtSigned(c.fee_spread_drag_bps, 2)}</td>
+          <td class="num ${netCls}"><strong>${fmtSigned(c.net_pnl_bps, 2)}</strong></td>
+          <td class="num ${c.total_weight < 0 ? 'val-bull' : ''}">${fmtSigned(c.total_weight, 5)}</td>
+          <td class="num">${fmtSigned(c.break_even_fee_bps, 2)}</td>
+          <td class="num ${netCls}">${fmtUsdSigned(c.net_pnl_usd)}</td>
+        </tr>`;
+      }).join('');
+
+      // 13-Pair Quotes Matrix
+      el('quotesTableBody').innerHTML = E.PRODUCTS.map((pid) => {
+        const q = quotes[pid];
+        if (!q) return '';
+        const dis = q.dislocation_bps || 0.0;
+        const disCls = Math.abs(dis) >= 12 ? 'val-warn' : '';
+        const srcTag = (state.feedMode === 'live' && state.livePairsSeen.has(pid)) ? 'LIVE WSS' : 'SIM';
+        const srcCls = srcTag === 'LIVE WSS' ? 'val-bull' : '';
+        return `<tr>
+          <td class="mono"><strong>${pid}</strong></td>
+          <td class="num">${fmtPrice(q.best_bid)}</td>
+          <td class="num">${fmtPrice(q.best_ask)}</td>
+          <td class="num">${q.spread_bps.toFixed(2)}</td>
+          <td class="num ${disCls}">${fmtSigned(dis, 1)}</td>
+          <td class="num ${srcCls}">${srcTag}</td>
+        </tr>`;
+      }).join('');
+
+      // Detection Tape
+      if (state.tape.length === 0) {
+        el('detectionTape').innerHTML = `<div class="tape-item"><span class="micro">${
+          state.lang === 'zh' ? '尚无负权环事件 · 点击上方冲击按钮注入跨市场定价失衡' : 'No negative-cycle events yet · Click a shock button above to inject a dislocation'
+        }</span></div>`;
+      } else {
+        el('detectionTape').innerHTML = state.tape.map((ev) => {
+          const cls = ev.kind === 'arb' ? 'tape-item--arb' : 'tape-item--shock';
+          const vCls = ev.netBps > 0 ? 'val-bull' : 'val-warn';
+          return `<div class="tape-item ${cls}">
+            <span><span class="micro">${ev.stamp}</span> · <strong>${ev.title}</strong></span>
+            <span class="${vCls}">${ev.detail}</span>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. High-DPI Canvas Renderers (Graph, Waterfall, Decay Curve)
+    // -------------------------------------------------------------------------
+    // Hexagonal layout: missing USD-EUR (0-3) and SOL-LINK (1-4) sit on diameters,
+    // leaving ETH-BTC (2-5) as the sole clean diagonal across the center!
+    const HEX_ORDER = ['USD', 'SOL', 'BTC', 'EUR', 'LINK', 'ETH'];
+    const CCY_SYMBOLS = { USD: '$', EUR: '€', BTC: '₿', ETH: 'Ξ', SOL: '◎', LINK: '⬡' };
+
+    function computeHexPositions(w, h) {
+      const cx = w * 0.5;
+      const cy = h * 0.54;
+      const rx = Math.min(w * 0.35, 228);
+      const ry = Math.min(h * 0.34, 148);
+      const pos = {};
+      for (let i = 0; i < HEX_ORDER.length; i++) {
+        const angle = -Math.PI / 2 + (i * Math.PI) / 3;
+        pos[HEX_ORDER[i]] = {
+          x: cx + rx * Math.cos(angle),
+          y: cy + ry * Math.sin(angle)
+        };
+      }
+      return pos;
+    }
+
+    function quadPoint(p0, cp, p1, t) {
+      const mt = 1 - t;
+      return {
+        x: mt * mt * p0.x + 2 * mt * t * cp.x + t * t * p1.x,
+        y: mt * mt * p0.y + 2 * mt * t * cp.y + t * t * p1.y
+      };
+    }
+
+    function quadTangent(p0, cp, p1, t) {
+      const dx = 2 * (1 - t) * (cp.x - p0.x) + 2 * t * (p1.x - cp.x);
+      const dy = 2 * (1 - t) * (cp.y - p0.y) + 2 * t * (p1.y - cp.y);
+      return Math.atan2(dy, dx);
+    }
+
+    function drawGraphCanvas() {
+      const meta = canvasMeta.graph;
+      const ctx = meta.canvas.getContext('2d');
+      const w = meta.w;
+      const h = meta.h;
+      const dpr = meta.dpr;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      // Background + subtle Swiss grid dots
+      ctx.fillStyle = palette.bg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = palette.grid;
+      for (let gx = 20; gx < w; gx += 28) {
+        for (let gy = 20; gy < h; gy += 28) {
+          ctx.fillRect(gx, gy, 1.2, 1.2);
+        }
+      }
+
+      const analysis = state.lastAnalysis;
+      if (!analysis) { ctx.restore(); return; }
+
+      const pos = computeHexPositions(w, h);
+      const active = getInspectedCycle(analysis);
+      const isArb = active && active.is_profitable;
+
+      // Build map of active cycle edges -> leg index
+      const activeEdgeMap = new Map();
+      if (active) {
+        for (let i = 0; i < active.legs.length; i++) {
+          const lg = active.legs[i];
+          activeEdgeMap.set(lg.u + '->' + lg.v, lg);
+        }
+      }
+
+      const nodeR = w < 440 ? 24 : 30;
+      edgeHitTargets = [];
+
+      // 1) Draw all 26 directed edges (non-active first, active on top)
+      const edges = analysis.edges;
+      for (let pass = 0; pass < 2; pass++) {
+        for (let i = 0; i < edges.length; i++) {
+          const e = edges[i];
+          const key = e.u + '->' + e.v;
+          const activeLeg = activeEdgeMap.get(key);
+          if ((pass === 0 && activeLeg) || (pass === 1 && !activeLeg)) continue;
+
+          const p0 = pos[e.u];
+          const p1 = pos[e.v];
+          const dx = p1.x - p0.x;
+          const dy = p1.y - p0.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          // Perpendicular offset so twin directed edges curve cleanly apart
+          const nx = -dy / dist;
+          const ny = dx / dist;
+          const curveOff = 14;
+          const cp = {
+            x: 0.5 * (p0.x + p1.x) + nx * curveOff,
+            y: 0.5 * (p0.y + p1.y) + ny * curveOff
+          };
+
+          // Trim endpoints cleanly outside node circles
+          const tStart = Math.min(0.24, (nodeR + 4) / dist);
+          const tEnd = Math.max(0.76, 1.0 - (nodeR + 6) / dist);
+          const sPt = quadPoint(p0, cp, p1, tStart);
+          const ePt = quadPoint(p0, cp, p1, tEnd);
+          const midPt = quadPoint(p0, cp, p1, 0.5);
+
+          edgeHitTargets.push({ x: midPt.x, y: midPt.y, edge: e });
+
+          if (pass === 0) {
+            // Heat tint by spread (tight pairs cool slate/info, wide crosses subtle warm)
+            const wide = Math.min(1.0, e.spread_bps / 45.0);
+            ctx.beginPath();
+            ctx.moveTo(sPt.x, sPt.y);
+            ctx.quadraticCurveTo(cp.x, cp.y, ePt.x, ePt.y);
+            ctx.strokeStyle = wide > 0.45 ? palette.warnSoft : palette.line2;
+            ctx.lineWidth = 1.15;
+            ctx.stroke();
+
+            // Tiny directional arrowhead
+            const ang = quadTangent(p0, cp, p1, tEnd);
+            const ah = 5;
+            ctx.beginPath();
+            ctx.moveTo(ePt.x, ePt.y);
+            ctx.lineTo(ePt.x - ah * Math.cos(ang - 0.45), ePt.y - ah * Math.sin(ang - 0.45));
+            ctx.lineTo(ePt.x - ah * Math.cos(ang + 0.45), ePt.y - ah * Math.sin(ang + 0.45));
+            ctx.closePath();
+            ctx.fillStyle = palette.line2;
+            ctx.fill();
+          } else {
+            // Active cycle highlight (glowing bull when profitable, dashed accent/warn when efficient)
+            const strokeCol = isArb ? palette.bull : palette.warn;
+            ctx.save();
+            if (isArb) {
+              ctx.shadowColor = palette.bull;
+              ctx.shadowBlur = 14;
+            } else {
+              ctx.setLineDash([6, 4]);
+            }
+            ctx.beginPath();
+            ctx.moveTo(sPt.x, sPt.y);
+            ctx.quadraticCurveTo(cp.x, cp.y, ePt.x, ePt.y);
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = isArb ? 3.2 : 2.1;
+            ctx.stroke();
+            ctx.restore();
+
+            // Crisp directional arrowhead
+            const ang = quadTangent(p0, cp, p1, tEnd);
+            const ah = isArb ? 9.5 : 7.5;
+            ctx.beginPath();
+            ctx.moveTo(ePt.x, ePt.y);
+            ctx.lineTo(ePt.x - ah * Math.cos(ang - 0.42), ePt.y - ah * Math.sin(ang - 0.42));
+            ctx.lineTo(ePt.x - ah * Math.cos(ang + 0.42), ePt.y - ah * Math.sin(ang + 0.42));
+            ctx.closePath();
+            ctx.fillStyle = strokeCol;
+            ctx.fill();
+
+            // Animated flow pulse particle along exact hop sequence
+            const pulseT = tStart + ((state.animPhase + (activeLeg.leg - 1) * 0.25) % 1.0) * (tEnd - tStart);
+            const pp = quadPoint(p0, cp, p1, pulseT);
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(pp.x, pp.y, isArb ? 4.2 : 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = isArb ? '#ffffff' : strokeCol;
+            if (isArb) {
+              ctx.shadowColor = palette.bull;
+              ctx.shadowBlur = 10;
+            }
+            ctx.fill();
+            ctx.restore();
+
+            // Hop pill badge at edge midpoint
+            const lbl = `#${activeLeg.leg} ${e.side} ${e.product_id}`;
+            ctx.font = `600 10px ${palette.fontMono}`;
+            const tw = ctx.measureText(lbl).width + 10;
+            const bx = midPt.x - tw / 2;
+            const by = midPt.y - 9;
+            ctx.fillStyle = palette.surface1;
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, tw, 18, 4);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = strokeCol;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(lbl, midPt.x, midPt.y);
+          }
+        }
+      }
+
+      // 2) Draw 6 Currency Nodes
+      const activeNodes = new Set(active ? active.nodes : []);
+      const bfDist = analysis.bellman_ford.distances || {};
+      nodeHitTargets = [];
+
+      for (let i = 0; i < HEX_ORDER.length; i++) {
+        const ccy = HEX_ORDER[i];
+        const pt = pos[ccy];
+        const inCycle = activeNodes.has(ccy);
+        nodeHitTargets.push({ x: pt.x, y: pt.y, r: nodeR + 4, ccy });
+
+        ctx.save();
+        if (inCycle && isArb) {
+          ctx.shadowColor = palette.bull;
+          ctx.shadowBlur = 18;
+        }
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, nodeR, 0, Math.PI * 2);
+        ctx.fillStyle = inCycle ? (isArb ? palette.surface2 : palette.surface2) : palette.surface1;
+        ctx.fill();
+        ctx.lineWidth = inCycle ? (isArb ? 2.6 : 1.8) : 1.2;
+        ctx.strokeStyle = inCycle ? (isArb ? palette.bull : palette.warn) : palette.line2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Currency code + symbol
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `700 ${w < 440 ? 11 : 13}px ${palette.fontMono}`;
+        ctx.fillStyle = inCycle ? (isArb ? palette.bull : palette.text1) : palette.text1;
+        ctx.fillText(`${CCY_SYMBOLS[ccy]} ${ccy}`, pt.x, pt.y - 4);
+
+        // Spot USD or BF distance sub-label
+        const usdP = analysis.usd_prices[ccy] || 1.0;
+        const pTxt = ccy === 'USD' ? '$1.00' : ('$' + (usdP >= 100 ? Math.round(usdP).toLocaleString('en-US') : usdP.toFixed(2)));
+        ctx.font = `500 9.5px ${palette.fontMono}`;
+        ctx.fillStyle = palette.text3;
+        ctx.fillText(pTxt, pt.x, pt.y + 10);
+
+        // External BF potential tag d(v)
+        const dv = bfDist[ccy] || 0.0;
+        const dTxt = `d=${dv.toFixed(3)}`;
+        const ox = pt.x < w * 0.48 ? -nodeR - 8 : (pt.x > w * 0.52 ? nodeR + 8 : (pt.y < h * 0.35 ? nodeR + 8 : 0));
+        const oy = pt.y < h * 0.35 ? -6 : (pt.y > h * 0.72 ? nodeR + 12 : 0);
+        ctx.textAlign = ox < 0 ? 'right' : (ox > 0 ? 'left' : 'center');
+        ctx.font = `500 9.5px ${palette.fontMono}`;
+        ctx.fillStyle = palette.text3;
+        ctx.fillText(dTxt, pt.x + ox, pt.y + oy);
+      }
+
+      // Corner HUD legend
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.font = `600 10.5px ${palette.fontMono}`;
+      ctx.fillStyle = isArb ? palette.bull : palette.text3;
+      const hudStatus = active
+        ? `${isArb ? '● NEGATIVE CYCLE' : '○ BEST LOOP'}  ${active.path_str}  (${fmtSigned(active.net_pnl_bps, 2)} bps | Σw=${fmtSigned(active.total_weight, 5)})`
+        : '';
+      ctx.fillText(hudStatus, 12, 10);
+
+      ctx.restore();
+    }
+
+    function drawWaterfallCanvas() {
+      const meta = canvasMeta.wf;
+      const ctx = meta.canvas.getContext('2d');
+      const w = meta.w;
+      const h = meta.h;
+      const dpr = meta.dpr;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = palette.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const analysis = state.lastAnalysis;
+      const active = getInspectedCycle(analysis);
+      if (!active) { ctx.restore(); return; }
+
+      const items = [
+        { lbl: 'Mid', val: active.mid_edge_bps, start: 0, end: active.mid_edge_bps, kind: 'step' },
+        { lbl: 'Spread', val: active.spread_drag_bps, start: active.mid_edge_bps, end: active.gross_pnl_bps, kind: 'step' },
+        { lbl: 'Gross', val: active.gross_pnl_bps, start: 0, end: active.gross_pnl_bps, kind: 'total' },
+        { lbl: `${active.hops}×Fee`, val: active.fee_drag_bps, start: active.gross_pnl_bps, end: (active.after_fee_mult - 1) * 10000, kind: 'step' },
+        { lbl: 'Slip', val: active.slippage_drag_bps, start: (active.after_fee_mult - 1) * 10000, end: active.net_pnl_bps, kind: 'step' },
+        { lbl: 'Latency', val: active.latency_drag_bps, start: active.net_pnl_bps, end: active.realizable_pnl_bps, kind: 'step' },
+        { lbl: 'Net', val: active.realizable_pnl_bps, start: 0, end: active.realizable_pnl_bps, kind: 'final' }
+      ];
+
+      let minV = -15;
+      let maxV = 15;
+      for (let i = 0; i < items.length; i++) {
+        minV = Math.min(minV, items[i].start, items[i].end);
+        maxV = Math.max(maxV, items[i].start, items[i].end);
+      }
+      const padV = Math.max(6, (maxV - minV) * 0.18);
+      minV -= padV;
+      maxV += padV;
+
+      const padL = 48;
+      const padR = 14;
+      const padT = 22;
+      const padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const yOf = (v) => padT + ((maxV - v) / (maxV - minV)) * plotH;
+
+      // Grid lines
+      ctx.font = `500 10px ${palette.fontMono}`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let g = 0; g <= 4; g++) {
+        const gv = minV + ((maxV - minV) * g) / 4;
+        const gy = yOf(gv);
+        ctx.strokeStyle = palette.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(w - padR, gy);
+        ctx.stroke();
+        ctx.fillStyle = palette.text3;
+        ctx.fillText(gv.toFixed(0) + 'bp', padL - 6, gy);
+      }
+
+      // Zero axis
+      const y0 = yOf(0);
+      ctx.strokeStyle = palette.axis;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(padL, y0);
+      ctx.lineTo(w - padR, y0);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const stepW = plotW / items.length;
+      const barW = Math.max(16, Math.min(44, stepW * 0.58));
+
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const cx = padL + (i + 0.5) * stepW;
+        const yA = yOf(it.start);
+        const yB = yOf(it.end);
+        const topY = Math.min(yA, yB);
+        const bh = Math.max(2, Math.abs(yB - yA));
+
+        let fillCol = palette.info;
+        if (it.kind === 'total') fillCol = it.val >= 0 ? palette.accent : palette.warn;
+        else if (it.kind === 'final') fillCol = it.val > 0 ? palette.bull : palette.bear;
+        else fillCol = it.val >= 0 ? palette.bull : palette.bear;
+
+        ctx.fillStyle = fillCol;
+        ctx.globalAlpha = it.kind === 'step' ? 0.85 : 0.95;
+        ctx.beginPath();
+        ctx.roundRect(cx - barW / 2, topY, barW, bh, 3);
+        ctx.fill();
+        ctx.globalAlpha = 1.0;
+
+        // Connector line to next bar
+        if (i < items.length - 1 && items[i + 1].kind === 'step') {
+          const nextCx = padL + (i + 1.5) * stepW;
+          ctx.strokeStyle = palette.line2;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 2]);
+          ctx.beginPath();
+          ctx.moveTo(cx + barW / 2, yB);
+          ctx.lineTo(nextCx - barW / 2, yB);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Value label
+        ctx.font = `600 10px ${palette.fontMono}`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = palette.text1;
+        const lblY = it.val >= 0 ? Math.max(11, topY - 7) : Math.min(h - padB - 6, topY + bh + 11);
+        ctx.fillText(fmtSigned(it.val, 1), cx, lblY);
+
+        // X-axis label
+        ctx.font = `500 10px ${palette.fontMono}`;
+        ctx.fillStyle = palette.text3;
+        ctx.fillText(it.lbl, cx, h - 14);
+      }
+
+      ctx.restore();
+    }
+
+    function drawDecayCanvas() {
+      const meta = canvasMeta.decay;
+      const ctx = meta.canvas.getContext('2d');
+      const w = meta.w;
+      const h = meta.h;
+      const dpr = meta.dpr;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = palette.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const hist = state.history;
+      if (!hist.length) { ctx.restore(); return; }
+
+      let minV = -20;
+      let maxV = 25;
+      for (let i = 0; i < hist.length; i++) {
+        minV = Math.min(minV, hist[i].grossBps, hist[i].netBps);
+        maxV = Math.max(maxV, hist[i].grossBps, hist[i].netBps);
+      }
+      const padV = Math.max(5, (maxV - minV) * 0.14);
+      minV -= padV;
+      maxV += padV;
+
+      const padL = 48;
+      const padR = 14;
+      const padT = 26;
+      const padB = 26;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const xOf = (idx) => padL + (hist.length <= 1 ? plotW : (idx / (hist.length - 1)) * plotW);
+      const yOf = (v) => padT + ((maxV - v) / (maxV - minV)) * plotH;
+
+      // Grid lines
+      ctx.font = `500 10px ${palette.fontMono}`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let g = 0; g <= 4; g++) {
+        const gv = minV + ((maxV - minV) * g) / 4;
+        const gy = yOf(gv);
+        ctx.strokeStyle = palette.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(w - padR, gy);
+        ctx.stroke();
+        ctx.fillStyle = palette.text3;
+        ctx.fillText(gv.toFixed(0) + 'bp', padL - 6, gy);
+      }
+
+      // 0 bps break-even line
+      const y0 = yOf(0);
+      ctx.strokeStyle = palette.axis;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(padL, y0);
+      ctx.lineTo(w - padR, y0);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Gross Edge line (info/amber)
+      ctx.beginPath();
+      for (let i = 0; i < hist.length; i++) {
+        const x = xOf(i);
+        const y = yOf(hist[i].grossBps);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = palette.info;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Net Edge line + positive arb fill
+      ctx.beginPath();
+      for (let i = 0; i < hist.length; i++) {
+        const x = xOf(i);
+        const y = yOf(hist[i].netBps);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      const lastNet = hist[hist.length - 1].netBps;
+      ctx.strokeStyle = lastNet > 0 ? palette.bull : palette.bear;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Fill area under Net Edge toward 0 line
+      ctx.lineTo(xOf(hist.length - 1), y0);
+      ctx.lineTo(xOf(0), y0);
+      ctx.closePath();
+      ctx.fillStyle = lastNet > 0 ? palette.bullSoft : palette.bearSoft;
+      ctx.fill();
+
+      // Legend
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.font = `600 10px ${palette.fontMono}`;
+      ctx.fillStyle = palette.info;
+      ctx.fillText('━ Gross Book bps', padL + 4, 7);
+      ctx.fillStyle = lastNet > 0 ? palette.bull : palette.bear;
+      ctx.fillText('━ Net After-Fee bps', padL + 124, 7);
+      ctx.fillStyle = palette.text3;
+      ctx.fillText('┄ 0 bp Break-Even', padL + 260, 7);
+
+      ctx.restore();
+    }
+
+    function drawAllCanvases() {
+      drawGraphCanvas();
+      drawWaterfallCanvas();
+      drawDecayCanvas();
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. Live Coinbase Exchange Public WebSocket Client (Strict Offline Gate)
+    // -------------------------------------------------------------------------
+    function closeLiveWs() {
+      if (state.liveFallbackTimer) {
+        clearTimeout(state.liveFallbackTimer);
+        state.liveFallbackTimer = null;
+      }
+      if (state.liveWs) {
+        try {
+          state.liveWs.onopen = null;
+          state.liveWs.onmessage = null;
+          state.liveWs.onerror = null;
+          state.liveWs.onclose = null;
+          state.liveWs.close();
+        } catch (_) {}
+        state.liveWs = null;
+      }
+      state.liveConnected = false;
+    }
+
+    function switchToSim(fromFallback = false) {
+      closeLiveWs();
+      state.feedMode = 'sim';
+      state.liveFallbackMsg = fromFallback;
+      recomputeAndRender(false);
+    }
+
+    function startLiveCoinbaseWs() {
+      closeLiveWs();
+      state.feedMode = 'live';
+      state.liveFallbackMsg = false;
+      state.liveConnected = false;
+      state.liveTicks = 0;
+      state.livePairsSeen.clear();
+      state.liveLastFlush = 0;
+      // Keep clean baseline quotes until live ticker frames populate all 13 pairs
+      Object.assign(state.liveQuotes, sim.getQuotes());
+      recomputeAndRender(false);
+
+      // Clean fallback to Sim if WSS cannot deliver ticks within 7 seconds
+      state.liveFallbackTimer = setTimeout(() => {
+        if (state.feedMode === 'live' && state.liveTicks === 0) {
+          switchToSim(true);
+        }
+      }, 7000);
+
+      try {
+        const ws = new WebSocket('wss://ws-feed.exchange.coinbase.com');
+        state.liveWs = ws;
+        ws.onopen = () => {
+          if (state.liveWs !== ws) return;
+          state.liveConnected = true;
+          ws.send(JSON.stringify({
+            type: 'subscribe',
+            product_ids: E.PRODUCTS.slice(),
+            channels: ['ticker']
+          }));
+          recomputeAndRender(false);
+        };
+        ws.onmessage = (ev) => {
+          if (state.liveWs !== ws) return;
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg.type === 'ticker' && msg.product_id && msg.best_bid && msg.best_ask) {
+              const bid = parseFloat(msg.best_bid);
+              const ask = parseFloat(msg.best_ask);
+              if (bid > 0 && ask > 0 && E.PRODUCTS.includes(msg.product_id)) {
+                const mid = 0.5 * (bid + ask);
+                state.liveQuotes[msg.product_id] = {
+                  product_id: msg.product_id,
+                  best_bid: bid,
+                  best_ask: Math.max(bid, ask),
+                  mid: mid,
+                  spread_bps: ((Math.max(bid, ask) - bid) / mid) * 10000.0,
+                  dislocation_bps: 0.0
+                };
+                state.livePairsSeen.add(msg.product_id);
+                state.liveTicks++;
+                const now = performance.now();
+                if (now - state.liveLastFlush >= 180) {
+                  state.liveLastFlush = now;
+                  recomputeAndRender(true);
+                }
+              }
+            }
+          } catch (_) {}
+        };
+        ws.onerror = () => {
+          if (state.liveWs === ws && state.liveTicks === 0) switchToSim(true);
+        };
+        ws.onclose = () => {
+          if (state.liveWs === ws) {
+            state.liveConnected = false;
+            if (state.liveTicks === 0) switchToSim(true);
+          }
+        };
+      } catch (_) {
+        switchToSim(true);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. i18n, Theme & Market Sync
+    // -------------------------------------------------------------------------
+    function applyLanguage() {
+      const t = I18N[state.lang];
+      document.documentElement.setAttribute('lang', state.lang === 'en' ? 'en' : 'zh-CN');
+      document.querySelectorAll('[data-i18n]').forEach((node) => {
+        const k = node.getAttribute('data-i18n');
+        if (t[k] != null) node.textContent = t[k];
+      });
+      el('langBtn').textContent = state.lang === 'zh' ? 'EN' : '中文';
+      el('plainGuideList').innerHTML = t.plainItems.map((it) => `
+        <div class="guide-item">
+          <h4>${it.h}</h4>
+          <p>${it.p}</p>
+        </div>
+      `).join('');
+      el('mathProofBlock').innerHTML = t.mathHtml;
+    }
+
+    function syncControlLabels() {
+      const root = document.documentElement;
+      const theme = root.getAttribute('data-theme') || 'dark';
+      const market = root.getAttribute('data-market') || 'us';
+      el('themeBtn').textContent = theme === 'dark' ? 'LIGHT' : 'DARK';
+      el('marketBtnLabel').textContent = market.toUpperCase();
+    }
+
+    window.__arbSyncExternal = function (newLang) {
+      if (newLang === 'zh' || newLang === 'en') state.lang = newLang;
+      refreshPalette();
+      applyLanguage();
+      syncControlLabels();
+      if (state.lastAnalysis) {
+        renderDOM(state.lastAnalysis, getActiveQuotes());
+        drawAllCanvases();
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 8. Event Listeners
+    // -------------------------------------------------------------------------
+    el('feedToggleBtn').addEventListener('click', () => {
+      if (state.feedMode === 'sim') startLiveCoinbaseWs();
+      else switchToSim(false);
+    });
+
+    el('langBtn').addEventListener('click', () => {
+      state.lang = state.lang === 'zh' ? 'en' : 'zh';
+      try { localStorage.setItem('studio-lang', state.lang); } catch (_) {}
+      applyLanguage();
+      recomputeAndRender(false);
+    });
+
+    el('marketBtn').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-market') || 'us';
+      const nxt = cur === 'us' ? 'cn' : 'us';
+      document.documentElement.setAttribute('data-market', nxt);
+      try { localStorage.setItem('studio-market', nxt); } catch (_) {}
+      refreshPalette();
+      syncControlLabels();
+      drawAllCanvases();
+    });
+
+    el('themeBtn').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      const nxt = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', nxt);
+      try { localStorage.setItem('studio-theme', nxt); } catch (_) {}
+      refreshPalette();
+      syncControlLabels();
+      drawAllCanvases();
+    });
+
+    // Sim Clock Controls
+    el('simPlayBtn').addEventListener('click', () => {
+      state.simRunning = !state.simRunning;
+      el('simPlayBtn').textContent = state.simRunning ? 'PAUSE' : 'RUN';
+      recomputeAndRender(false);
+    });
+    el('simStepBtn').addEventListener('click', () => {
+      if (state.feedMode !== 'sim') switchToSim(false);
+      sim.step(true);
+      recomputeAndRender(true);
+    });
+    el('simResetBtn').addEventListener('click', () => {
+      if (state.feedMode !== 'sim') switchToSim(false);
+      sim.halfLifeMs = state.halfLifeMs;
+      sim.reset(20261220);
+      state.history.length = 0;
+      state.tape.length = 0;
+      state.pinnedPathStr = null;
+      recomputeAndRender(true);
+    });
+
+    // Shock Buttons
+    document.querySelectorAll('[data-shock-pair]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (state.feedMode !== 'sim') switchToSim(false);
+        const pair = btn.getAttribute('data-shock-pair');
+        const bps = parseFloat(btn.getAttribute('data-shock-bps'));
+        sim.injectShock(pair, bps);
+        state.pinnedPathStr = null;
+        pushTape('shock', `SHOCK ${pair}`, `${fmtSigned(bps, 0)} bps injected`, bps);
+        recomputeAndRender(true);
+      });
+    });
+    el('btnClearShocks').addEventListener('click', () => {
+      if (state.feedMode !== 'sim') switchToSim(false);
+      sim.clearShocks();
+      recomputeAndRender(true);
+    });
+
+    // Fee Presets & Sliders
+    function setFeeBps(val) {
+      state.feeBps = Number(val);
+      el('feeSlider').value = String(state.feeBps);
+      el('feePresetRow').querySelectorAll('button[data-fee]').forEach((b) => {
+        b.classList.toggle('is-active', Math.abs(parseFloat(b.dataset.fee) - state.feeBps) < 1e-6);
+      });
+      recomputeAndRender(false);
+    }
+
+    el('feePresetRow').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-fee]');
+      if (!btn) return;
+      setFeeBps(parseFloat(btn.dataset.fee));
+    });
+    el('feeSlider').addEventListener('input', (e) => setFeeBps(parseFloat(e.target.value)));
+    el('slipSlider').addEventListener('input', (e) => {
+      state.slippageBps = parseFloat(e.target.value);
+      recomputeAndRender(false);
+    });
+    el('notionalSlider').addEventListener('input', (e) => {
+      state.notionalUsd = parseFloat(e.target.value);
+      recomputeAndRender(false);
+    });
+    el('latencySlider').addEventListener('input', (e) => {
+      state.latencyMs = parseFloat(e.target.value);
+      recomputeAndRender(false);
+    });
+    el('halfLifeSlider').addEventListener('input', (e) => {
+      state.halfLifeMs = parseFloat(e.target.value);
+      sim.halfLifeMs = state.halfLifeMs;
+      recomputeAndRender(false);
+    });
+
+    // Leaderboard Hop Filter & Row Click Pinning
+    el('hopFilterTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-hop]');
+      if (!btn) return;
+      state.hopFilter = btn.dataset.hop;
+      el('hopFilterTabs').querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b === btn));
+      if (state.lastAnalysis) renderDOM(state.lastAnalysis, getActiveQuotes());
+    });
+    el('leaderboardBody').addEventListener('click', (e) => {
+      const tr = e.target.closest('tr[data-cycle-path]');
+      if (!tr) return;
+      const p = tr.getAttribute('data-cycle-path');
+      state.pinnedPathStr = state.pinnedPathStr === p ? null : p;
+      recomputeAndRender(false);
+    });
+    el('unpinCycleBtn').addEventListener('click', () => {
+      state.pinnedPathStr = null;
+      recomputeAndRender(false);
+    });
+
+    // Right Panel Tabs
+    el('rightTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-rtab]');
+      if (!btn) return;
+      state.rightTab = btn.dataset.rtab;
+      el('rightTabs').querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b === btn));
+      el('paneQuotes').classList.toggle('is-active', state.rightTab === 'quotes');
+      el('paneTape').classList.toggle('is-active', state.rightTab === 'tape');
+    });
+
+    // Graph Canvas Hover Tooltip
+    el('graphCanvas').addEventListener('mousemove', (e) => {
+      const rect = el('graphCanvas').getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const tip = el('graphTooltip');
+
+      for (let i = 0; i < nodeHitTargets.length; i++) {
+        const nd = nodeHitTargets[i];
+        if (Math.hypot(mx - nd.x, my - nd.y) <= nd.r) {
+          const a = state.lastAnalysis;
+          const p = a ? a.usd_prices[nd.ccy] : 1;
+          const d = a ? a.bellman_ford.distances[nd.ccy] : 0;
+          tip.style.display = 'block';
+          tip.style.left = Math.min(rect.width - 190, mx + 14) + 'px';
+          tip.style.top = Math.max(8, my - 12) + 'px';
+          tip.innerHTML = `<strong>${nd.ccy}</strong> · Spot $${fmtPrice(p)}<br>BF Potential d(v) = ${d.toFixed(6)}`;
+          return;
+        }
+      }
+      for (let i = 0; i < edgeHitTargets.length; i++) {
+        const et = edgeHitTargets[i];
+        if (Math.hypot(mx - et.x, my - et.y) <= 13) {
+          const ed = et.edge;
+          tip.style.display = 'block';
+          tip.style.left = Math.min(rect.width - 230, mx + 14) + 'px';
+          tip.style.top = Math.max(8, my - 12) + 'px';
+          tip.innerHTML = `<strong>${ed.u} → ${ed.v}</strong> (${ed.side} ${ed.product_id})<br>Quote: ${fmtPrice(ed.quoted_price)} · Spread ${ed.spread_bps.toFixed(2)}bp<br>Weight −ln(r) = ${fmtSigned(ed.weight, 6)}`;
+          return;
+        }
+      }
+      tip.style.display = 'none';
+    });
+    el('graphCanvas').addEventListener('mouseleave', () => {
+      el('graphTooltip').style.display = 'none';
+    });
+
+    window.addEventListener('beforeunload', closeLiveWs);
+
+    // -------------------------------------------------------------------------
+    // 9. Animation & Deterministic Sim Heartbeat (Zero-Flicker)
+    // -------------------------------------------------------------------------
+    let lastSimWall = performance.now();
+    let lastAnimWall = performance.now();
+    function tickLoop(now) {
+      // Smooth particle pulse on Graph Canvas (~30 fps throttled)
+      if (now - lastAnimWall >= 33) {
+        const dtSec = Math.min(0.1, (now - lastAnimWall) / 1000.0);
+        lastAnimWall = now;
+        state.animPhase = (state.animPhase + dtSec * 0.65) % 1.0;
+        drawGraphCanvas();
+      }
+      // Deterministic Sim clock heartbeat (220ms wall = 5ms HFT microscope tick)
+      if (state.feedMode === 'sim' && state.simRunning && (now - lastSimWall >= 220)) {
+        lastSimWall = now;
+        sim.step(true);
+        recomputeAndRender(true);
+      }
+      requestAnimationFrame(tickLoop);
+    }
+
+    // Boot
+    refreshPalette();
+    applyLanguage();
+    syncControlLabels();
+    syncAllCanvases();
+    recomputeAndRender(true);
+    if (autoConnectLive) {
+      startLiveCoinbaseWs();
+    }
+    requestAnimationFrame(tickLoop);
+
+    // Expose read-only inspection hook for automated QA
+    window.__arbLabDebug = {
+      getState: () => ({
+        feedMode: state.feedMode,
+        feeBps: state.feeBps,
+        slippageBps: state.slippageBps,
+        notionalUsd: state.notionalUsd,
+        latencyMs: state.latencyMs,
+        halfLifeMs: state.halfLifeMs,
+        simRunning: state.simRunning,
+        bfDetected: state.lastAnalysis ? state.lastAnalysis.bellman_ford.negative_cycle_found : false,
+        topNetBps: state.lastAnalysis && state.lastAnalysis.top_cycle ? state.lastAnalysis.top_cycle.net_pnl_bps : null,
+        topPath: state.lastAnalysis && state.lastAnalysis.top_cycle ? state.lastAnalysis.top_cycle.path_str : null
+      })
+    };
+  })();
+  </script>
+</body>
+</html>

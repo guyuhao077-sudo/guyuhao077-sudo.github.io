@@ -1,0 +1,3473 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-market="us" data-hud="visible">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 36 · Cyber Trading Floor Ambient Wall | 全景交易大厅极客副屏</title>
+  <link rel="icon" type="image/svg+xml" href="../design-system/favicon.svg" />
+  <link rel="stylesheet" href="../design-system/studio_theme.css" />
+  <style>
+    /* =========================================================================
+       Standalone Fallback Tokens (if ../design-system/studio_theme.css offline)
+       ========================================================================= */
+    :root, [data-theme="dark"] {
+      --qs-canvas: #08090c;
+      --qs-bg: #0b0c10;
+      --qs-surface-1: #0f1115;
+      --qs-surface-2: #13151b;
+      --qs-surface-3: #181b22;
+      --qs-surface-hover: #1e212a;
+      --qs-surface-inset: #050608;
+      --qs-glass: rgba(15, 17, 21, 0.78);
+      --qs-line-1: rgba(255, 255, 255, 0.065);
+      --qs-line-2: rgba(255, 255, 255, 0.11);
+      --qs-line-3: rgba(255, 255, 255, 0.17);
+      --qs-line-focus: rgba(139, 147, 255, 0.55);
+      --qs-text-1: #eceef2;
+      --qs-text-2: #b4bac5;
+      --qs-text-3: #8a919e;
+      --qs-text-4: #5d6472;
+      --qs-accent: #8b93ff;
+      --qs-accent-strong: #6e78ff;
+      --qs-accent-soft: rgba(139, 147, 255, 0.14);
+      --qs-bull: #34d399;
+      --qs-bull-soft: rgba(52, 211, 153, 0.12);
+      --qs-bull-line: rgba(52, 211, 153, 0.34);
+      --qs-bear: #ff6b7a;
+      --qs-bear-soft: rgba(255, 107, 122, 0.12);
+      --qs-bear-line: rgba(255, 107, 122, 0.34);
+      --qs-warn: #f7b955;
+      --qs-warn-soft: rgba(247, 185, 85, 0.13);
+      --qs-warn-line: rgba(247, 185, 85, 0.34);
+      --qs-info: #5cb8ff;
+      --qs-info-soft: rgba(92, 184, 255, 0.12);
+      --qs-info-line: rgba(92, 184, 255, 0.32);
+      --qs-neutral: #8a919e;
+      --qs-neutral-soft: rgba(138, 145, 158, 0.12);
+      --qs-neutral-line: rgba(138, 145, 158, 0.26);
+      --qs-chart-1: #8b93ff;
+      --qs-chart-2: #3fd6d0;
+      --qs-chart-3: #f7b955;
+      --qs-grid: rgba(255, 255, 255, 0.05);
+      --qs-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --qs-font-mono: "SF Mono", ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+      --wall-glow-a: rgba(110, 120, 255, 0.11);
+      --wall-glow-b: rgba(52, 211, 153, 0.065);
+      --wall-canvas-bg: #07080c;
+      --wall-panel-bg: rgba(15, 17, 22, 0.88);
+    }
+
+    [data-theme="light"] {
+      --qs-canvas: #f2f4f7;
+      --qs-bg: #f8f9fb;
+      --qs-surface-1: #ffffff;
+      --qs-surface-2: #f8f9fb;
+      --qs-surface-3: #eef0f4;
+      --qs-surface-hover: #edf0f5;
+      --qs-surface-inset: #e8ebf0;
+      --qs-glass: rgba(255, 255, 255, 0.86);
+      --qs-line-1: rgba(13, 15, 20, 0.075);
+      --qs-line-2: rgba(13, 15, 20, 0.12);
+      --qs-line-3: rgba(13, 15, 20, 0.18);
+      --qs-text-1: #0d0f14;
+      --qs-text-2: #2b303b;
+      --qs-text-3: #5a6170;
+      --qs-text-4: #7c8392;
+      --qs-accent: #5560f0;
+      --qs-accent-strong: #4650de;
+      --qs-accent-soft: rgba(85, 96, 240, 0.1);
+      --qs-bull: #0f9f6c;
+      --qs-bull-soft: rgba(15, 159, 108, 0.1);
+      --qs-bull-line: rgba(15, 159, 108, 0.3);
+      --qs-bear: #d8364a;
+      --qs-bear-soft: rgba(216, 54, 74, 0.09);
+      --qs-bear-line: rgba(216, 54, 74, 0.28);
+      --qs-warn: #c9840f;
+      --qs-warn-soft: rgba(201, 132, 15, 0.1);
+      --qs-warn-line: rgba(201, 132, 15, 0.3);
+      --qs-info: #2b8be0;
+      --qs-info-soft: rgba(43, 139, 224, 0.1);
+      --qs-info-line: rgba(43, 139, 224, 0.28);
+      --qs-neutral: #5a6170;
+      --qs-neutral-soft: rgba(90, 97, 112, 0.08);
+      --qs-neutral-line: rgba(90, 97, 112, 0.24);
+      --qs-chart-1: #5560f0;
+      --qs-chart-2: #0fa7a0;
+      --qs-chart-3: #c9840f;
+      --qs-grid: rgba(13, 15, 20, 0.06);
+      --wall-glow-a: rgba(85, 96, 240, 0.06);
+      --wall-glow-b: rgba(15, 159, 108, 0.045);
+      --wall-canvas-bg: #f6f8fb;
+      --wall-panel-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    [data-market="cn"] {
+      --qs-bull: #ff6b7a;
+      --qs-bull-soft: rgba(255, 107, 122, 0.12);
+      --qs-bull-line: rgba(255, 107, 122, 0.34);
+      --qs-bear: #34d399;
+      --qs-bear-soft: rgba(52, 211, 153, 0.12);
+      --qs-bear-line: rgba(52, 211, 153, 0.34);
+    }
+    [data-theme="light"][data-market="cn"] {
+      --qs-bull: #d8364a;
+      --qs-bull-soft: rgba(216, 54, 74, 0.09);
+      --qs-bull-line: rgba(216, 54, 74, 0.28);
+      --qs-bear: #0f9f6c;
+      --qs-bear-soft: rgba(15, 159, 108, 0.1);
+      --qs-bear-line: rgba(15, 159, 108, 0.3);
+    }
+
+    /* =========================================================================
+       Wall Viewport & Zero-Scroll Desktop Architecture
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background-color: var(--qs-canvas);
+      color: var(--qs-text-1);
+      font-family: var(--qs-font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.wall-body {
+      min-height: 100vh;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(960px 440px at 14% -6%, var(--wall-glow-a), transparent 62%),
+        radial-gradient(840px 420px at 88% 4%, var(--wall-glow-b), transparent 58%),
+        var(--qs-canvas);
+      display: grid;
+      grid-template-rows: 46px 106px minmax(0, 1fr) 70px;
+      gap: 8px;
+      padding: 8px 12px 8px;
+      position: relative;
+    }
+
+    /* Zen HUD Mode: collapse header controls + shortcut bar cleanly */
+    html[data-hud="hidden"] body.wall-body {
+      grid-template-rows: 0px 106px minmax(0, 1fr) 40px;
+      gap: 6px;
+    }
+    html[data-hud="hidden"] .wall-topbar {
+      opacity: 0;
+      pointer-events: none;
+      height: 0;
+      min-height: 0;
+      padding: 0;
+      border-width: 0;
+      overflow: hidden;
+      margin: 0;
+    }
+    html[data-hud="hidden"] .wall-hud-legend {
+      display: none;
+    }
+    html[data-hud="hidden"] .wall-zen-pill {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .wall-zen-pill {
+      position: fixed;
+      right: 14px;
+      bottom: 10px;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-glass);
+      color: var(--qs-text-2);
+      font: 500 11px / 1 var(--qs-font-mono);
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 180ms ease, transform 180ms ease, border-color 150ms ease;
+    }
+    .wall-zen-pill:hover {
+      border-color: var(--qs-accent);
+      color: var(--qs-text-1);
+    }
+
+    /* =========================================================================
+       Row 1: Top Command Bar
+       ========================================================================= */
+    .wall-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 12px;
+      background: var(--wall-panel-bg);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 10px;
+      min-width: 0;
+      min-height: 46px;
+      overflow: hidden;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-2);
+      font: 500 11.5px / 1 var(--qs-font-mono);
+      text-decoration: none;
+      white-space: nowrap;
+      flex: none;
+      transition: border-color 120ms, color 120ms, background-color 120ms;
+    }
+    .back-link:hover {
+      border-color: var(--qs-line-3);
+      color: var(--qs-text-1);
+      background: var(--qs-surface-hover);
+      text-decoration: none;
+    }
+
+    .mod-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 4px;
+      background: var(--qs-accent-soft);
+      border: 1px solid var(--qs-line-focus);
+      color: var(--qs-accent);
+      font: 600 10px / 1 var(--qs-font-mono);
+      letter-spacing: 0.08em;
+      flex: none;
+    }
+
+    .wall-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .wall-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      color: var(--qs-text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wall-subtitle {
+      font: 500 10.5px / 1 var(--qs-font-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--qs-text-3);
+      white-space: nowrap;
+    }
+
+    .feed-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--qs-info-line);
+      background: var(--qs-info-soft);
+      color: var(--qs-info);
+      font: 600 10.5px / 1 var(--qs-font-mono);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .feed-status-pill.is-live {
+      border-color: var(--qs-bull-line);
+      background: var(--qs-bull-soft);
+      color: var(--qs-bull);
+    }
+    .feed-status-pill.is-connecting {
+      border-color: var(--qs-warn-line);
+      background: var(--qs-warn-soft);
+      color: var(--qs-warn);
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      position: relative;
+      flex: none;
+    }
+    .pulse-dot::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      animation: wall-pulse 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    @keyframes wall-pulse {
+      0% { transform: scale(0.7); opacity: 0.85; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+    }
+
+    .wall-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-2);
+      font: 500 11px / 1 var(--qs-font-mono);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+      transition: background-color 120ms, border-color 120ms, color 120ms;
+    }
+    .wall-btn:hover {
+      background: var(--qs-surface-hover);
+      border-color: var(--qs-line-3);
+      color: var(--qs-text-1);
+    }
+    .wall-btn.is-active {
+      background: var(--qs-accent-soft);
+      border-color: var(--qs-line-focus);
+      color: var(--qs-accent);
+    }
+    .wall-btn--live.is-active {
+      background: var(--qs-bull-soft);
+      border-color: var(--qs-bull-line);
+      color: var(--qs-bull);
+    }
+
+    .wall-seg {
+      display: inline-flex;
+      padding: 2px;
+      gap: 2px;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 6px;
+    }
+    .wall-seg button {
+      height: 24px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--qs-text-3);
+      font: 600 10.5px / 1 var(--qs-font-mono);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 120ms, color 120ms;
+    }
+    .wall-seg button:hover { color: var(--qs-text-1); }
+    .wall-seg button.is-active {
+      background: var(--qs-surface-2);
+      color: var(--qs-text-1);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .kbd-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 3px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-inset);
+      color: var(--qs-text-3);
+      font: 600 9.5px / 1 var(--qs-font-mono);
+    }
+
+    /* =========================================================================
+       Row 2: Panel 1 — Global Exchange Clocks Strip (6 Major Venues)
+       ========================================================================= */
+    .clocks-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .ex-card {
+      background: var(--wall-panel-bg);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 10px;
+      padding: 9px 11px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .ex-card[data-status="OPEN"] {
+      border-color: var(--qs-bull-line);
+    }
+    .ex-card[data-status="LUNCH"] {
+      border-color: var(--qs-warn-line);
+    }
+
+    .ex-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+    .ex-id {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .ex-code {
+      font: 700 12px / 1 var(--qs-font-mono);
+      color: var(--qs-text-1);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .ex-city {
+      font: 500 10.5px / 1 var(--qs-font-sans);
+      color: var(--qs-text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ex-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font: 600 9.5px / 1 var(--qs-font-mono);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex: none;
+      border: 1px solid var(--qs-neutral-line);
+      background: var(--qs-neutral-soft);
+      color: var(--qs-neutral);
+    }
+    .ex-badge--open {
+      border-color: var(--qs-bull-line);
+      background: var(--qs-bull-soft);
+      color: var(--qs-bull);
+    }
+    .ex-badge--lunch {
+      border-color: var(--qs-warn-line);
+      background: var(--qs-warn-soft);
+      color: var(--qs-warn);
+    }
+
+    .ex-mid {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 2px 0;
+    }
+    .ex-clock {
+      font: 650 21px / 1.05 var(--qs-font-mono);
+      letter-spacing: -0.02em;
+      color: var(--qs-text-1);
+      font-variant-numeric: tabular-nums slashed-zero;
+      white-space: nowrap;
+    }
+    .ex-tz {
+      font: 500 10px / 1 var(--qs-font-mono);
+      color: var(--qs-text-3);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .ex-bot {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ex-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font: 500 10px / 1.1 var(--qs-font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .ex-countdown {
+      color: var(--qs-text-2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ex-hours {
+      color: var(--qs-text-4);
+      font-size: 9.5px;
+    }
+
+    .ex-prog-track {
+      position: relative;
+      height: 3px;
+      width: 100%;
+      border-radius: 99px;
+      background: var(--qs-line-1);
+      overflow: hidden;
+    }
+    .ex-prog-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: var(--qs-neutral);
+      transition: width 350ms ease;
+    }
+    .ex-card[data-status="OPEN"] .ex-prog-fill { background: var(--qs-bull); }
+    .ex-card[data-status="LUNCH"] .ex-prog-fill { background: var(--qs-warn); }
+
+    .ex-lunch-notch {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--qs-canvas);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       Row 3: Main Stage — Panel 2 (L2 Depth) + Panel 3 (3D SVI Surface)
+       ========================================================================= */
+    .wall-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .wall-panel {
+      background: var(--wall-panel-bg);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--qs-line-1);
+      flex: none;
+      min-height: 40px;
+    }
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .panel-title {
+      font: 600 12px / 1 var(--qs-font-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--qs-text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .panel-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 4px;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-2);
+      color: var(--qs-text-3);
+      font: 500 10px / 1 var(--qs-font-mono);
+      white-space: nowrap;
+      flex: none;
+    }
+
+    /* L2 KPI Strip */
+    .l2-kpi-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) minmax(0, 1.25fr);
+      gap: 8px;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-2);
+      flex: none;
+      align-items: center;
+    }
+    .l2-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .l2-stat-lbl {
+      font: 500 9.5px / 1 var(--qs-font-mono);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--qs-text-3);
+      white-space: nowrap;
+    }
+    .l2-stat-val {
+      font: 650 16px / 1.1 var(--qs-font-mono);
+      color: var(--qs-text-1);
+      font-variant-numeric: tabular-nums slashed-zero;
+      white-space: nowrap;
+    }
+    .l2-stat-sub {
+      font: 500 10px / 1 var(--qs-font-mono);
+      color: var(--qs-text-3);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .obi-meter {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .obi-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .obi-bar-track {
+      height: 7px;
+      width: 100%;
+      border-radius: 99px;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+    .obi-bar-bid {
+      height: 100%;
+      background: var(--qs-bull);
+      transition: width 180ms linear;
+    }
+    .obi-bar-ask {
+      height: 100%;
+      background: var(--qs-bear);
+      transition: width 180ms linear;
+    }
+    .obi-center-tick {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--qs-text-1);
+      opacity: 0.55;
+    }
+
+    /* Canvas Wrappers (Zero-Reflow Containers) */
+    .canvas-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      width: 100%;
+      background: var(--wall-canvas-bg);
+      overflow: hidden;
+    }
+    .canvas-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .canvas-stage--orbit {
+      cursor: grab;
+      touch-action: none;
+    }
+    .canvas-stage--orbit:active {
+      cursor: grabbing;
+    }
+
+    .canvas-overlay-hint {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--qs-glass);
+      border: 1px solid var(--qs-line-1);
+      color: var(--qs-text-3);
+      font: 500 10px / 1.2 var(--qs-font-mono);
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* Compact Fill Tape (Fixed Height, Zero Jitter) */
+    .fill-tape-wrap {
+      flex: none;
+      height: 102px;
+      border-top: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .fill-tape-head {
+      display: grid;
+      grid-template-columns: 74px 56px 1fr 78px 62px;
+      padding: 4px 12px;
+      border-bottom: 1px solid var(--qs-line-1);
+      font: 600 9.5px / 1.2 var(--qs-font-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--qs-text-4);
+    }
+    .fill-tape-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow: hidden;
+    }
+    .fill-row {
+      display: grid;
+      grid-template-columns: 74px 56px 1fr 78px 62px;
+      align-items: center;
+      height: 20px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--qs-line-1);
+      font: 500 11px / 1 var(--qs-font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--qs-text-2);
+    }
+    .fill-row:last-child { border-bottom: 0; }
+    .fill-side-buy { color: var(--qs-bull); font-weight: 650; }
+    .fill-side-sell { color: var(--qs-bear); font-weight: 650; }
+    .fill-num { text-align: right; }
+    .fill-tag {
+      justify-self: end;
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      color: var(--qs-text-3);
+    }
+    .fill-tag--live {
+      color: var(--qs-bull);
+      border-color: var(--qs-bull-line);
+      background: var(--qs-bull-soft);
+    }
+
+    /* SVI Footer Telemetry Bar */
+    .svi-footer {
+      flex: none;
+      height: 44px;
+      padding: 0 12px;
+      border-top: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-1);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      align-items: center;
+    }
+    .svi-metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .svi-metric-lbl {
+      font: 500 9px / 1 var(--qs-font-mono);
+      letter-spacing: 0.06em;
+      color: var(--qs-text-4);
+      white-space: nowrap;
+    }
+    .svi-metric-val {
+      font: 600 12px / 1.1 var(--qs-font-mono);
+      color: var(--qs-text-1);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       Row 4: Panel 4 — Cross-Asset Telemetry Ticker Strip & Kiosk HUD
+       ========================================================================= */
+    .wall-bottom {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .ticker-strip {
+      position: relative;
+      height: 38px;
+      background: var(--wall-panel-bg);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+    .ticker-strip::before,
+    .ticker-strip::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 24px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .ticker-strip::before {
+      left: 0;
+      background: linear-gradient(90deg, var(--qs-surface-1), transparent);
+    }
+    .ticker-strip::after {
+      right: 0;
+      background: linear-gradient(270deg, var(--qs-surface-1), transparent);
+    }
+
+    .ticker-track {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      will-change: transform;
+      animation: ticker-scroll 48s linear infinite;
+    }
+    .ticker-strip:hover .ticker-track {
+      animation-play-state: paused;
+    }
+    @keyframes ticker-scroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    .ticker-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 6px;
+    }
+
+    .tick-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 5px;
+      background: var(--qs-surface-2);
+      border: 1px solid var(--qs-line-1);
+      font: 500 11px / 1 var(--qs-font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .tick-sym {
+      font-weight: 700;
+      color: var(--qs-text-1);
+      letter-spacing: 0.02em;
+    }
+    .tick-px {
+      color: var(--qs-text-2);
+    }
+    .tick-chg {
+      font-weight: 600;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 10px;
+    }
+    .tick-chg--up { color: var(--qs-bull); background: var(--qs-bull-soft); }
+    .tick-chg--dn { color: var(--qs-bear); background: var(--qs-bear-soft); }
+    .tick-src {
+      font-size: 8.5px;
+      letter-spacing: 0.05em;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: var(--qs-text-4);
+      border: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-inset);
+    }
+    .tick-src--live {
+      color: var(--qs-bull);
+      border-color: var(--qs-bull-line);
+      background: var(--qs-bull-soft);
+    }
+
+    .wall-hud-legend {
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 8px;
+      font: 500 10.5px / 1 var(--qs-font-mono);
+      color: var(--qs-text-3);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .hud-keys {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .hud-key-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hud-prov {
+      color: var(--qs-text-4);
+      font-size: 10px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       Responsive Tablet & Mobile Stack (390px zero-overflow clean vertical stack)
+       ========================================================================= */
+    @media (max-width: 1180px) {
+      .wall-subtitle { display: none; }
+      .clocks-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      body.wall-body {
+        height: auto;
+        min-height: 100vh;
+        overflow-x: hidden;
+        overflow-y: auto;
+        grid-template-rows: auto auto auto auto;
+      }
+      html[data-hud="hidden"] body.wall-body {
+        grid-template-rows: 0px auto auto auto;
+      }
+      .wall-stage {
+        grid-template-columns: minmax(0, 1fr);
+        overflow: visible;
+      }
+      .canvas-stage {
+        height: 310px;
+        flex: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body.wall-body {
+        padding: 8px;
+        gap: 8px;
+      }
+      .wall-topbar {
+        flex-wrap: wrap;
+        padding: 8px;
+        gap: 6px;
+        min-height: auto;
+      }
+      .topbar-left {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .topbar-controls {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 5px;
+      }
+      .clocks-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .ex-card {
+        padding: 8px;
+      }
+      .ex-clock {
+        font-size: 17px;
+      }
+      .ex-hours {
+        display: none;
+      }
+      .panel-head {
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 10px;
+      }
+      .l2-kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 7px 10px;
+      }
+      .obi-meter {
+        grid-column: 1 / -1;
+      }
+      .canvas-stage {
+        height: 290px;
+      }
+      .fill-tape-head,
+      .fill-row {
+        grid-template-columns: 62px 46px 1fr 64px 48px;
+        padding: 0 8px;
+        font-size: 10px;
+      }
+      .svi-footer {
+        height: auto;
+        padding: 8px 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .wall-hud-legend {
+        height: auto;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        padding: 4px 2px;
+        white-space: normal;
+      }
+      .hud-keys {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .wall-btn .btn-kbd { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track { animation: none; }
+      .pulse-dot::after { animation: none; }
+    }
+  </style>
+</head>
+<body class="wall-body">
+  <!-- =========================================================================
+       Row 1: Top Kiosk Command Bar
+       ========================================================================= -->
+  <header class="wall-topbar" id="wallTopbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../index.html" id="backLink">
+        <span>←</span><span data-i18n="back">Studio</span>
+      </a>
+      <span class="mod-tag">MOD 36</span>
+      <div class="wall-brand">
+        <h1 class="wall-title" id="wallTitle" data-i18n="title">全景交易大厅极客副屏</h1>
+        <span class="wall-subtitle" data-i18n="subtitle">CYBER TRADING FLOOR · AMBIENT COMMAND WALL</span>
+      </div>
+      <div class="feed-status-pill" id="feedStatusPill" role="status" aria-live="polite">
+        <span class="pulse-dot"></span>
+        <span id="feedStatusText">SIM · DETERMINISTIC</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <button class="wall-btn wall-btn--live" id="btnLiveToggle" type="button" title="Toggle Coinbase Live WSS (L)">
+        <span id="liveToggleLabel">SIM ↔ LIVE COINBASE L2</span>
+        <span class="kbd-mini btn-kbd">L</span>
+      </button>
+
+      <div class="wall-seg" id="pairSegTop" role="group" aria-label="L2 Product">
+        <button type="button" data-pair="BTC-USD" class="is-active">BTC</button>
+        <button type="button" data-pair="ETH-USD">ETH</button>
+      </div>
+
+      <button class="wall-btn" id="btnThemeToggle" type="button" title="Dark / Paper Theme (T)">
+        <span id="themeToggleLabel">DARK</span>
+        <span class="kbd-mini btn-kbd">T</span>
+      </button>
+
+      <button class="wall-btn" id="btnMarketToggle" type="button" title="US / CN Color Convention (M)">
+        <span id="marketToggleLabel">US</span>
+        <span class="kbd-mini btn-kbd">M</span>
+      </button>
+
+      <button class="wall-btn" id="btnLangToggle" type="button" title="EN / 中文 (E)">
+        <span id="langToggleLabel">中文</span>
+        <span class="kbd-mini btn-kbd">E</span>
+      </button>
+
+      <button class="wall-btn" id="btnHudToggle" type="button" title="Hide / Show HUD Controls (H)">
+        <span data-i18n="hud">HUD</span>
+        <span class="kbd-mini btn-kbd">H</span>
+      </button>
+
+      <button class="wall-btn" id="btnFullscreen" type="button" title="Fullscreen Mode (F)">
+        <span>⛶</span>
+        <span class="kbd-mini btn-kbd">F</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       Row 2: Panel 1 — Global Exchange Clocks & Session Countdown Strip (6 Venues)
+       ========================================================================= -->
+  <section class="clocks-strip" id="clocksStrip" aria-label="Global Exchange Clocks">
+    <!-- Hydrated deterministically by JS -->
+  </section>
+
+  <!-- =========================================================================
+       Row 3: Main Telemetry Stage — Panel 2 (L2 Depth) + Panel 3 (3D SVI)
+       ========================================================================= -->
+  <main class="wall-stage">
+    <!-- Panel 2: Live L2 Orderbook Depth Waterfall & Imbalance Radar -->
+    <section class="wall-panel" id="panelL2" aria-label="L2 Orderbook Depth Waterfall">
+      <div class="panel-head">
+        <div class="panel-title-wrap">
+          <span class="panel-title" data-i18n="l2Title">L2 深度瀑布与盘口失衡雷达</span>
+          <span class="panel-badge" id="l2SourceBadge">SIM · TOP-15</span>
+        </div>
+        <div class="wall-seg" id="pairSegPanel" role="group" aria-label="Switch Crypto Pair">
+          <button type="button" data-pair="BTC-USD" class="is-active">BTC-USD</button>
+          <button type="button" data-pair="ETH-USD">ETH-USD</button>
+        </div>
+      </div>
+
+      <div class="l2-kpi-strip">
+        <div class="l2-stat">
+          <span class="l2-stat-lbl" data-i18n="midPrice">中间价 MID / MICRO</span>
+          <span class="l2-stat-val" id="l2MidVal">$94,250.00</span>
+          <span class="l2-stat-sub" id="l2MicroVal">Micro $94,250.12</span>
+        </div>
+        <div class="l2-stat">
+          <span class="l2-stat-lbl" data-i18n="spreadLbl">买卖价差 SPREAD</span>
+          <span class="l2-stat-val" id="l2SpreadBps">0.42 bps</span>
+          <span class="l2-stat-sub" id="l2SpreadAbs">$4.00 · 15×15 L2</span>
+        </div>
+        <div class="obi-meter">
+          <div class="obi-row">
+            <span class="l2-stat-lbl" data-i18n="obiLbl">盘口失衡 OBI [-1, +1]</span>
+            <span class="l2-stat-sub" id="l2ObiVal" style="font-weight:650;">+0.08</span>
+          </div>
+          <div class="obi-bar-track">
+            <div class="obi-bar-bid" id="obiBarBid" style="width:54%;"></div>
+            <div class="obi-bar-ask" id="obiBarAsk" style="width:46%;"></div>
+            <div class="obi-center-tick"></div>
+          </div>
+          <div class="obi-row">
+            <span class="l2-stat-sub" id="l2BidDepth">Bid 14.20</span>
+            <span class="l2-stat-sub" id="l2AskDepth">Ask 12.15</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="l2CanvasWrap">
+        <canvas id="l2DepthCanvas" aria-label="L2 Depth Waterfall and Microstructure Sparkline"></canvas>
+      </div>
+
+      <div class="fill-tape-wrap" aria-label="Live Fill Tape">
+        <div class="fill-tape-head">
+          <span data-i18n="tapeTime">时间</span>
+          <span data-i18n="tapeSide">方向</span>
+          <span class="fill-num" data-i18n="tapePx">成交价</span>
+          <span class="fill-num" data-i18n="tapeQty">数量</span>
+          <span class="fill-num" data-i18n="tapeSrc">来源</span>
+        </div>
+        <div class="fill-tape-body" id="fillTapeBody"></div>
+      </div>
+    </section>
+
+    <!-- Panel 3: Real-Time 3D SVI Volatility Surface -->
+    <section class="wall-panel" id="panelSvi" aria-label="3D SVI Volatility Surface">
+      <div class="panel-head">
+        <div class="panel-title-wrap">
+          <span class="panel-title" data-i18n="sviTitle">实时 3D SVI 隐含波动率曲面</span>
+          <span class="panel-badge" id="sviRegimeBadge">CALM CONTANGO</span>
+        </div>
+        <div class="wall-seg" id="sviPresetSeg" role="group" aria-label="SVI Volatility Regime">
+          <button type="button" data-regime="calm" class="is-active" data-i18n="regCalm">Calm Contango</button>
+          <button type="button" data-regime="earnings" data-i18n="regEarn">Earnings Skew</button>
+          <button type="button" data-regime="crisis" data-i18n="regCrisis">Crisis Backwardation</button>
+        </div>
+      </div>
+
+      <div class="canvas-stage canvas-stage--orbit" id="sviCanvasWrap">
+        <canvas id="sviSurfaceCanvas" aria-label="Interactive 3D Gatheral SVI Implied Volatility Surface"></canvas>
+        <div class="canvas-overlay-hint" id="sviHint" data-i18n="dragHint">拖拽旋转曲面 · [R] 复位视角</div>
+      </div>
+
+      <div class="svi-footer">
+        <div class="svi-metric">
+          <span class="svi-metric-lbl" data-i18n="sviAtmLbl">ATM 30D IV / DVOL</span>
+          <span class="svi-metric-val" id="sviAtmVal">15.8% · DVOL 46.2</span>
+        </div>
+        <div class="svi-metric">
+          <span class="svi-metric-lbl" data-i18n="sviSkewLbl">25Δ SKEW · ρ(3M)</span>
+          <span class="svi-metric-val" id="sviSkewVal">-4.1% · ρ -0.49</span>
+        </div>
+        <div class="svi-metric">
+          <span class="svi-metric-lbl" data-i18n="sviTermLbl">TERM SLOPE (1M→1Y)</span>
+          <span class="svi-metric-val" id="sviTermVal">+5.2 vol pts</span>
+        </div>
+        <div class="svi-metric">
+          <span class="svi-metric-lbl" data-i18n="sviArbLbl">NO-ARB SVI CHECK</span>
+          <span class="svi-metric-val" id="sviArbVal" style="color:var(--qs-bull);">PASS · w_min &gt; 0</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       Row 4: Panel 4 — Cross-Asset Telemetry Ticker Strip & Kiosk HUD Legend
+       ========================================================================= -->
+  <footer class="wall-bottom">
+    <div class="ticker-strip" id="tickerStrip" aria-label="Cross-Asset Telemetry Ticker">
+      <div class="ticker-track" id="tickerTrack">
+        <div class="ticker-group" id="tickerGroupA"></div>
+        <div class="ticker-group" id="tickerGroupB" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="wall-hud-legend" id="hudLegend">
+      <div class="hud-keys">
+        <span class="hud-key-pair"><span class="kbd-mini">F</span><span data-i18n="kFull">全屏</span></span>
+        <span class="hud-key-pair"><span class="kbd-mini">L</span><span data-i18n="kLive">实时 WSS</span></span>
+        <span class="hud-key-pair"><span class="kbd-mini">T</span><span data-i18n="kTheme">深浅主题</span></span>
+        <span class="hud-key-pair"><span class="kbd-mini">E</span><span>EN/中文</span></span>
+        <span class="hud-key-pair"><span class="kbd-mini">M</span><span>US/CN</span></span>
+        <span class="hud-key-pair"><span class="kbd-mini">H</span><span data-i18n="kHud">禅定 HUD</span></span>
+        <span class="hud-key-pair"><span class="kbd-mini">1-3</span><span data-i18n="kReg">SVI 体制</span></span>
+      </div>
+      <div class="hud-prov" id="hudProvenance" data-i18n="provSim">
+        本地确定性仿真模式 · 零外网请求 · 宏观基准标 SIM/REF
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Zen HUD Restore Pill -->
+  <button class="wall-zen-pill" id="btnZenRestore" type="button" aria-label="Restore HUD">
+    <span class="kbd-mini">H</span>
+    <span data-i18n="zenRestore">显示控制栏 HUD</span>
+  </button>
+
+  <!-- =========================================================================
+       Script 1: Pure Global Exchange Clocks & Gatheral SVI Math Engine
+       (Zero DOM dependency — directly verifiable in Node.js)
+       ========================================================================= -->
+  <script id="wall-clock-engine">
+  (function (root) {
+    'use strict';
+
+    const EXCHANGES = [
+      {
+        code: 'NYSE',
+        nameEn: 'New York',
+        nameZh: '纽约',
+        tz: 'America/New_York',
+        openMin: 9 * 60 + 30,
+        closeMin: 16 * 60,
+        lunchStartMin: null,
+        lunchEndMin: null,
+        hoursLabel: '09:30–16:00'
+      },
+      {
+        code: 'LSE',
+        nameEn: 'London',
+        nameZh: '伦敦',
+        tz: 'Europe/London',
+        openMin: 8 * 60,
+        closeMin: 16 * 60 + 30,
+        lunchStartMin: null,
+        lunchEndMin: null,
+        hoursLabel: '08:00–16:30'
+      },
+      {
+        code: 'TSE',
+        nameEn: 'Tokyo',
+        nameZh: '东京',
+        tz: 'Asia/Tokyo',
+        openMin: 9 * 60,
+        closeMin: 15 * 60 + 30,
+        lunchStartMin: 11 * 60 + 30,
+        lunchEndMin: 12 * 60 + 30,
+        hoursLabel: '09:00–15:30'
+      },
+      {
+        code: 'HKEX',
+        nameEn: 'Hong Kong',
+        nameZh: '香港',
+        tz: 'Asia/Hong_Kong',
+        openMin: 9 * 60 + 30,
+        closeMin: 16 * 60,
+        lunchStartMin: 12 * 60,
+        lunchEndMin: 13 * 60,
+        hoursLabel: '09:30–16:00'
+      },
+      {
+        code: 'ASX',
+        nameEn: 'Sydney',
+        nameZh: '悉尼',
+        tz: 'Australia/Sydney',
+        openMin: 10 * 60,
+        closeMin: 16 * 60,
+        lunchStartMin: null,
+        lunchEndMin: null,
+        hoursLabel: '10:00–16:00'
+      },
+      {
+        code: 'SSE',
+        nameEn: 'Shanghai',
+        nameZh: '上海',
+        tz: 'Asia/Shanghai',
+        openMin: 9 * 60 + 30,
+        closeMin: 15 * 60,
+        lunchStartMin: 11 * 60 + 30,
+        lunchEndMin: 13 * 60,
+        hoursLabel: '09:30–15:00'
+      }
+    ];
+
+    const WEEKDAY_MAP = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    const formatterCache = new Map();
+
+    function getFormatter(tz) {
+      let fmt = formatterCache.get(tz);
+      if (!fmt) {
+        fmt = new Intl.DateTimeFormat('en-US', {
+          timeZone: tz,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          weekday: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hourCycle: 'h23',
+          timeZoneName: 'short'
+        });
+        formatterCache.set(tz, fmt);
+      }
+      return fmt;
+    }
+
+    function getZonedParts(utcMs, tz) {
+      const parts = getFormatter(tz).formatToParts(new Date(utcMs));
+      let year = 1970, month = 1, day = 1, hour = 0, minute = 0, second = 0;
+      let weekday = 0, tzAbbr = '';
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        switch (p.type) {
+          case 'year': year = parseInt(p.value, 10); break;
+          case 'month': month = parseInt(p.value, 10); break;
+          case 'day': day = parseInt(p.value, 10); break;
+          case 'hour': hour = parseInt(p.value, 10) % 24; break;
+          case 'minute': minute = parseInt(p.value, 10); break;
+          case 'second': second = parseInt(p.value, 10); break;
+          case 'weekday': weekday = WEEKDAY_MAP[p.value] !== undefined ? WEEKDAY_MAP[p.value] : 0; break;
+          case 'timeZoneName': tzAbbr = p.value; break;
+        }
+      }
+      return { year, month, day, weekday, hour, minute, second, tzAbbr };
+    }
+
+    /**
+     * Exact DST-aware inverse conversion from local wall-clock time in an IANA
+     * timezone to UTC epoch milliseconds (zero hardcoded UTC offsets).
+     */
+    function zonedWallToUtcMs(tz, year, month, day, hour, minute, second) {
+      const targetAsUtc = Date.UTC(year, month - 1, day, hour, minute, second || 0);
+      let guess = targetAsUtc;
+      for (let i = 0; i < 4; i++) {
+        const p = getZonedParts(guess, tz);
+        const pAsUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+        const diff = targetAsUtc - pAsUtc;
+        if (diff === 0) break;
+        guess += diff;
+      }
+      return guess;
+    }
+
+    function addCalendarDays(year, month, day, deltaDays) {
+      const d = new Date(Date.UTC(year, month - 1, day + deltaDays));
+      return {
+        year: d.getUTCFullYear(),
+        month: d.getUTCMonth() + 1,
+        day: d.getUTCDate(),
+        weekday: d.getUTCDay()
+      };
+    }
+
+    function pad2(n) {
+      return n < 10 ? '0' + n : String(n);
+    }
+
+    function formatCountdownHMS(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return pad2(h) + ':' + pad2(m) + ':' + pad2(sec);
+    }
+
+    function evaluateExchangeSession(venue, utcMs) {
+      const nowSecMs = Math.floor(utcMs / 1000) * 1000;
+      const p = getZonedParts(nowSecMs, venue.tz);
+      const secOfDay = p.hour * 3600 + p.minute * 60 + p.second;
+      const openSec = venue.openMin * 60;
+      const closeSec = venue.closeMin * 60;
+      const hasLunch = venue.lunchStartMin !== null && venue.lunchEndMin !== null;
+      const lunchStartSec = hasLunch ? venue.lunchStartMin * 60 : -1;
+      const lunchEndSec = hasLunch ? venue.lunchEndMin * 60 : -1;
+      const isWeekend = p.weekday === 0 || p.weekday === 6;
+
+      let status = 'CLOSED';
+      let countdownType = 'OPENS';
+      let targetUtcMs = nowSecMs;
+      let progress = 0;
+
+      if (!isWeekend && secOfDay >= openSec && secOfDay < closeSec) {
+        if (hasLunch && secOfDay >= lunchStartSec && secOfDay < lunchEndSec) {
+          status = 'LUNCH';
+          countdownType = 'OPENS';
+          const leH = Math.floor(venue.lunchEndMin / 60);
+          const leM = venue.lunchEndMin % 60;
+          targetUtcMs = zonedWallToUtcMs(venue.tz, p.year, p.month, p.day, leH, leM, 0);
+          progress = (lunchStartSec - openSec) / (closeSec - openSec);
+        } else {
+          status = 'OPEN';
+          countdownType = 'CLOSES';
+          const cH = Math.floor(venue.closeMin / 60);
+          const cM = venue.closeMin % 60;
+          targetUtcMs = zonedWallToUtcMs(venue.tz, p.year, p.month, p.day, cH, cM, 0);
+          progress = (secOfDay - openSec) / (closeSec - openSec);
+        }
+      } else {
+        status = 'CLOSED';
+        countdownType = 'OPENS';
+        let deltaDays = 0;
+        if (!isWeekend && secOfDay < openSec) {
+          deltaDays = 0;
+          progress = 0;
+        } else {
+          // Advance to next weekday (Mon-Fri)
+          if (p.weekday === 5) deltaDays = 3;      // Fri after close -> Mon
+          else if (p.weekday === 6) deltaDays = 2; // Sat -> Mon
+          else if (p.weekday === 0) deltaDays = 1; // Sun -> Mon
+          else deltaDays = 1;                      // Mon-Thu after close -> next day
+          progress = (!isWeekend && secOfDay >= closeSec) ? 1 : 0;
+        }
+        const nextDay = addCalendarDays(p.year, p.month, p.day, deltaDays);
+        const oH = Math.floor(venue.openMin / 60);
+        const oM = venue.openMin % 60;
+        targetUtcMs = zonedWallToUtcMs(venue.tz, nextDay.year, nextDay.month, nextDay.day, oH, oM, 0);
+      }
+
+      const countdownSec = Math.max(0, Math.round((targetUtcMs - nowSecMs) / 1000));
+      const hms = formatCountdownHMS(countdownSec);
+      const localTimeStr = pad2(p.hour) + ':' + pad2(p.minute) + ':' + pad2(p.second);
+
+      return {
+        code: venue.code,
+        tz: venue.tz,
+        tzAbbr: p.tzAbbr,
+        localTimeStr: localTimeStr,
+        weekday: p.weekday,
+        isWeekend: isWeekend,
+        status: status,
+        countdownType: countdownType,
+        countdownSec: countdownSec,
+        countdownHMS: hms,
+        countdownEn: (countdownType === 'CLOSES' ? 'Closes in ' : 'Opens in ') + hms,
+        countdownZh: (countdownType === 'CLOSES' ? '距收盘 ' : (status === 'LUNCH' ? '距午盘 ' : '距开盘 ')) + hms,
+        progress: Math.max(0, Math.min(1, progress)),
+        hasLunch: hasLunch,
+        lunchStartFrac: hasLunch ? (venue.lunchStartMin - venue.openMin) / (venue.closeMin - venue.openMin) : 0,
+        lunchWidthFrac: hasLunch ? (venue.lunchEndMin - venue.lunchStartMin) / (venue.closeMin - venue.openMin) : 0,
+        nextTransitionUtcMs: targetUtcMs
+      };
+    }
+
+    function evaluateAllExchanges(utcMs) {
+      return EXCHANGES.map(function (v) { return evaluateExchangeSession(v, utcMs); });
+    }
+
+    // -------------------------------------------------------------------------
+    // Gatheral Raw SVI Surface Parameterization (Arbitrage-Safe Term Structure)
+    // w(k, T) = a(T) + b(T) * (rho(T)*(k - m(T)) + sqrt((k - m(T))^2 + sigma(T)^2))
+    // -------------------------------------------------------------------------
+    const SVI_PRESETS = {
+      calm: {
+        id: 'calm',
+        labelEn: 'Calm Contango',
+        labelZh: '平静升水',
+        baseAtm: 0.145,
+        slopeAmp: 0.072,
+        slopeDecay: 2.3,
+        frontBump: 0.0,
+        bumpDecay: 8.0,
+        cb: 0.30,
+        rho0: -0.48,
+        rhoSlope: 0.12,
+        sig0: 0.16,
+        sigSqrt: 0.09,
+        m0: 0.015,
+        dvolBase: 44.5
+      },
+      earnings: {
+        id: 'earnings',
+        labelEn: 'Earnings Skew',
+        labelZh: '财报偏度',
+        baseAtm: 0.215,
+        slopeAmp: 0.032,
+        slopeDecay: 1.9,
+        frontBump: 0.165,
+        bumpDecay: 9.5,
+        cb: 0.44,
+        rho0: -0.68,
+        rhoSlope: 0.16,
+        sig0: 0.12,
+        sigSqrt: 0.08,
+        m0: 0.032,
+        dvolBase: 61.8
+      },
+      crisis: {
+        id: 'crisis',
+        labelEn: 'Crisis Backwardation',
+        labelZh: '危机贴水',
+        baseAtm: 0.285,
+        slopeAmp: -0.010,
+        slopeDecay: 1.5,
+        frontBump: 0.255,
+        bumpDecay: 3.8,
+        cb: 0.50,
+        rho0: -0.78,
+        rhoSlope: 0.12,
+        sig0: 0.13,
+        sigSqrt: 0.08,
+        m0: 0.040,
+        dvolBase: 86.4
+      }
+    };
+
+    function sviSliceParams(T, cfg, breathScale) {
+      const tSafe = Math.max(0.025, T);
+      const scale = breathScale || 1.0;
+      const atmVolRaw = cfg.baseAtm + cfg.slopeAmp * (1 - Math.exp(-cfg.slopeDecay * tSafe)) + cfg.frontBump * Math.exp(-cfg.bumpDecay * tSafe);
+      const atmVol = Math.max(0.06, atmVolRaw * scale);
+      const theta = atmVol * atmVol * tSafe;
+      const rho = Math.max(-0.92, Math.min(0.92, cfg.rho0 + cfg.rhoSlope * tSafe));
+      const sigma = Math.max(0.06, cfg.sig0 + cfg.sigSqrt * Math.sqrt(tSafe));
+      const m = cfg.m0 * Math.sqrt(tSafe);
+      // Scale b(T) strictly so Lee's wing bound b*(1+|rho|) < 2 and w_min > 0
+      const b = Math.min(0.85 / (1 + Math.abs(rho)), (cfg.cb * theta) / sigma);
+      const atmCore = rho * (-m) + Math.sqrt(m * m + sigma * sigma);
+      const a = Math.max(0.05 * theta, theta - b * atmCore);
+      return { a: a, b: b, rho: rho, sigma: sigma, m: m, theta: theta, atmVol: atmVol };
+    }
+
+    function sviTotalVariance(k, slice) {
+      const km = k - slice.m;
+      return slice.a + slice.b * (slice.rho * km + Math.sqrt(km * km + slice.sigma * slice.sigma));
+    }
+
+    function sviImpliedVol(k, T, cfg, breathScale) {
+      const tSafe = Math.max(0.025, T);
+      const slice = sviSliceParams(tSafe, cfg, breathScale);
+      const w = Math.max(1e-6, sviTotalVariance(k, slice));
+      return Math.sqrt(w / tSafe);
+    }
+
+    function sviVerifyNoArb(cfg, breathScale) {
+      const tenors = [0.04, 0.10, 0.25, 0.50, 1.00];
+      const ks = [-0.40, -0.20, 0.0, 0.20, 0.40];
+      let minW = Infinity;
+      let calendarOk = true;
+      for (let ki = 0; ki < ks.length; ki++) {
+        let prevW = -1;
+        for (let ti = 0; ti < tenors.length; ti++) {
+          const sl = sviSliceParams(tenors[ti], cfg, breathScale);
+          const w = sviTotalVariance(ks[ki], sl);
+          if (w < minW) minW = w;
+          if (w <= prevW) calendarOk = false;
+          prevW = w;
+        }
+      }
+      return { pass: minW > 0 && calendarOk, minW: minW, calendarOk: calendarOk };
+    }
+
+    root.TradingFloorEngine = {
+      EXCHANGES: EXCHANGES,
+      SVI_PRESETS: SVI_PRESETS,
+      getZonedParts: getZonedParts,
+      zonedWallToUtcMs: zonedWallToUtcMs,
+      formatCountdownHMS: formatCountdownHMS,
+      evaluateExchangeSession: evaluateExchangeSession,
+      evaluateAllExchanges: evaluateAllExchanges,
+      sviSliceParams: sviSliceParams,
+      sviTotalVariance: sviTotalVariance,
+      sviImpliedVol: sviImpliedVol,
+      sviVerifyNoArb: sviVerifyNoArb
+    };
+  })(typeof globalThis !== 'undefined' ? globalThis : window);
+  </script>
+
+  <!-- =========================================================================
+       Script 2: Deterministic Ambient Sim & Live Coinbase Exchange WebSocket
+       ========================================================================= -->
+  <script id="wall-sim-feed">
+  (function (root) {
+    'use strict';
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const PAIR_CONFIG = {
+      'BTC-USD': { baseMid: 94250.0, tick: 0.50, step: 3.50, volStep: 7.5, baseQty: 0.85, dec: 2, qtyDec: 3 },
+      'ETH-USD': { baseMid: 3420.0, tick: 0.05, step: 0.45, volStep: 0.55, baseQty: 8.5, dec: 2, qtyDec: 2 }
+    };
+
+    const INITIAL_TICKERS = [
+      { sym: 'BTC-USD', px: 94250.00, open: 92480.00, dec: 2, kind: 'crypto', live: false },
+      { sym: 'ETH-USD', px: 3420.40, open: 3348.20, dec: 2, kind: 'crypto', live: false },
+      { sym: 'SOL-USD', px: 214.85, open: 206.10, dec: 2, kind: 'crypto', live: false },
+      { sym: 'LINK-USD', px: 24.62, open: 23.95, dec: 2, kind: 'crypto', live: false },
+      { sym: 'SPX', px: 6042.50, open: 6018.80, dec: 2, kind: 'macro', live: false },
+      { sym: 'NDX', px: 21488.20, open: 21310.50, dec: 2, kind: 'macro', live: false },
+      { sym: 'US10Y', px: 4.382, open: 4.415, dec: 3, kind: 'macro', suffix: '%', live: false },
+      { sym: 'VIX', px: 14.62, open: 15.18, dec: 2, kind: 'macro', live: false },
+      { sym: 'XAU', px: 2684.40, open: 2669.00, dec: 2, kind: 'macro', live: false },
+      { sym: 'DXY', px: 106.42, open: 106.68, dec: 2, kind: 'macro', live: false }
+    ];
+
+    function createMarketStore() {
+      const rng = mulberry32(20261220);
+
+      const state = {
+        mode: 'sim',           // 'sim' | 'live'
+        wsState: 'idle',       // 'idle' | 'connecting' | 'connected' | 'fallback'
+        activePair: 'BTC-USD',
+        ticks: 0,
+        simStep: 0,
+        bids: [],              // [{ price, qty, cum }] top-15 descending
+        asks: [],              // [{ price, qty, cum }] top-15 ascending
+        mid: 94250.0,
+        micro: 94250.0,
+        spreadAbs: 1.50,
+        spreadBps: 0.16,
+        obi: 0.0,
+        totalBidQty: 0,
+        totalAskQty: 0,
+        history: [],           // [{ mid, micro, bid, ask, fillSide }]
+        fills: [],             // [{ time, side, price, qty, source }]
+        tickers: INITIAL_TICKERS.map(function (t) { return Object.assign({}, t); }),
+        realizedVolProxy: 0.0, // [-1, +1] subtle volatility breath driver
+        lastDomFlush: 0,
+        ws: null,
+        wsConnectTimer: null,
+        bidMap: new Map(),
+        askMap: new Map(),
+        onDirty: null
+      };
+
+      const pairSimState = {
+        'BTC-USD': { mid: PAIR_CONFIG['BTC-USD'].baseMid, drift: 0 },
+        'ETH-USD': { mid: PAIR_CONFIG['ETH-USD'].baseMid, drift: 0 }
+      };
+
+      function fmtTimeUTC(ms) {
+        const d = new Date(ms);
+        const h = d.getUTCHours();
+        const m = d.getUTCMinutes();
+        const s = d.getUTCSeconds();
+        return (h < 10 ? '0' + h : h) + ':' + (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+      }
+
+      function computeBookStats() {
+        if (!state.bids.length || !state.asks.length) return;
+        const bestBid = state.bids[0];
+        const bestAsk = state.asks[0];
+        const mid = (bestBid.price + bestAsk.price) * 0.5;
+        const spreadAbs = Math.max(0, bestAsk.price - bestBid.price);
+        const spreadBps = mid > 0 ? (spreadAbs / mid) * 10000 : 0;
+        const topDenom = bestBid.qty + bestAsk.qty;
+        const micro = topDenom > 0
+          ? (bestBid.price * bestAsk.qty + bestAsk.price * bestBid.qty) / topDenom
+          : mid;
+
+        // Weighted top-5 + full top-15 OBI blend for institutional responsiveness
+        let wBid = 0, wAsk = 0;
+        let totBid = 0, totAsk = 0;
+        const n = Math.min(15, state.bids.length, state.asks.length);
+        for (let i = 0; i < n; i++) {
+          const w = 1 / (1 + i * 0.35);
+          wBid += state.bids[i].qty * w;
+          wAsk += state.asks[i].qty * w;
+          totBid += state.bids[i].qty;
+          totAsk += state.asks[i].qty;
+        }
+        const obi = (wBid + wAsk) > 0 ? (wBid - wAsk) / (wBid + wAsk) : 0;
+
+        state.mid = mid;
+        state.micro = micro;
+        state.spreadAbs = spreadAbs;
+        state.spreadBps = spreadBps;
+        state.obi = Math.max(-1, Math.min(1, obi));
+        state.totalBidQty = totBid;
+        state.totalAskQty = totAsk;
+      }
+
+      function stepSim(emitFill) {
+        const pair = state.activePair;
+        const cfg = PAIR_CONFIG[pair];
+        const ps = pairSimState[pair];
+        state.simStep++;
+
+        // Ornstein-Uhlenbeck mean-reverting microstructure random walk
+        const z1 = (rng() + rng() + rng() - 1.5) * 1.15;
+        const meanRev = (cfg.baseMid - ps.mid) * 0.006;
+        ps.drift = ps.drift * 0.82 + z1 * 0.18;
+        ps.mid = Math.max(cfg.baseMid * 0.85, ps.mid + meanRev + ps.drift * cfg.volStep);
+        const midSnap = Math.round(ps.mid / cfg.tick) * cfg.tick;
+
+        // Realistic spread and liquidity profile with occasional resting wall
+        const spreadTicks = 1 + Math.floor(rng() * 4);
+        const halfSpread = Math.max(cfg.tick, spreadTicks * cfg.tick * 0.5);
+        const bestBidPx = midSnap - halfSpread;
+        const bestAskPx = midSnap + halfSpread;
+        const obiBias = Math.sin(state.simStep * 0.09) * 0.28 + ps.drift * 0.25;
+        const wallIdxBid = 3 + (state.simStep % 7);
+        const wallIdxAsk = 5 + ((state.simStep + 3) % 7);
+
+        const bids = [];
+        const asks = [];
+        let cumB = 0;
+        let cumA = 0;
+
+        for (let i = 0; i < 15; i++) {
+          const bPx = +(bestBidPx - i * cfg.step * (0.75 + 0.05 * i)).toFixed(cfg.dec);
+          const aPx = +(bestAskPx + i * cfg.step * (0.75 + 0.05 * i)).toFixed(cfg.dec);
+          const lvlCurve = 0.55 + 0.18 * i + (i === wallIdxBid ? 1.35 : 0);
+          const lvlCurveA = 0.55 + 0.18 * i + (i === wallIdxAsk ? 1.35 : 0);
+          const bQty = +(cfg.baseQty * lvlCurve * (0.55 + rng() * 0.9) * Math.max(0.45, 1 + obiBias)).toFixed(cfg.qtyDec);
+          const aQty = +(cfg.baseQty * lvlCurveA * (0.55 + rng() * 0.9) * Math.max(0.45, 1 - obiBias)).toFixed(cfg.qtyDec);
+          cumB += bQty;
+          cumA += aQty;
+          bids.push({ price: bPx, qty: bQty, cum: cumB });
+          asks.push({ price: aPx, qty: aQty, cum: cumA });
+        }
+
+        state.bids = bids;
+        state.asks = asks;
+        computeBookStats();
+
+        let fillSide = null;
+        if (emitFill && rng() < 0.58) {
+          fillSide = (rng() + state.obi * 0.22) >= 0.5 ? 'BUY' : 'SELL';
+          const fillPx = fillSide === 'BUY' ? asks[0].price : bids[0].price;
+          const fillQty = +(cfg.baseQty * (0.12 + rng() * 0.95)).toFixed(cfg.qtyDec);
+          state.fills.unshift({
+            time: fmtTimeUTC(Date.now()),
+            side: fillSide,
+            price: fillPx,
+            qty: fillQty,
+            source: 'SIM'
+          });
+          if (state.fills.length > 8) state.fills.pop();
+        }
+
+        state.history.push({
+          mid: state.mid,
+          micro: state.micro,
+          bid: bids[0].price,
+          ask: asks[0].price,
+          fillSide: fillSide
+        });
+        if (state.history.length > 120) state.history.shift();
+
+        // Update cross-asset sim tickers smoothly
+        for (let i = 0; i < state.tickers.length; i++) {
+          const tk = state.tickers[i];
+          if (tk.sym === pair) {
+            tk.px = state.mid;
+            tk.live = false;
+          } else {
+            const shock = (rng() - 0.5) * (tk.kind === 'crypto' ? 0.0014 : 0.00035);
+            const revert = (tk.open - tk.px) * 0.002;
+            tk.px = Math.max(0.01, tk.px * (1 + shock) + revert);
+            tk.live = false;
+          }
+        }
+
+        // Realized micro-vol proxy for SVI surface breathing
+        state.realizedVolProxy = Math.max(-1, Math.min(1, state.realizedVolProxy * 0.86 + Math.abs(ps.drift) * 0.35 - 0.08));
+      }
+
+      function warmSim() {
+        state.history.length = 0;
+        state.fills.length = 0;
+        for (let i = 0; i < 84; i++) {
+          stepSim(i >= 76);
+        }
+        // Guarantee at least 4 rows in Fill Tape immediately on boot
+        while (state.fills.length < 4) {
+          stepSim(true);
+        }
+      }
+
+      function rebuildLiveBookTop15() {
+        const bArr = Array.from(state.bidMap.entries())
+          .map(function (kv) { return { price: parseFloat(kv[0]), qty: kv[1] }; })
+          .filter(function (r) { return r.price > 0 && r.qty > 0; })
+          .sort(function (a, b) { return b.price - a.price; })
+          .slice(0, 15);
+        const aArr = Array.from(state.askMap.entries())
+          .map(function (kv) { return { price: parseFloat(kv[0]), qty: kv[1] }; })
+          .filter(function (r) { return r.price > 0 && r.qty > 0; })
+          .sort(function (a, b) { return a.price - b.price; })
+          .slice(0, 15);
+
+        // Trim maps to prevent unbounded memory growth during long kiosk sessions
+        if (state.bidMap.size > 220) {
+          const keepB = bArr.concat(
+            Array.from(state.bidMap.entries())
+              .map(function (kv) { return { price: parseFloat(kv[0]), qty: kv[1], key: kv[0] }; })
+              .sort(function (a, b) { return b.price - a.price; })
+              .slice(15, 60)
+          );
+          state.bidMap.clear();
+          for (let i = 0; i < keepB.length; i++) {
+            state.bidMap.set(keepB[i].key || String(keepB[i].price), keepB[i].qty);
+          }
+        }
+        if (state.askMap.size > 220) {
+          const keepA = aArr.concat(
+            Array.from(state.askMap.entries())
+              .map(function (kv) { return { price: parseFloat(kv[0]), qty: kv[1], key: kv[0] }; })
+              .sort(function (a, b) { return a.price - b.price; })
+              .slice(15, 60)
+          );
+          state.askMap.clear();
+          for (let i = 0; i < keepA.length; i++) {
+            state.askMap.set(keepA[i].key || String(keepA[i].price), keepA[i].qty);
+          }
+        }
+
+        let cumB = 0;
+        for (let i = 0; i < bArr.length; i++) {
+          cumB += bArr[i].qty;
+          bArr[i].cum = cumB;
+        }
+        let cumA = 0;
+        for (let i = 0; i < aArr.length; i++) {
+          cumA += aArr[i].qty;
+          aArr[i].cum = cumA;
+        }
+
+        if (bArr.length && aArr.length) {
+          state.bids = bArr;
+          state.asks = aArr;
+          computeBookStats();
+        }
+      }
+
+      function closeWs() {
+        if (state.wsConnectTimer) {
+          clearTimeout(state.wsConnectTimer);
+          state.wsConnectTimer = null;
+        }
+        if (state.ws) {
+          try {
+            state.ws.onopen = null;
+            state.ws.onmessage = null;
+            state.ws.onerror = null;
+            state.ws.onclose = null;
+            state.ws.close();
+          } catch (_) {}
+          state.ws = null;
+        }
+      }
+
+      function switchToSim(isFallback) {
+        closeWs();
+        state.mode = 'sim';
+        state.wsState = isFallback ? 'fallback' : 'idle';
+        for (let i = 0; i < state.tickers.length; i++) {
+          state.tickers[i].live = false;
+        }
+        if (!state.bids.length || state.history.length < 10) {
+          warmSim();
+        }
+        if (state.onDirty) state.onDirty(true);
+      }
+
+      function connectLiveCoinbase() {
+        closeWs();
+        state.mode = 'live';
+        state.wsState = 'connecting';
+        state.bidMap.clear();
+        state.askMap.clear();
+        state.ticks = 0;
+        if (state.onDirty) state.onDirty(true);
+
+        // Safety fallback timeout if WSS cannot establish within 6s
+        state.wsConnectTimer = setTimeout(function () {
+          if (state.mode === 'live' && state.wsState !== 'connected') {
+            switchToSim(true);
+          }
+        }, 6000);
+
+        try {
+          const ws = new WebSocket('wss://ws-feed.exchange.coinbase.com');
+          state.ws = ws;
+
+          ws.onopen = function () {
+            if (state.ws !== ws) return;
+            if (state.wsConnectTimer) {
+              clearTimeout(state.wsConnectTimer);
+              state.wsConnectTimer = null;
+            }
+            state.wsState = 'connected';
+            ws.send(JSON.stringify({
+              type: 'subscribe',
+              channels: [
+                { name: 'level2_batch', product_ids: [state.activePair] },
+                { name: 'ticker', product_ids: ['BTC-USD', 'ETH-USD', 'SOL-USD', 'LINK-USD'] }
+              ]
+            }));
+            if (state.onDirty) state.onDirty(true);
+          };
+
+          ws.onmessage = function (ev) {
+            if (state.ws !== ws) return;
+            let msg;
+            try { msg = JSON.parse(ev.data); } catch (_) { return; }
+
+            if (msg.type === 'snapshot' && msg.product_id === state.activePair) {
+              state.bidMap.clear();
+              state.askMap.clear();
+              const bs = msg.bids || [];
+              const as = msg.asks || [];
+              for (let i = 0; i < Math.min(60, bs.length); i++) {
+                state.bidMap.set(bs[i][0], parseFloat(bs[i][1]));
+              }
+              for (let i = 0; i < Math.min(60, as.length); i++) {
+                state.askMap.set(as[i][0], parseFloat(as[i][1]));
+              }
+              rebuildLiveBookTop15();
+              if (state.mid > 0) {
+                state.history.push({ mid: state.mid, micro: state.micro, bid: state.bids[0].price, ask: state.asks[0].price, fillSide: null });
+                if (state.history.length > 120) state.history.shift();
+              }
+              if (state.onDirty) state.onDirty(true);
+            } else if (msg.type === 'l2update' && msg.product_id === state.activePair) {
+              const changes = msg.changes || [];
+              for (let i = 0; i < changes.length; i++) {
+                const c = changes[i];
+                const map = c[0] === 'buy' ? state.bidMap : state.askMap;
+                const sz = parseFloat(c[2]);
+                if (sz <= 0) map.delete(c[1]);
+                else map.set(c[1], sz);
+              }
+              const now = performance.now();
+              if (now - state.lastDomFlush >= 180) {
+                state.lastDomFlush = now;
+                rebuildLiveBookTop15();
+                if (state.mid > 0) {
+                  state.history.push({ mid: state.mid, micro: state.micro, bid: state.bids[0].price, ask: state.asks[0].price, fillSide: null });
+                  if (state.history.length > 120) state.history.shift();
+                }
+                if (state.onDirty) state.onDirty(false);
+              }
+            } else if (msg.type === 'ticker' && msg.price) {
+              state.ticks++;
+              const px = parseFloat(msg.price);
+              const open24 = msg.open_24h ? parseFloat(msg.open_24h) : null;
+              for (let i = 0; i < state.tickers.length; i++) {
+                if (state.tickers[i].sym === msg.product_id) {
+                  state.tickers[i].px = px;
+                  if (open24 && open24 > 0) state.tickers[i].open = open24;
+                  state.tickers[i].live = true;
+                  break;
+                }
+              }
+              if (msg.product_id === state.activePair) {
+                const side = msg.side === 'buy' ? 'BUY' : 'SELL';
+                const sz = msg.last_size ? parseFloat(msg.last_size) : 0;
+                const tStr = msg.time ? fmtTimeUTC(Date.parse(msg.time)) : fmtTimeUTC(Date.now());
+                state.fills.unshift({
+                  time: tStr,
+                  side: side,
+                  price: px,
+                  qty: sz,
+                  source: 'LIVE'
+                });
+                if (state.fills.length > 8) state.fills.pop();
+                if (state.bids.length && state.asks.length) {
+                  const prevMid = state.mid || px;
+                  const ret = prevMid > 0 ? Math.abs(px - prevMid) / prevMid : 0;
+                  state.realizedVolProxy = Math.max(-1, Math.min(1, state.realizedVolProxy * 0.88 + ret * 260));
+                  state.history.push({ mid: state.mid || px, micro: state.micro || px, bid: state.bids[0].price, ask: state.asks[0].price, fillSide: side });
+                  if (state.history.length > 120) state.history.shift();
+                }
+              }
+              const now = performance.now();
+              if (now - state.lastDomFlush >= 180) {
+                state.lastDomFlush = now;
+                if (state.onDirty) state.onDirty(false);
+              }
+            }
+          };
+
+          ws.onerror = function () {
+            if (state.ws !== ws) return;
+            switchToSim(true);
+          };
+
+          ws.onclose = function () {
+            if (state.ws !== ws) return;
+            if (state.mode === 'live') {
+              switchToSim(true);
+            }
+          };
+        } catch (_) {
+          switchToSim(true);
+        }
+      }
+
+      function setPair(pair) {
+        if (!PAIR_CONFIG[pair] || pair === state.activePair) return;
+        state.activePair = pair;
+        if (state.mode === 'live') {
+          state.history.length = 0;
+          state.fills.length = 0;
+          connectLiveCoinbase();
+        } else {
+          warmSim();
+          if (state.onDirty) state.onDirty(true);
+        }
+      }
+
+      // Initialize deterministic ambient simulation immediately
+      warmSim();
+
+      return {
+        state: state,
+        PAIR_CONFIG: PAIR_CONFIG,
+        stepSim: stepSim,
+        warmSim: warmSim,
+        setPair: setPair,
+        connectLiveCoinbase: connectLiveCoinbase,
+        switchToSim: switchToSim,
+        closeWs: closeWs
+      };
+    }
+
+    root.TradingFloorFeed = { createMarketStore: createMarketStore };
+  })(typeof globalThis !== 'undefined' ? globalThis : window);
+  </script>
+
+  <!-- =========================================================================
+       Script 3: Anti-Flicker HiDPI Renderers (L2 Waterfall + 3D SVI) & Kiosk UI
+       ========================================================================= -->
+  <script id="wall-renderer-ui">
+  (function () {
+    'use strict';
+
+    const E = globalThis.TradingFloorEngine;
+    const F = globalThis.TradingFloorFeed;
+
+    // -------------------------------------------------------------------------
+    // 1. Bilingual Dictionary & Studio Prefs Sync (localStorage)
+    // -------------------------------------------------------------------------
+    const I18N = {
+      zh: {
+        back: 'Studio',
+        title: '全景交易大厅极客副屏',
+        subtitle: 'CYBER TRADING FLOOR · AMBIENT COMMAND WALL',
+        hud: 'HUD',
+        l2Title: 'L2 深度瀑布与盘口失衡雷达',
+        midPrice: '中间价 MID / MICRO',
+        spreadLbl: '买卖价差 SPREAD',
+        obiLbl: '盘口失衡 OBI [-1, +1]',
+        tapeTime: '时间',
+        tapeSide: '方向',
+        tapePx: '成交价',
+        tapeQty: '数量',
+        tapeSrc: '来源',
+        sviTitle: '实时 3D SVI 隐含波动率曲面',
+        regCalm: '平静升水',
+        regEarn: '财报偏度',
+        regCrisis: '危机贴水',
+        dragHint: '拖拽旋转曲面 · [R] 复位视角',
+        sviAtmLbl: 'ATM 30D IV / DVOL 代理',
+        sviSkewLbl: '25Δ 偏度 · ρ(3M)',
+        sviTermLbl: '期限斜率 (1M→1Y)',
+        sviArbLbl: '无套利校验 NO-ARB',
+        kFull: '全屏',
+        kLive: '实时 WSS',
+        kTheme: '深浅主题',
+        kHud: '禅定 HUD',
+        kReg: 'SVI 体制',
+        zenRestore: '显示控制栏 HUD',
+        provSim: '本地确定性仿真模式 · 零外网请求 · 宏观基准标 SIM/REF',
+        provLive: '已直连 Coinbase Exchange L2 + Ticker WSS · 宏观基准为参考报价 REF',
+        provFallback: 'Coinbase WSS 不可达 · 已自动无缝回退至确定性仿真',
+        statusOpen: '交易中',
+        statusLunch: '午间休市',
+        statusClosed: '休市',
+        liveBtnSim: 'SIM ↔ LIVE COINBASE L2',
+        liveBtnOn: 'LIVE COINBASE · 切回 SIM',
+        axisK: '对数价值 k = ln(K/F)',
+        axisT: '期限 Tenor T',
+        axisIV: '隐含波动率 σ_IV'
+      },
+      en: {
+        back: 'Studio',
+        title: 'Cyber Trading Floor Ambient Wall',
+        subtitle: 'INSTITUTIONAL COMMAND WALL · KIOSK MODE',
+        hud: 'HUD',
+        l2Title: 'L2 Depth Waterfall & Imbalance Radar',
+        midPrice: 'MID / MICRO PRICE',
+        spreadLbl: 'BID-ASK SPREAD',
+        obiLbl: 'ORDER BOOK IMBALANCE [-1, +1]',
+        tapeTime: 'UTC',
+        tapeSide: 'SIDE',
+        tapePx: 'PRICE',
+        tapeQty: 'SIZE',
+        tapeSrc: 'FEED',
+        sviTitle: 'Real-Time 3D SVI Volatility Surface',
+        regCalm: 'Calm Contango',
+        regEarn: 'Earnings Skew',
+        regCrisis: 'Crisis Backwardation',
+        dragHint: 'Drag to orbit · [R] Reset camera',
+        sviAtmLbl: 'ATM 30D IV / DVOL PROXY',
+        sviSkewLbl: '25Δ SKEW · ρ(3M)',
+        sviTermLbl: 'TERM SLOPE (1M→1Y)',
+        sviArbLbl: 'NO-ARB SVI CHECK',
+        kFull: 'Fullscreen',
+        kLive: 'Live WSS',
+        kTheme: 'Theme',
+        kHud: 'Zen HUD',
+        kReg: 'SVI Regime',
+        zenRestore: 'Show HUD Controls',
+        provSim: 'Deterministic Local Ambient Sim · Zero External Requests · Macro Tagged SIM/REF',
+        provLive: 'Live Coinbase Exchange L2 + Ticker WSS · Macro Benchmarks Tagged REF',
+        provFallback: 'Coinbase WSS Unreachable · Seamless Fallback to Deterministic Sim',
+        statusOpen: 'OPEN',
+        statusLunch: 'LUNCH',
+        statusClosed: 'CLOSED',
+        liveBtnSim: 'SIM ↔ LIVE COINBASE L2',
+        liveBtnOn: 'LIVE COINBASE · BACK TO SIM',
+        axisK: 'Log-Moneyness k',
+        axisT: 'Tenor T',
+        axisIV: 'Implied Vol σ_IV'
+      }
+    };
+
+    const prefs = {
+      lang: safeGetStorage('studio-lang', 'zh'),
+      theme: safeGetStorage('studio-theme', 'dark'),
+      market: safeGetStorage('studio-market', 'us'),
+      hudVisible: true
+    };
+    if (prefs.lang !== 'zh' && prefs.lang !== 'en') prefs.lang = 'zh';
+    if (prefs.theme !== 'dark' && prefs.theme !== 'light') prefs.theme = 'dark';
+    if (prefs.market !== 'us' && prefs.market !== 'cn') prefs.market = 'us';
+
+    function safeGetStorage(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v || fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (_) {}
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Cached Palette (Read ONLY on init & theme/market toggle, NEVER in rAF)
+    // -------------------------------------------------------------------------
+    const palette = {
+      isDark: true,
+      bg: '#07080c',
+      surface: '#0f1115',
+      grid: 'rgba(255,255,255,0.06)',
+      line: 'rgba(255,255,255,0.12)',
+      text1: '#eceef2',
+      text2: '#b4bac5',
+      text3: '#8a919e',
+      text4: '#5d6472',
+      bull: '#34d399',
+      bear: '#ff6b7a',
+      accent: '#8b93ff',
+      warn: '#f7b955',
+      info: '#5cb8ff',
+      teal: '#3fd6d0',
+      mono: 'ui-monospace, Menlo, monospace',
+      bullRgb: [52, 211, 153],
+      bearRgb: [255, 107, 122],
+      accentRgb: [139, 147, 255]
+    };
+
+    function parseHexOrRgb(colorStr, fallback) {
+      if (!colorStr) return fallback;
+      const s = colorStr.trim();
+      if (s.charAt(0) === '#') {
+        const h = s.slice(1);
+        if (h.length === 3) {
+          return [parseInt(h[0] + h[0], 16), parseInt(h[1] + h[1], 16), parseInt(h[2] + h[2], 16)];
+        }
+        if (h.length >= 6) {
+          return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+        }
+      }
+      const m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
+      return fallback;
+    }
+
+    function refreshPalette() {
+      const cs = getComputedStyle(document.documentElement);
+      const get = function (v, fb) { return (cs.getPropertyValue(v) || fb).trim(); };
+      palette.isDark = prefs.theme !== 'light';
+      palette.bg = get('--wall-canvas-bg', palette.isDark ? '#07080c' : '#f6f8fb');
+      palette.surface = get('--qs-surface-1', palette.isDark ? '#0f1115' : '#ffffff');
+      palette.grid = get('--qs-grid', palette.isDark ? 'rgba(255,255,255,0.06)' : 'rgba(13,15,20,0.06)');
+      palette.line = get('--qs-line-2', palette.isDark ? 'rgba(255,255,255,0.12)' : 'rgba(13,15,20,0.12)');
+      palette.text1 = get('--qs-text-1', palette.isDark ? '#eceef2' : '#0d0f14');
+      palette.text2 = get('--qs-text-2', palette.isDark ? '#b4bac5' : '#2b303b');
+      palette.text3 = get('--qs-text-3', palette.isDark ? '#8a919e' : '#5a6170');
+      palette.text4 = get('--qs-text-4', palette.isDark ? '#5d6472' : '#7c8392');
+      palette.bull = get('--qs-bull', '#34d399');
+      palette.bear = get('--qs-bear', '#ff6b7a');
+      palette.accent = get('--qs-accent', '#8b93ff');
+      palette.warn = get('--qs-warn', '#f7b955');
+      palette.info = get('--qs-info', '#5cb8ff');
+      palette.teal = get('--qs-chart-2', '#3fd6d0');
+      palette.mono = get('--qs-font-mono', 'ui-monospace, Menlo, monospace');
+      palette.bullRgb = parseHexOrRgb(palette.bull, [52, 211, 153]);
+      palette.bearRgb = parseHexOrRgb(palette.bear, [255, 107, 122]);
+      palette.accentRgb = parseHexOrRgb(palette.accent, [139, 147, 255]);
+    }
+
+    function rgba(rgb, a) {
+      return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a.toFixed(3) + ')';
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. DOM References & Debounced HiDPI Canvas Sizing (>2px Guard)
+    // -------------------------------------------------------------------------
+    const dom = {
+      clocksStrip: document.getElementById('clocksStrip'),
+      feedStatusPill: document.getElementById('feedStatusPill'),
+      feedStatusText: document.getElementById('feedStatusText'),
+      btnLiveToggle: document.getElementById('btnLiveToggle'),
+      liveToggleLabel: document.getElementById('liveToggleLabel'),
+      btnThemeToggle: document.getElementById('btnThemeToggle'),
+      themeToggleLabel: document.getElementById('themeToggleLabel'),
+      btnMarketToggle: document.getElementById('btnMarketToggle'),
+      marketToggleLabel: document.getElementById('marketToggleLabel'),
+      btnLangToggle: document.getElementById('btnLangToggle'),
+      langToggleLabel: document.getElementById('langToggleLabel'),
+      btnHudToggle: document.getElementById('btnHudToggle'),
+      btnZenRestore: document.getElementById('btnZenRestore'),
+      btnFullscreen: document.getElementById('btnFullscreen'),
+      pairSegTop: document.getElementById('pairSegTop'),
+      pairSegPanel: document.getElementById('pairSegPanel'),
+      l2SourceBadge: document.getElementById('l2SourceBadge'),
+      l2MidVal: document.getElementById('l2MidVal'),
+      l2MicroVal: document.getElementById('l2MicroVal'),
+      l2SpreadBps: document.getElementById('l2SpreadBps'),
+      l2SpreadAbs: document.getElementById('l2SpreadAbs'),
+      l2ObiVal: document.getElementById('l2ObiVal'),
+      obiBarBid: document.getElementById('obiBarBid'),
+      obiBarAsk: document.getElementById('obiBarAsk'),
+      l2BidDepth: document.getElementById('l2BidDepth'),
+      l2AskDepth: document.getElementById('l2AskDepth'),
+      fillTapeBody: document.getElementById('fillTapeBody'),
+      l2CanvasWrap: document.getElementById('l2CanvasWrap'),
+      l2Canvas: document.getElementById('l2DepthCanvas'),
+      sviCanvasWrap: document.getElementById('sviCanvasWrap'),
+      sviCanvas: document.getElementById('sviSurfaceCanvas'),
+      sviPresetSeg: document.getElementById('sviPresetSeg'),
+      sviRegimeBadge: document.getElementById('sviRegimeBadge'),
+      sviAtmVal: document.getElementById('sviAtmVal'),
+      sviSkewVal: document.getElementById('sviSkewVal'),
+      sviTermVal: document.getElementById('sviTermVal'),
+      sviArbVal: document.getElementById('sviArbVal'),
+      tickerGroupA: document.getElementById('tickerGroupA'),
+      tickerGroupB: document.getElementById('tickerGroupB'),
+      hudProvenance: document.getElementById('hudProvenance')
+    };
+
+    const canvasMetrics = {
+      l2: { cssW: 0, cssH: 0, dpr: 1, ctx: dom.l2Canvas.getContext('2d') },
+      svi: { cssW: 0, cssH: 0, dpr: 1, ctx: dom.sviCanvas.getContext('2d') }
+    };
+
+    function syncCanvasSize(canvas, wrap, store, force) {
+      const rect = wrap.getBoundingClientRect();
+      const cssW = Math.max(120, Math.round(rect.width));
+      const cssH = Math.max(120, Math.round(rect.height));
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (!force && Math.abs(cssW - store.cssW) <= 2 && Math.abs(cssH - store.cssH) <= 2 && dpr === store.dpr) {
+        return false;
+      }
+      store.cssW = cssW;
+      store.cssH = cssH;
+      store.dpr = dpr;
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      return true;
+    }
+
+    let resizeTimer = null;
+    function scheduleResize() {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        resizeTimer = null;
+        syncCanvasSize(dom.l2Canvas, dom.l2CanvasWrap, canvasMetrics.l2, false);
+        syncCanvasSize(dom.sviCanvas, dom.sviCanvasWrap, canvasMetrics.svi, false);
+      }, 90);
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(scheduleResize);
+      ro.observe(dom.l2CanvasWrap);
+      ro.observe(dom.sviCanvasWrap);
+    } else {
+      window.addEventListener('resize', scheduleResize);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Panel 1 — Exchange Clocks DOM Construction & 1s Update
+    // -------------------------------------------------------------------------
+    const clockNodes = {};
+    function initExchangeClockCards() {
+      dom.clocksStrip.innerHTML = '';
+      for (let i = 0; i < E.EXCHANGES.length; i++) {
+        const v = E.EXCHANGES[i];
+        const card = document.createElement('article');
+        card.className = 'ex-card';
+        card.dataset.venue = v.code;
+        card.dataset.status = 'CLOSED';
+
+        const lunchHtml = v.lunchStartMin !== null
+          ? '<div class="ex-lunch-notch" style="left:' + (((v.lunchStartMin - v.openMin) / (v.closeMin - v.openMin)) * 100).toFixed(2) + '%;width:' + (((v.lunchEndMin - v.lunchStartMin) / (v.closeMin - v.openMin)) * 100).toFixed(2) + '%;"></div>'
+          : '';
+
+        card.innerHTML =
+          '<div class="ex-top">' +
+            '<div class="ex-id">' +
+              '<span class="ex-code">' + v.code + '</span>' +
+              '<span class="ex-city" data-city-code="' + v.code + '">' + (prefs.lang === 'zh' ? v.nameZh : v.nameEn) + '</span>' +
+            '</div>' +
+            '<span class="ex-badge" data-role="badge"><span class="pulse-dot" style="display:none;"></span><span data-role="badge-text">CLOSED</span></span>' +
+          '</div>' +
+          '<div class="ex-mid">' +
+            '<span class="ex-clock" data-role="clock">00:00:00</span>' +
+            '<span class="ex-tz" data-role="tz">UTC</span>' +
+          '</div>' +
+          '<div class="ex-bot">' +
+            '<div class="ex-meta">' +
+              '<span class="ex-countdown" data-role="countdown">Opens in 00:00:00</span>' +
+              '<span class="ex-hours">' + v.hoursLabel + '</span>' +
+            '</div>' +
+            '<div class="ex-prog-track">' +
+              '<div class="ex-prog-fill" data-role="prog"></div>' +
+              lunchHtml +
+            '</div>' +
+          '</div>';
+
+        dom.clocksStrip.appendChild(card);
+        clockNodes[v.code] = {
+          card: card,
+          city: card.querySelector('[data-city-code]'),
+          badge: card.querySelector('[data-role="badge"]'),
+          badgeDot: card.querySelector('.pulse-dot'),
+          badgeText: card.querySelector('[data-role="badge-text"]'),
+          clock: card.querySelector('[data-role="clock"]'),
+          tz: card.querySelector('[data-role="tz"]'),
+          countdown: card.querySelector('[data-role="countdown"]'),
+          prog: card.querySelector('[data-role="prog"]')
+        };
+      }
+    }
+
+    function updateExchangeClocks() {
+      const now = Date.now();
+      const results = E.evaluateAllExchanges(now);
+      const t = I18N[prefs.lang];
+      for (let i = 0; i < results.length; i++) {
+        const r = results[i];
+        const v = E.EXCHANGES[i];
+        const node = clockNodes[r.code];
+        if (!node) continue;
+
+        node.card.dataset.status = r.status;
+        node.city.textContent = prefs.lang === 'zh' ? v.nameZh : v.nameEn;
+        node.clock.textContent = r.localTimeStr;
+        node.tz.textContent = r.tzAbbr;
+        node.countdown.textContent = prefs.lang === 'zh' ? r.countdownZh : r.countdownEn;
+        node.prog.style.width = (r.progress * 100).toFixed(1) + '%';
+
+        node.badge.className = 'ex-badge' +
+          (r.status === 'OPEN' ? ' ex-badge--open' : (r.status === 'LUNCH' ? ' ex-badge--lunch' : ''));
+        node.badgeDot.style.display = r.status === 'OPEN' ? 'inline-block' : 'none';
+        node.badgeText.textContent = r.status === 'OPEN'
+          ? t.statusOpen
+          : (r.status === 'LUNCH' ? t.statusLunch : t.statusClosed);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. Market Feed Store & Throttled DOM Repaint (>= 180ms)
+    // -------------------------------------------------------------------------
+    const store = F.createMarketStore();
+    const st = store.state;
+    const tickerCellsA = {};
+    const tickerCellsB = {};
+
+    function buildTickerTape() {
+      dom.tickerGroupA.innerHTML = '';
+      dom.tickerGroupB.innerHTML = '';
+      for (let i = 0; i < st.tickers.length; i++) {
+        const tk = st.tickers[i];
+        [dom.tickerGroupA, dom.tickerGroupB].forEach(function (grp, idx) {
+          const el = document.createElement('div');
+          el.className = 'tick-item';
+          el.innerHTML =
+            '<span class="tick-sym">' + tk.sym + '</span>' +
+            '<span class="tick-px" data-r="px">—</span>' +
+            '<span class="tick-chg tick-chg--up" data-r="chg">+0.00%</span>' +
+            '<span class="tick-src" data-r="src">SIM/REF</span>';
+          grp.appendChild(el);
+          const map = idx === 0 ? tickerCellsA : tickerCellsB;
+          map[tk.sym] = {
+            px: el.querySelector('[data-r="px"]'),
+            chg: el.querySelector('[data-r="chg"]'),
+            src: el.querySelector('[data-r="src"]')
+          };
+        });
+      }
+    }
+
+    function fmtNum(v, dec) {
+      if (!isFinite(v)) return '—';
+      return v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function updateTelemetryDOM() {
+      const cfg = store.PAIR_CONFIG[st.activePair];
+      const t = I18N[prefs.lang];
+
+      // Feed Status Pill & Live Button
+      const isLiveConnected = st.mode === 'live' && st.wsState === 'connected';
+      const isConnecting = st.mode === 'live' && st.wsState === 'connecting';
+      dom.feedStatusPill.classList.toggle('is-live', isLiveConnected);
+      dom.feedStatusPill.classList.toggle('is-connecting', isConnecting);
+      dom.btnLiveToggle.classList.toggle('is-active', st.mode === 'live');
+      dom.liveToggleLabel.textContent = st.mode === 'live' ? t.liveBtnOn : t.liveBtnSim;
+
+      if (isLiveConnected) {
+        dom.feedStatusText.textContent = 'LIVE COINBASE · ' + st.activePair + ' · ' + st.ticks + 'T';
+        dom.l2SourceBadge.textContent = 'LIVE WSS · TOP-15';
+        dom.hudProvenance.textContent = t.provLive;
+      } else if (isConnecting) {
+        dom.feedStatusText.textContent = 'CONNECTING · COINBASE WSS…';
+        dom.l2SourceBadge.textContent = 'CONNECTING…';
+        dom.hudProvenance.textContent = t.provLive;
+      } else {
+        dom.feedStatusText.textContent = st.wsState === 'fallback'
+          ? 'SIM FALLBACK · ' + st.activePair
+          : 'SIM · DETERMINISTIC';
+        dom.l2SourceBadge.textContent = 'SIM · TOP-15';
+        dom.hudProvenance.textContent = st.wsState === 'fallback' ? t.provFallback : t.provSim;
+      }
+
+      // L2 KPI Header
+      dom.l2MidVal.textContent = '$' + fmtNum(st.mid, cfg.dec);
+      dom.l2MicroVal.textContent = 'Micro $' + fmtNum(st.micro, cfg.dec);
+      dom.l2SpreadBps.textContent = st.spreadBps.toFixed(2) + ' bps';
+      dom.l2SpreadAbs.textContent = '$' + st.spreadAbs.toFixed(cfg.dec) + ' · ' + st.bids.length + '×' + st.asks.length + ' L2';
+
+      const obiSign = st.obi >= 0 ? '+' : '';
+      dom.l2ObiVal.textContent = obiSign + st.obi.toFixed(2);
+      dom.l2ObiVal.style.color = st.obi >= 0 ? palette.bull : palette.bear;
+      const bidPct = Math.max(6, Math.min(94, 50 + st.obi * 50));
+      dom.obiBarBid.style.width = bidPct.toFixed(1) + '%';
+      dom.obiBarAsk.style.width = (100 - bidPct).toFixed(1) + '%';
+      const unit = st.activePair.split('-')[0];
+      dom.l2BidDepth.textContent = 'Bid ' + st.totalBidQty.toFixed(2) + ' ' + unit;
+      dom.l2AskDepth.textContent = 'Ask ' + st.totalAskQty.toFixed(2) + ' ' + unit;
+
+      // Fill Tape (strictly 4 fixed-height rows -> 0px height jitter)
+      const rows = st.fills.slice(0, 4);
+      let html = '';
+      for (let i = 0; i < 4; i++) {
+        const f = rows[i];
+        if (!f) {
+          html += '<div class="fill-row"><span>—</span><span>—</span><span class="fill-num">—</span><span class="fill-num">—</span><span class="fill-tag">WAIT</span></div>';
+        } else {
+          const isBuy = f.side === 'BUY';
+          const tagCls = f.source === 'LIVE' ? 'fill-tag fill-tag--live' : 'fill-tag';
+          html +=
+            '<div class="fill-row">' +
+              '<span>' + f.time + '</span>' +
+              '<span class="' + (isBuy ? 'fill-side-buy' : 'fill-side-sell') + '">' + f.side + '</span>' +
+              '<span class="fill-num">$' + fmtNum(f.price, cfg.dec) + '</span>' +
+              '<span class="fill-num">' + f.qty.toFixed(cfg.qtyDec) + '</span>' +
+              '<span class="' + tagCls + '">' + f.source + '</span>' +
+            '</div>';
+        }
+      }
+      dom.fillTapeBody.innerHTML = html;
+
+      // Cross-Asset Ticker Strip
+      for (let i = 0; i < st.tickers.length; i++) {
+        const tk = st.tickers[i];
+        const chgPct = tk.open > 0 ? ((tk.px - tk.open) / tk.open) * 100 : 0;
+        const isUp = chgPct >= 0;
+        const pxStr = (tk.kind === 'crypto' ? '$' : '') + fmtNum(tk.px, tk.dec) + (tk.suffix || '');
+        const chgStr = (isUp ? '+' : '') + chgPct.toFixed(2) + '%';
+        const srcText = tk.live ? 'LIVE' : (tk.kind === 'macro' ? (isLiveConnected ? 'REF' : 'SIM/REF') : 'SIM');
+        const srcCls = tk.live ? 'tick-src tick-src--live' : 'tick-src';
+        const chgCls = isUp ? 'tick-chg tick-chg--up' : 'tick-chg tick-chg--dn';
+
+        [tickerCellsA[tk.sym], tickerCellsB[tk.sym]].forEach(function (cell) {
+          if (!cell) return;
+          cell.px.textContent = pxStr;
+          cell.chg.textContent = chgStr;
+          cell.chg.className = chgCls;
+          cell.src.textContent = srcText;
+          cell.src.className = srcCls;
+        });
+      }
+    }
+
+    let lastUiFlushMs = 0;
+    store.onDirty = function (force) {
+      const now = performance.now();
+      if (force || now - lastUiFlushMs >= 180) {
+        lastUiFlushMs = now;
+        updateTelemetryDOM();
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 6. Panel 2 Canvas Renderer — L2 Depth Waterfall & Microstructure Sparkline
+    // -------------------------------------------------------------------------
+    let smoothMaxCum = 10;
+    let smoothMaxLvl = 2;
+
+    function drawL2Canvas(nowMs) {
+      const m = canvasMetrics.l2;
+      if (m.cssW <= 0 || m.cssH <= 0) return;
+      const ctx = m.ctx;
+      const W = m.cssW;
+      const H = m.cssH;
+      const dpr = m.dpr;
+      const cfg = store.PAIR_CONFIG[st.activePair];
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = palette.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const padL = 12, padR = 12, padT = 24, padB = 10;
+      const splitY = Math.floor(H * 0.66);
+      const depthH = splitY - padT - 18;
+      const sparkTop = splitY + 16;
+      const sparkH = H - sparkTop - padB - 10;
+      const plotW = W - padL - padR;
+      const centerX = padL + plotW * 0.5;
+
+      // Subtle background gridlines in depth zone
+      ctx.strokeStyle = palette.grid;
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const gy = padT + (depthH * g) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(W - padR, gy);
+        ctx.stroke();
+      }
+
+      // Section 1: Cumulative Depth Waterfall (Left=Bids, Right=Asks)
+      const bids = st.bids;
+      const asks = st.asks;
+      if (bids.length && asks.length && depthH > 40) {
+        const rawMaxCum = Math.max(bids[bids.length - 1].cum, asks[asks.length - 1].cum, 0.01);
+        let rawMaxLvl = 0.01;
+        for (let i = 0; i < bids.length; i++) if (bids[i].qty > rawMaxLvl) rawMaxLvl = bids[i].qty;
+        for (let i = 0; i < asks.length; i++) if (asks[i].qty > rawMaxLvl) rawMaxLvl = asks[i].qty;
+
+        smoothMaxCum = smoothMaxCum * 0.88 + rawMaxCum * 1.12 * 0.12;
+        smoothMaxLvl = smoothMaxLvl * 0.88 + rawMaxLvl * 1.15 * 0.12;
+        const maxCum = Math.max(smoothMaxCum, rawMaxCum * 1.04);
+        const maxLvl = Math.max(smoothMaxLvl, rawMaxLvl * 1.04);
+
+        const halfW = plotW * 0.5 - 6;
+        const nB = bids.length;
+        const nA = asks.length;
+        const baseY = padT + depthH;
+
+        // Bid stepped cumulative polygon (center -> left)
+        const gradB = ctx.createLinearGradient(0, padT, 0, baseY);
+        gradB.addColorStop(0, rgba(palette.bullRgb, palette.isDark ? 0.42 : 0.30));
+        gradB.addColorStop(1, rgba(palette.bullRgb, 0.04));
+
+        ctx.beginPath();
+        ctx.moveTo(centerX - 4, baseY);
+        for (let i = 0; i < nB; i++) {
+          const x0 = centerX - 4 - (i / nB) * halfW;
+          const x1 = centerX - 4 - ((i + 1) / nB) * halfW;
+          const y = baseY - (bids[i].cum / maxCum) * depthH;
+          ctx.lineTo(x0, y);
+          ctx.lineTo(x1, y);
+        }
+        ctx.lineTo(centerX - 4 - halfW, baseY);
+        ctx.closePath();
+        ctx.fillStyle = gradB;
+        ctx.fill();
+
+        // Bid stepped top line
+        ctx.beginPath();
+        for (let i = 0; i < nB; i++) {
+          const x0 = centerX - 4 - (i / nB) * halfW;
+          const x1 = centerX - 4 - ((i + 1) / nB) * halfW;
+          const y = baseY - (bids[i].cum / maxCum) * depthH;
+          if (i === 0) ctx.moveTo(x0, y); else ctx.lineTo(x0, y);
+          ctx.lineTo(x1, y);
+        }
+        ctx.strokeStyle = palette.bull;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Per-level individual bid liquidity bars along floor
+        const barW = Math.max(2, (halfW / nB) - 2);
+        for (let i = 0; i < nB; i++) {
+          const x1 = centerX - 4 - ((i + 1) / nB) * halfW + 1;
+          const bh = Math.max(2, (bids[i].qty / maxLvl) * depthH * 0.42);
+          ctx.fillStyle = rgba(palette.bullRgb, i === 0 ? 0.85 : 0.44);
+          ctx.fillRect(x1, baseY - bh, barW, bh);
+        }
+
+        // Ask stepped cumulative polygon (center -> right)
+        const gradA = ctx.createLinearGradient(0, padT, 0, baseY);
+        gradA.addColorStop(0, rgba(palette.bearRgb, palette.isDark ? 0.42 : 0.30));
+        gradA.addColorStop(1, rgba(palette.bearRgb, 0.04));
+
+        ctx.beginPath();
+        ctx.moveTo(centerX + 4, baseY);
+        for (let i = 0; i < nA; i++) {
+          const x0 = centerX + 4 + (i / nA) * halfW;
+          const x1 = centerX + 4 + ((i + 1) / nA) * halfW;
+          const y = baseY - (asks[i].cum / maxCum) * depthH;
+          ctx.lineTo(x0, y);
+          ctx.lineTo(x1, y);
+        }
+        ctx.lineTo(centerX + 4 + halfW, baseY);
+        ctx.closePath();
+        ctx.fillStyle = gradA;
+        ctx.fill();
+
+        // Ask stepped top line
+        ctx.beginPath();
+        for (let i = 0; i < nA; i++) {
+          const x0 = centerX + 4 + (i / nA) * halfW;
+          const x1 = centerX + 4 + ((i + 1) / nA) * halfW;
+          const y = baseY - (asks[i].cum / maxCum) * depthH;
+          if (i === 0) ctx.moveTo(x0, y); else ctx.lineTo(x0, y);
+          ctx.lineTo(x1, y);
+        }
+        ctx.strokeStyle = palette.bear;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Per-level individual ask liquidity bars along floor
+        const barWA = Math.max(2, (halfW / nA) - 2);
+        for (let i = 0; i < nA; i++) {
+          const x0 = centerX + 4 + (i / nA) * halfW + 1;
+          const bh = Math.max(2, (asks[i].qty / maxLvl) * depthH * 0.42);
+          ctx.fillStyle = rgba(palette.bearRgb, i === 0 ? 0.85 : 0.44);
+          ctx.fillRect(x0, baseY - bh, barWA, bh);
+        }
+
+        // Mid-price vertical dashed crosshair
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = palette.line;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(centerX, padT - 4);
+        ctx.lineTo(centerX, baseY + 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Depth axis & top-of-book labels (clean header zone above depth peaks)
+        ctx.font = '500 10px ' + palette.mono;
+        ctx.fillStyle = palette.text3;
+        ctx.textAlign = 'left';
+        ctx.fillText('BID L15 · $' + fmtNum(bids[nB - 1].price, cfg.dec), padL, baseY + 13);
+        ctx.textAlign = 'right';
+        ctx.fillText('ASK L15 · $' + fmtNum(asks[nA - 1].price, cfg.dec), W - padR, baseY + 13);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = palette.text2;
+        ctx.fillText('MID $' + fmtNum(st.mid, cfg.dec), centerX, 13);
+
+        // Cumulative peak annotations cleanly anchored in top header margin
+        const pairUnit = st.activePair.split('-')[0];
+        ctx.font = '600 9.5px ' + palette.mono;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = palette.bull;
+        ctx.fillText('Σ BID ' + bids[nB - 1].cum.toFixed(2) + ' ' + pairUnit, padL, 13);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = palette.bear;
+        ctx.fillText('Σ ASK ' + asks[nA - 1].cum.toFixed(2) + ' ' + pairUnit, W - padR, 13);
+      }
+
+      // Divider between Depth Waterfall & Microstructure Sparkline
+      ctx.strokeStyle = palette.line;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, splitY + 4);
+      ctx.lineTo(W - padR, splitY + 4);
+      ctx.stroke();
+
+      // Section 2: Scrolling Mid-Price & Micro-Price Sparkline
+      const hist = st.history;
+      if (hist.length >= 2 && sparkH > 26) {
+        let minP = Infinity, maxP = -Infinity;
+        for (let i = 0; i < hist.length; i++) {
+          const h = hist[i];
+          if (h.bid < minP) minP = h.bid;
+          if (h.ask > maxP) maxP = h.ask;
+          if (h.mid < minP) minP = h.mid;
+          if (h.mid > maxP) maxP = h.mid;
+        }
+        const span = Math.max(cfg.tick * 4, maxP - minP);
+        minP -= span * 0.14;
+        maxP += span * 0.14;
+        const rngP = maxP - minP;
+        const mapY = function (p) { return sparkTop + sparkH - ((p - minP) / rngP) * sparkH; };
+        const mapX = function (idx) { return padL + (idx / Math.max(1, hist.length - 1)) * plotW; };
+
+        // Microstructure label
+        ctx.font = '500 9.5px ' + palette.mono;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = palette.text3;
+        ctx.fillText('MICROSTRUCTURE MID & MICRO-PRICE TAPE', padL, sparkTop - 1);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = palette.text4;
+        ctx.fillText('H $' + fmtNum(maxP, cfg.dec) + ' · L $' + fmtNum(minP, cfg.dec), W - padR, sparkTop - 1);
+
+        // Spread envelope band
+        ctx.beginPath();
+        for (let i = 0; i < hist.length; i++) {
+          const x = mapX(i), y = mapY(hist[i].ask);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        for (let i = hist.length - 1; i >= 0; i--) {
+          ctx.lineTo(mapX(i), mapY(hist[i].bid));
+        }
+        ctx.closePath();
+        ctx.fillStyle = rgba(palette.accentRgb, palette.isDark ? 0.14 : 0.10);
+        ctx.fill();
+
+        // Mid-price subtle area fill
+        const sparkGrad = ctx.createLinearGradient(0, sparkTop, 0, sparkTop + sparkH);
+        sparkGrad.addColorStop(0, rgba(palette.accentRgb, palette.isDark ? 0.24 : 0.15));
+        sparkGrad.addColorStop(1, rgba(palette.accentRgb, 0.0));
+        ctx.beginPath();
+        ctx.moveTo(mapX(0), sparkTop + sparkH);
+        for (let i = 0; i < hist.length; i++) {
+          ctx.lineTo(mapX(i), mapY(hist[i].mid));
+        }
+        ctx.lineTo(mapX(hist.length - 1), sparkTop + sparkH);
+        ctx.closePath();
+        ctx.fillStyle = sparkGrad;
+        ctx.fill();
+
+        // Mid-price crisp line
+        ctx.beginPath();
+        for (let i = 0; i < hist.length; i++) {
+          const x = mapX(i), y = mapY(hist[i].mid);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = palette.accent;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Micro-price dotted lead overlay
+        ctx.beginPath();
+        for (let i = 0; i < hist.length; i++) {
+          const x = mapX(i), y = mapY(hist[i].micro);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = palette.teal;
+        ctx.lineWidth = 1.0;
+        ctx.stroke();
+
+        // Fill event dots along sparkline
+        for (let i = 0; i < hist.length; i++) {
+          const fs = hist[i].fillSide;
+          if (!fs) continue;
+          const x = mapX(i), y = mapY(hist[i].mid);
+          ctx.beginPath();
+          ctx.arc(x, y, 2.3, 0, Math.PI * 2);
+          ctx.fillStyle = fs === 'BUY' ? palette.bull : palette.bear;
+          ctx.fill();
+        }
+
+        // Pulsing live head marker
+        const last = hist[hist.length - 1];
+        const lx = mapX(hist.length - 1);
+        const ly = mapY(last.mid);
+        const pulseR = 3 + 2.5 * (0.5 + 0.5 * Math.sin(nowMs * 0.006));
+        ctx.beginPath();
+        ctx.arc(lx, ly, pulseR, 0, Math.PI * 2);
+        ctx.fillStyle = rgba(palette.accentRgb, 0.30);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(lx, ly, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = palette.accent;
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. Panel 3 Canvas Renderer — Interactive 3D Gatheral SVI Volatility Surface
+    //    (Crisp 3D Projected Painter's-Algorithm Heatmap + Wireframe — 60fps
+    //     both in SwiftShader headless AND hardware GPUs!)
+    // -------------------------------------------------------------------------
+    const sviState = {
+      targetRegime: 'calm',
+      curCfg: Object.assign({}, E.SVI_PRESETS.calm),
+      yaw: -0.66,
+      pitch: 0.48,
+      zoom: 1.0,
+      autoOrbit: true,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      lastSviDomMs: 0
+    };
+
+    const SVI_NK = 23; // Moneyness grid nodes [-0.42, +0.42]
+    const SVI_NT = 15; // Tenor grid nodes [0.04, 1.00]
+    const SVI_KS = [];
+    const SVI_TS = [];
+    for (let i = 0; i < SVI_NK; i++) {
+      SVI_KS.push(-0.42 + (0.84 * i) / (SVI_NK - 1));
+    }
+    for (let j = 0; j < SVI_NT; j++) {
+      // Nonlinear tenor spacing concentrating detail near front-end (2W..1Y)
+      const u = j / (SVI_NT - 1);
+      SVI_TS.push(0.04 + 0.96 * Math.pow(u, 1.35));
+    }
+
+    // Scientific IV Color Ramp (deep iris -> teal -> amber -> coral)
+    function ivColorRgb(norm, isDark) {
+      const t = Math.max(0, Math.min(1, norm));
+      const stops = isDark
+        ? [
+            [44, 58, 148],
+            [63, 214, 208],
+            [247, 185, 85],
+            [255, 96, 118]
+          ]
+        : [
+            [64, 78, 210],
+            [15, 159, 145],
+            [218, 138, 18],
+            [214, 48, 72]
+          ];
+      const seg = t * (stops.length - 1);
+      const idx = Math.min(stops.length - 2, Math.floor(seg));
+      const f = seg - idx;
+      const a = stops[idx];
+      const b = stops[idx + 1];
+      return [
+        Math.round(a[0] + (b[0] - a[0]) * f),
+        Math.round(a[1] + (b[1] - a[1]) * f),
+        Math.round(a[2] + (b[2] - a[2]) * f)
+      ];
+    }
+
+    function lerpSviCfg(dtSec) {
+      const tgt = E.SVI_PRESETS[sviState.targetRegime];
+      const alpha = Math.min(1, dtSec * 5.2);
+      const keys = ['baseAtm', 'slopeAmp', 'slopeDecay', 'frontBump', 'bumpDecay', 'cb', 'rho0', 'rhoSlope', 'sig0', 'sigSqrt', 'm0', 'dvolBase'];
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        sviState.curCfg[k] += (tgt[k] - sviState.curCfg[k]) * alpha;
+      }
+    }
+
+    function project3D(x, y, z, cx, cy, scale, cosY, sinY, cosP, sinP) {
+      // Rotate around vertical Y axis (yaw), then around X axis (pitch)
+      const rx = x * cosY - z * sinY;
+      const rz = x * sinY + z * cosY;
+      const ry = y * cosP - rz * sinP;
+      const rz2 = y * sinP + rz * cosP;
+      const dist = 4.4;
+      const persp = dist / (dist - rz2);
+      return {
+        sx: cx + rx * scale * persp,
+        sy: cy - ry * scale * persp,
+        depth: rz2
+      };
+    }
+
+    function updateSviFooterDOM(breathScale) {
+      const cfg = sviState.curCfg;
+      const iv30d = E.sviImpliedVol(0, 30 / 365, cfg, breathScale) * 100;
+      const iv1y = E.sviImpliedVol(0, 1.0, cfg, breathScale) * 100;
+      const ivPut25 = E.sviImpliedVol(-0.18, 0.25, cfg, breathScale) * 100;
+      const ivCall25 = E.sviImpliedVol(0.18, 0.25, cfg, breathScale) * 100;
+      const skew = ivCall25 - ivPut25;
+      const slope = iv1y - iv30d;
+      const sl3m = E.sviSliceParams(0.25, cfg, breathScale);
+      const dvol = cfg.dvolBase * breathScale;
+      const arb = E.sviVerifyNoArb(cfg, breathScale);
+
+      dom.sviAtmVal.textContent = iv30d.toFixed(1) + '% · DVOL ' + dvol.toFixed(1);
+      dom.sviSkewVal.textContent = (skew >= 0 ? '+' : '') + skew.toFixed(1) + '% · ρ ' + sl3m.rho.toFixed(2);
+      dom.sviTermVal.textContent = (slope >= 0 ? '+' : '') + slope.toFixed(1) + ' vol pts';
+      dom.sviTermVal.style.color = slope >= 0 ? palette.teal : palette.bear;
+      dom.sviArbVal.textContent = arb.pass ? 'PASS · w_min > 0' : 'CHECK';
+      dom.sviArbVal.style.color = arb.pass ? palette.bull : palette.warn;
+
+      const preset = E.SVI_PRESETS[sviState.targetRegime];
+      dom.sviRegimeBadge.textContent = (prefs.lang === 'zh' ? preset.labelZh : preset.labelEn).toUpperCase();
+    }
+
+    function drawSviCanvas(nowMs, dtSec) {
+      const m = canvasMetrics.svi;
+      if (m.cssW <= 0 || m.cssH <= 0) return;
+      const ctx = m.ctx;
+      const W = m.cssW;
+      const H = m.cssH;
+      const dpr = m.dpr;
+
+      lerpSviCfg(dtSec);
+      if (sviState.autoOrbit && !sviState.dragging) {
+        sviState.yaw = -0.66 + Math.sin(nowMs * 0.00028) * 0.36;
+      }
+
+      // Live/sim volatility breathing synchronized with L2 microstructure
+      const breathWave = Math.sin(nowMs * 0.0011) * 0.018 + st.realizedVolProxy * 0.025;
+      const breathScale = 1.0 + breathWave;
+
+      if (nowMs - sviState.lastSviDomMs >= 220) {
+        sviState.lastSviDomMs = nowMs;
+        updateSviFooterDOM(breathScale);
+      }
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = palette.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = W * 0.50;
+      const cy = H * 0.57;
+      const scale = Math.min(W, H) * 0.345 * sviState.zoom;
+      const cosY = Math.cos(sviState.yaw);
+      const sinY = Math.sin(sviState.yaw);
+      const cosP = Math.cos(sviState.pitch);
+      const sinP = Math.sin(sviState.pitch);
+
+      // Evaluate surface IV grid and determine tight, responsive vertical scale
+      const gridIV = [];
+      let minIV = Infinity, maxIV = -Infinity;
+      for (let j = 0; j < SVI_NT; j++) {
+        const row = [];
+        for (let i = 0; i < SVI_NK; i++) {
+          const iv = E.sviImpliedVol(SVI_KS[i], SVI_TS[j], sviState.curCfg, breathScale);
+          row.push(iv);
+          if (iv < minIV) minIV = iv;
+          if (iv > maxIV) maxIV = iv;
+        }
+        gridIV.push(row);
+      }
+      const loIV = Math.max(0.06, minIV * 0.90);
+      const hiIV = Math.max(loIV + 0.14, maxIV * 1.07);
+
+      const yFloor = -0.58;
+      const yCeiling = 0.72;
+      const mapZHeight = function (iv) {
+        const u = (iv - loIV) / (hiIV - loIV);
+        return yFloor + Math.max(0, Math.min(1, u)) * (yCeiling - yFloor);
+      };
+
+      // 1. Draw architectural floor & back-wall reference grids (k × T plane)
+      ctx.strokeStyle = palette.grid;
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const f = -1.15 + (2.30 * g) / 4;
+        const p1 = project3D(f, yFloor, -1.0, cx, cy, scale, cosY, sinY, cosP, sinP);
+        const p2 = project3D(f, yFloor, 1.0, cx, cy, scale, cosY, sinY, cosP, sinP);
+        ctx.beginPath();
+        ctx.moveTo(p1.sx, p1.sy);
+        ctx.lineTo(p2.sx, p2.sy);
+        ctx.stroke();
+
+        const tz = -1.0 + (2.0 * g) / 4;
+        const q1 = project3D(-1.15, yFloor, tz, cx, cy, scale, cosY, sinY, cosP, sinP);
+        const q2 = project3D(1.15, yFloor, tz, cx, cy, scale, cosY, sinY, cosP, sinP);
+        ctx.beginPath();
+        ctx.moveTo(q1.sx, q1.sy);
+        ctx.lineTo(q2.sx, q2.sy);
+        ctx.stroke();
+
+        // Horizontal back-wall IV elevation guidelines
+        const gy = yFloor + ((yCeiling - yFloor) * g) / 4;
+        const b1 = project3D(-1.15, gy, -1.0, cx, cy, scale, cosY, sinY, cosP, sinP);
+        const b2 = project3D(1.15, gy, -1.0, cx, cy, scale, cosY, sinY, cosP, sinP);
+        ctx.beginPath();
+        ctx.moveTo(b1.sx, b1.sy);
+        ctx.lineTo(b2.sx, b2.sy);
+        ctx.stroke();
+      }
+
+      // Vertical IV axis pole on back-left corner
+      const poleBot = project3D(-1.15, yFloor, -1.0, cx, cy, scale, cosY, sinY, cosP, sinP);
+      const poleMid = project3D(-1.15, (yFloor + yCeiling) * 0.5, -1.0, cx, cy, scale, cosY, sinY, cosP, sinP);
+      const poleTop = project3D(-1.15, yCeiling, -1.0, cx, cy, scale, cosY, sinY, cosP, sinP);
+      ctx.strokeStyle = palette.line;
+      ctx.beginPath();
+      ctx.moveTo(poleBot.sx, poleBot.sy);
+      ctx.lineTo(poleTop.sx, poleTop.sy);
+      ctx.stroke();
+
+      // 2. Project all (k, T, IV) mesh vertices
+      const proj = [];
+      for (let j = 0; j < SVI_NT; j++) {
+        const z = -1.0 + (2.0 * j) / (SVI_NT - 1);
+        const prow = [];
+        for (let i = 0; i < SVI_NK; i++) {
+          const x = -1.15 + (2.30 * i) / (SVI_NK - 1);
+          const iv = gridIV[j][i];
+          const y = mapZHeight(iv);
+          const pt = project3D(x, y, z, cx, cy, scale, cosY, sinY, cosP, sinP);
+          pt.iv = iv;
+          prow.push(pt);
+        }
+        proj.push(prow);
+      }
+
+      // 3. Build quads and sort back-to-front (Painter's algorithm)
+      const quads = [];
+      for (let j = 0; j < SVI_NT - 1; j++) {
+        for (let i = 0; i < SVI_NK - 1; i++) {
+          const p00 = proj[j][i];
+          const p10 = proj[j][i + 1];
+          const p11 = proj[j + 1][i + 1];
+          const p01 = proj[j + 1][i];
+          const avgDepth = (p00.depth + p10.depth + p11.depth + p01.depth) * 0.25;
+          const avgIV = (p00.iv + p10.iv + p11.iv + p01.iv) * 0.25;
+          const norm = (avgIV - loIV) / (hiIV - loIV);
+          quads.push({ p00: p00, p10: p10, p11: p11, p01: p01, depth: avgDepth, norm: norm, i: i, j: j });
+        }
+      }
+      quads.sort(function (a, b) { return a.depth - b.depth; });
+
+      // 4. Render shaded heatmap quads + hairline wireframe mesh
+      const wireAlpha = palette.isDark ? 0.30 : 0.28;
+      const fillAlpha = palette.isDark ? 0.80 : 0.76;
+      for (let q = 0; q < quads.length; q++) {
+        const cell = quads[q];
+        const rgb = ivColorRgb(cell.norm, palette.isDark);
+        // Subtle depth-based lighting shade
+        const light = 0.84 + 0.20 * Math.max(-1, Math.min(1, cell.depth * 0.6));
+        const r = Math.min(255, Math.round(rgb[0] * light));
+        const g = Math.min(255, Math.round(rgb[1] * light));
+        const b = Math.min(255, Math.round(rgb[2] * light));
+
+        ctx.beginPath();
+        ctx.moveTo(cell.p00.sx, cell.p00.sy);
+        ctx.lineTo(cell.p10.sx, cell.p10.sy);
+        ctx.lineTo(cell.p11.sx, cell.p11.sy);
+        ctx.lineTo(cell.p01.sx, cell.p01.sy);
+        ctx.closePath();
+
+        ctx.fillStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + fillAlpha + ')';
+        ctx.fill();
+        ctx.strokeStyle = palette.isDark
+          ? 'rgba(255,255,255,' + wireAlpha + ')'
+          : 'rgba(13,15,20,' + wireAlpha + ')';
+        ctx.lineWidth = 0.65;
+        ctx.stroke();
+      }
+
+      // 5. Highlight ATM Term-Structure Spine (k = 0 -> middle index)
+      const atmIdx = Math.floor(SVI_NK / 2);
+      ctx.beginPath();
+      for (let j = 0; j < SVI_NT; j++) {
+        const pt = proj[j][atmIdx];
+        if (j === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+      }
+      ctx.strokeStyle = palette.isDark ? '#ffffff' : '#0d0f14';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+
+      // Highlight Front-Tenor Smile (T = 2W -> j = 0)
+      ctx.beginPath();
+      for (let i = 0; i < SVI_NK; i++) {
+        const pt = proj[0][i];
+        if (i === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+      }
+      ctx.strokeStyle = palette.warn;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // 6. Crisp 3D Axis Annotations & IV Colorbar Legend
+      const t = I18N[prefs.lang];
+      ctx.font = '600 10px ' + palette.mono;
+      ctx.fillStyle = palette.text2;
+      ctx.textAlign = 'center';
+
+      const lblK = project3D(0, yFloor - 0.16, 1.24, cx, cy, scale, cosY, sinY, cosP, sinP);
+      ctx.fillText(t.axisK + ' [-0.42..+0.42]', lblK.sx, Math.min(H - 10, lblK.sy));
+
+      const lblT = project3D(1.36, yFloor - 0.20, 0.25, cx, cy, scale, cosY, sinY, cosP, sinP);
+      ctx.fillText(t.axisT + ' (2W→1Y)', Math.min(W - 72, Math.max(72, lblT.sx)), Math.min(H - 12, lblT.sy));
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = palette.text3;
+      ctx.fillText((hiIV * 100).toFixed(0) + '%', poleTop.sx - 7, poleTop.sy + 4);
+      ctx.fillText((((loIV + hiIV) * 0.5) * 100).toFixed(0) + '%', poleMid.sx - 7, poleMid.sy + 3);
+      ctx.fillText((loIV * 100).toFixed(0) + '%', poleBot.sx - 7, poleBot.sy + 3);
+
+      // Top-left IV Colorbar Scale
+      const cbX = 12, cbY = 12, cbW = 112, cbH = 7;
+      const cbGrad = ctx.createLinearGradient(cbX, 0, cbX + cbW, 0);
+      for (let s = 0; s <= 4; s++) {
+        const c = ivColorRgb(s / 4, palette.isDark);
+        cbGrad.addColorStop(s / 4, 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')');
+      }
+      ctx.fillStyle = cbGrad;
+      ctx.fillRect(cbX, cbY, cbW, cbH);
+      ctx.strokeStyle = palette.line;
+      ctx.strokeRect(cbX, cbY, cbW, cbH);
+
+      ctx.font = '500 9.5px ' + palette.mono;
+      ctx.fillStyle = palette.text3;
+      ctx.textAlign = 'left';
+      ctx.fillText(t.axisIV + ' ' + (loIV * 100).toFixed(0) + '% → ' + (hiIV * 100).toFixed(0) + '%', cbX, cbY + 19);
+
+      // Crisp ATM 2W spine callout with pill backdrop (zero overlap with smile curve)
+      const atmFront = proj[0][atmIdx];
+      ctx.fillStyle = palette.isDark ? '#ffffff' : '#0d0f14';
+      ctx.beginPath();
+      ctx.arc(atmFront.sx, atmFront.sy, 3.3, 0, Math.PI * 2);
+      ctx.fill();
+      const tagTxt = 'ATM 2W ' + (atmFront.iv * 100).toFixed(1) + '%';
+      ctx.font = '600 9.5px ' + palette.mono;
+      const tw = ctx.measureText(tagTxt).width;
+      const bx = atmFront.sx - tw * 0.5 - 5;
+      const by = atmFront.sy - 24;
+      ctx.fillStyle = palette.isDark ? 'rgba(8, 9, 12, 0.84)' : 'rgba(255, 255, 255, 0.90)';
+      ctx.fillRect(bx, by, tw + 10, 16);
+      ctx.strokeStyle = palette.line;
+      ctx.strokeRect(bx, by, tw + 10, 16);
+      ctx.fillStyle = palette.text1;
+      ctx.textAlign = 'center';
+      ctx.fillText(tagTxt, atmFront.sx, by + 11.5);
+
+      ctx.restore();
+    }
+
+    // Pointer Drag-to-Orbit for 3D SVI Surface
+    dom.sviCanvasWrap.addEventListener('pointerdown', function (e) {
+      sviState.dragging = true;
+      sviState.autoOrbit = false;
+      sviState.lastX = e.clientX;
+      sviState.lastY = e.clientY;
+      try { dom.sviCanvasWrap.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    dom.sviCanvasWrap.addEventListener('pointermove', function (e) {
+      if (!sviState.dragging) return;
+      const dx = e.clientX - sviState.lastX;
+      const dy = e.clientY - sviState.lastY;
+      sviState.lastX = e.clientX;
+      sviState.lastY = e.clientY;
+      sviState.yaw += dx * 0.008;
+      sviState.pitch = Math.max(0.12, Math.min(1.18, sviState.pitch + dy * 0.007));
+    });
+    function endOrbit() {
+      sviState.dragging = false;
+    }
+    dom.sviCanvasWrap.addEventListener('pointerup', endOrbit);
+    dom.sviCanvasWrap.addEventListener('pointercancel', endOrbit);
+    dom.sviCanvasWrap.addEventListener('dblclick', resetSviCamera);
+
+    function resetSviCamera() {
+      sviState.yaw = -0.66;
+      sviState.pitch = 0.48;
+      sviState.zoom = 1.0;
+      sviState.autoOrbit = true;
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. State Sync, Preferences, UI Event Handlers & Kiosk Keyboard Shortcuts
+    // -------------------------------------------------------------------------
+    function applyPrefs(persist) {
+      document.documentElement.dataset.theme = prefs.theme;
+      document.documentElement.dataset.market = prefs.market;
+      document.documentElement.dataset.hud = prefs.hudVisible ? 'visible' : 'hidden';
+      document.documentElement.lang = prefs.lang === 'zh' ? 'zh-CN' : 'en';
+
+      if (persist !== false) {
+        safeSetStorage('studio-lang', prefs.lang);
+        safeSetStorage('studio-theme', prefs.theme);
+        safeSetStorage('studio-market', prefs.market);
+      }
+
+      dom.themeToggleLabel.textContent = prefs.theme === 'dark' ? 'DARK' : 'PAPER';
+      dom.marketToggleLabel.textContent = prefs.market.toUpperCase();
+      dom.langToggleLabel.textContent = prefs.lang === 'zh' ? '中文' : 'EN';
+
+      const dict = I18N[prefs.lang];
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        const k = el.dataset.i18n;
+        if (dict[k]) el.textContent = dict[k];
+      });
+
+      refreshPalette();
+      updateExchangeClocks();
+      updateTelemetryDOM();
+      updateSviFooterDOM(1.0);
+    }
+
+    function setPairUI(pair) {
+      store.setPair(pair);
+      [dom.pairSegTop, dom.pairSegPanel].forEach(function (seg) {
+        seg.querySelectorAll('button[data-pair]').forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.dataset.pair === pair);
+        });
+      });
+      updateTelemetryDOM();
+    }
+
+    function setSviRegime(regime) {
+      if (!E.SVI_PRESETS[regime]) return;
+      sviState.targetRegime = regime;
+      dom.sviPresetSeg.querySelectorAll('button[data-regime]').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.dataset.regime === regime);
+      });
+      updateSviFooterDOM(1.0);
+    }
+
+    function toggleLiveFeed() {
+      if (st.mode === 'live') {
+        store.switchToSim(false);
+      } else {
+        store.connectLiveCoinbase();
+      }
+      updateTelemetryDOM();
+    }
+
+    function toggleTheme() {
+      prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+      applyPrefs();
+    }
+
+    function toggleLang() {
+      prefs.lang = prefs.lang === 'zh' ? 'en' : 'zh';
+      applyPrefs();
+    }
+
+    function toggleMarket() {
+      prefs.market = prefs.market === 'us' ? 'cn' : 'us';
+      applyPrefs();
+    }
+
+    function toggleHud() {
+      prefs.hudVisible = !prefs.hudVisible;
+      document.documentElement.dataset.hud = prefs.hudVisible ? 'visible' : 'hidden';
+      scheduleResize();
+    }
+
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen();
+        }
+      } catch (_) {}
+    }
+
+    // Bind Click Controls
+    dom.btnLiveToggle.addEventListener('click', toggleLiveFeed);
+    dom.btnThemeToggle.addEventListener('click', toggleTheme);
+    dom.btnMarketToggle.addEventListener('click', toggleMarket);
+    dom.btnLangToggle.addEventListener('click', toggleLang);
+    dom.btnHudToggle.addEventListener('click', toggleHud);
+    dom.btnZenRestore.addEventListener('click', toggleHud);
+    dom.btnFullscreen.addEventListener('click', toggleFullscreen);
+
+    [dom.pairSegTop, dom.pairSegPanel].forEach(function (seg) {
+      seg.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-pair]');
+        if (btn) setPairUI(btn.dataset.pair);
+      });
+    });
+
+    dom.sviPresetSeg.addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-regime]');
+      if (btn) setSviRegime(btn.dataset.regime);
+    });
+
+    // Keyboard-first kiosk hotkeys
+    window.addEventListener('keydown', function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      const key = e.key.toLowerCase();
+      if (key === 'f') { e.preventDefault(); toggleFullscreen(); }
+      else if (key === 'l') { e.preventDefault(); toggleLiveFeed(); }
+      else if (key === 't') { e.preventDefault(); toggleTheme(); }
+      else if (key === 'e') { e.preventDefault(); toggleLang(); }
+      else if (key === 'm') { e.preventDefault(); toggleMarket(); }
+      else if (key === 'h') { e.preventDefault(); toggleHud(); }
+      else if (key === 'b') { e.preventDefault(); setPairUI(st.activePair === 'BTC-USD' ? 'ETH-USD' : 'BTC-USD'); }
+      else if (key === 'r') { e.preventDefault(); resetSviCamera(); }
+      else if (key === '1') { e.preventDefault(); setSviRegime('calm'); }
+      else if (key === '2') { e.preventDefault(); setSviRegime('earnings'); }
+      else if (key === '3') { e.preventDefault(); setSviRegime('crisis'); }
+    });
+
+    window.addEventListener('beforeunload', function () {
+      store.closeWs();
+    });
+
+    // -------------------------------------------------------------------------
+    // 9. Boot Sequence & 60fps Anti-Flicker Animation Loop
+    // -------------------------------------------------------------------------
+    initExchangeClockCards();
+    buildTickerTape();
+    applyPrefs(false);
+
+    // Initial synchronous canvas sizing BEFORE first paint (zero post-boot resize jitter)
+    syncCanvasSize(dom.l2Canvas, dom.l2CanvasWrap, canvasMetrics.l2, true);
+    syncCanvasSize(dom.sviCanvas, dom.sviCanvasWrap, canvasMetrics.svi, true);
+
+    // Protocol connectivity discipline:
+    // - Localhost / 127.0.0.1 / file:// -> Deterministic Ambient Sim (0 external requests)
+    // - HTTPS (e.g. GitHub Pages) -> Auto-connect real Coinbase Exchange L2 + Ticker WSS
+    const isLocalHost =
+      location.protocol === 'file:' ||
+      location.hostname === '127.0.0.1' ||
+      location.hostname === 'localhost' ||
+      location.hostname === '[::1]';
+
+    if (location.protocol === 'https:' && !isLocalHost) {
+      store.connectLiveCoinbase();
+    }
+
+    // 1Hz global exchange clock ticker
+    setInterval(updateExchangeClocks, 1000);
+
+    // 220ms deterministic ambient sim cadence (>= 180ms UI flush throttle)
+    setInterval(function () {
+      if (st.mode === 'sim') {
+        store.stepSim(true);
+        store.onDirty(false);
+      }
+    }, 220);
+
+    // Expose lightweight read-only handle for diagnostics / verification
+    globalThis.__WALL_DEBUG__ = {
+      getState: function () {
+        return {
+          mode: st.mode,
+          wsState: st.wsState,
+          pair: st.activePair,
+          regime: sviState.targetRegime,
+          hud: document.documentElement.dataset.hud,
+          theme: prefs.theme,
+          lang: prefs.lang,
+          market: prefs.market
+        };
+      }
+    };
+
+    let lastFrameMs = performance.now();
+    function frame(nowMs) {
+      const dtSec = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameMs) / 1000));
+      lastFrameMs = nowMs;
+      // NEVER touch canvas.width / canvas.height inside rAF!
+      drawL2Canvas(nowMs);
+      drawSviCanvas(nowMs, dtSec);
+      requestAnimationFrame(frame);
+    }
+
+    // Immediate first paint so frame 0 is already richly rendered
+    drawL2Canvas(performance.now());
+    drawSviCanvas(performance.now(), 0.016);
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>

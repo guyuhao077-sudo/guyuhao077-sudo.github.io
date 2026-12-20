@@ -1,0 +1,3378 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-market="us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>M35 · DeFi Concentrated Liquidity (Uniswap v3 AMM vs CLOB) &amp; Perp Funding Lab · Quant Ecosystem Studio</title>
+  <style>
+    /* Fallback design tokens in case studio_theme.css is absent */
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --qs-canvas: #08090c; --qs-bg: #0b0c10; --qs-surface-1: #0f1115; --qs-surface-2: #13151b;
+      --qs-surface-3: #181b22; --qs-surface-hover: #1e212a; --qs-surface-inset: #050608;
+      --qs-glass: rgba(15, 17, 21, 0.84);
+      --qs-line-1: rgba(255, 255, 255, 0.06); --qs-line-2: rgba(255, 255, 255, 0.11); --qs-line-3: rgba(255, 255, 255, 0.17);
+      --qs-line-focus: rgba(139, 147, 255, 0.55);
+      --qs-text-1: #eceef2; --qs-text-2: #b4bac5; --qs-text-3: #8a919e; --qs-text-4: #5d6472;
+      --qs-accent: #8b93ff; --qs-accent-strong: #6e78ff; --qs-accent-soft: rgba(139, 147, 255, 0.13);
+      --qs-bull: #34d399; --qs-bull-soft: rgba(52, 211, 153, 0.13); --qs-bull-line: rgba(52, 211, 153, 0.36);
+      --qs-bear: #ff6b7a; --qs-bear-soft: rgba(255, 107, 122, 0.13); --qs-bear-line: rgba(255, 107, 122, 0.36);
+      --qs-warn: #f7b955; --qs-warn-soft: rgba(247, 185, 85, 0.13); --qs-warn-line: rgba(247, 185, 85, 0.36);
+      --qs-info: #5cb8ff; --qs-info-soft: rgba(92, 184, 255, 0.13); --qs-info-line: rgba(92, 184, 255, 0.34);
+      --qs-grid: rgba(255, 255, 255, 0.055); --qs-axis: rgba(255, 255, 255, 0.18);
+      --qs-tooltip-bg: rgba(8, 9, 12, 0.95);
+      --qs-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --qs-font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --qs-canvas: #f3f4f6; --qs-bg: #f8f9fb; --qs-surface-1: #ffffff; --qs-surface-2: #ffffff;
+      --qs-surface-3: #f2f4f7; --qs-surface-hover: #edf0f4; --qs-surface-inset: #e8ebf0;
+      --qs-glass: rgba(255, 255, 255, 0.88);
+      --qs-line-1: rgba(13, 15, 20, 0.08); --qs-line-2: rgba(13, 15, 20, 0.13); --qs-line-3: rgba(13, 15, 20, 0.20);
+      --qs-line-focus: rgba(85, 96, 240, 0.50);
+      --qs-text-1: #0d0f14; --qs-text-2: #2b303b; --qs-text-3: #5a6170; --qs-text-4: #7c8392;
+      --qs-accent: #5560f0; --qs-accent-strong: #4b55e6; --qs-accent-soft: rgba(85, 96, 240, 0.10);
+      --qs-bull: #0f9f6c; --qs-bull-soft: rgba(15, 159, 108, 0.10); --qs-bull-line: rgba(15, 159, 108, 0.34);
+      --qs-bear: #d8364a; --qs-bear-soft: rgba(216, 54, 74, 0.09); --qs-bear-line: rgba(216, 54, 74, 0.32);
+      --qs-warn: #c9840f; --qs-warn-soft: rgba(201, 132, 15, 0.11); --qs-warn-line: rgba(201, 132, 15, 0.34);
+      --qs-info: #2b8be0; --qs-info-soft: rgba(43, 139, 224, 0.10); --qs-info-line: rgba(43, 139, 224, 0.32);
+      --qs-grid: rgba(13, 15, 20, 0.065); --qs-axis: rgba(13, 15, 20, 0.22);
+      --qs-tooltip-bg: rgba(255, 255, 255, 0.97);
+    }
+    [data-market="cn"] {
+      --qs-bull: #ff6b7a; --qs-bull-soft: rgba(255, 107, 122, 0.13); --qs-bull-line: rgba(255, 107, 122, 0.36);
+      --qs-bear: #34d399; --qs-bear-soft: rgba(52, 211, 153, 0.13); --qs-bear-line: rgba(52, 211, 153, 0.36);
+    }
+    [data-theme="light"][data-market="cn"] {
+      --qs-bull: #d8364a; --qs-bull-soft: rgba(216, 54, 74, 0.09); --qs-bull-line: rgba(216, 54, 74, 0.32);
+      --qs-bear: #0f9f6c; --qs-bear-soft: rgba(15, 159, 108, 0.10); --qs-bear-line: rgba(15, 159, 108, 0.34);
+    }
+  </style>
+  <link rel="stylesheet" href="../design-system/studio_theme.css">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        var t = localStorage.getItem('studio-theme');
+        if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+        var m = localStorage.getItem('studio-market');
+        if (m === 'cn' || m === 'us') root.setAttribute('data-market', m);
+        var l = localStorage.getItem('studio-lang');
+        if (l === 'en' || l === 'zh') root.setAttribute('lang', l === 'en' ? 'en' : 'zh-CN');
+      } catch (_) {}
+      window.addEventListener('message', function (e) {
+        var d = e.data || {};
+        if (d.type === 'studio-theme') {
+          if (d.theme === 'light' || d.theme === 'dark') root.setAttribute('data-theme', d.theme);
+          if (d.market === 'cn' || d.market === 'us') root.setAttribute('data-market', d.market);
+          if (window.__defiSyncExternal) window.__defiSyncExternal();
+        } else if (d.type === 'studio-market' && (d.market === 'cn' || d.market === 'us')) {
+          root.setAttribute('data-market', d.market);
+          if (window.__defiSyncExternal) window.__defiSyncExternal();
+        } else if (d.type === 'studio-lang' && (d.lang === 'zh' || d.lang === 'en')) {
+          root.setAttribute('lang', d.lang === 'en' ? 'en' : 'zh-CN');
+          if (window.__defiSyncExternal) window.__defiSyncExternal(d.lang);
+        }
+      });
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body.defi-body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--qs-canvas);
+      color: var(--qs-text-1);
+      font-family: var(--qs-font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    .mono, .num {
+      font-family: var(--qs-font-mono);
+      font-variant-numeric: tabular-nums slashed-zero;
+      font-feature-settings: "tnum" 1, "zero" 1;
+    }
+    .micro {
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--qs-text-3);
+    }
+
+    /* Sticky Swiss Editorial Masthead */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      min-height: 52px;
+      background: var(--qs-glass);
+      backdrop-filter: saturate(150%) blur(14px);
+      -webkit-backdrop-filter: saturate(150%) blur(14px);
+      border-bottom: 1px solid var(--qs-line-1);
+    }
+    .masthead-inner {
+      max-width: 1460px;
+      min-height: 52px;
+      margin: 0 auto;
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mast-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .mast-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      color: var(--qs-text-2);
+      text-decoration: none;
+      padding: 4px 8px;
+      border: 1px solid var(--qs-line-2);
+      border-radius: 5px;
+      background: var(--qs-surface-2);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+    .back-link:hover {
+      color: var(--qs-text-1);
+      border-color: var(--qs-line-3);
+      background: var(--qs-surface-hover);
+      text-decoration: none;
+    }
+    .mast-sep { width: 1px; height: 15px; background: var(--qs-line-2); flex-shrink: 0; }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--qs-font-mono);
+      font-weight: 700;
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      color: var(--qs-text-1);
+      white-space: nowrap;
+    }
+    .brand-sq {
+      width: 7px;
+      height: 7px;
+      background: var(--qs-accent);
+      border-radius: 1px;
+      flex-shrink: 0;
+    }
+    .feed-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-2);
+      white-space: nowrap;
+    }
+    .feed-pill--live {
+      border-color: var(--qs-bull-line);
+      background: var(--qs-bull-soft);
+      color: var(--qs-bull);
+    }
+    .feed-pill--warn {
+      border-color: var(--qs-warn-line);
+      background: var(--qs-warn-soft);
+      color: var(--qs-warn);
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 5px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-2);
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+    .tb-btn:hover {
+      color: var(--qs-text-1);
+      border-color: var(--qs-line-3);
+      background: var(--qs-surface-hover);
+    }
+    .tb-btn--accent {
+      border-color: var(--qs-line-focus);
+      background: var(--qs-accent-soft);
+      color: var(--qs-accent);
+    }
+    .tb-btn--accent:hover {
+      background: var(--qs-accent-strong);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    /* Main Container */
+    .shell {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 18px 44px;
+    }
+
+    /* Editorial Header & Tab Bar */
+    .hero-strip {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--qs-line-1);
+      margin-bottom: 16px;
+    }
+    .hero-copy { min-width: 0; flex: 1 1 420px; }
+    .hero-title {
+      margin: 4px 0 6px;
+      font-size: clamp(20px, 2.3vw, 27px);
+      font-weight: 660;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--qs-text-1);
+    }
+    .hero-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--qs-text-2);
+      max-width: 780px;
+    }
+    .spot-ribbon {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .spot-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-1);
+      font-family: var(--qs-font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .spot-chip:hover { border-color: var(--qs-line-3); background: var(--qs-surface-2); }
+    .spot-chip.is-selected { border-color: var(--qs-line-focus); background: var(--qs-accent-soft); }
+    .spot-chip .sym { color: var(--qs-text-3); font-size: 10.5px; letter-spacing: 0.06em; }
+    .spot-chip .px { color: var(--qs-text-1); font-weight: 640; }
+
+    /* Primary Tab Navigation */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tab-group {
+      display: inline-flex;
+      padding: 3px;
+      gap: 4px;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-2);
+      border-radius: 9px;
+      max-width: 100%;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--qs-text-3);
+      font-size: 12.5px;
+      font-weight: 560;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .tab-btn:hover { color: var(--qs-text-1); }
+    .tab-btn.is-active {
+      background: var(--qs-surface-2);
+      color: var(--qs-text-1);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+    }
+    .tab-num {
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      color: var(--qs-accent);
+      font-weight: 700;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.is-active { display: block; }
+
+    /* Two-column Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 344px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .stage {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Cards */
+    .panel {
+      background: var(--qs-surface-1);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 10px;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-2);
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 13px;
+      font-weight: 620;
+      color: var(--qs-text-1);
+      letter-spacing: -0.01em;
+    }
+    .panel-sub {
+      font-size: 11.5px;
+      color: var(--qs-text-3);
+      margin-top: 2px;
+    }
+    .panel-body {
+      padding: 13px 14px;
+    }
+
+    /* Preset Pills & Segmented Controls */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .preset-btn {
+      padding: 7px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-2);
+      font-size: 11.5px;
+      font-weight: 520;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .preset-btn:hover {
+      border-color: var(--qs-line-3);
+      color: var(--qs-text-1);
+      background: var(--qs-surface-hover);
+    }
+    .preset-btn.is-active {
+      border-color: var(--qs-line-focus);
+      background: var(--qs-accent-soft);
+      color: var(--qs-text-1);
+    }
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3px;
+      padding: 3px;
+      border-radius: 6px;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+    }
+    .seg-btn {
+      height: 27px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--qs-text-3);
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      font-weight: 560;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .seg-btn:hover { color: var(--qs-text-1); }
+    .seg-btn.is-active {
+      background: var(--qs-surface-2);
+      color: var(--qs-text-1);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Sliders */
+    .ctrl {
+      margin-bottom: 11px;
+    }
+    .ctrl:last-child { margin-bottom: 0; }
+    .ctrl-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .ctrl-label {
+      font-size: 12px;
+      color: var(--qs-text-2);
+      font-weight: 500;
+    }
+    .ctrl-val {
+      font-family: var(--qs-font-mono);
+      font-size: 12px;
+      font-weight: 620;
+      color: var(--qs-text-1);
+      white-space: nowrap;
+    }
+    .ctrl-hint {
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      color: var(--qs-text-3);
+      margin-top: 2px;
+    }
+    input[type="range"].qs-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--qs-surface-3);
+      outline: none;
+      cursor: pointer;
+      display: block;
+    }
+    input[type="range"].qs-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--qs-accent);
+      border: 2px solid var(--qs-surface-1);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+    input[type="range"].qs-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--qs-accent);
+      border: 2px solid var(--qs-surface-1);
+      cursor: pointer;
+    }
+
+    /* Formula & Ledger Micro-Cards */
+    .ledger-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+    }
+    .ledger-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--qs-line-1);
+    }
+    .ledger-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .ledger-k { color: var(--qs-text-3); }
+    .ledger-v { font-family: var(--qs-font-mono); font-weight: 600; color: var(--qs-text-1); text-align: right; }
+    .formula-box {
+      padding: 9px 10px;
+      border-radius: 6px;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--qs-text-2);
+      overflow-x: auto;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kpi-tile {
+      background: var(--qs-surface-1);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 9px;
+      padding: 11px 12px;
+      min-width: 0;
+    }
+    .kpi-label {
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--qs-text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-val {
+      margin-top: 4px;
+      font-family: var(--qs-font-mono);
+      font-size: 19px;
+      font-weight: 660;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      color: var(--qs-text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-sub {
+      margin-top: 3px;
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      color: var(--qs-text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .c-bull { color: var(--qs-bull) !important; }
+    .c-bear { color: var(--qs-bear) !important; }
+    .c-warn { color: var(--qs-warn) !important; }
+    .c-accent { color: var(--qs-accent) !important; }
+    .c-info { color: var(--qs-info) !important; }
+
+    /* Charts */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      background: var(--qs-surface-1);
+    }
+    .chart-wrap--tall { height: 325px; }
+    .chart-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      color: var(--qs-text-2);
+    }
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .leg-swatch {
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .leg-swatch--dash {
+      background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px);
+      height: 2px;
+    }
+
+    /* Token Inventory Transition Bar */
+    .inv-strip {
+      padding: 11px 14px 13px;
+      border-top: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-2);
+    }
+    .inv-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+      font-size: 12px;
+    }
+    .inv-bar-track {
+      height: 12px;
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-2);
+    }
+    .inv-seg-risky {
+      background: linear-gradient(90deg, var(--qs-accent-strong), var(--qs-accent));
+      transition: width 120ms ease;
+    }
+    .inv-seg-usdc {
+      background: linear-gradient(90deg, var(--qs-bull), #22c58b);
+      transition: width 120ms ease;
+    }
+    .inv-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 9px;
+      font-family: var(--qs-font-mono);
+      font-size: 11.5px;
+    }
+    .inv-cell {
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: var(--qs-surface-1);
+      border: 1px solid var(--qs-line-1);
+      min-width: 0;
+    }
+    .inv-cell span { display: block; color: var(--qs-text-3); font-size: 10px; }
+    .inv-cell strong { color: var(--qs-text-1); font-weight: 620; }
+
+    /* Wick Liquidation Thermometer Bar */
+    .liq-thermo {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-2);
+    }
+    .thermo-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .thermo-track {
+      position: relative;
+      height: 16px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--qs-bull-soft) 0%, var(--qs-warn-soft) 68%, var(--qs-bear-soft) 100%);
+      border: 1px solid var(--qs-line-2);
+      overflow: visible;
+    }
+    .thermo-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 140ms ease, background 140ms ease;
+    }
+    .thermo-liq-pin {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 2px;
+      background: var(--qs-bear);
+      box-shadow: 0 0 0 2px var(--qs-bear-soft);
+    }
+    .thermo-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 7px;
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      color: var(--qs-text-2);
+      flex-wrap: wrap;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      font-weight: 650;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-3);
+      color: var(--qs-text-2);
+      white-space: nowrap;
+    }
+    .badge--bull { border-color: var(--qs-bull-line); background: var(--qs-bull-soft); color: var(--qs-bull); }
+    .badge--bear { border-color: var(--qs-bear-line); background: var(--qs-bear-soft); color: var(--qs-bear); }
+    .badge--warn { border-color: var(--qs-warn-line); background: var(--qs-warn-soft); color: var(--qs-warn); }
+    .badge--accent { border-color: var(--qs-line-focus); background: var(--qs-accent-soft); color: var(--qs-accent); }
+
+    /* Comparison Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      min-width: 600px;
+    }
+    .cmp-table th {
+      text-align: left;
+      padding: 9px 12px;
+      background: var(--qs-surface-2);
+      border-bottom: 1px solid var(--qs-line-2);
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--qs-text-3);
+    }
+    .cmp-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--qs-line-1);
+      color: var(--qs-text-2);
+      vertical-align: top;
+    }
+    .cmp-table td:first-child {
+      font-weight: 600;
+      color: var(--qs-text-1);
+      width: 19%;
+    }
+    .cmp-table tr:last-child td { border-bottom: 0; }
+
+    /* Stress Breakdown 4-card Grid */
+    .stress-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stress-box {
+      padding: 11px 12px;
+      border-radius: 8px;
+      background: var(--qs-surface-2);
+      border: 1px solid var(--qs-line-1);
+      min-width: 0;
+    }
+    .stress-box .k { font-family: var(--qs-font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--qs-text-3); }
+    .stress-box .v { margin-top: 4px; font-family: var(--qs-font-mono); font-size: 16px; font-weight: 650; color: var(--qs-text-1); }
+    .stress-box .d { margin-top: 3px; font-size: 11.5px; color: var(--qs-text-3); }
+
+    /* Plain-Chinese ("人话") Intuition Card */
+    .plain-card {
+      margin-top: 16px;
+      background: var(--qs-surface-1);
+      border: 1px solid var(--qs-line-2);
+      border-left: 3px solid var(--qs-accent);
+      border-radius: 10px;
+      padding: 15px 18px;
+    }
+    .plain-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .plain-col h4 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      font-weight: 640;
+      color: var(--qs-text-1);
+    }
+    .plain-col p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.68;
+      color: var(--qs-text-2);
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--qs-line-1);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      color: var(--qs-text-3);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1240px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .plain-grid { grid-template-columns: minmax(0, 1fr); }
+      .stress-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .masthead-inner { padding: 8px 12px; }
+      .shell { padding: 14px 12px 32px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .inv-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stress-grid { grid-template-columns: minmax(0, 1fr); }
+      .tab-btn { width: 100%; justify-content: flex-start; }
+      .tab-group { width: 100%; }
+      .chart-wrap { height: 270px; }
+      .chart-wrap--tall { height: 280px; }
+      .brand-mark { font-size: 10.5px; }
+    }
+  </style>
+</head>
+<body class="qs-root defi-body">
+  <!-- Sticky 52px Swiss Editorial Masthead -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="mast-left">
+        <a class="back-link" href="../index.html" id="backLink">← Studio</a>
+        <span class="mast-sep" aria-hidden="true"></span>
+        <span class="brand-mark"><span class="brand-sq"></span><span id="brandTitle">M35 · DEFI AMM &amp; PERP FUNDING</span></span>
+        <span class="feed-pill" id="feedPill"><span class="dot"></span><span id="feedPillText">OFFLINE REF</span></span>
+      </div>
+      <div class="mast-right">
+        <button class="tb-btn tb-btn--accent" id="btnSyncCoinbase" type="button">Sync Live Coinbase Spot (BTC/ETH)</button>
+        <button class="tb-btn" id="langBtn" type="button" aria-label="Toggle language">EN</button>
+        <button class="tb-btn" id="marketBtn" type="button" aria-label="Toggle market convention">US</button>
+        <button class="tb-btn" id="themeBtn" type="button" aria-label="Toggle color theme">LIGHT</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Hero Strip & Live/Ref Spot Ticker -->
+    <section class="hero-strip">
+      <div class="hero-copy">
+        <div class="micro" id="heroEyebrow">MODULE 35 · CRYPTO MICROSTRUCTURE · UNISWAP V3 LVR &amp; PERPETUAL CARRY</div>
+        <h1 class="hero-title" id="heroTitle">DeFi 集中流动性（Uniswap v3 AMM vs CLOB）与永续合约资金费率套利实验室</h1>
+        <p class="hero-sub" id="heroSub">从精确虚拟流动性、无常损失与 LVR 逆向选择毒性出发，直连 Avellaneda–Stoikov 订单簿做市，并量化「现货多 + 合约空」期现套利的资金费率复利与插针爆仓边界。</p>
+      </div>
+      <div class="spot-ribbon" role="group" aria-label="Underlying Reference Spot">
+        <button type="button" class="spot-chip is-selected" id="chipEth" data-asset="ETH">
+          <span class="sym">ETH/USD</span>
+          <span class="px num" id="spotEthVal">$3,150.00</span>
+        </button>
+        <button type="button" class="spot-chip" id="chipBtc" data-asset="BTC">
+          <span class="sym">BTC/USD</span>
+          <span class="px num" id="spotBtcVal">$88,500.00</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Primary Two-Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-group" role="tablist">
+        <button type="button" role="tab" class="tab-btn is-active" id="btnTabAmm" aria-selected="true" aria-controls="panelAmm">
+          <span class="tab-num">01</span>
+          <span id="tabLabelAmm">Uniswap v3 集中流动性与 LVR 毒性 vs CLOB</span>
+        </button>
+        <button type="button" role="tab" class="tab-btn" id="btnTabPerp" aria-selected="false" aria-controls="panelPerp">
+          <span class="tab-num">02</span>
+          <span id="tabLabelPerp">永续资金费率期现套利与插针爆仓压力</span>
+        </button>
+      </div>
+      <div class="micro" id="parityBadge">EXACT CLOSED-FORM · PYTHON↔JS PARITY &lt; 1e-10</div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: UNISWAP V3 CONCENTRATED LIQUIDITY & LVR VS CLOB              -->
+    <!-- =================================================================== -->
+    <section class="tab-panel is-active" id="panelAmm" role="tabpanel" aria-labelledby="btnTabAmm">
+      <div class="workspace">
+        <!-- Left Sidebar Controls -->
+        <aside class="sidebar">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title" id="ammCtrlTitle">Uniswap v3 仓位与池参数</div>
+                <div class="panel-sub" id="ammCtrlSub">调节价格区间、费率档位与波动率</div>
+              </div>
+              <span class="badge badge--accent" id="ammAssetBadge">ETH/USDC</span>
+            </div>
+            <div class="panel-body">
+              <div class="preset-grid">
+                <button type="button" class="preset-btn is-active" id="presetAmmInst" data-preset="inst">ETH 5bp 机构区间</button>
+                <button type="button" class="preset-btn" id="presetAmmTrap" data-preset="trap">窄区间陷阱 ±3%</button>
+                <button type="button" class="preset-btn" id="presetAmmBlue" data-preset="blue">30bp 宽幅稳健</button>
+                <button type="button" class="preset-btn" id="presetAmmWide" data-preset="wide">近全区间基准</button>
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <label class="ctrl-label" for="slPa" id="lblPa">区间下限 P_a / P0</label>
+                  <span class="ctrl-val" id="valPa">0.85× ($2,678)</span>
+                </div>
+                <input class="qs-slider" id="slPa" type="range" min="0.10" max="0.98" step="0.01" value="0.85">
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <label class="ctrl-label" for="slPb" id="lblPb">区间上限 P_b / P0</label>
+                  <span class="ctrl-val" id="valPb">1.15× ($3,623)</span>
+                </div>
+                <input class="qs-slider" id="slPb" type="range" min="1.02" max="4.00" step="0.01" value="1.15">
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <span class="ctrl-label" id="lblFeeTier">费率档位 Fee Tier</span>
+                  <span class="ctrl-val" id="valFeeTier">5 bps (0.05%)</span>
+                </div>
+                <div class="seg-row" id="feeTierGroup" role="group" aria-label="Fee Tier">
+                  <button type="button" class="seg-btn" data-fee="1">1 bp</button>
+                  <button type="button" class="seg-btn is-active" data-fee="5">5 bp</button>
+                  <button type="button" class="seg-btn" data-fee="30">30 bp</button>
+                  <button type="button" class="seg-btn" data-fee="100">100 bp</button>
+                </div>
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <label class="ctrl-label" for="slSigma" id="lblSigma">年化波动率 σ</label>
+                  <span class="ctrl-val" id="valSigma">65.0%</span>
+                </div>
+                <input class="qs-slider" id="slSigma" type="range" min="15" max="150" step="1" value="65">
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <label class="ctrl-label" for="slTurnover" id="lblTurnover">日成交量 / TVL 换手率</label>
+                  <span class="ctrl-val" id="valTurnover">0.35× / d</span>
+                </div>
+                <input class="qs-slider" id="slTurnover" type="range" min="0.05" max="3.00" step="0.05" value="0.35">
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <label class="ctrl-label" for="slV0" id="lblV0">初始投入资金 V0</label>
+                  <span class="ctrl-val" id="valV0">$100,000</span>
+                </div>
+                <input class="qs-slider" id="slV0" type="range" min="10000" max="1000000" step="10000" value="100000">
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <label class="ctrl-label" for="slProbe" id="lblProbe">现货探测价 P / P0</label>
+                  <span class="ctrl-val" id="valProbe">1.00× ($3,150)</span>
+                </div>
+                <input class="qs-slider" id="slProbe" type="range" min="0.50" max="1.70" step="0.01" value="1.00">
+                <div class="ctrl-hint" id="hintProbe">拖动探测价，观察三区间库存与无常损失实时演变</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title" id="ammMathTitle">闭式微结构方程与盈亏平衡</div>
+            </div>
+            <div class="panel-body">
+              <div class="formula-box">
+                L = V0 / (2√P0 − √P_a − P0/√P_b)<br>
+                E = 2√P0 / (2√P0 − √P_a − P0/√P_b)<br>
+                dLVR/dt = (σ²/4)·L·√P ⇒ LVR = (σ²/8)·E
+              </div>
+              <div class="ledger-list" style="margin-top: 10px;">
+                <div class="ledger-row">
+                  <span class="ledger-k" id="lkBeSigma">LVR 盈亏平衡波动率 σ*</span>
+                  <span class="ledger-v" id="lvBeSigma">71.5%</span>
+                </div>
+                <div class="ledger-row">
+                  <span class="ledger-k" id="lkBeTurn">盈亏平衡日换手 τ*</span>
+                  <span class="ledger-v" id="lvBeTurn">0.29×</span>
+                </div>
+                <div class="ledger-row">
+                  <span class="ledger-k" id="lkV2Bench">全区间 v2 基准 (Fee / LVR)</span>
+                  <span class="ledger-v" id="lvV2Bench">6.39% / 5.28%</span>
+                </div>
+                <div class="ledger-row">
+                  <span class="ledger-k" id="lkRebalDrag">出界再平衡换手磨损</span>
+                  <span class="ledger-v c-warn" id="lvRebalDrag">-0.47% / yr</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Analytical Stage -->
+        <div class="stage">
+          <!-- 6-Tile KPI Ribbon -->
+          <div class="kpi-grid">
+            <div class="kpi-tile">
+              <div class="kpi-label" id="kAmmEff">Capital Eff. E</div>
+              <div class="kpi-val c-accent" id="vAmmEff">13.74×</div>
+              <div class="kpi-sub" id="sAmmEff">vs v2 1.00×</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label" id="kAmmL">Virtual Liq. L</div>
+              <div class="kpi-val" id="vAmmL">12,243</div>
+              <div class="kpi-sub" id="sAmmL">L_v2 = 891</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label" id="kAmmFee">Fee APR (In-Range)</div>
+              <div class="kpi-val c-bull" id="vAmmFee">+87.78%</div>
+              <div class="kpi-sub" id="sAmmFee">v2: +6.39%</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label" id="kAmmLvr">LVR Toxicity APR</div>
+              <div class="kpi-val c-bear" id="vAmmLvr">-72.57%</div>
+              <div class="kpi-sub" id="sAmmLvr">v2: -5.28% (σ²/8)</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label" id="kAmmNet">Net LP APR</div>
+              <div class="kpi-val c-bull" id="vAmmNet">+15.20%</div>
+              <div class="kpi-sub" id="sAmmNet">After Rebal: +14.74%</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label" id="kAmmDays">Exp. In-Range</div>
+              <div class="kpi-val" id="vAmmDays">19.6 d</div>
+              <div class="kpi-sub" id="sAmmDays">18.6 exits/yr</div>
+            </div>
+          </div>
+
+          <!-- Chart 1: LP Payoff vs HODL & Impermanent Loss Curve -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title" id="ch1Title">LP 组合价值 vs HODL 与无常损失曲线 (短凸性分解)</div>
+                <div class="panel-sub" id="ch1Sub">V_LP(P) = V_HODL(P) + Short Put/Strangle Convexity · 阴影区为激活做市区间 [P_a, P_b]</div>
+              </div>
+              <div class="legend-row">
+                <span class="leg-item"><i class="leg-swatch" style="background:var(--qs-accent)"></i><span id="lgVlp">V_LP(P)</span></span>
+                <span class="leg-item"><i class="leg-swatch leg-swatch--dash" style="color:var(--qs-text-3)"></i><span id="lgVhodl">V_HODL(P)</span></span>
+                <span class="leg-item"><i class="leg-swatch" style="background:var(--qs-bear)"></i><span id="lgIl">IL Gap</span></span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="payoffCanvas"></canvas>
+            </div>
+            <div class="inv-strip">
+              <div class="inv-head">
+                <span class="micro" id="invBarLabel">TOKEN INVENTORY TRANSITION · 100% RISK ASSET ↔ MIXED ↔ 100% USDC</span>
+                <span class="badge badge--accent" id="invRegimeBadge">IN-RANGE ACTIVE</span>
+              </div>
+              <div class="inv-bar-track" aria-label="Token inventory ratio bar">
+                <div class="inv-seg-risky" id="invBarRisky" style="width: 50%"></div>
+                <div class="inv-seg-usdc" id="invBarUsdc" style="width: 50%"></div>
+              </div>
+              <div class="inv-metrics">
+                <div class="inv-cell">
+                  <span id="icRiskyLbl">Risk Asset x(P)</span>
+                  <strong id="icRiskyVal">15.873 ETH (50.0%)</strong>
+                </div>
+                <div class="inv-cell">
+                  <span id="icUsdcLbl">Numéraire y(P)</span>
+                  <strong id="icUsdcVal">$50,000 USDC (50.0%)</strong>
+                </div>
+                <div class="inv-cell">
+                  <span id="icValLbl">V_LP vs V_HODL</span>
+                  <strong id="icValVal">$100,000 / $100,000</strong>
+                </div>
+                <div class="inv-cell">
+                  <span id="icIlLbl">Impermanent Loss IL(P)</span>
+                  <strong class="c-bear" id="icIlVal">0.00% ($0)</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 2: Fee APR vs LVR Toxicity vs Net LP APR -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title" id="ch2Title">手续费年化 vs LVR 逆向选择毒性 vs 净 LP 年化（窄区间陷阱证明）</div>
+                <div class="panel-sub" id="ch2Sub">横轴为对称半宽 ±w%（左窄右宽）：收紧区间同时线性放大 Fee APR 与 LVR，且再平衡磨损按 1/w² 暴涨</div>
+              </div>
+              <div class="legend-row">
+                <span class="leg-item"><i class="leg-swatch" style="background:var(--qs-bull)"></i><span id="lgFee">Fee APR</span></span>
+                <span class="leg-item"><i class="leg-swatch" style="background:var(--qs-bear)"></i><span id="lgLvr">LVR APR</span></span>
+                <span class="leg-item"><i class="leg-swatch" style="background:var(--qs-accent)"></i><span id="lgNet">Net (Fee−LVR)</span></span>
+                <span class="leg-item"><i class="leg-swatch leg-swatch--dash" style="color:var(--qs-warn)"></i><span id="lgNetRebal">After Rebal</span></span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="lvrCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Structured Comparison Card: Uniswap v3 AMM vs Avellaneda-Stoikov CLOB -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title" id="cmpTitle">微结构对照：Uniswap v3 被动 AMM vs Avellaneda–Stoikov 主动 CLOB 做市</div>
+                <div class="panel-sub" id="cmpSub">同样面临库存风险与逆向选择，为什么被动曲线做市必然支付 LVR 税收？</div>
+              </div>
+              <span class="badge badge--info">AMM vs CLOB</span>
+            </div>
+            <div class="table-wrap">
+              <table class="cmp-table" id="cmpTable">
+                <thead>
+                  <tr>
+                    <th id="thDim">维度</th>
+                    <th id="thAmm">Uniswap v3 被动集中流动性 AMM</th>
+                    <th id="thClob">Avellaneda–Stoikov 主动 CLOB 做市商</th>
+                  </tr>
+                </thead>
+                <tbody id="cmpTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: PERP FUNDING CASH-AND-CARRY & WICK LIQUIDATION STRESS        -->
+    <!-- =================================================================== -->
+    <section class="tab-panel" id="panelPerp" role="tabpanel" aria-labelledby="btnTabPerp">
+      <div class="workspace">
+        <!-- Left Sidebar Controls -->
+        <aside class="sidebar">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title" id="perpCtrlTitle">期现套利与爆仓压力参数</div>
+                <div class="panel-sub" id="perpCtrlSub">现货多头 (+Q) + 逐仓永续空头 (-Q)</div>
+              </div>
+              <span class="badge badge--accent" id="perpAssetBadge">BTC-PERP</span>
+            </div>
+            <div class="panel-body">
+              <div class="preset-grid">
+                <button type="button" class="preset-btn is-active" id="presetPerpBull" data-ppreset="bull">牛市稳健 3× 套利</button>
+                <button type="button" class="preset-btn" id="presetPerpTrap" data-ppreset="trap">高倍 8× 插针爆仓</button>
+                <button type="button" class="preset-btn" id="presetPerpBear" data-ppreset="bear">熊市负费率反转</button>
+                <button type="button" class="preset-btn" id="presetPerpSafe" data-ppreset="safe">堡垒 1× 抗暴涨</button>
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <label class="ctrl-label" for="slFunding" id="lblFunding">8 小时资金费率 r_8h</label>
+                  <span class="ctrl-val" id="valFunding">+0.015% / 8h</span>
+                </div>
+                <input class="qs-slider" id="slFunding" type="range" min="-0.020" max="0.100" step="0.001" value="0.015">
+                <div class="ctrl-hint" id="hintFunding">每日 3 次结算，每年 1,095 次复利</div>
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <label class="ctrl-label" for="slBasis" id="lblBasis">开仓期现基差 Basis</label>
+                  <span class="ctrl-val" id="valBasis">+25 bps</span>
+                </div>
+                <input class="qs-slider" id="slBasis" type="range" min="-50" max="150" step="1" value="25">
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <label class="ctrl-label" for="slLev" id="lblLev">空头杠杆倍数 Leverage</label>
+                  <span class="ctrl-val" id="valLev">3.0×</span>
+                </div>
+                <input class="qs-slider" id="slLev" type="range" min="1.0" max="10.0" step="0.5" value="3.0">
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <label class="ctrl-label" for="slMmr" id="lblMmr">维持保证金率 MMR</label>
+                  <span class="ctrl-val" id="valMmr">1.0%</span>
+                </div>
+                <input class="qs-slider" id="slMmr" type="range" min="0.5" max="2.0" step="0.1" value="1.0">
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <label class="ctrl-label" for="slPerpFee" id="lblPerpFee">单边单腿手续费 Fee</label>
+                  <span class="ctrl-val" id="valPerpFee">5 bps (4腿=20bp)</span>
+                </div>
+                <input class="qs-slider" id="slPerpFee" type="range" min="0" max="30" step="1" value="5">
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <label class="ctrl-label" for="slDays" id="lblDays">持有周期 Holding Days</label>
+                  <span class="ctrl-val" id="valDays">90 d</span>
+                </div>
+                <input class="qs-slider" id="slDays" type="range" min="7" max="365" step="1" value="90">
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <label class="ctrl-label" for="slWick" id="lblWick">瞬间向上插针冲击 Flash Wick</label>
+                  <span class="ctrl-val c-warn" id="valWick">+25.0%</span>
+                </div>
+                <input class="qs-slider" id="slWick" type="range" min="0" max="60" step="1" value="25">
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <label class="ctrl-label" for="slPerpCap" id="lblPerpCap">套利总资金 C_total</label>
+                  <span class="ctrl-val" id="valPerpCap">$100,000</span>
+                </div>
+                <input class="qs-slider" id="slPerpCap" type="range" min="10000" max="1000000" step="10000" value="100000">
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title" id="perpLedgerTitle">双腿头寸拆分与强平闭式解</div>
+            </div>
+            <div class="panel-body">
+              <div class="formula-box">
+                C = Q·P_spot + Q·P_perp0 / Lev<br>
+                P_liq = P_perp0 · (1 + 1/Lev) / (1 + MMR)<br>
+                APY = (1 + r_8h)^1095 − 1
+              </div>
+              <div class="ledger-list" style="margin-top: 10px;">
+                <div class="ledger-row">
+                  <span class="ledger-k" id="plSpot">现货多腿 +Q</span>
+                  <span class="ledger-v" id="pvSpot">$74,953 (0.8469 BTC)</span>
+                </div>
+                <div class="ledger-row">
+                  <span class="ledger-k" id="plMargin">永续空腿初始保证金 IM</span>
+                  <span class="ledger-v" id="pvMargin">$25,047 (3.0×)</span>
+                </div>
+                <div class="ledger-row">
+                  <span class="ledger-k" id="plUtil">资金利用率 (N_perp / C)</span>
+                  <span class="ledger-v c-accent" id="pvUtil">75.14%</span>
+                </div>
+                <div class="ledger-row">
+                  <span class="ledger-k" id="plFeeUsd">双边开平仓总手续费</span>
+                  <span class="ledger-v c-bear" id="pvFeeUsd">-$150.09</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Analytical Stage -->
+        <div class="stage">
+          <!-- 6-Tile KPI Ribbon -->
+          <div class="kpi-grid">
+            <div class="kpi-tile">
+              <div class="kpi-label" id="kPerpApr">Funding APR / APY</div>
+              <div class="kpi-val c-bull" id="vPerpApr">16.43%</div>
+              <div class="kpi-sub" id="sPerpApr">APY 17.85% · Eq 12.34%</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label" id="kPerpPnl">Horizon Net PnL</div>
+              <div class="kpi-val c-bull" id="vPerpPnl">+$3,079</div>
+              <div class="kpi-sub" id="sPerpPnl">ROE +3.08% · APR 12.49%</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label" id="kPerpBe">Fee Break-Even</div>
+              <div class="kpi-val" id="vPerpBe">4.44 d</div>
+              <div class="kpi-sub" id="sPerpBe">w/ Basis: 0.00 d</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label" id="kPerpLiq">Perp Liq Price</div>
+              <div class="kpi-val c-warn" id="vPerpLiq">$117,124</div>
+              <div class="kpi-sub" id="sPerpLiq">+32.01% vs Entry</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label" id="kPerpMr">Margin Ratio @ Wick</div>
+              <div class="kpi-val" id="vPerpMr">6.67%</div>
+              <div class="kpi-sub" id="sPerpMr">MMR Floor: 1.00%</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label" id="kPerpSt">Wick Survival</div>
+              <div class="kpi-val c-warn" id="vPerpSt">WARNING</div>
+              <div class="kpi-sub" id="sPerpSt">Buffer +5.6% · ADL LOW</div>
+            </div>
+          </div>
+
+          <!-- Chart 3: Cumulative Cash-and-Carry Equity Curve -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title" id="ch3Title">期现套利累计净收益曲线 vs 手续费回本周期</div>
+                <div class="panel-sub" id="ch3Sub">对比「稳态正费率复利 + 基差收敛」与「中途资金费率翻负反转」情景下的净值走势</div>
+              </div>
+              <div class="legend-row">
+                <span class="leg-item"><i class="leg-swatch" style="background:var(--qs-bull)"></i><span id="lgSteady">Steady Carry</span></span>
+                <span class="leg-item"><i class="leg-swatch leg-swatch--dash" style="color:var(--qs-info)"></i><span id="lgFundOnly">Funding − Fees</span></span>
+                <span class="leg-item"><i class="leg-swatch" style="background:var(--qs-bear)"></i><span id="lgReversal">Negative Flip Stress</span></span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="carryCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 4: Wick Liquidation & Margin Buffer Stress Meter -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title" id="ch4Title">插针爆仓温度计与杠杆-安全垫双曲线 (1× → 10×)</div>
+                <div class="panel-sub" id="ch4Sub">展示提高杠杆如何以边际递减的资金利用率换取断崖式下跌的抗插针缓冲空间</div>
+              </div>
+              <span class="badge badge--warn" id="wickStatusBadge">WARNING</span>
+            </div>
+            <div class="liq-thermo">
+              <div class="thermo-top">
+                <span class="micro" id="thermoTitle">FLASH-WICK MARGIN BUFFER METER · ENTRY → WICK → LIQUIDATION</span>
+                <span class="mono" style="font-size:11.5px;" id="thermoHeadline">Wick $110,902 vs Liq $117,124 (+5.61% left)</span>
+              </div>
+              <div class="thermo-track">
+                <div class="thermo-fill" id="thermoFill" style="width: 78%; background: var(--qs-warn);"></div>
+                <div class="thermo-liq-pin" id="thermoLiqPin" style="left: 100%;" title="Liquidation Price"></div>
+              </div>
+              <div class="thermo-labels">
+                <span id="tlEntry">Entry P_perp0: $88,721</span>
+                <span id="tlWick">Wick (+25%): $110,902</span>
+                <span class="c-bear" id="tlLiq">Liq P_liq: $117,124 (+32.0%)</span>
+              </div>
+            </div>
+            <div class="chart-wrap chart-wrap--tall">
+              <canvas id="wickCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Wick & ADL Stress Breakdown Card -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title" id="stressTitle">跨所隔离风险、画门插针净损与 ADL 自动减仓评估</div>
+                <div class="panel-sub" id="stressSub">若现货抵押品来不及跨所划转，空单在针尖被强平且现货回落至开仓价时的真实亏损</div>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="stress-grid">
+                <div class="stress-box">
+                  <div class="k" id="sbEqK">Perp Equity @ Wick</div>
+                  <div class="v" id="sbEqV">$6,274</div>
+                  <div class="d" id="sbEqD">Initial IM $25,047</div>
+                </div>
+                <div class="stress-box">
+                  <div class="k" id="sbMmK">Maint. Margin Req</div>
+                  <div class="v" id="sbMmV">$939</div>
+                  <div class="d" id="sbMmD">MM Usage 15.0%</div>
+                </div>
+                <div class="stress-box">
+                  <div class="k" id="sbScamK">Scam-Wick Round-Trip Loss</div>
+                  <div class="v c-bull" id="sbScamV">$0 (Survived)</div>
+                  <div class="d" id="sbScamD">0.0% Equity Hit</div>
+                </div>
+                <div class="stress-box">
+                  <div class="k" id="sbAdlK">ADL Queue Risk</div>
+                  <div class="v" id="sbAdlV">LOW</div>
+                  <div class="d" id="sbAdlD">Lev &amp; Funding Stress</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plain-Chinese ("人话") Intuition Card -->
+    <section class="plain-card" aria-label="Plain language intuition">
+      <div class="micro" id="plainEyebrow">PLAIN-LANGUAGE INTUITION · 一分钟人话拆解</div>
+      <div class="plain-grid">
+        <div class="plain-col">
+          <h4 id="plainH1">为什么 Uniswap v3 面板写着 100% 年化，真做 LP 却常常亏钱？</h4>
+          <p id="plainP1">把价格区间收得很窄确实能让手续费分红瞬间翻十倍，但本质上你是在用高杠杆裸卖「双边看跌/宽跨式期权」：只要外部中心化交易所价格跳动，链上套利机器人就会抢在区块确认前把你手里变贵的币买走、把变便宜的币塞给你。这种每一秒都在被知情交易者收割的隐性税收就叫 LVR（σ²/8 × 资本效率倍数）。区间越窄，手续费和 LVR 一起暴涨；如果波动率高于盈亏平衡线，或者出界再平衡摩擦失控，你就掉进了「窄区间陷阱」。</p>
+        </div>
+        <div class="plain-col">
+          <h4 id="plainH2">号称「Delta 中性无风险」的现货多 + 永续空套利，为什么还会爆仓？</h4>
+          <p id="plainP2">理论上现货涨 100 块、合约空单亏 100 块正好抵消，但实盘里现货和合约保证金往往分属不同账户甚至不同交易所。当你为了提高资金利用率把合约空头开到 5×–8× 时，一次 15 秒钟的暴涨插针就能在现货根本来不及卖币划转之前，直接把合约空单打穿维持保证金线强制平仓！更残酷的是如果插针随后迅速跌回原位（画门），现货盈利归零，而合约空单在针尖割掉的保证金却成了永久实亏。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span id="footLeft">Quant Ecosystem Studio · Module 35 · Uniswap v3 AMM vs CLOB &amp; Perp Funding Lab</span>
+      <span id="footRight">Educational Microstructure Simulation · Not Financial Advice · Zero External CDNs</span>
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- PURE JS MATHEMATICAL ENGINE (Exact <1e-10 Parity with Python)         -->
+  <!-- ===================================================================== -->
+  <script id="defi-perp-engine">
+  (function (root) {
+    'use strict';
+
+    var SETTLEMENTS_PER_YEAR = 3 * 365; // 1,095
+    var DAYS_PER_YEAR = 365.0;
+    var DEFAULT_SPOT = { BTC: 88500.0, ETH: 3150.0 };
+    var FEE_TIERS_BPS = [1, 5, 30, 100];
+
+    function uniswapV3Liquidity(v0, p0, pa, pb) {
+      if (!(v0 > 0)) throw new Error('v0 must be positive');
+      if (!(0 < pa && pa < p0 && p0 < pb)) {
+        throw new Error('Require 0 < pa < p0 < pb');
+      }
+      var sqrtP0 = Math.sqrt(p0);
+      var sqrtPa = Math.sqrt(pa);
+      var sqrtPb = Math.sqrt(pb);
+      var denom = 2.0 * sqrtP0 - sqrtPa - (p0 / sqrtPb);
+      if (!(denom > 0)) throw new Error('Degenerate range denominator');
+      return v0 / denom;
+    }
+
+    function uniswapV3CapitalEfficiency(p0, pa, pb) {
+      if (!(0 < pa && pa < p0 && p0 < pb)) {
+        throw new Error('Require 0 < pa < p0 < pb');
+      }
+      var sqrtP0 = Math.sqrt(p0);
+      var sqrtPa = Math.sqrt(pa);
+      var sqrtPb = Math.sqrt(pb);
+      var denom = 2.0 * sqrtP0 - sqrtPa - (p0 / sqrtPb);
+      return (2.0 * sqrtP0) / denom;
+    }
+
+    function uniswapV3Inventory(L, p, pa, pb) {
+      if (!(p > 0)) throw new Error('Price p must be positive');
+      if (!(0 < pa && pa < pb)) throw new Error('Require 0 < pa < pb');
+      var sqrtPa = Math.sqrt(pa);
+      var sqrtPb = Math.sqrt(pb);
+      var x, y, regime;
+      if (p <= pa) {
+        x = L * (1.0 / sqrtPa - 1.0 / sqrtPb);
+        y = 0.0;
+        regime = 'below';
+      } else if (p >= pb) {
+        x = 0.0;
+        y = L * (sqrtPb - sqrtPa);
+        regime = 'above';
+      } else {
+        var sqrtP = Math.sqrt(p);
+        x = L * (1.0 / sqrtP - 1.0 / sqrtPb);
+        y = L * (sqrtP - sqrtPa);
+        regime = 'active';
+      }
+      var vLp = x * p + y;
+      var riskyWeight = vLp > 0.0 ? (x * p) / vLp : 0.0;
+      var usdcWeight = vLp > 0.0 ? y / vLp : 0.0;
+      return {
+        x: x,
+        y: y,
+        v_lp: vLp,
+        risky_weight: riskyWeight,
+        usdc_weight: usdcWeight,
+        regime: regime
+      };
+    }
+
+    function uniswapV3Lvr(L, p, pa, pb, sigma, vLp) {
+      if (sigma < 0) throw new Error('sigma must be non-negative');
+      var lvrAprV2 = (sigma * sigma) / 8.0;
+      var dLvrDtUsd = 0.0;
+      var lvrApr = 0.0;
+      var gammaLp = 0.0;
+      if (p > pa && p < pb && vLp > 0.0) {
+        dLvrDtUsd = 0.25 * (sigma * sigma) * L * Math.sqrt(p);
+        lvrApr = dLvrDtUsd / vLp;
+        gammaLp = -0.5 * L * Math.pow(p, -1.5);
+      }
+      return {
+        d_lvr_dt_usd: dLvrDtUsd,
+        lvr_apr: lvrApr,
+        lvr_apr_v2: lvrAprV2,
+        gamma_lp: gammaLp
+      };
+    }
+
+    function uniswapV3Metrics(v0, p0, pa, pb, feeBps, dailyTurnover, sigma, evalPrice) {
+      var pEval = (evalPrice === undefined || evalPrice === null) ? p0 : Number(evalPrice);
+      var L = uniswapV3Liquidity(v0, p0, pa, pb);
+      var L_v2 = v0 / (2.0 * Math.sqrt(p0));
+      var capEff = L / L_v2;
+
+      var inv0 = uniswapV3Inventory(L, p0, pa, pb);
+      var invEval = uniswapV3Inventory(L, pEval, pa, pb);
+
+      var x0 = inv0.x;
+      var y0 = inv0.y;
+      var vLpEval = invEval.v_lp;
+      var vHodlEval = x0 * pEval + y0;
+      var ilUsd = vLpEval - vHodlEval;
+      var ilPct = vHodlEval > 0.0 ? (vLpEval / vHodlEval - 1.0) : 0.0;
+
+      var lvr0 = uniswapV3Lvr(L, p0, pa, pb, sigma, v0);
+      var lvrEval = uniswapV3Lvr(L, pEval, pa, pb, sigma, vLpEval);
+
+      var feeRate = feeBps / 10000.0;
+      var feeAprV2 = DAYS_PER_YEAR * feeRate * dailyTurnover;
+      var feeAprInRange = feeAprV2 * capEff;
+      var netLpApr = feeAprInRange - lvr0.lvr_apr;
+
+      var logA = Math.log(p0 / pa);
+      var logB = Math.log(pb / p0);
+      var expInRangeYr, expInRangeDays, rebalPerYr;
+      if (sigma > 0.0) {
+        expInRangeYr = (logA * logB) / (sigma * sigma);
+        expInRangeDays = DAYS_PER_YEAR * expInRangeYr;
+        rebalPerYr = (sigma * sigma) / (logA * logB);
+      } else {
+        expInRangeYr = Infinity;
+        expInRangeDays = Infinity;
+        rebalPerYr = 0.0;
+      }
+
+      var rebalSwapDragApr = 0.5 * feeRate * rebalPerYr;
+      var netAfterRebalApr = netLpApr - rebalSwapDragApr;
+
+      var breakevenSigma = feeAprV2 > 0.0 ? Math.sqrt(8.0 * feeAprV2) : 0.0;
+      var breakevenTurnover = feeRate > 0.0 ? (lvr0.lvr_apr_v2 / (DAYS_PER_YEAR * feeRate)) : Infinity;
+
+      var priceRatio = pEval / p0;
+      var ilV2Pct = (2.0 * Math.sqrt(priceRatio)) / (1.0 + priceRatio) - 1.0;
+
+      return {
+        v0: v0,
+        p0: p0,
+        pa: pa,
+        pb: pb,
+        eval_price: pEval,
+        price_ratio: priceRatio,
+        fee_bps: feeBps,
+        daily_turnover: dailyTurnover,
+        sigma: sigma,
+        L: L,
+        L_v2: L_v2,
+        capital_efficiency: capEff,
+        x0: x0,
+        y0: y0,
+        x_eval: invEval.x,
+        y_eval: invEval.y,
+        regime_eval: invEval.regime,
+        risky_weight_0: inv0.risky_weight,
+        usdc_weight_0: inv0.usdc_weight,
+        risky_weight_eval: invEval.risky_weight,
+        usdc_weight_eval: invEval.usdc_weight,
+        v_lp: vLpEval,
+        v_hodl: vHodlEval,
+        il_usd: ilUsd,
+        il_pct: ilPct,
+        il_v2_pct: ilV2Pct,
+        delta_lp: invEval.x,
+        gamma_lp: lvrEval.gamma_lp,
+        d_lvr_dt_usd: lvr0.d_lvr_dt_usd,
+        lvr_apr: lvr0.lvr_apr,
+        lvr_apr_eval: lvrEval.lvr_apr,
+        lvr_apr_v2: lvr0.lvr_apr_v2,
+        fee_apr_v2: feeAprV2,
+        fee_apr_in_range: feeAprInRange,
+        net_lp_apr: netLpApr,
+        expected_in_range_days: expInRangeDays,
+        rebalance_events_per_yr: rebalPerYr,
+        rebalance_swap_drag_apr: rebalSwapDragApr,
+        net_after_rebal_apr: netAfterRebalApr,
+        breakeven_sigma: breakevenSigma,
+        breakeven_turnover: breakevenTurnover,
+        narrow_trap_active: netAfterRebalApr < 0.0
+      };
+    }
+
+    function uniswapV3PayoffCurve(v0, p0, pa, pb, pMinMult, pMaxMult, steps) {
+      var minM = pMinMult === undefined ? 0.45 : pMinMult;
+      var maxM = pMaxMult === undefined ? 1.80 : pMaxMult;
+      var n = steps === undefined ? 120 : steps;
+      var L = uniswapV3Liquidity(v0, p0, pa, pb);
+      var inv0 = uniswapV3Inventory(L, p0, pa, pb);
+      var x0 = inv0.x, y0 = inv0.y;
+
+      var loMult = Math.max(0.05, Math.min(minM, (pa / p0) * 0.80));
+      var hiMult = Math.max(maxM, Math.min((pb / p0) * 1.18, 3.20));
+
+      var pts = [];
+      for (var i = 0; i <= n; i++) {
+        var frac = i / n;
+        var pMult = loMult + (hiMult - loMult) * frac;
+        var p = p0 * pMult;
+        var inv = uniswapV3Inventory(L, p, pa, pb);
+        var vHodl = x0 * p + y0;
+        var ilUsd = inv.v_lp - vHodl;
+        var ilPct = vHodl > 0.0 ? (inv.v_lp / vHodl - 1.0) : 0.0;
+        pts.push({
+          p: p,
+          p_mult: pMult,
+          x: inv.x,
+          y: inv.y,
+          v_lp: inv.v_lp,
+          v_hodl: vHodl,
+          il_usd: ilUsd,
+          il_pct: ilPct,
+          risky_weight: inv.risky_weight,
+          regime: inv.regime
+        });
+      }
+      return pts;
+    }
+
+    function uniswapV3WidthSweep(v0, p0, feeBps, dailyTurnover, sigma, halfWidthsPct) {
+      var widths = halfWidthsPct || [
+        2.0, 3.0, 4.0, 5.0, 6.5, 8.0, 10.0, 12.5, 15.0,
+        20.0, 25.0, 32.0, 40.0, 55.0, 75.0, 100.0, 150.0
+      ];
+      var out = [];
+      for (var i = 0; i < widths.length; i++) {
+        var wPct = widths[i];
+        var k = 1.0 + wPct / 100.0;
+        var pa = p0 / k;
+        var pb = p0 * k;
+        var m = uniswapV3Metrics(v0, p0, pa, pb, feeBps, dailyTurnover, sigma);
+        out.push({
+          width_pct: wPct,
+          k: k,
+          pa: pa,
+          pb: pb,
+          capital_efficiency: m.capital_efficiency,
+          fee_apr: m.fee_apr_in_range,
+          lvr_apr: m.lvr_apr,
+          net_lp_apr: m.net_lp_apr,
+          rebal_drag_apr: m.rebalance_swap_drag_apr,
+          net_after_rebal_apr: m.net_after_rebal_apr,
+          expected_in_range_days: m.expected_in_range_days
+        });
+      }
+      return out;
+    }
+
+    function perpCashAndCarry(capital, pSpot, fundingRate8h, basisBps, leverage, mmr, feeOneWayBps, holdingDays, wickShockPct) {
+      var basisFrac = basisBps / 10000.0;
+      var pPerp0 = pSpot * (1.0 + basisFrac);
+
+      var qty = capital / (pSpot + pPerp0 / leverage);
+      var spotNotional = qty * pSpot;
+      var perpNotional = qty * pPerp0;
+      var perpInitialMargin = perpNotional / leverage;
+      var capitalUtilization = perpNotional / capital;
+
+      var fundingAprNotional = fundingRate8h * SETTLEMENTS_PER_YEAR;
+      var fundingApyNotional = Math.pow(1.0 + fundingRate8h, SETTLEMENTS_PER_YEAR) - 1.0;
+
+      var rEquity8h = fundingRate8h * capitalUtilization;
+      var fundingAprEquity = rEquity8h * SETTLEMENTS_PER_YEAR;
+      var fundingApyEquity = Math.pow(1.0 + rEquity8h, SETTLEMENTS_PER_YEAR) - 1.0;
+
+      var feeRate = feeOneWayBps / 10000.0;
+      var totalFeeUsd = 2.0 * (spotNotional + perpNotional) * feeRate;
+      var dailyFundingUsd = perpNotional * fundingRate8h * 3.0;
+      var cumFundingUsd = dailyFundingUsd * holdingDays;
+      var basisPnlUsd = qty * (pPerp0 - pSpot);
+      var netCarryPnlUsd = cumFundingUsd + basisPnlUsd - totalFeeUsd;
+      var netCarryRoePct = netCarryPnlUsd / capital;
+      var netCarryAprEquity = netCarryRoePct * (DAYS_PER_YEAR / holdingDays);
+
+      var breakEvenDays = null;
+      var breakEvenDaysWithBasis = null;
+      if (dailyFundingUsd > 0.0) {
+        breakEvenDays = totalFeeUsd / dailyFundingUsd;
+        var netFeeAfterBasis = totalFeeUsd - basisPnlUsd;
+        breakEvenDaysWithBasis = netFeeAfterBasis <= 0.0 ? 0.0 : (netFeeAfterBasis / dailyFundingUsd);
+      } else {
+        breakEvenDays = null;
+        breakEvenDaysWithBasis = (basisPnlUsd >= totalFeeUsd && basisPnlUsd > 0.0) ? 0.0 : null;
+      }
+
+      var pLiq = pPerp0 * (1.0 + 1.0 / leverage) / (1.0 + mmr);
+      var liqDistanceEntryPct = (pLiq / pPerp0) - 1.0;
+      var liqRatioToSpot = pLiq / pSpot;
+
+      var pWick = pPerp0 * (1.0 + wickShockPct);
+      var shortUnrealizedPnlWick = -qty * (pWick - pPerp0);
+      var spotUnrealizedPnlWick = qty * (pWick - pSpot);
+      var perpEquityAtWick = perpInitialMargin + shortUnrealizedPnlWick;
+      var perpMmAtWick = mmr * qty * pWick;
+      var marginRatioAtWick = perpEquityAtWick / (qty * pWick);
+      var mmUsageRatio = perpEquityAtWick > 0.0 ? (perpMmAtWick / perpEquityAtWick) : Infinity;
+      var remainingBufferPct = (pLiq - pWick) / pWick;
+
+      var isLiquidated = pWick >= pLiq - 1e-12;
+      var status;
+      if (isLiquidated) {
+        status = 'LIQUIDATED';
+      } else if (remainingBufferPct < 0.08 || mmUsageRatio > 0.65) {
+        status = 'WARNING';
+      } else {
+        status = 'SAFE';
+      }
+
+      var scamWickRealizedLossUsd = isLiquidated ? perpInitialMargin : 0.0;
+      var scamWickEquityDrawdownPct = isLiquidated ? (scamWickRealizedLossUsd / capital) : 0.0;
+
+      var adlRisk;
+      if (isLiquidated) {
+        adlRisk = 'LIQ_CASCADE';
+      } else if (leverage >= 6.0 || Math.abs(fundingRate8h) >= 0.0005) {
+        adlRisk = 'HIGH';
+      } else if (leverage >= 3.5 || Math.abs(fundingRate8h) >= 0.00025) {
+        adlRisk = 'MODERATE';
+      } else {
+        adlRisk = 'LOW';
+      }
+
+      return {
+        capital: capital,
+        p_spot: pSpot,
+        p_perp0: pPerp0,
+        basis_bps: basisBps,
+        funding_rate_8h: fundingRate8h,
+        leverage: leverage,
+        mmr: mmr,
+        fee_one_way_bps: feeOneWayBps,
+        holding_days: holdingDays,
+        wick_shock_pct: wickShockPct,
+        qty: qty,
+        spot_notional: spotNotional,
+        perp_notional: perpNotional,
+        perp_initial_margin: perpInitialMargin,
+        capital_utilization: capitalUtilization,
+        funding_apr_notional: fundingAprNotional,
+        funding_apy_notional: fundingApyNotional,
+        funding_apr_equity: fundingAprEquity,
+        funding_apy_equity: fundingApyEquity,
+        total_fee_usd: totalFeeUsd,
+        daily_funding_usd: dailyFundingUsd,
+        cum_funding_usd: cumFundingUsd,
+        basis_pnl_usd: basisPnlUsd,
+        net_carry_pnl_usd: netCarryPnlUsd,
+        net_carry_roe_pct: netCarryRoePct,
+        net_carry_apr_equity: netCarryAprEquity,
+        break_even_days: breakEvenDays,
+        break_even_days_with_basis: breakEvenDaysWithBasis,
+        p_liq: pLiq,
+        liq_distance_entry_pct: liqDistanceEntryPct,
+        liq_ratio_to_spot: liqRatioToSpot,
+        p_wick: pWick,
+        short_unrealized_pnl_wick: shortUnrealizedPnlWick,
+        spot_unrealized_pnl_wick: spotUnrealizedPnlWick,
+        perp_equity_at_wick: perpEquityAtWick,
+        perp_mm_at_wick: perpMmAtWick,
+        margin_ratio_at_wick: marginRatioAtWick,
+        mm_usage_ratio: mmUsageRatio,
+        remaining_buffer_pct: remainingBufferPct,
+        is_liquidated: isLiquidated,
+        status: status,
+        scam_wick_realized_loss_usd: scamWickRealizedLossUsd,
+        scam_wick_equity_drawdown_pct: scamWickEquityDrawdownPct,
+        adl_risk: adlRisk
+      };
+    }
+
+    function perpEquityCurve(capital, pSpot, fundingRate8h, basisBps, leverage, mmr, feeOneWayBps, holdingDays, steps) {
+      var n = steps === undefined ? 90 : steps;
+      var m = perpCashAndCarry(capital, pSpot, fundingRate8h, basisBps, leverage, mmr, feeOneWayBps, holdingDays, 0.0);
+      var flipDay = holdingDays * 0.45;
+      var revRate8h = -Math.max(0.0001, Math.abs(fundingRate8h) * 0.75);
+      var revDailyUsd = m.perp_notional * revRate8h * 3.0;
+
+      var pts = [];
+      for (var i = 0; i <= n; i++) {
+        var day = holdingDays * (i / n);
+        var frac = day / holdingDays;
+        var basisAccrued = m.basis_pnl_usd * frac;
+        var fundingAccrued = m.daily_funding_usd * day;
+        var steadyPnl = fundingAccrued + basisAccrued - m.total_fee_usd;
+        var fundingOnlyPnl = fundingAccrued - m.total_fee_usd;
+        var revFunding = day <= flipDay
+          ? (m.daily_funding_usd * day)
+          : (m.daily_funding_usd * flipDay + revDailyUsd * (day - flipDay));
+        var reversalPnl = revFunding + basisAccrued - m.total_fee_usd;
+        pts.push({
+          day: day,
+          steady_pnl_usd: steadyPnl,
+          funding_only_pnl_usd: fundingOnlyPnl,
+          reversal_pnl_usd: reversalPnl,
+          steady_roe_pct: steadyPnl / capital,
+          reversal_roe_pct: reversalPnl / capital
+        });
+      }
+      return pts;
+    }
+
+    function perpLeverageLadder(capital, pSpot, fundingRate8h, basisBps, mmr, feeOneWayBps, holdingDays, wickShockPct, leverages) {
+      var levs = leverages || [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      var rows = [];
+      for (var i = 0; i < levs.length; i++) {
+        var lev = levs[i];
+        var m = perpCashAndCarry(capital, pSpot, fundingRate8h, basisBps, lev, mmr, feeOneWayBps, holdingDays, wickShockPct);
+        rows.push({
+          leverage: lev,
+          capital_utilization: m.capital_utilization,
+          funding_apr_equity: m.funding_apr_equity,
+          net_carry_apr_equity: m.net_carry_apr_equity,
+          p_liq: m.p_liq,
+          liq_distance_entry_pct: m.liq_distance_entry_pct,
+          is_liquidated: m.is_liquidated,
+          status: m.status
+        });
+      }
+      return rows;
+    }
+
+    root.DefiPerpEngine = {
+      SETTLEMENTS_PER_YEAR: SETTLEMENTS_PER_YEAR,
+      DAYS_PER_YEAR: DAYS_PER_YEAR,
+      DEFAULT_SPOT: DEFAULT_SPOT,
+      FEE_TIERS_BPS: FEE_TIERS_BPS,
+      uniswapV3Liquidity: uniswapV3Liquidity,
+      uniswapV3CapitalEfficiency: uniswapV3CapitalEfficiency,
+      uniswapV3Inventory: uniswapV3Inventory,
+      uniswapV3Lvr: uniswapV3Lvr,
+      uniswapV3Metrics: uniswapV3Metrics,
+      uniswapV3PayoffCurve: uniswapV3PayoffCurve,
+      uniswapV3WidthSweep: uniswapV3WidthSweep,
+      perpCashAndCarry: perpCashAndCarry,
+      perpEquityCurve: perpEquityCurve,
+      perpLeverageLadder: perpLeverageLadder
+    };
+  })(typeof globalThis !== 'undefined' ? globalThis : window);
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE UI, CANVAS RENDERERS & COINBASE LIVE SPOT CONNECTOR       -->
+  <!-- ===================================================================== -->
+  <script id="defi-perp-app">
+  (function () {
+    'use strict';
+
+    var E = globalThis.DefiPerpEngine;
+
+    var state = {
+      lang: 'zh',
+      theme: 'dark',
+      market: 'us',
+      activeTab: 'amm', // 'amm' | 'perp'
+      asset: 'ETH',
+      spot: { BTC: E.DEFAULT_SPOT.BTC, ETH: E.DEFAULT_SPOT.ETH },
+      feedMode: 'offline', // 'offline' | 'live' | 'error'
+      // Tab 1 (Uniswap v3 AMM)
+      paMult: 0.85,
+      pbMult: 1.15,
+      feeBps: 5,
+      sigma: 0.65,
+      dailyTurnover: 0.35,
+      v0: 100000,
+      probeMult: 1.00,
+      ammPreset: 'inst',
+      // Tab 2 (Perp Cash-and-Carry)
+      perpAsset: 'BTC',
+      funding8hPct: 0.015, // +0.015% per 8h -> 0.00015
+      basisBps: 25,
+      leverage: 3.0,
+      mmrPct: 1.0,
+      perpFeeBps: 5,
+      holdingDays: 90,
+      wickShockPct: 25,
+      perpCapital: 100000,
+      perpPreset: 'bull'
+    };
+
+    try {
+      var savedLang = localStorage.getItem('studio-lang');
+      if (savedLang === 'en' || savedLang === 'zh') state.lang = savedLang;
+      var savedTheme = localStorage.getItem('studio-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') state.theme = savedTheme;
+      var savedMkt = localStorage.getItem('studio-market');
+      if (savedMkt === 'cn' || savedMkt === 'us') state.market = savedMkt;
+    } catch (_) {}
+
+    // Bilingual Dictionary
+    var I18N = {
+      zh: {
+        back: '← Studio',
+        brandTitle: 'M35 · DEFI AMM & PERP FUNDING',
+        feedOffline: 'OFFLINE REF',
+        feedLive: 'LIVE COINBASE',
+        feedLoading: 'SYNCING...',
+        feedError: 'OFFLINE FALLBACK',
+        syncBtn: 'Sync Live Coinbase Spot (BTC/ETH)',
+        heroEyebrow: 'MODULE 35 · CRYPTO MICROSTRUCTURE · UNISWAP V3 LVR & PERPETUAL CARRY',
+        heroTitle: 'DeFi 集中流动性（Uniswap v3 AMM vs CLOB）与永续合约资金费率套利实验室',
+        heroSub: '从精确虚拟流动性、无常损失与 LVR 逆向选择毒性出发，直连 Avellaneda–Stoikov 订单簿做市，并量化「现货多 + 合约空」期现套利的资金费率复利与插针爆仓边界。',
+        tabLabelAmm: 'Uniswap v3 集中流动性与 LVR 毒性 vs CLOB',
+        tabLabelPerp: '永续资金费率期现套利与插针爆仓压力',
+        ammCtrlTitle: 'Uniswap v3 仓位与池参数',
+        ammCtrlSub: '调节价格区间、费率档位与波动率',
+        presetAmmInst: 'ETH 5bp 机构区间',
+        presetAmmTrap: '窄区间陷阱 ±3%',
+        presetAmmBlue: '30bp 宽幅稳健',
+        presetAmmWide: '近全区间基准',
+        lblPa: '区间下限 P_a / P0',
+        lblPb: '区间上限 P_b / P0',
+        lblFeeTier: '费率档位 Fee Tier',
+        lblSigma: '年化波动率 σ',
+        lblTurnover: '日成交量 / TVL 换手率',
+        lblV0: '初始投入资金 V0',
+        lblProbe: '现货探测价 P / P0',
+        hintProbe: '拖动探测价，观察三区间库存与无常损失实时演变',
+        ammMathTitle: '闭式微结构方程与盈亏平衡',
+        lkBeSigma: 'LVR 盈亏平衡波动率 σ*',
+        lkBeTurn: '盈亏平衡日换手 τ*',
+        lkV2Bench: '全区间 v2 基准 (Fee / LVR)',
+        lkRebalDrag: '出界再平衡换手磨损',
+        kAmmEff: '资本效率倍数 E',
+        kAmmL: '虚拟流动性 L',
+        kAmmFee: '区间内手续费 APR',
+        kAmmLvr: 'LVR 毒性年化',
+        kAmmNet: '净 LP 年化 APR',
+        kAmmDays: '期望在区间天数',
+        ch1Title: 'LP 组合价值 vs HODL 与无常损失曲线（短凸性分解）',
+        ch1Sub: 'V_LP(P) = V_HODL(P) + 短宽跨/看跌凸性 · 阴影区为激活做市区间 [P_a, P_b]',
+        invBarLabel: '三区间库存切换条 · 100% 风险资产 ↔ 混合库存 ↔ 100% USDC',
+        icRiskyLbl: '风险资产持仓 x(P)',
+        icUsdcLbl: '计价稳定币 y(P)',
+        icValLbl: 'LP 价值 vs HODL',
+        icIlLbl: '无常损失 IL(P)',
+        ch2Title: '手续费年化 vs LVR 逆向选择毒性 vs 净 LP 年化（窄区间陷阱证明）',
+        ch2Sub: '横轴为对称半宽 ±w%（左窄右宽）：收紧区间同时放大 Fee 与 LVR，且出界再平衡磨损按 1/w² 激增',
+        cmpTitle: '微结构对照：Uniswap v3 被动 AMM vs Avellaneda–Stoikov 主动 CLOB 做市',
+        cmpSub: '同样面临库存风险与逆向选择，为什么被动恒定乘积曲线必然支付 LVR 税收？',
+        thDim: '微结构维度',
+        thAmm: 'Uniswap v3 被动集中流动性 AMM',
+        thClob: 'Avellaneda–Stoikov 主动 CLOB 做市商',
+        cmpRows: [
+          ['报价与价格发现', '被动遵循确定性曲线 (x+L/√Pb)(y+L√Pa)=L²，无外部喂价，价格更新滞后至下一区块套利交易', '毫秒级读取外部公允价 s，主动更新预约价 r = s − q·γσ²τ 与最优买卖价差 δ = γσ²τ + (2/γ)ln(1+γ/κ)'],
+          ['回报凸性与 Gamma', '区间内恒为负 Gamma（Γ = −L / 2P^(3/2)），等价于「持有现货 + 裸卖宽跨式/看跌期权」', '通过库存偏斜（Inventory Skew）动态收敛 Delta 暴露，不强制在极端趋势中接满亏损方向库存'],
+          ['逆向选择成本', 'LVR = (σ²/8)·E 随资本效率线性放大；每区块被套利者以过时曲线价格精确吃单（有毒流）', '通过毒流检测（VPIN/OFI）动态拉宽价差或直接撤单（Cancel-Replace），主动阻断延迟套利'],
+          ['出界与再平衡', '跌破 P_a 变成 100% 风险币、涨破 P_b 变成 100% USDC，手续费瞬间归零，重开区间需付滑点与 Gas', '持续双边报价并可跨交易所对冲现货/永续头寸，无硬性停机边界'],
+          ['手续费与返佣机制', '固定档位（1/5/30/100 bps）全额归区间内 LP，无法区分知情套利单与噪声散户单', '交易所 Maker Rebate + 动态价差，对噪声零售流紧报、对扫盘毒性流自动降频或避让'],
+          ['最优适用场景', '低波动稳定币对、高噪声零售换手（τ_d 远高于 σ²/8f）与长尾无需许可资产', '高波动主流币（BTC/ETH）及高频订单簿，需微秒级风控与跨所对冲']
+        ],
+        perpCtrlTitle: '期现套利与爆仓压力参数',
+        perpCtrlSub: '现货多头 (+Q) + 逐仓永续空头 (-Q)',
+        presetPerpBull: '牛市稳健 3× 套利',
+        presetPerpTrap: '高倍 8× 插针爆仓',
+        presetPerpBear: '熊市负费率反转',
+        presetPerpSafe: '堡垒 1× 抗暴涨',
+        lblFunding: '8 小时资金费率 r_8h',
+        hintFunding: '每日 3 次结算，每年 1,095 次复利',
+        lblBasis: '开仓期现基差 Basis',
+        lblLev: '空头杠杆倍数 Leverage',
+        lblMmr: '维持保证金率 MMR',
+        lblPerpFee: '单边单腿手续费 Fee',
+        lblDays: '持有周期 Holding Days',
+        lblWick: '瞬间向上插针冲击 Flash Wick',
+        lblPerpCap: '套利总资金 C_total',
+        perpLedgerTitle: '双腿头寸拆分与强平闭式解',
+        plSpot: '现货多腿 +Q',
+        plMargin: '永续空腿初始保证金 IM',
+        plUtil: '资金利用率 (N_perp / C)',
+        plFeeUsd: '双边开平仓总手续费 (4 腿)',
+        kPerpApr: '资金费率 APR / APY',
+        kPerpPnl: '持仓期净收益',
+        kPerpBe: '手续费回本天数',
+        kPerpLiq: '空单强平价 P_liq',
+        kPerpMr: '插针保证金率',
+        kPerpSt: '插针存活状态',
+        ch3Title: '期现套利累计净收益曲线 vs 手续费回本周期',
+        ch3Sub: '对比「稳态正费率 + 基差收敛」与「中途资金费率翻负反转」情景下的净收益曲线',
+        ch4Title: '插针爆仓温度计与杠杆–安全垫双曲线 (1× → 10×)',
+        ch4Sub: '杠杆越高，资金利用率提升越有限（Lev/(Lev+1)），但抗插针爆仓缓冲空间断崖式坍塌',
+        thermoTitle: '插针保证金缓冲条 · 开仓价 → 插针价 → 强平价',
+        stressTitle: '跨所隔离风险、画门插针净损与 ADL 自动减仓评估',
+        stressSub: '若现货抵押品来不及跨所划转，空单在针尖被强平且价格回落回原位时的永久实亏',
+        sbEqK: '插针时刻合约净值',
+        sbMmK: '维持保证金要求 MM',
+        sbScamK: '画门插针永久实亏',
+        sbAdlK: 'ADL 自动减仓风险',
+        plainEyebrow: 'PLAIN-LANGUAGE INTUITION · 一分钟人话拆解',
+        plainH1: '为什么 Uniswap v3 面板写着 100% 年化，真做 LP 却常常亏钱？',
+        plainP1: '把价格区间收得很窄确实能让手续费分红瞬间翻十倍，但本质上你是在用高杠杆裸卖「双边看跌/宽跨式期权」：只要外部中心化交易所价格跳动，链上套利机器人就会抢在区块确认前把你手里变贵的币买走、把变便宜的币塞给你。这种每一秒都在被知情交易者收割的隐性税收就叫 LVR（σ²/8 × 资本效率倍数）。区间越窄，手续费和 LVR 一起暴涨；如果波动率高于盈亏平衡线，或者出界再平衡摩擦失控，你就掉进了「窄区间陷阱」。',
+        plainH2: '号称「Delta 中性无风险」的现货多 + 永续空套利，为什么还会爆仓？',
+        plainP2: '理论上现货涨 100 块、合约空单亏 100 块正好抵消，但实盘里现货和合约保证金往往分属不同账户甚至不同交易所。当你为了提高资金利用率把合约空头开到 5×–8× 时，一次 15 秒钟的暴涨插针就能在现货根本来不及卖币划转之前，直接把合约空单打穿维持保证金线强制平仓！更残酷的是如果插针随后迅速跌回原位（画门），现货盈利归零，而合约空单在针尖割掉的保证金却成了永久实亏。',
+        regimeBelow: '跌破下限 · 100% 风险资产',
+        regimeActive: '区间内激活做市',
+        regimeAbove: '突破上限 · 100% USDC',
+        trapTag: '窄区间陷阱区 (Net < 0)',
+        beTag: '回本点',
+        revTag: '费率反转点'
+      },
+      en: {
+        back: '← Studio',
+        brandTitle: 'M35 · DEFI AMM & PERP FUNDING',
+        feedOffline: 'OFFLINE REF',
+        feedLive: 'LIVE COINBASE',
+        feedLoading: 'SYNCING...',
+        feedError: 'OFFLINE FALLBACK',
+        syncBtn: 'Sync Live Coinbase Spot (BTC/ETH)',
+        heroEyebrow: 'MODULE 35 · CRYPTO MICROSTRUCTURE · UNISWAP V3 LVR & PERPETUAL CARRY',
+        heroTitle: 'DeFi Concentrated Liquidity (Uniswap v3 AMM vs CLOB) & Perp Funding Arbitrage Lab',
+        heroSub: 'Exact Uniswap v3 virtual liquidity, Impermanent Loss & LVR toxicity vs Avellaneda–Stoikov CLOB market making, paired with 8h perpetual funding cash-and-carry compounding and flash-wick liquidation stress.',
+        tabLabelAmm: 'Uniswap v3 Concentrated Liquidity & LVR vs CLOB',
+        tabLabelPerp: 'Perp Funding Cash-and-Carry & Wick Liquidation Stress',
+        ammCtrlTitle: 'Uniswap v3 Position & Pool Inputs',
+        ammCtrlSub: 'Tune price bounds, fee tier, volatility & turnover',
+        presetAmmInst: 'ETH 5bp Active',
+        presetAmmTrap: 'Narrow Trap ±3%',
+        presetAmmBlue: '30bp Wide Carry',
+        presetAmmWide: 'Near-v2 Benchmark',
+        lblPa: 'Range Lower P_a / P0',
+        lblPb: 'Range Upper P_b / P0',
+        lblFeeTier: 'Pool Fee Tier',
+        lblSigma: 'Annualized Volatility σ',
+        lblTurnover: 'Daily Volume / TVL Ratio',
+        lblV0: 'Deposit Capital V0',
+        lblProbe: 'Spot Probe Price P / P0',
+        hintProbe: 'Slide spot price across [P_a, P_b] to inspect 3-regime inventory & IL',
+        ammMathTitle: 'Closed-Form Equations & Break-Evens',
+        lkBeSigma: 'LVR Break-Even Volatility σ*',
+        lkBeTurn: 'Break-Even Daily Turnover τ*',
+        lkV2Bench: 'Full-Range v2 (Fee / LVR)',
+        lkRebalDrag: 'Exit Rebalance Swap Drag',
+        kAmmEff: 'Capital Eff. E',
+        kAmmL: 'Virtual Liq. L',
+        kAmmFee: 'Fee APR (In-Range)',
+        kAmmLvr: 'LVR Toxicity APR',
+        kAmmNet: 'Net LP APR',
+        kAmmDays: 'Exp. In-Range',
+        ch1Title: 'LP Payoff vs HODL & Impermanent Loss Curve (Short-Convexity Decomposition)',
+        ch1Sub: 'V_LP(P) = V_HODL(P) + Short Put/Strangle Convexity · Shaded [P_a, P_b] Active Range',
+        invBarLabel: 'TOKEN INVENTORY TRANSITION · 100% RISK ASSET ↔ MIXED ↔ 100% USDC',
+        icRiskyLbl: 'Risk Asset x(P)',
+        icUsdcLbl: 'Numéraire y(P)',
+        icValLbl: 'V_LP vs V_HODL',
+        icIlLbl: 'Impermanent Loss IL(P)',
+        ch2Title: 'Fee APR vs LVR Adverse-Selection Toxicity vs Net LP APR (Narrow Range Trap)',
+        ch2Sub: 'Symmetric half-width ±w% (tight → wide): tightening amplifies Fee & LVR linearly while rebalance drag explodes ~ 1/w²',
+        cmpTitle: 'Microstructure Matrix: Uniswap v3 Passive AMM vs Avellaneda–Stoikov Active CLOB',
+        cmpSub: 'Both manage inventory & adverse selection—why does a passive bonding curve pay the LVR tax?',
+        thDim: 'Dimension',
+        thAmm: 'Uniswap v3 Passive Concentrated AMM',
+        thClob: 'Avellaneda–Stoikov Active CLOB MM',
+        cmpRows: [
+          ['Quoting & Price Discovery', 'Passive deterministic curve (x+L/√Pb)(y+L√Pa)=L²; stale between blocks until arbitrageurs pick off the pool', 'Sub-millisecond reservation price r = s − q·γσ²τ and optimal spread δ = γσ²τ + (2/γ)ln(1+γ/κ)'],
+          ['Convexity & Gamma', 'Strictly negative gamma inside [P_a, P_b] (Γ = −L / 2P^(3/2)); payoff equals HODL + short put/strangle convexity', 'Dynamic inventory skew bounds delta exposure; avoids passive accumulation of toxic trending flow'],
+          ['Adverse Selection Tax', 'LVR = (σ²/8)·E scales linearly with capital efficiency; arbitrageurs extract stale-quote rents every block', 'Toxicity filters (VPIN/OFI) widen spreads or cancel/replace quotes faster than informed takers'],
+          ['Range Exit & Rebalance', '100% risky asset below P_a, 100% USDC above P_b (0% fee earn); recentering pays swap spread & gas', 'Continuous two-sided quoting with cross-venue spot/perp hedging and zero hard idle boundaries'],
+          ['Fee & Rebate Design', 'Fixed pool tier (1/5/30/100 bps) cannot price-discriminate informed arbitrageurs vs noise retail flow', 'Maker rebates + adaptive spreads quoting tighter for retail flow and pulling back on sweeps'],
+          ['Best Regime Fit', 'Low-vol stablecoin pairs, high noise-to-vol turnover (365·f·τ >> σ²/8), permissionless long-tail tokens', 'High-vol majors (BTC/ETH) requiring microsecond cancel latency and cross-margin hedging']
+        ],
+        perpCtrlTitle: 'Cash-and-Carry & Liquidation Controls',
+        perpCtrlSub: 'Spot Long (+Q) + Isolated Perp Short (-Q)',
+        presetPerpBull: 'Bull Carry 3×',
+        presetPerpTrap: 'Over-Levered 8× Trap',
+        presetPerpBear: 'Funding Flip Bear',
+        presetPerpSafe: 'Fortress 1× Safe',
+        lblFunding: '8-Hour Funding Rate r_8h',
+        hintFunding: '3 settlements/day · 1,095 compounding intervals/yr',
+        lblBasis: 'Entry Spot–Perp Basis',
+        lblLev: 'Perp Short Leverage',
+        lblMmr: 'Maintenance Margin Rate (MMR)',
+        lblPerpFee: 'One-Way Fee per Leg',
+        lblDays: 'Holding Horizon (Days)',
+        lblWick: 'Upward Flash-Wick Shock',
+        lblPerpCap: 'Deployed Capital C_total',
+        perpLedgerTitle: 'Two-Leg Split & Exact Liquidation Formula',
+        plSpot: 'Spot Long Leg +Q',
+        plMargin: 'Perp Short Initial Margin IM',
+        plUtil: 'Capital Utilization (N_perp / C)',
+        plFeeUsd: 'Round-Trip Fee Cost (4 Legs)',
+        kPerpApr: 'Funding APR / APY',
+        kPerpPnl: 'Horizon Net PnL',
+        kPerpBe: 'Fee Break-Even',
+        kPerpLiq: 'Perp Liq Price',
+        kPerpMr: 'Margin Ratio @ Wick',
+        kPerpSt: 'Wick Survival',
+        ch3Title: 'Cumulative Cash-and-Carry Equity Curve vs Fee Break-Even Horizon',
+        ch3Sub: 'Steady positive carry (funding + basis − fees) vs mid-horizon negative funding reversal stress',
+        ch4Title: 'Wick Liquidation Thermometer & Leverage vs Buffer Tradeoff (1× → 10×)',
+        ch4Sub: 'Higher leverage yields diminishing carry utilization Lev/(Lev+1) while collapsing wick survival buffer hyperbolically',
+        thermoTitle: 'FLASH-WICK MARGIN BUFFER METER · ENTRY → WICK → LIQUIDATION',
+        stressTitle: 'Cross-Venue Isolation Risk, Scam-Wick Loss & ADL Assessment',
+        stressSub: 'Realized loss if isolated short gets liquidated on a transient spike before spot collateral can be moved',
+        sbEqK: 'Perp Equity @ Wick',
+        sbMmK: 'Maint. Margin Req',
+        sbScamK: 'Scam-Wick Round-Trip Loss',
+        sbAdlK: 'ADL Queue Risk',
+        plainEyebrow: 'PLAIN-LANGUAGE INTUITION · NO-JARGON BREAKDOWN',
+        plainH1: 'Why do 100% headline Fee APR Uniswap v3 pools often lose money?',
+        plainP1: 'Tightening your LP range multiplies fee share while in-range, but economically you are selling leveraged short-gamma options every block. Whenever CEX prices move, arbitrageurs immediately buy your appreciating token and dump the falling token into your stale AMM curve—a continuous adverse-selection tax called LVR (σ²/8 × E). Narrow ranges multiply LVR right alongside fees, and quadratic exit-rebalancing costs create the Narrow Range Trap.',
+        plainH2: 'How can a "delta-neutral" Spot Long + Perp Short carry trade still get liquidated?',
+        plainP2: 'Spot and perpetual margin usually sit in separate wallets or exchanges. At 5×–8× short leverage, a 15-second upward flash wick breaches Maintenance Margin on the perp short before you can liquidate or transfer spot collateral. If price snaps back to entry right after, your spot gain vanishes while your liquidated perp margin becomes a permanent realized loss.',
+        regimeBelow: 'BELOW RANGE · 100% RISK ASSET',
+        regimeActive: 'IN-RANGE ACTIVE',
+        regimeAbove: 'ABOVE RANGE · 100% USDC',
+        trapTag: 'Narrow Range Trap (Net < 0)',
+        beTag: 'Break-Even',
+        revTag: 'Funding Flip'
+      }
+    };
+
+    function $(id) { return document.getElementById(id); }
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function fmtUsd(v, digits) {
+      var d = digits === undefined ? 0 : digits;
+      var abs = Math.abs(v);
+      var str = abs.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+      return (v < 0 ? '-$' : '$') + str;
+    }
+
+    function fmtSignedUsd(v, digits) {
+      var d = digits === undefined ? 0 : digits;
+      var abs = Math.abs(v);
+      var str = abs.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+      return (v >= 0 ? '+$' : '-$') + str;
+    }
+
+    function fmtPct(v, digits, signed) {
+      var d = digits === undefined ? 2 : digits;
+      var p = v * 100;
+      var s = Math.abs(p).toFixed(d) + '%';
+      if (signed) return (p >= 0 ? '+' : '-') + s;
+      return (p < 0 ? '-' : '') + s;
+    }
+
+    // -------------------------------------------------------------------------
+    // High-DPI Canvas Helpers (ResizeObserver debounced, zero flicker)
+    // -------------------------------------------------------------------------
+    function prepCanvas(canvas) {
+      if (!canvas) return null;
+      var rect = canvas.getBoundingClientRect();
+      var w = Math.floor(rect.width);
+      var h = Math.floor(rect.height);
+      if (w < 10 || h < 10) return null;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var targetW = Math.floor(w * dpr);
+      var targetH = Math.floor(h * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      var ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx: ctx, w: w, h: h };
+    }
+
+    function getPalette() {
+      return {
+        bg: cssVar('--qs-surface-1') || '#0f1115',
+        surface2: cssVar('--qs-surface-2') || '#13151b',
+        grid: cssVar('--qs-grid') || 'rgba(255,255,255,0.06)',
+        axis: cssVar('--qs-axis') || 'rgba(255,255,255,0.20)',
+        text1: cssVar('--qs-text-1') || '#eceef2',
+        text2: cssVar('--qs-text-2') || '#b4bac5',
+        text3: cssVar('--qs-text-3') || '#8a919e',
+        accent: cssVar('--qs-accent') || '#8b93ff',
+        accentSoft: cssVar('--qs-accent-soft') || 'rgba(139,147,255,0.13)',
+        bull: cssVar('--qs-bull') || '#34d399',
+        bullSoft: cssVar('--qs-bull-soft') || 'rgba(52,211,153,0.13)',
+        bear: cssVar('--qs-bear') || '#ff6b7a',
+        bearSoft: cssVar('--qs-bear-soft') || 'rgba(255,107,122,0.13)',
+        warn: cssVar('--qs-warn') || '#f7b955',
+        warnSoft: cssVar('--qs-warn-soft') || 'rgba(247,185,85,0.13)',
+        info: cssVar('--qs-info') || '#5cb8ff',
+        mono: cssVar('--qs-font-mono') || 'monospace'
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // Chart 1: LP Payoff vs HODL & Impermanent Loss Curve
+    // -------------------------------------------------------------------------
+    function drawPayoffChart(metrics, curve) {
+      var info = prepCanvas($('payoffCanvas'));
+      if (!info) return;
+      var ctx = info.ctx, w = info.w, h = info.h;
+      var pal = getPalette();
+
+      var padL = 64, padR = 22, padT = 22, padB = 34;
+      var pw = w - padL - padR;
+      var ph = h - padT - padB;
+
+      var minP = curve[0].p;
+      var maxP = curve[curve.length - 1].p;
+      var minV = Infinity, maxV = -Infinity;
+      for (var i = 0; i < curve.length; i++) {
+        if (curve[i].v_lp < minV) minV = curve[i].v_lp;
+        if (curve[i].v_hodl < minV) minV = curve[i].v_hodl;
+        if (curve[i].v_lp > maxV) maxV = curve[i].v_lp;
+        if (curve[i].v_hodl > maxV) maxV = curve[i].v_hodl;
+      }
+      var vSpan = Math.max(maxV - minV, metrics.v0 * 0.1);
+      minV = Math.max(0, minV - vSpan * 0.08);
+      maxV = maxV + vSpan * 0.10;
+
+      function xOf(p) { return padL + ((p - minP) / (maxP - minP)) * pw; }
+      function yOf(v) { return padT + (1 - (v - minV) / (maxV - minV)) * ph; }
+
+      // Shaded [P_a, P_b] Active Range
+      var xa = Math.max(padL, Math.min(padL + pw, xOf(metrics.pa)));
+      var xb = Math.max(padL, Math.min(padL + pw, xOf(metrics.pb)));
+      if (xb > xa) {
+        ctx.fillStyle = pal.accentSoft;
+        ctx.fillRect(xa, padT, xb - xa, ph);
+      }
+
+      // Horizontal Gridlines & Y-axis labels
+      ctx.font = '10.5px ' + pal.mono;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      var yTicks = 5;
+      for (var t = 0; t <= yTicks; t++) {
+        var val = minV + (maxV - minV) * (t / yTicks);
+        var yy = yOf(val);
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, yy);
+        ctx.lineTo(padL + pw, yy);
+        ctx.stroke();
+        ctx.fillStyle = pal.text3;
+        var kLbl = val >= 1000 ? ('$' + (val / 1000).toFixed(val >= 100000 ? 0 : 1) + 'k') : fmtUsd(val, 0);
+        ctx.fillText(kLbl, padL - 8, yy);
+      }
+
+      // X-axis ticks
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      var xTicks = 5;
+      for (var xt = 0; xt <= xTicks; xt++) {
+        var pv = minP + (maxP - minP) * (xt / xTicks);
+        var xx = xOf(pv);
+        ctx.fillStyle = pal.text3;
+        var pLbl = pv >= 10000 ? ('$' + (pv / 1000).toFixed(1) + 'k') : ('$' + Math.round(pv));
+        ctx.fillText(pLbl, xx, padT + ph + 8);
+      }
+
+      // Vertical markers for P_a, P_b, P_0 (with narrow-range label collision guard)
+      function drawVLine(pVal, label, color, dashed, alignOpt, dxOpt) {
+        if (pVal < minP || pVal > maxP) return;
+        var vx = xOf(pVal);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        if (dashed) ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(vx, padT);
+        ctx.lineTo(vx, padT + ph);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (label) {
+          ctx.fillStyle = color;
+          ctx.font = '600 10px ' + pal.mono;
+          ctx.textAlign = alignOpt || 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(label, vx + (dxOpt || 0), padT - 4);
+        }
+        ctx.restore();
+      }
+      var narrowPx = (xb - xa) < 54;
+      drawVLine(metrics.pa, 'P_a', pal.accent, true, narrowPx ? 'right' : 'center', narrowPx ? -3 : 0);
+      drawVLine(metrics.pb, 'P_b', pal.accent, true, narrowPx ? 'left' : 'center', narrowPx ? 3 : 0);
+      drawVLine(metrics.p0, narrowPx ? '' : 'P0', pal.text3, true, 'center', 0);
+
+      // Shaded Impermanent Loss Gap (between V_HODL and V_LP)
+      ctx.beginPath();
+      for (var g = 0; g < curve.length; g++) {
+        var gx = xOf(curve[g].p), gy = yOf(curve[g].v_hodl);
+        if (g === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
+      }
+      for (var g2 = curve.length - 1; g2 >= 0; g2--) {
+        ctx.lineTo(xOf(curve[g2].p), yOf(curve[g2].v_lp));
+      }
+      ctx.closePath();
+      ctx.fillStyle = pal.bearSoft;
+      ctx.fill();
+
+      // V_HODL(P) Dashed Line
+      ctx.save();
+      ctx.strokeStyle = pal.text3;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (var j = 0; j < curve.length; j++) {
+        var hx = xOf(curve[j].p), hy = yOf(curve[j].v_hodl);
+        if (j === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // V_LP(P) Solid Curve
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (var k = 0; k < curve.length; k++) {
+        var lx = xOf(curve[k].p), ly = yOf(curve[k].v_lp);
+        if (k === 0) ctx.moveTo(lx, ly); else ctx.lineTo(lx, ly);
+      }
+      ctx.stroke();
+
+      // Probe Spot Price vertical line & dots
+      if (metrics.eval_price >= minP && metrics.eval_price <= maxP) {
+        var px = xOf(metrics.eval_price);
+        var yLp = yOf(metrics.v_lp);
+        var yHd = yOf(metrics.v_hodl);
+
+        ctx.strokeStyle = pal.warn;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, padT + ph);
+        ctx.stroke();
+
+        // Connector between HODL and LP showing exact IL gap
+        ctx.strokeStyle = pal.bear;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(px, yHd);
+        ctx.lineTo(px, yLp);
+        ctx.stroke();
+
+        ctx.fillStyle = pal.text2;
+        ctx.beginPath(); ctx.arc(px, yHd, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.accent;
+        ctx.beginPath(); ctx.arc(px, yLp, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = pal.bg;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Inline callout badge near probe
+        var tag = 'IL ' + fmtPct(metrics.il_pct, 2, false);
+        ctx.font = '600 10.5px ' + pal.mono;
+        var tw = ctx.measureText(tag).width + 12;
+        var tx = (px + tw + 12 > padL + pw) ? (px - tw - 8) : (px + 8);
+        var ty = Math.max(padT + 6, Math.min(padT + ph - 26, (yLp + yHd) * 0.5 - 10));
+        ctx.fillStyle = pal.surface2;
+        ctx.strokeStyle = pal.bear;
+        ctx.lineWidth = 1;
+        ctx.fillRect(tx, ty, tw, 20);
+        ctx.strokeRect(tx, ty, tw, 20);
+        ctx.fillStyle = pal.bear;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tag, tx + 6, ty + 10);
+      }
+
+      // Axis hairline
+      ctx.strokeStyle = pal.axis;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + ph);
+      ctx.lineTo(padL + pw, padT + ph);
+      ctx.stroke();
+    }
+
+    // -------------------------------------------------------------------------
+    // Chart 2: Fee APR vs LVR Toxicity vs Net LP APR across Width
+    // -------------------------------------------------------------------------
+    function drawLvrSweepChart(metrics, sweep) {
+      var info = prepCanvas($('lvrCanvas'));
+      if (!info) return;
+      var ctx = info.ctx, w = info.w, h = info.h;
+      var pal = getPalette();
+      var dict = I18N[state.lang];
+
+      var padL = 62, padR = 24, padT = 24, padB = 34;
+      var pw = w - padL - padR;
+      var ph = h - padT - padB;
+
+      // Use log scale on width_pct so tight narrow-range region (±2%..±20%) has great resolution
+      var minLogW = Math.log(sweep[0].width_pct);
+      var maxLogW = Math.log(sweep[sweep.length - 1].width_pct);
+
+      // Anchor Y-axis scale around ±5%..±150% so mid/wide curves stay legible and steep ±2% lines clip cleanly at top/bottom (no flat plateaus!)
+      var minY = 0, maxY = 0.25;
+      for (var i = 0; i < sweep.length; i++) {
+        var r = sweep[i];
+        if (r.width_pct < 4.5) {
+          // Include negative net_after_rebal_apr dips down to -120% so Narrow Range Trap dive is always visible
+          minY = Math.min(minY, Math.max(-1.2, r.net_after_rebal_apr), Math.max(-1.2, r.net_lp_apr));
+          continue;
+        }
+        var vals = [r.fee_apr, r.lvr_apr, r.net_lp_apr, r.net_after_rebal_apr];
+        for (var j = 0; j < vals.length; j++) {
+          var v = Math.max(-1.5, Math.min(4.0, vals[j]));
+          if (v < minY) minY = v;
+          if (v > maxY) maxY = v;
+        }
+      }
+      var span = Math.max(maxY - minY, 0.35);
+      minY = minY - span * 0.10;
+      maxY = maxY + span * 0.12;
+
+      function xOfW(wPct) {
+        var lw = Math.log(Math.max(sweep[0].width_pct, Math.min(sweep[sweep.length - 1].width_pct, wPct)));
+        return padL + ((lw - minLogW) / (maxLogW - minLogW)) * pw;
+      }
+      function yOf(apr) {
+        return padT + (1 - (apr - minY) / (maxY - minY)) * ph;
+      }
+
+      // Shade Narrow Range Trap where net_after_rebal_apr < 0
+      var yZero = yOf(0);
+      var trapEndX = null;
+      for (var ti = 0; ti < sweep.length; ti++) {
+        if (sweep[ti].net_after_rebal_apr < 0) trapEndX = xOfW(sweep[ti].width_pct);
+      }
+      if (trapEndX !== null && trapEndX > padL) {
+        ctx.fillStyle = pal.bearSoft;
+        ctx.fillRect(padL, padT, trapEndX - padL, ph);
+        ctx.fillStyle = pal.bear;
+        ctx.font = '600 10px ' + pal.mono;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(dict.trapTag, padL + 7, padT + 6);
+      }
+
+      // Horizontal Grid & Y Labels
+      ctx.font = '10.5px ' + pal.mono;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      var yTicks = 5;
+      for (var t = 0; t <= yTicks; t++) {
+        var yv = minY + (maxY - minY) * (t / yTicks);
+        var yy = yOf(yv);
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pw, yy); ctx.stroke();
+        ctx.fillStyle = pal.text3;
+        ctx.fillText((yv * 100).toFixed(0) + '%', padL - 8, yy);
+      }
+
+      // Zero APR reference line
+      if (minY < 0 && maxY > 0) {
+        ctx.strokeStyle = pal.axis;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(padL + pw, yZero); ctx.stroke();
+      }
+
+      // X-axis log width labels
+      var xLabels = [2, 5, 10, 20, 40, 75, 150];
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (var xl = 0; xl < xLabels.length; xl++) {
+        var xx = xOfW(xLabels[xl]);
+        ctx.fillStyle = pal.text3;
+        ctx.fillText('±' + xLabels[xl] + '%', xx, padT + ph + 8);
+      }
+
+      function plotSeries(key, color, width, dash) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, pw, ph);
+        ctx.clip();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        for (var s = 0; s < sweep.length; s++) {
+          var sx = xOfW(sweep[s].width_pct);
+          var sy = yOf(sweep[s][key]);
+          if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      plotSeries('fee_apr', pal.bull, 2.2, null);
+      plotSeries('lvr_apr', pal.bear, 2.2, null);
+      plotSeries('net_lp_apr', pal.accent, 2.4, null);
+      plotSeries('net_after_rebal_apr', pal.warn, 1.8, [5, 4]);
+
+      // Vertical marker for current user effective symmetric width
+      var eff = metrics.capital_efficiency;
+      var kEff = eff > 1.005 ? Math.pow(eff / (eff - 1.0), 2) : 2.5;
+      var curW = Math.max(2.0, Math.min(150.0, (kEff - 1.0) * 100.0));
+      var cx = xOfW(curW);
+
+      ctx.save();
+      ctx.strokeStyle = pal.text2;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = pal.text1;
+      ctx.font = '600 10px ' + pal.mono;
+      ctx.textAlign = cx > padL + pw * 0.72 ? 'right' : 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('NOW ±' + curW.toFixed(1) + '% (' + eff.toFixed(1) + '×)', cx + (cx > padL + pw * 0.72 ? -5 : 5), padT - 4);
+      ctx.restore();
+
+      // Highlight dot on Net LP APR (clamped inside visible plot frame)
+      var cyNet = Math.max(padT + 4, Math.min(padT + ph - 4, yOf(metrics.net_lp_apr)));
+      ctx.fillStyle = pal.accent;
+      ctx.beginPath(); ctx.arc(cx, cyNet, 4.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pal.bg;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    // -------------------------------------------------------------------------
+    // Chart 3: Cumulative Cash-and-Carry Equity Curve vs Fee Break-Even
+    // -------------------------------------------------------------------------
+    function drawCarryChart(perp, curve) {
+      var info = prepCanvas($('carryCanvas'));
+      if (!info) return;
+      var ctx = info.ctx, w = info.w, h = info.h;
+      var pal = getPalette();
+      var dict = I18N[state.lang];
+
+      var padL = 66, padR = 24, padT = 24, padB = 34;
+      var pw = w - padL - padR;
+      var ph = h - padT - padB;
+
+      var maxDay = perp.holding_days;
+      var minY = 0, maxY = 0;
+      for (var i = 0; i < curve.length; i++) {
+        var r = curve[i];
+        minY = Math.min(minY, r.steady_pnl_usd, r.funding_only_pnl_usd, r.reversal_pnl_usd);
+        maxY = Math.max(maxY, r.steady_pnl_usd, r.funding_only_pnl_usd, r.reversal_pnl_usd);
+      }
+      var span = Math.max(maxY - minY, perp.capital * 0.01);
+      minY -= span * 0.14;
+      maxY += span * 0.14;
+
+      function xOf(d) { return padL + (d / maxDay) * pw; }
+      function yOf(v) { return padT + (1 - (v - minY) / (maxY - minY)) * ph; }
+
+      // Grid & Y labels
+      ctx.font = '10.5px ' + pal.mono;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (var t = 0; t <= 5; t++) {
+        var val = minY + (maxY - minY) * (t / 5);
+        var yy = yOf(val);
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pw, yy); ctx.stroke();
+        ctx.fillStyle = pal.text3;
+        ctx.fillText(fmtSignedUsd(val, Math.abs(val) < 500 ? 0 : 0), padL - 8, yy);
+      }
+
+      // Zero line
+      var yZero = yOf(0);
+      ctx.strokeStyle = pal.axis;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(padL + pw, yZero); ctx.stroke();
+
+      // X-axis day ticks
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (var xt = 0; xt <= 5; xt++) {
+        var dVal = maxDay * (xt / 5);
+        ctx.fillStyle = pal.text3;
+        ctx.fillText('D' + Math.round(dVal), xOf(dVal), padT + ph + 8);
+      }
+
+      // Fill area under steady_pnl_usd relative to 0
+      ctx.beginPath();
+      ctx.moveTo(xOf(curve[0].day), yZero);
+      for (var f = 0; f < curve.length; f++) {
+        ctx.lineTo(xOf(curve[f].day), yOf(curve[f].steady_pnl_usd));
+      }
+      ctx.lineTo(xOf(curve[curve.length - 1].day), yZero);
+      ctx.closePath();
+      ctx.fillStyle = perp.net_carry_pnl_usd >= 0 ? pal.bullSoft : pal.bearSoft;
+      ctx.fill();
+
+      function plotLine(key, color, width, dash) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        for (var p = 0; p < curve.length; p++) {
+          var sx = xOf(curve[p].day), sy = yOf(curve[p][key]);
+          if (p === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      plotLine('funding_only_pnl_usd', pal.info, 1.6, [5, 4]);
+      plotLine('reversal_pnl_usd', pal.bear, 2.0, null);
+      plotLine('steady_pnl_usd', pal.bull, 2.5, null);
+
+      // Vertical Break-Even marker (pure funding fee amortization)
+      if (perp.break_even_days !== null && perp.break_even_days <= maxDay) {
+        var bx = xOf(perp.break_even_days);
+        ctx.save();
+        ctx.strokeStyle = pal.warn;
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(bx, padT); ctx.lineTo(bx, padT + ph); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = pal.warn;
+        ctx.font = '600 10px ' + pal.mono;
+        ctx.textAlign = bx > padL + pw * 0.7 ? 'right' : 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(dict.beTag + ' ' + perp.break_even_days.toFixed(1) + 'd', bx + (bx > padL + pw * 0.7 ? -4 : 4), padT - 4);
+        ctx.restore();
+      }
+
+      // Vertical marker for Reversal Flip Day (45% horizon)
+      var fx = xOf(maxDay * 0.45);
+      ctx.save();
+      ctx.strokeStyle = pal.bear;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(fx, padT); ctx.lineTo(fx, padT + ph); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = pal.bear;
+      ctx.font = '600 9.5px ' + pal.mono;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(dict.revTag, fx, padT - 4);
+      ctx.restore();
+
+      // End value callout for Steady Carry
+      var last = curve[curve.length - 1];
+      ctx.fillStyle = pal.bull;
+      ctx.beginPath(); ctx.arc(xOf(last.day), yOf(last.steady_pnl_usd), 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // -------------------------------------------------------------------------
+    // Chart 4: Leverage Ladder (1x..10x) Carry APR vs Max Survivable Wick %
+    // -------------------------------------------------------------------------
+    function drawWickLadderChart(perp, ladder) {
+      var info = prepCanvas($('wickCanvas'));
+      if (!info) return;
+      var ctx = info.ctx, w = info.w, h = info.h;
+      var pal = getPalette();
+
+      var padL = 56, padR = 58, padT = 24, padB = 34;
+      var pw = w - padL - padR;
+      var ph = h - padT - padB;
+
+      var minLev = 1, maxLev = 10;
+      var maxBuf = 1.05; // 105% wick buffer max (at 1x ~99%)
+
+      var minApr = 0, maxApr = 0.05;
+      for (var i = 0; i < ladder.length; i++) {
+        minApr = Math.min(minApr, ladder[i].funding_apr_equity);
+        maxApr = Math.max(maxApr, ladder[i].funding_apr_equity);
+      }
+      var aprSpan = Math.max(maxApr - minApr, 0.05);
+      minApr -= aprSpan * 0.12;
+      maxApr += aprSpan * 0.18;
+
+      function xOf(lev) { return padL + ((lev - minLev) / (maxLev - minLev)) * pw; }
+      function yBuf(b) { return padT + (1 - Math.max(0, Math.min(maxBuf, b)) / maxBuf) * ph; }
+      function yApr(a) { return padT + (1 - (a - minApr) / (maxApr - minApr)) * ph; }
+
+      // Grid & Left Axis (Wick Buffer %)
+      ctx.font = '10.5px ' + pal.mono;
+      for (var t = 0; t <= 5; t++) {
+        var bv = (maxBuf * t) / 5;
+        var yy = yBuf(bv);
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pw, yy); ctx.stroke();
+
+        ctx.fillStyle = pal.warn;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('+' + (bv * 100).toFixed(0) + '%', padL - 7, yy);
+
+        var av = minApr + (maxApr - minApr) * (t / 5);
+        ctx.fillStyle = pal.accent;
+        ctx.textAlign = 'left';
+        ctx.fillText((av * 100).toFixed(1) + '%', padL + pw + 7, yy);
+      }
+
+      // Danger zone below current Flash-Wick Shock line
+      var yWickLine = yBuf(perp.wick_shock_pct);
+      ctx.fillStyle = pal.bearSoft;
+      ctx.fillRect(padL, yWickLine, pw, (padT + ph) - yWickLine);
+
+      ctx.save();
+      ctx.strokeStyle = pal.bear;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, yWickLine); ctx.lineTo(padL + pw, yWickLine); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = pal.bear;
+      ctx.font = '600 10px ' + pal.mono;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('SHOCK +' + (perp.wick_shock_pct * 100).toFixed(0) + '% (LIQ BELOW)', padL + pw - 6, yWickLine - 4);
+      ctx.restore();
+
+      // X-axis leverage ticks
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (var l = 1; l <= 10; l++) {
+        ctx.fillStyle = pal.text3;
+        ctx.fillText(l + '×', xOf(l), padT + ph + 8);
+      }
+
+      // Curve A: Max Survivable Wick Buffer % (Left axis, Amber/Warn)
+      ctx.strokeStyle = pal.warn;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (var a = 0; a < ladder.length; a++) {
+        var bx = xOf(ladder[a].leverage);
+        var by = yBuf(ladder[a].liq_distance_entry_pct);
+        if (a === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+      }
+      ctx.stroke();
+
+      // Curve B: Equity Funding APR (Right axis, Accent)
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (var b = 0; b < ladder.length; b++) {
+        var ax = xOf(ladder[b].leverage);
+        var ay = yApr(ladder[b].funding_apr_equity);
+        if (b === 0) ctx.moveTo(ax, ay); else ctx.lineTo(ax, ay);
+      }
+      ctx.stroke();
+
+      // Current leverage vertical marker & dot
+      var curX = xOf(perp.leverage);
+      var curBufY = yBuf(perp.liq_distance_entry_pct);
+      ctx.save();
+      ctx.strokeStyle = pal.text2;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(curX, padT); ctx.lineTo(curX, padT + ph); ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = perp.is_liquidated ? pal.bear : pal.bull;
+      ctx.beginPath(); ctx.arc(curX, curBufY, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pal.bg;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Top axis headers
+      ctx.font = '600 9.5px ' + pal.mono;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillStyle = pal.warn;
+      ctx.fillText('← MAX WICK BUFFER', padL, padT - 5);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = pal.accent;
+      ctx.fillText('EQUITY CARRY APR →', padL + pw, padT - 5);
+    }
+
+    // -------------------------------------------------------------------------
+    // Render Full State
+    // -------------------------------------------------------------------------
+    var lastAmm = null;
+    var lastPerp = null;
+
+    function applyTranslations() {
+      var d = I18N[state.lang];
+      $('backLink').textContent = d.back;
+      $('brandTitle').textContent = d.brandTitle;
+      $('btnSyncCoinbase').textContent = d.syncBtn;
+      $('heroEyebrow').textContent = d.heroEyebrow;
+      $('heroTitle').textContent = d.heroTitle;
+      $('heroSub').textContent = d.heroSub;
+      $('tabLabelAmm').textContent = d.tabLabelAmm;
+      $('tabLabelPerp').textContent = d.tabLabelPerp;
+
+      $('ammCtrlTitle').textContent = d.ammCtrlTitle;
+      $('ammCtrlSub').textContent = d.ammCtrlSub;
+      $('presetAmmInst').textContent = d.presetAmmInst;
+      $('presetAmmTrap').textContent = d.presetAmmTrap;
+      $('presetAmmBlue').textContent = d.presetAmmBlue;
+      $('presetAmmWide').textContent = d.presetAmmWide;
+      $('lblPa').textContent = d.lblPa;
+      $('lblPb').textContent = d.lblPb;
+      $('lblFeeTier').textContent = d.lblFeeTier;
+      $('lblSigma').textContent = d.lblSigma;
+      $('lblTurnover').textContent = d.lblTurnover;
+      $('lblV0').textContent = d.lblV0;
+      $('lblProbe').textContent = d.lblProbe;
+      $('hintProbe').textContent = d.hintProbe;
+      $('ammMathTitle').textContent = d.ammMathTitle;
+      $('lkBeSigma').textContent = d.lkBeSigma;
+      $('lkBeTurn').textContent = d.lkBeTurn;
+      $('lkV2Bench').textContent = d.lkV2Bench;
+      $('lkRebalDrag').textContent = d.lkRebalDrag;
+      $('kAmmEff').textContent = d.kAmmEff;
+      $('kAmmL').textContent = d.kAmmL;
+      $('kAmmFee').textContent = d.kAmmFee;
+      $('kAmmLvr').textContent = d.kAmmLvr;
+      $('kAmmNet').textContent = d.kAmmNet;
+      $('kAmmDays').textContent = d.kAmmDays;
+      $('ch1Title').textContent = d.ch1Title;
+      $('ch1Sub').textContent = d.ch1Sub;
+      $('invBarLabel').textContent = d.invBarLabel;
+      $('icRiskyLbl').textContent = d.icRiskyLbl;
+      $('icUsdcLbl').textContent = d.icUsdcLbl;
+      $('icValLbl').textContent = d.icValLbl;
+      $('icIlLbl').textContent = d.icIlLbl;
+      $('ch2Title').textContent = d.ch2Title;
+      $('ch2Sub').textContent = d.ch2Sub;
+      $('cmpTitle').textContent = d.cmpTitle;
+      $('cmpSub').textContent = d.cmpSub;
+      $('thDim').textContent = d.thDim;
+      $('thAmm').textContent = d.thAmm;
+      $('thClob').textContent = d.thClob;
+
+      var tbody = $('cmpTbody');
+      tbody.innerHTML = '';
+      for (var i = 0; i < d.cmpRows.length; i++) {
+        var tr = document.createElement('tr');
+        for (var c = 0; c < 3; c++) {
+          var td = document.createElement('td');
+          td.textContent = d.cmpRows[i][c];
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+
+      $('perpCtrlTitle').textContent = d.perpCtrlTitle;
+      $('perpCtrlSub').textContent = d.perpCtrlSub;
+      $('presetPerpBull').textContent = d.presetPerpBull;
+      $('presetPerpTrap').textContent = d.presetPerpTrap;
+      $('presetPerpBear').textContent = d.presetPerpBear;
+      $('presetPerpSafe').textContent = d.presetPerpSafe;
+      $('lblFunding').textContent = d.lblFunding;
+      $('hintFunding').textContent = d.hintFunding;
+      $('lblBasis').textContent = d.lblBasis;
+      $('lblLev').textContent = d.lblLev;
+      $('lblMmr').textContent = d.lblMmr;
+      $('lblPerpFee').textContent = d.lblPerpFee;
+      $('lblDays').textContent = d.lblDays;
+      $('lblWick').textContent = d.lblWick;
+      $('lblPerpCap').textContent = d.lblPerpCap;
+      $('perpLedgerTitle').textContent = d.perpLedgerTitle;
+      $('plSpot').textContent = d.plSpot;
+      $('plMargin').textContent = d.plMargin;
+      $('plUtil').textContent = d.plUtil;
+      $('plFeeUsd').textContent = d.plFeeUsd;
+      $('kPerpApr').textContent = d.kPerpApr;
+      $('kPerpPnl').textContent = d.kPerpPnl;
+      $('kPerpBe').textContent = d.kPerpBe;
+      $('kPerpLiq').textContent = d.kPerpLiq;
+      $('kPerpMr').textContent = d.kPerpMr;
+      $('kPerpSt').textContent = d.kPerpSt;
+      $('ch3Title').textContent = d.ch3Title;
+      $('ch3Sub').textContent = d.ch3Sub;
+      $('ch4Title').textContent = d.ch4Title;
+      $('ch4Sub').textContent = d.ch4Sub;
+      $('thermoTitle').textContent = d.thermoTitle;
+      $('stressTitle').textContent = d.stressTitle;
+      $('stressSub').textContent = d.stressSub;
+      $('sbEqK').textContent = d.sbEqK;
+      $('sbMmK').textContent = d.sbMmK;
+      $('sbScamK').textContent = d.sbScamK;
+      $('sbAdlK').textContent = d.sbAdlK;
+
+      $('plainEyebrow').textContent = d.plainEyebrow;
+      $('plainH1').textContent = d.plainH1;
+      $('plainP1').textContent = d.plainP1;
+      $('plainH2').textContent = d.plainH2;
+      $('plainP2').textContent = d.plainP2;
+
+      $('langBtn').textContent = state.lang === 'zh' ? 'EN' : '中文';
+      $('marketBtn').textContent = state.market.toUpperCase();
+      $('themeBtn').textContent = state.theme === 'dark' ? 'LIGHT' : 'DARK';
+      updateFeedPill();
+    }
+
+    function updateFeedPill() {
+      var d = I18N[state.lang];
+      var pill = $('feedPill');
+      var txt = $('feedPillText');
+      pill.className = 'feed-pill';
+      if (state.feedMode === 'live') {
+        pill.classList.add('feed-pill--live');
+        txt.textContent = d.feedLive;
+      } else if (state.feedMode === 'loading') {
+        pill.classList.add('feed-pill--warn');
+        txt.textContent = d.feedLoading;
+      } else if (state.feedMode === 'error') {
+        pill.classList.add('feed-pill--warn');
+        txt.textContent = d.feedError;
+      } else {
+        txt.textContent = d.feedOffline;
+      }
+    }
+
+    function renderAmm() {
+      var d = I18N[state.lang];
+      var sym = state.asset;
+      var p0 = state.spot[sym];
+      var pa = p0 * state.paMult;
+      var pb = p0 * state.pbMult;
+      var pEval = p0 * state.probeMult;
+
+      var m = E.uniswapV3Metrics(state.v0, p0, pa, pb, state.feeBps, state.dailyTurnover, state.sigma, pEval);
+      var curve = E.uniswapV3PayoffCurve(state.v0, p0, pa, pb, 0.45, 1.80, 120);
+      var sweep = E.uniswapV3WidthSweep(state.v0, p0, state.feeBps, state.dailyTurnover, state.sigma);
+      lastAmm = m;
+
+      $('ammAssetBadge').textContent = sym + '/USDC';
+      $('valPa').textContent = state.paMult.toFixed(2) + '× (' + fmtUsd(pa, 0) + ')';
+      $('valPb').textContent = state.pbMult.toFixed(2) + '× (' + fmtUsd(pb, 0) + ')';
+      $('valFeeTier').textContent = state.feeBps + ' bps (' + (state.feeBps / 100).toFixed(2) + '%)';
+      $('valSigma').textContent = (state.sigma * 100).toFixed(0) + '%';
+      $('valTurnover').textContent = state.dailyTurnover.toFixed(2) + '× / d';
+      $('valV0').textContent = fmtUsd(state.v0, 0);
+      $('valProbe').textContent = state.probeMult.toFixed(2) + '× (' + fmtUsd(pEval, 0) + ')';
+
+      $('lvBeSigma').textContent = (m.breakeven_sigma * 100).toFixed(1) + '%';
+      $('lvBeTurn').textContent = isFinite(m.breakeven_turnover) ? (m.breakeven_turnover.toFixed(2) + '× / d') : '∞';
+      $('lvV2Bench').textContent = fmtPct(m.fee_apr_v2, 2, false) + ' / ' + fmtPct(m.lvr_apr_v2, 2, false);
+      $('lvRebalDrag').textContent = '-' + fmtPct(m.rebalance_swap_drag_apr, 2, false) + ' / yr';
+
+      $('vAmmEff').textContent = m.capital_efficiency.toFixed(2) + '×';
+      $('sAmmEff').textContent = 'vs v2 1.00×';
+      $('vAmmL').textContent = Math.round(m.L).toLocaleString('en-US');
+      $('sAmmL').textContent = 'L_v2 = ' + Math.round(m.L_v2).toLocaleString('en-US');
+      $('vAmmFee').textContent = fmtPct(m.fee_apr_in_range, 2, true);
+      $('sAmmFee').textContent = 'v2: ' + fmtPct(m.fee_apr_v2, 2, true);
+      $('vAmmLvr').textContent = '-' + fmtPct(m.lvr_apr, 2, false);
+      $('sAmmLvr').textContent = 'v2: -' + fmtPct(m.lvr_apr_v2, 2, false) + ' (σ²/8)';
+
+      var netEl = $('vAmmNet');
+      netEl.textContent = fmtPct(m.net_lp_apr, 2, true);
+      netEl.className = 'kpi-val ' + (m.net_lp_apr >= 0 ? 'c-bull' : 'c-bear');
+      $('sAmmNet').textContent = 'After Rebal: ' + fmtPct(m.net_after_rebal_apr, 2, true);
+
+      $('vAmmDays').textContent = isFinite(m.expected_in_range_days) ? (m.expected_in_range_days.toFixed(1) + ' d') : '∞';
+      $('sAmmDays').textContent = m.rebalance_events_per_yr.toFixed(1) + ' exits/yr';
+
+      // Token Inventory Transition Bar
+      var rPct = m.risky_weight_eval * 100;
+      var uPct = m.usdc_weight_eval * 100;
+      $('invBarRisky').style.width = rPct.toFixed(2) + '%';
+      $('invBarUsdc').style.width = uPct.toFixed(2) + '%';
+
+      var regBadge = $('invRegimeBadge');
+      regBadge.className = 'badge';
+      if (m.regime_eval === 'below') {
+        regBadge.classList.add('badge--warn');
+        regBadge.textContent = d.regimeBelow;
+      } else if (m.regime_eval === 'above') {
+        regBadge.classList.add('badge--bull');
+        regBadge.textContent = d.regimeAbove;
+      } else {
+        regBadge.classList.add('badge--accent');
+        regBadge.textContent = d.regimeActive;
+      }
+
+      var qtyDec = sym === 'BTC' ? 4 : 3;
+      $('icRiskyVal').textContent = m.x_eval.toFixed(qtyDec) + ' ' + sym + ' (' + rPct.toFixed(1) + '%)';
+      $('icUsdcVal').textContent = fmtUsd(m.y_eval, 0) + ' USDC (' + uPct.toFixed(1) + '%)';
+      $('icValVal').textContent = fmtUsd(m.v_lp, 0) + ' / ' + fmtUsd(m.v_hodl, 0);
+      $('icIlVal').textContent = fmtPct(m.il_pct, 2, false) + ' (' + fmtSignedUsd(m.il_usd, 0) + ')';
+
+      if (state.activeTab === 'amm') {
+        drawPayoffChart(m, curve);
+        drawLvrSweepChart(m, sweep);
+      }
+    }
+
+    function renderPerp() {
+      var sym = state.asset;
+      var pSpot = state.spot[sym];
+      var r8h = state.funding8hPct / 100.0;
+      var mmr = state.mmrPct / 100.0;
+      var wick = state.wickShockPct / 100.0;
+
+      var p = E.perpCashAndCarry(
+        state.perpCapital, pSpot, r8h, state.basisBps, state.leverage, mmr, state.perpFeeBps, state.holdingDays, wick
+      );
+      var curve = E.perpEquityCurve(
+        state.perpCapital, pSpot, r8h, state.basisBps, state.leverage, mmr, state.perpFeeBps, state.holdingDays, 90
+      );
+      var ladder = E.perpLeverageLadder(
+        state.perpCapital, pSpot, r8h, state.basisBps, mmr, state.perpFeeBps, state.holdingDays, wick
+      );
+      lastPerp = p;
+
+      $('perpAssetBadge').textContent = sym + '-PERP';
+      $('valFunding').textContent = (state.funding8hPct >= 0 ? '+' : '') + state.funding8hPct.toFixed(3) + '% / 8h';
+      $('valBasis').textContent = (state.basisBps >= 0 ? '+' : '') + state.basisBps + ' bps';
+      $('valLev').textContent = state.leverage.toFixed(1) + '×';
+      $('valMmr').textContent = state.mmrPct.toFixed(1) + '%';
+      $('valPerpFee').textContent = state.perpFeeBps + ' bps (4×=' + (state.perpFeeBps * 4) + 'bp)';
+      $('valDays').textContent = state.holdingDays + ' d';
+      $('valWick').textContent = '+' + state.wickShockPct.toFixed(0) + '%';
+      $('valPerpCap').textContent = fmtUsd(state.perpCapital, 0);
+
+      var qtyDec = sym === 'BTC' ? 4 : 3;
+      $('pvSpot').textContent = fmtUsd(p.spot_notional, 0) + ' (' + p.qty.toFixed(qtyDec) + ' ' + sym + ')';
+      $('pvMargin').textContent = fmtUsd(p.perp_initial_margin, 0) + ' (' + state.leverage.toFixed(1) + '×)';
+      $('pvUtil').textContent = (p.capital_utilization * 100).toFixed(2) + '%';
+      $('pvFeeUsd').textContent = '-' + fmtUsd(p.total_fee_usd, 2);
+
+      var aprEl = $('vPerpApr');
+      aprEl.textContent = fmtPct(p.funding_apr_notional, 2, true);
+      aprEl.className = 'kpi-val ' + (p.funding_apr_notional >= 0 ? 'c-bull' : 'c-bear');
+      $('sPerpApr').textContent = 'APY ' + fmtPct(p.funding_apy_notional, 1, false) + ' · Eq ' + fmtPct(p.funding_apr_equity, 1, false);
+
+      var pnlEl = $('vPerpPnl');
+      pnlEl.textContent = fmtSignedUsd(p.net_carry_pnl_usd, 0);
+      pnlEl.className = 'kpi-val ' + (p.net_carry_pnl_usd >= 0 ? 'c-bull' : 'c-bear');
+      $('sPerpPnl').textContent = 'ROE ' + fmtPct(p.net_carry_roe_pct, 1, true) + ' · APR ' + fmtPct(p.net_carry_apr_equity, 1, false);
+
+      $('vPerpBe').textContent = p.break_even_days !== null ? (p.break_even_days.toFixed(2) + ' d') : '∞ (Neg)';
+      $('sPerpBe').textContent = 'w/ Basis: ' + (p.break_even_days_with_basis !== null ? (p.break_even_days_with_basis.toFixed(2) + ' d') : 'Never');
+
+      $('vPerpLiq').textContent = fmtUsd(p.p_liq, 0);
+      $('sPerpLiq').textContent = '+' + (p.liq_distance_entry_pct * 100).toFixed(2) + '% vs Entry';
+
+      var mrEl = $('vPerpMr');
+      mrEl.textContent = fmtPct(p.margin_ratio_at_wick, 2, false);
+      mrEl.className = 'kpi-val ' + (p.is_liquidated ? 'c-bear' : (p.status === 'WARNING' ? 'c-warn' : 'c-bull'));
+      $('sPerpMr').textContent = 'MMR Floor: ' + (p.mmr * 100).toFixed(2) + '%';
+
+      var stEl = $('vPerpSt');
+      stEl.textContent = p.status;
+      stEl.className = 'kpi-val ' + (p.status === 'LIQUIDATED' ? 'c-bear' : (p.status === 'WARNING' ? 'c-warn' : 'c-bull'));
+      $('sPerpSt').textContent = 'Buf ' + fmtPct(p.remaining_buffer_pct, 1, true) + ' · ADL ' + p.adl_risk;
+
+      var wb = $('wickStatusBadge');
+      wb.className = 'badge ' + (p.status === 'LIQUIDATED' ? 'badge--bear' : (p.status === 'WARNING' ? 'badge--warn' : 'badge--bull'));
+      wb.textContent = p.status;
+
+      // Thermometer Bar
+      var ratioToLiq = p.liq_distance_entry_pct > 0 ? Math.min(1.0, wick / p.liq_distance_entry_pct) : 1.0;
+      var fill = $('thermoFill');
+      fill.style.width = (ratioToLiq * 100).toFixed(1) + '%';
+      fill.style.background = p.status === 'LIQUIDATED' ? 'var(--qs-bear)' : (p.status === 'WARNING' ? 'var(--qs-warn)' : 'var(--qs-bull)');
+      $('thermoHeadline').textContent =
+        'Wick ' + fmtUsd(p.p_wick, 0) + ' vs Liq ' + fmtUsd(p.p_liq, 0) +
+        ' (' + (p.is_liquidated ? 'BREACHED' : ('+' + (p.remaining_buffer_pct * 100).toFixed(2) + '% left')) + ')';
+      $('tlEntry').textContent = 'Entry P_perp0: ' + fmtUsd(p.p_perp0, 0);
+      $('tlWick').textContent = 'Wick (+' + state.wickShockPct + '%): ' + fmtUsd(p.p_wick, 0);
+      $('tlLiq').textContent = 'Liq P_liq: ' + fmtUsd(p.p_liq, 0) + ' (+' + (p.liq_distance_entry_pct * 100).toFixed(1) + '%)';
+
+      // Stress Breakdown Cards
+      $('sbEqV').textContent = fmtUsd(p.perp_equity_at_wick, 0);
+      $('sbEqV').className = 'v ' + (p.perp_equity_at_wick <= p.perp_mm_at_wick ? 'c-bear' : 'c-bull');
+      $('sbEqD').textContent = 'Initial IM ' + fmtUsd(p.perp_initial_margin, 0);
+
+      $('sbMmV').textContent = fmtUsd(p.perp_mm_at_wick, 0);
+      $('sbMmD').textContent = 'MM Usage ' + (isFinite(p.mm_usage_ratio) ? ((p.mm_usage_ratio * 100).toFixed(1) + '%') : '>100%');
+
+      var scamEl = $('sbScamV');
+      if (p.is_liquidated) {
+        scamEl.textContent = '-' + fmtUsd(p.scam_wick_realized_loss_usd, 0);
+        scamEl.className = 'v c-bear';
+        $('sbScamD').textContent = '-' + (p.scam_wick_equity_drawdown_pct * 100).toFixed(1) + '% Total Equity Hit';
+      } else {
+        scamEl.textContent = '$0 (Survived)';
+        scamEl.className = 'v c-bull';
+        $('sbScamD').textContent = 'Short Intact · Delta Neutral';
+      }
+
+      var adlEl = $('sbAdlV');
+      adlEl.textContent = p.adl_risk;
+      adlEl.className = 'v ' + (p.adl_risk === 'LIQ_CASCADE' || p.adl_risk === 'HIGH' ? 'c-bear' : (p.adl_risk === 'MODERATE' ? 'c-warn' : 'c-bull'));
+      $('sbAdlD').textContent = state.leverage.toFixed(1) + '× Lev · ' + (state.funding8hPct >= 0 ? '+' : '') + state.funding8hPct.toFixed(3) + '%/8h';
+
+      if (state.activeTab === 'perp') {
+        drawCarryChart(p, curve);
+        drawWickLadderChart(p, ladder);
+      }
+    }
+
+    function updateSpotChips() {
+      $('spotEthVal').textContent = fmtUsd(state.spot.ETH, 2);
+      $('spotBtcVal').textContent = fmtUsd(state.spot.BTC, 2);
+      $('chipEth').classList.toggle('is-selected', state.asset === 'ETH');
+      $('chipBtc').classList.toggle('is-selected', state.asset === 'BTC');
+    }
+
+    function renderAll() {
+      updateSpotChips();
+      renderAmm();
+      renderPerp();
+    }
+
+    // -------------------------------------------------------------------------
+    // Explicit Live Coinbase Spot Sync (Zero Auto-Fetch on Load)
+    // -------------------------------------------------------------------------
+    async function syncLiveCoinbaseSpot() {
+      state.feedMode = 'loading';
+      updateFeedPill();
+      var btn = $('btnSyncCoinbase');
+      btn.disabled = true;
+      try {
+        var results = await Promise.all([
+          fetch('https://api.exchange.coinbase.com/products/BTC-USD/ticker', { cache: 'no-store' }).then(function (r) {
+            if (!r.ok) throw new Error('BTC HTTP ' + r.status);
+            return r.json();
+          }),
+          fetch('https://api.exchange.coinbase.com/products/ETH-USD/ticker', { cache: 'no-store' }).then(function (r) {
+            if (!r.ok) throw new Error('ETH HTTP ' + r.status);
+            return r.json();
+          })
+        ]);
+        var btcPx = parseFloat(results[0].price);
+        var ethPx = parseFloat(results[1].price);
+        if (isFinite(btcPx) && btcPx > 0 && isFinite(ethPx) && ethPx > 0) {
+          state.spot.BTC = btcPx;
+          state.spot.ETH = ethPx;
+          state.feedMode = 'live';
+        } else {
+          throw new Error('Invalid ticker prices');
+        }
+      } catch (_) {
+        state.feedMode = 'error';
+      } finally {
+        btn.disabled = false;
+        updateFeedPill();
+        renderAll();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Presets & Event Bindings
+    // -------------------------------------------------------------------------
+    function applyAmmPreset(key) {
+      state.ammPreset = key;
+      var map = {
+        inst: { pa: 0.85, pb: 1.15, fee: 5, sigma: 0.65, turn: 0.35, probe: 1.00 },
+        trap: { pa: 0.97, pb: 1.03, fee: 5, sigma: 0.80, turn: 0.30, probe: 1.00 },
+        blue: { pa: 0.75, pb: 1.35, fee: 30, sigma: 0.55, turn: 0.20, probe: 1.00 },
+        wide: { pa: 0.15, pb: 3.80, fee: 30, sigma: 0.65, turn: 0.25, probe: 1.00 }
+      };
+      var cfg = map[key];
+      if (!cfg) return;
+      state.paMult = cfg.pa;
+      state.pbMult = cfg.pb;
+      state.feeBps = cfg.fee;
+      state.sigma = cfg.sigma;
+      state.dailyTurnover = cfg.turn;
+      state.probeMult = cfg.probe;
+
+      $('slPa').value = String(cfg.pa);
+      $('slPb').value = String(cfg.pb);
+      $('slSigma').value = String(Math.round(cfg.sigma * 100));
+      $('slTurnover').value = String(cfg.turn);
+      $('slProbe').value = String(cfg.probe);
+
+      document.querySelectorAll('#feeTierGroup .seg-btn').forEach(function (b) {
+        b.classList.toggle('is-active', Number(b.dataset.fee) === cfg.fee);
+      });
+      document.querySelectorAll('[data-preset]').forEach(function (b) {
+        b.classList.toggle('is-active', b.dataset.preset === key);
+      });
+      renderAmm();
+    }
+
+    function applyPerpPreset(key) {
+      state.perpPreset = key;
+      var map = {
+        bull: { fund: 0.015, basis: 25, lev: 3.0, mmr: 1.0, fee: 5, days: 90, wick: 25 },
+        trap: { fund: 0.040, basis: 40, lev: 8.0, mmr: 1.0, fee: 5, days: 60, wick: 18 },
+        bear: { fund: -0.010, basis: -20, lev: 2.0, mmr: 1.0, fee: 5, days: 90, wick: 15 },
+        safe: { fund: 0.010, basis: 15, lev: 1.0, mmr: 0.5, fee: 4, days: 180, wick: 50 }
+      };
+      var cfg = map[key];
+      if (!cfg) return;
+      state.funding8hPct = cfg.fund;
+      state.basisBps = cfg.basis;
+      state.leverage = cfg.lev;
+      state.mmrPct = cfg.mmr;
+      state.perpFeeBps = cfg.fee;
+      state.holdingDays = cfg.days;
+      state.wickShockPct = cfg.wick;
+
+      $('slFunding').value = String(cfg.fund);
+      $('slBasis').value = String(cfg.basis);
+      $('slLev').value = String(cfg.lev);
+      $('slMmr').value = String(cfg.mmr);
+      $('slPerpFee').value = String(cfg.fee);
+      $('slDays').value = String(cfg.days);
+      $('slWick').value = String(cfg.wick);
+
+      document.querySelectorAll('[data-ppreset]').forEach(function (b) {
+        b.classList.toggle('is-active', b.dataset.ppreset === key);
+      });
+      renderPerp();
+    }
+
+    function setActiveTab(tab) {
+      state.activeTab = tab;
+      var isAmm = tab === 'amm';
+      $('btnTabAmm').classList.toggle('is-active', isAmm);
+      $('btnTabAmm').setAttribute('aria-selected', isAmm ? 'true' : 'false');
+      $('btnTabPerp').classList.toggle('is-active', !isAmm);
+      $('btnTabPerp').setAttribute('aria-selected', !isAmm ? 'true' : 'false');
+      $('panelAmm').classList.toggle('is-active', isAmm);
+      $('panelPerp').classList.toggle('is-active', !isAmm);
+      renderAll();
+      requestAnimationFrame(renderAll);
+    }
+
+    function bindEvents() {
+      $('btnTabAmm').addEventListener('click', function () { setActiveTab('amm'); });
+      $('btnTabPerp').addEventListener('click', function () { setActiveTab('perp'); });
+      $('btnSyncCoinbase').addEventListener('click', syncLiveCoinbaseSpot);
+
+      $('chipEth').addEventListener('click', function () { state.asset = 'ETH'; renderAll(); });
+      $('chipBtc').addEventListener('click', function () { state.asset = 'BTC'; renderAll(); });
+
+      $('langBtn').addEventListener('click', function () {
+        state.lang = state.lang === 'zh' ? 'en' : 'zh';
+        document.documentElement.setAttribute('lang', state.lang === 'en' ? 'en' : 'zh-CN');
+        try { localStorage.setItem('studio-lang', state.lang); } catch (_) {}
+        applyTranslations();
+        renderAll();
+      });
+
+      $('marketBtn').addEventListener('click', function () {
+        state.market = state.market === 'us' ? 'cn' : 'us';
+        document.documentElement.setAttribute('data-market', state.market);
+        try { localStorage.setItem('studio-market', state.market); } catch (_) {}
+        $('marketBtn').textContent = state.market.toUpperCase();
+        renderAll();
+      });
+
+      $('themeBtn').addEventListener('click', function () {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        try { localStorage.setItem('studio-theme', state.theme); } catch (_) {}
+        $('themeBtn').textContent = state.theme === 'dark' ? 'LIGHT' : 'DARK';
+        renderAll();
+      });
+
+      // Tab 1 controls
+      document.querySelectorAll('[data-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyAmmPreset(btn.dataset.preset); });
+      });
+      document.querySelectorAll('#feeTierGroup .seg-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.feeBps = Number(btn.dataset.fee);
+          document.querySelectorAll('#feeTierGroup .seg-btn').forEach(function (b) {
+            b.classList.toggle('is-active', b === btn);
+          });
+          renderAmm();
+        });
+      });
+
+      $('slPa').addEventListener('input', function (e) { state.paMult = Number(e.target.value); renderAmm(); });
+      $('slPb').addEventListener('input', function (e) { state.pbMult = Number(e.target.value); renderAmm(); });
+      $('slSigma').addEventListener('input', function (e) { state.sigma = Number(e.target.value) / 100.0; renderAmm(); });
+      $('slTurnover').addEventListener('input', function (e) { state.dailyTurnover = Number(e.target.value); renderAmm(); });
+      $('slV0').addEventListener('input', function (e) { state.v0 = Number(e.target.value); renderAmm(); });
+      $('slProbe').addEventListener('input', function (e) { state.probeMult = Number(e.target.value); renderAmm(); });
+
+      // Tab 2 controls
+      document.querySelectorAll('[data-ppreset]').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyPerpPreset(btn.dataset.ppreset); });
+      });
+      $('slFunding').addEventListener('input', function (e) { state.funding8hPct = Number(e.target.value); renderPerp(); });
+      $('slBasis').addEventListener('input', function (e) { state.basisBps = Number(e.target.value); renderPerp(); });
+      $('slLev').addEventListener('input', function (e) { state.leverage = Number(e.target.value); renderPerp(); });
+      $('slMmr').addEventListener('input', function (e) { state.mmrPct = Number(e.target.value); renderPerp(); });
+      $('slPerpFee').addEventListener('input', function (e) { state.perpFeeBps = Number(e.target.value); renderPerp(); });
+      $('slDays').addEventListener('input', function (e) { state.holdingDays = Number(e.target.value); renderPerp(); });
+      $('slWick').addEventListener('input', function (e) { state.wickShockPct = Number(e.target.value); renderPerp(); });
+      $('slPerpCap').addEventListener('input', function (e) { state.perpCapital = Number(e.target.value); renderPerp(); });
+
+      // Debounced ResizeObserver for zero-flicker HiDPI canvases
+      var rafId = 0;
+      function scheduleRedraw() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(function () {
+          rafId = 0;
+          renderAll();
+        });
+      }
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(scheduleRedraw);
+        ['payoffCanvas', 'lvrCanvas', 'carryCanvas', 'wickCanvas'].forEach(function (id) {
+          var el = $(id);
+          if (el && el.parentElement) ro.observe(el.parentElement);
+        });
+      } else {
+        window.addEventListener('resize', scheduleRedraw);
+      }
+    }
+
+    // External postMessage sync hook
+    window.__defiSyncExternal = function (maybeLang) {
+      if (maybeLang === 'en' || maybeLang === 'zh') state.lang = maybeLang;
+      state.theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      state.market = document.documentElement.getAttribute('data-market') === 'cn' ? 'cn' : 'us';
+      applyTranslations();
+      renderAll();
+    };
+
+    // Debug hook for automated Playwright E2E verification
+    window.__defiPerpDebug = {
+      getState: function () {
+        return {
+          activeTab: state.activeTab,
+          asset: state.asset,
+          feedMode: state.feedMode,
+          spot: { BTC: state.spot.BTC, ETH: state.spot.ETH },
+          lang: state.lang,
+          theme: state.theme,
+          market: state.market,
+          amm: lastAmm,
+          perp: lastPerp
+        };
+      },
+      setTab: setActiveTab
+    };
+
+    // Boot
+    applyTranslations();
+    bindEvents();
+    renderAll();
+  })();
+  </script>
+</body>
+</html>

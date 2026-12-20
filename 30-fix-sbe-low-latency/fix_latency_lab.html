@@ -1,0 +1,4473 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-market="us" data-lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark light" />
+<meta name="referrer" content="no-referrer" />
+<title>M30 · FIX 4.2 / SBE Binary Protocol &amp; Lock-Free Low-Latency Telemetry Lab · Quant Ecosystem Studio</title>
+<link rel="icon" type="image/svg+xml" href="../design-system/favicon.svg" />
+<link rel="stylesheet" href="../design-system/studio_theme.css" />
+<script>
+(function () {
+  var root = document.documentElement;
+  try {
+    var t = localStorage.getItem('studio-theme');
+    if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+    var m = localStorage.getItem('studio-market');
+    if (m === 'cn' || m === 'us') root.setAttribute('data-market', m);
+    var l = localStorage.getItem('studio-lang');
+    if (l === 'en' || l === 'zh') {
+      root.setAttribute('data-lang', l);
+      root.setAttribute('lang', l === 'en' ? 'en' : 'zh-CN');
+    }
+  } catch (e) {}
+})();
+</script>
+<style>
+/* ============================================================================
+   Module 30 · Institutional Swiss Editorial Styles + Full Fallback Tokens
+   Zero external CDNs. Strict tabular numerals. Responsive 1440px & 390px.
+   ============================================================================ */
+:root, html[data-theme="dark"] {
+  --bg-0: var(--qs-canvas, #08090c);
+  --bg-1: var(--qs-surface-1, #0f1115);
+  --bg-2: var(--qs-surface-2, #13151b);
+  --bg-3: var(--qs-surface-3, #181b22);
+  --bg-inset: var(--qs-surface-inset, #050608);
+  --bg-hover: var(--qs-surface-hover, #1e212a);
+  --mast-bg: rgba(8, 9, 12, 0.90);
+  --rule: var(--qs-line-1, rgba(255, 255, 255, 0.08));
+  --rule-strong: var(--qs-line-2, rgba(255, 255, 255, 0.16));
+  --grid: rgba(255, 255, 255, 0.06);
+  --axis: rgba(255, 255, 255, 0.24);
+  --ink-0: var(--qs-text-1, #eceef2);
+  --ink-1: var(--qs-text-2, #b4bac5);
+  --ink-2: var(--qs-text-3, #8a919e);
+  --accent: var(--qs-accent, #8b93ff);
+  --accent-dim: rgba(139, 147, 255, 0.14);
+  --accent-line: rgba(139, 147, 255, 0.42);
+  --sky: #5cb8ff;
+  --sky-dim: rgba(92, 184, 255, 0.13);
+  --sky-line: rgba(92, 184, 255, 0.38);
+  --teal: #3fd6d0;
+  --teal-dim: rgba(63, 214, 208, 0.13);
+  --teal-line: rgba(63, 214, 208, 0.38);
+  --amber: var(--qs-warn, #f7b955);
+  --amber-dim: rgba(247, 185, 85, 0.14);
+  --amber-line: rgba(247, 185, 85, 0.42);
+  --bull: var(--qs-bull, #34d399);
+  --bull-dim: rgba(52, 211, 153, 0.14);
+  --bull-line: rgba(52, 211, 153, 0.40);
+  --bear: var(--qs-bear, #ff6b7a);
+  --bear-dim: rgba(255, 107, 122, 0.15);
+  --bear-line: rgba(255, 107, 122, 0.44);
+  --ok: #34d399;
+  --ok-dim: rgba(52, 211, 153, 0.14);
+  --ok-line: rgba(52, 211, 153, 0.40);
+  --danger: #ff5c6c;
+  --danger-dim: rgba(255, 92, 108, 0.16);
+  --danger-line: rgba(255, 92, 108, 0.50);
+  --violet: #b48cff;
+  --violet-dim: rgba(180, 140, 255, 0.14);
+  --tooltip-bg: rgba(8, 9, 12, 0.96);
+  --font-sans: var(--qs-font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif);
+  --font-mono: var(--qs-font-mono, "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace);
+}
+
+html[data-theme="light"] {
+  --bg-0: var(--qs-canvas, #f2f4f7);
+  --bg-1: var(--qs-surface-1, #ffffff);
+  --bg-2: var(--qs-surface-2, #f8f9fb);
+  --bg-3: var(--qs-surface-3, #eef0f4);
+  --bg-inset: var(--qs-surface-inset, #e8ebf0);
+  --bg-hover: var(--qs-surface-hover, #eceff5);
+  --mast-bg: rgba(248, 249, 251, 0.92);
+  --rule: var(--qs-line-1, rgba(13, 15, 20, 0.10));
+  --rule-strong: var(--qs-line-2, rgba(13, 15, 20, 0.22));
+  --grid: rgba(13, 15, 20, 0.07);
+  --axis: rgba(13, 15, 20, 0.26);
+  --ink-0: var(--qs-text-1, #0d0f14);
+  --ink-1: var(--qs-text-2, #2b303b);
+  --ink-2: var(--qs-text-3, #5a6170);
+  --accent: var(--qs-accent, #5560f0);
+  --accent-dim: rgba(85, 96, 240, 0.10);
+  --accent-line: rgba(85, 96, 240, 0.36);
+  --sky: #0284c7;
+  --sky-dim: rgba(2, 132, 199, 0.10);
+  --sky-line: rgba(2, 132, 199, 0.34);
+  --teal: #0d9488;
+  --teal-dim: rgba(13, 148, 136, 0.10);
+  --teal-line: rgba(13, 148, 136, 0.34);
+  --amber: var(--qs-warn, #c9840f);
+  --amber-dim: rgba(201, 132, 15, 0.11);
+  --amber-line: rgba(201, 132, 15, 0.36);
+  --bull: var(--qs-bull, #0f9f6c);
+  --bull-dim: rgba(15, 159, 108, 0.10);
+  --bull-line: rgba(15, 159, 108, 0.34);
+  --bear: var(--qs-bear, #d8364a);
+  --bear-dim: rgba(216, 54, 74, 0.10);
+  --bear-line: rgba(216, 54, 74, 0.36);
+  --ok: #0f9f6c;
+  --ok-dim: rgba(15, 159, 108, 0.11);
+  --ok-line: rgba(15, 159, 108, 0.36);
+  --danger: #dc2626;
+  --danger-dim: rgba(220, 38, 38, 0.11);
+  --danger-line: rgba(220, 38, 38, 0.42);
+  --violet: #7c3aed;
+  --violet-dim: rgba(124, 58, 237, 0.10);
+  --tooltip-bg: rgba(255, 255, 255, 0.97);
+}
+
+html[data-market="cn"] {
+  --bull: #ff6b7a;
+  --bull-dim: rgba(255, 107, 122, 0.14);
+  --bull-line: rgba(255, 107, 122, 0.40);
+  --bear: #34d399;
+  --bear-dim: rgba(52, 211, 153, 0.14);
+  --bear-line: rgba(52, 211, 153, 0.40);
+}
+html[data-theme="light"][data-market="cn"] {
+  --bull: #d8364a;
+  --bull-dim: rgba(216, 54, 74, 0.10);
+  --bull-line: rgba(216, 54, 74, 0.36);
+  --bear: #0f9f6c;
+  --bear-dim: rgba(15, 159, 108, 0.10);
+  --bear-line: rgba(15, 159, 108, 0.34);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  background: var(--bg-0);
+  color: var(--ink-0);
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg-0);
+  color: var(--ink-0);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+.mono, .num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+.micro {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* ==================== MASTHEAD ==================== */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  min-height: 52px;
+  background: var(--mast-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--rule);
+}
+.masthead-inner {
+  max-width: 1460px;
+  min-height: 52px;
+  margin: 0 auto;
+  padding: 6px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.mast-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-1);
+  text-decoration: none;
+  padding: 4px 9px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--bg-1);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+.back-link:hover { border-color: var(--accent); color: var(--ink-0); text-decoration: none; }
+.mod-pill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-line);
+  color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.mast-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mast-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.seg-ctrl {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  background: var(--bg-inset);
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+}
+.seg-ctrl button {
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.seg-ctrl button:hover { color: var(--ink-0); }
+.seg-ctrl button.is-active {
+  background: var(--bg-2);
+  color: var(--ink-0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* ==================== MAIN CONTAINER ==================== */
+.wrap {
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 20px 20px 44px;
+  min-width: 0;
+}
+
+/* Hero editorial header */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  margin-bottom: 16px;
+}
+.hero-copy {
+  background: var(--bg-1);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 18px 20px;
+  min-width: 0;
+}
+.hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.hero-h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--ink-0);
+}
+.hero-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-1);
+  line-height: 1.55;
+}
+.intuition-card {
+  background: var(--bg-1);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--teal);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+}
+.intuition-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.intuition-title {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--teal);
+  letter-spacing: 0.02em;
+}
+.intuition-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12.2px;
+  color: var(--ink-1);
+  line-height: 1.55;
+}
+.intuition-list li { margin-bottom: 4px; }
+.intuition-list li:last-child { margin-bottom: 0; }
+.intuition-list strong { color: var(--ink-0); }
+
+/* KPI Ribbon */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.kpi-card {
+  background: var(--bg-1);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+.kpi-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+.kpi-val {
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--ink-0);
+  line-height: 1.2;
+}
+.kpi-sub {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==================== TAB BAR ==================== */
+.tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  background: var(--bg-1);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.tab-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.tab-btn:hover { color: var(--ink-0); background: var(--bg-2); }
+.tab-btn.is-active {
+  background: var(--bg-2);
+  color: var(--ink-0);
+  border-color: var(--accent-line);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22);
+}
+.tab-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--bg-inset);
+  border: 1px solid var(--rule-strong);
+  color: var(--accent);
+}
+.tab-panel { display: none; min-width: 0; }
+.tab-panel.is-active { display: block; }
+
+/* ==================== PANELS & CARDS ==================== */
+.grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 16px;
+  align-items: start;
+}
+.grid-2-eq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.panel {
+  background: var(--bg-1);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  overflow: hidden;
+  min-width: 0;
+}
+.panel + .panel { margin-top: 14px; }
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 15px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg-2);
+  flex-wrap: wrap;
+}
+.panel-title {
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--ink-0);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.panel-body { padding: 14px 15px; min-width: 0; }
+
+/* Badges & Buttons */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid var(--rule-strong);
+  background: var(--bg-inset);
+  color: var(--ink-1);
+  white-space: nowrap;
+}
+.badge--ok { color: var(--ok); background: var(--ok-dim); border-color: var(--ok-line); }
+.badge--danger { color: var(--danger); background: var(--danger-dim); border-color: var(--danger-line); }
+.badge--warn { color: var(--amber); background: var(--amber-dim); border-color: var(--amber-line); }
+.badge--accent { color: var(--accent); background: var(--accent-dim); border-color: var(--accent-line); }
+.badge--sky { color: var(--sky); background: var(--sky-dim); border-color: var(--sky-line); }
+.badge--bull { color: var(--bull); background: var(--bull-dim); border-color: var(--bull-line); }
+.badge--bear { color: var(--bear); background: var(--bear-dim); border-color: var(--bear-line); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 29px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid var(--rule-strong);
+  background: var(--bg-2);
+  color: var(--ink-0);
+  font-size: 11.5px;
+  font-weight: 550;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.12s ease;
+}
+.btn:hover { border-color: var(--accent); background: var(--bg-hover); }
+.btn--primary { background: var(--accent-dim); border-color: var(--accent-line); color: var(--accent); }
+.btn--danger { background: var(--danger-dim); border-color: var(--danger-line); color: var(--danger); }
+.btn--ok { background: var(--ok-dim); border-color: var(--ok-line); color: var(--ok); }
+.btn--sm { height: 25px; padding: 0 8px; font-size: 11px; }
+
+/* ==================== TAB 1: ORDER BUILDER & WIRE EDITOR ==================== */
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px 10px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.field label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.field input, .field select {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid var(--rule-strong);
+  background: var(--bg-inset);
+  color: var(--ink-0);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  min-width: 0;
+}
+.field input:focus, .field select:focus, .wire-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-dim);
+}
+.hidden-field { display: none !important; }
+
+.wire-editor-wrap { margin-top: 12px; }
+.wire-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+.wire-textarea {
+  width: 100%;
+  min-height: 78px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--rule-strong);
+  background: var(--bg-inset);
+  color: var(--ink-0);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  resize: vertical;
+  word-break: break-all;
+}
+.wire-textarea.is-invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px var(--danger-dim);
+}
+
+/* Validation status bar */
+.val-banner {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 6px;
+  border: 1px solid var(--ok-line);
+  background: var(--ok-dim);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.val-banner.is-invalid {
+  border-color: var(--danger-line);
+  background: var(--danger-dim);
+}
+.val-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* Byte-level highlighted wire ribbon */
+.wire-highlight-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--rule);
+  background: var(--bg-inset);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.7;
+  word-break: break-all;
+}
+.w-tok {
+  display: inline;
+  padding: 1px 2px;
+  border-radius: 3px;
+}
+.w-tok--header { color: var(--accent); }
+.w-tok--body { color: var(--sky); }
+.w-tok--trailer { color: var(--amber); }
+.w-tok--tampered {
+  background: var(--danger-dim);
+  color: var(--danger);
+  border-bottom: 2px solid var(--danger);
+  font-weight: 700;
+}
+.w-tok--error {
+  background: var(--danger);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 1px 4px;
+}
+.w-soh { color: var(--ink-2); opacity: 0.55; padding: 0 1px; }
+
+/* FIX Inspector Table */
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  max-height: 290px;
+  overflow-y: auto;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.data-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-2);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--rule-strong);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 6px 9px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-1);
+  vertical-align: middle;
+}
+.data-table tr:last-child td { border-bottom: 0; }
+.data-table tr.row-tampered td {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+.data-table tr.row-error td {
+  background: var(--danger-dim);
+  color: var(--danger);
+  font-weight: 600;
+}
+.data-table tr.row-active td {
+  background: var(--accent-dim);
+  color: var(--ink-0);
+}
+.tag-chip {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 650;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+.tag-chip--header { background: var(--accent-dim); color: var(--accent); }
+.tag-chip--body { background: var(--sky-dim); color: var(--sky); }
+.tag-chip--trailer { background: var(--amber-dim); color: var(--amber); }
+
+/* ==================== SBE 40-BYTE HEX DUMP ==================== */
+.sbe-compare-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.mini-stat {
+  background: var(--bg-inset);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 7px 9px;
+  min-width: 0;
+}
+.mini-stat__k {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+.mini-stat__v {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ink-0);
+  margin-top: 2px;
+}
+
+.hex-dump {
+  background: var(--bg-inset);
+  border: 1px solid var(--rule-strong);
+  border-radius: 7px;
+  padding: 10px 11px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  overflow-x: auto;
+  margin-bottom: 10px;
+}
+.hex-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+  white-space: nowrap;
+}
+.hex-addr {
+  color: var(--ink-2);
+  font-size: 10.5px;
+  width: 38px;
+  flex-shrink: 0;
+}
+.hex-cells {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.hex-byte {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 11px;
+  transition: transform 0.1s ease, border-color 0.1s ease, background-color 0.1s ease;
+}
+.hex-byte--header { background: var(--accent-dim); color: var(--accent); }
+.hex-byte--clord { background: var(--sky-dim); color: var(--sky); }
+.hex-byte--price { background: var(--bull-dim); color: var(--bull); }
+.hex-byte--qty { background: var(--teal-dim); color: var(--teal); }
+.hex-byte--flags { background: var(--amber-dim); color: var(--amber); }
+.hex-byte--pad { background: rgba(138, 145, 158, 0.14); color: var(--ink-2); }
+.hex-byte--sym { background: var(--violet-dim); color: var(--violet); }
+.hex-byte.is-hl {
+  border-color: var(--ink-0);
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px var(--ink-0);
+  filter: brightness(1.22);
+}
+.hex-ascii {
+  color: var(--ink-2);
+  font-size: 11px;
+  padding-left: 8px;
+  border-left: 1px solid var(--rule);
+  letter-spacing: 0.08em;
+}
+.sbe-hover-bar {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-0);
+  margin-bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ==================== TAB 2 & TAB 3 CONTROLS + CANVASES ==================== */
+.ctrl-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 15px;
+  background: var(--bg-1);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+.ctrl-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.slider-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+.slider-box {
+  background: var(--bg-2);
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  padding: 9px 11px;
+  min-width: 0;
+}
+.slider-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.slider-top label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-1);
+}
+.slider-val {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--accent);
+}
+.slider-box input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.slider-hint {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--ink-2);
+}
+
+.ring-metrics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.canvas-stage {
+  position: relative;
+  width: 100%;
+  background: var(--bg-inset);
+  border-radius: 7px;
+  border: 1px solid var(--rule);
+  overflow: hidden;
+}
+.canvas-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.canvas-stage--ring { height: 370px; }
+.canvas-stage--waterfall { height: 265px; }
+.canvas-stage--chart { height: 320px; }
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  display: none;
+  z-index: 15;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--tooltip-bg);
+  border: 1px solid var(--rule-strong);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-0);
+  min-width: 175px;
+}
+
+/* Legend dots */
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-1);
+}
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* Parameter Transparency Accordion */
+details.param-details {
+  margin-top: 14px;
+  background: var(--bg-1);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  overflow: hidden;
+}
+details.param-details summary {
+  padding: 11px 15px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-1);
+  background: var(--bg-2);
+  user-select: none;
+}
+details.param-details summary:hover { color: var(--ink-0); }
+.param-grid {
+  padding: 12px 15px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.param-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--rule);
+  color: var(--ink-1);
+}
+.param-row span:last-child { color: var(--ink-0); font-weight: 600; }
+
+/* ==================== RESPONSIVE BREAKPOINTS ==================== */
+@media (max-width: 1120px) {
+  .hero { grid-template-columns: 1fr; }
+  .grid-2, .grid-2-eq { grid-template-columns: 1fr; }
+  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .slider-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ring-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .param-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .masthead-inner { padding: 8px 12px; gap: 8px; }
+  .mast-title { font-size: 12.5px; max-width: 170px; }
+  .wrap { padding: 12px 12px 32px; }
+  .hero-h1 { font-size: 18px; }
+  .kpi-strip { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi-val { font-size: 15.5px; }
+  .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sbe-compare-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .slider-grid { grid-template-columns: 1fr; }
+  .ring-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .param-grid { grid-template-columns: 1fr; }
+  .canvas-stage--ring { height: 430px; }
+  .canvas-stage--waterfall { height: 270px; }
+  .canvas-stage--chart { height: 280px; }
+  .tab-btn { padding: 8px 10px; font-size: 11.5px; }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="mast-left">
+      <a class="back-link" href="../index.html" id="backLink" data-i18n="back_link">← Studio Hub</a>
+      <span class="mod-pill">M30</span>
+      <span class="mast-title" data-i18n="mast_title">FIX 4.2 / SBE &amp; Lock-Free Telemetry Lab</span>
+    </div>
+    <div class="mast-controls">
+      <div class="seg-ctrl" role="group" aria-label="Language">
+        <button type="button" id="langZh" data-lang-btn="zh">中文</button>
+        <button type="button" id="langEn" data-lang-btn="en">EN</button>
+      </div>
+      <div class="seg-ctrl" role="group" aria-label="Theme">
+        <button type="button" id="themeDark" data-theme-btn="dark">Dark</button>
+        <button type="button" id="themeLight" data-theme-btn="light">Light</button>
+      </div>
+      <div class="seg-ctrl" role="group" aria-label="Market Color">
+        <button type="button" id="mktUs" data-mkt-btn="us">US</button>
+        <button type="button" id="mktCn" data-mkt-btn="cn">CN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- HERO + PLAIN-LANGUAGE CARD -->
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="hero-kicker">
+        <span class="badge badge--accent">FIX 4.2 · TAG 9 / TAG 10</span>
+        <span class="badge badge--ok">SBE 40B LITTLE-ENDIAN</span>
+        <span class="badge badge--sky">ALIGNAS(64) LOCK-FREE SPSC</span>
+      </div>
+      <h1 class="hero-h1" data-i18n="hero_title">FIX 4.2 / SBE 二进制订单协议与无锁低延迟遥测实验室</h1>
+      <p class="hero-sub" data-i18n="hero_sub">
+        逐字节解剖机构级 FIX 4.2 文本报文的 BodyLength 与 Mod-256 校验和、CME/交易所 SBE 40 字节定长零分配内存帧，以及 64 字节 CPU 缓存行伪共享（False Sharing）如何将 P99.99 尾延迟放大一个数量级。
+      </p>
+    </div>
+    <aside class="intuition-card">
+      <div class="intuition-head">
+        <span class="intuition-title" data-i18n="intuition_title">人话速懂 · 为什么高频机构放弃 FIX 文本、死磕 64 字节缓存行？</span>
+        <span class="badge badge--ok" data-i18n="intuition_tag">FIRST PRINCIPLES</span>
+      </div>
+      <ul class="intuition-list">
+        <li data-i18n="intuition_1"><strong>FIX vs SBE：</strong>FIX 像手写快递单（<code>44=138.45|</code>），CPU 要逐字扫描、切分再把字符转小数；SBE 像固定格子模具，价格永远躺在第 16–23 字节，CPU 一条指针强转指令直接读出，40 字节整帧塞进 1 条缓存行。</li>
+        <li data-i18n="intuition_2"><strong>64B 缓存行伪共享：</strong>CPU 核心不是按单个变量、而是按 64 字节整块抢内存。如果生产者 <code>head</code> 和消费者 <code>tail</code> 紧挨在同一块 64B 里，两个核会疯狂互相作废缓存（MESI 乒乓），把 P99.99 尾延迟拖慢 7–10 倍；用 <code>alignas(64)</code> 把它们隔开即刻消除。</li>
+      </ul>
+    </aside>
+  </section>
+
+  <!-- TOP KPI RIBBON -->
+  <section class="kpi-strip" aria-label="Telemetry KPIs">
+    <div class="kpi-card">
+      <div class="kpi-label" data-i18n="kpi_wire_lbl">FIX 4.2 → SBE 压缩比</div>
+      <div class="kpi-val" id="kpiWireRatio">4.45×</div>
+      <div class="kpi-sub" id="kpiWireSub">178 B → 40 B (-77.5% · 1 Cache Line)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label" data-i18n="kpi_csum_lbl">FIX 报文完整性校验</div>
+      <div class="kpi-val" id="kpiIntegrity">VALID</div>
+      <div class="kpi-sub" id="kpiIntegritySub">Tag 9 = 155 B · Tag 10 = 061 (Mod-256)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label" data-i18n="kpi_tail_lbl">当前架构 P99.99 vs Mutex</div>
+      <div class="kpi-val" id="kpiP9999">3.01 µs</div>
+      <div class="kpi-sub" id="kpiP9999Sub">291× faster than Mutex+GC (875.2 µs)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label" data-i18n="kpi_mesi_lbl">64B 缓存行 MESI 失效</div>
+      <div class="kpi-val" id="kpiMesi">0 / msg</div>
+      <div class="kpi-sub" id="kpiMesiSub">alignas(64) isolated · CL#0 &amp; CL#1 Exclusive</div>
+    </div>
+  </section>
+
+  <!-- TAB BAR -->
+  <nav class="tab-bar" role="tablist" aria-label="Lab Modules">
+    <button type="button" class="tab-btn is-active" role="tab" id="tabBtnWire" data-tab="wire" aria-selected="true">
+      <span class="tab-num">01</span>
+      <span data-i18n="tab_wire">FIX 4.2 vs SBE 报文实验室</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tabBtnRing" data-tab="ring" aria-selected="false">
+      <span class="tab-num">02</span>
+      <span data-i18n="tab_ring">无锁 SPSC 环形缓冲与 64B 缓存行</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tabBtnTail" data-tab="tail" aria-selected="false">
+      <span class="tab-num">03</span>
+      <span data-i18n="tab_tail">P50 / P99 / P99.99 尾延迟直方图与 CCDF</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================================
+       TAB 1: FIX 4.2 VS SBE WIRE LAB
+       ======================================================================== -->
+  <section class="tab-panel is-active" id="panelWire" role="tabpanel">
+    <div class="grid-2">
+      <!-- LEFT: ORDER BUILDER & RAW FIX WIRE EDITOR -->
+      <div>
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span data-i18n="t1_builder_title">机构订单构造器 (FIX 4.2)</span>
+              <span class="badge badge--sky" id="activeMsgBadge">35=D · NewOrderSingle</span>
+            </div>
+            <span class="micro">UTF-8 · SOH 0x01</span>
+          </div>
+          <div class="panel-body">
+            <div class="preset-row">
+              <button type="button" class="btn btn--sm btn--primary" id="presetNewOrder" data-i18n="preset_d">NVDA 限价买单 (35=D)</button>
+              <button type="button" class="btn btn--sm" id="presetExecRep" data-i18n="preset_8">AAPL 部成回报 (35=8)</button>
+              <button type="button" class="btn btn--sm" id="presetCancel" data-i18n="preset_f">SPY 撤单请求 (35=F)</button>
+              <button type="button" class="btn btn--sm btn--danger" id="presetTamper" data-i18n="preset_tamper">篡改 1 字节演示</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="inMsgType">35 · MsgType</label>
+                <select id="inMsgType">
+                  <option value="D">D · NewOrderSingle</option>
+                  <option value="8">8 · ExecutionReport</option>
+                  <option value="F">F · OrderCancelRequest</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="inSymbol">55 · Symbol</label>
+                <input id="inSymbol" type="text" value="NVDA" maxlength="8" />
+              </div>
+              <div class="field">
+                <label for="inSide">54 · Side</label>
+                <select id="inSide">
+                  <option value="1">1 · Buy</option>
+                  <option value="2">2 · Sell</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="inQty">38 · OrderQty</label>
+                <input id="inQty" type="number" min="1" max="10000000" step="100" value="500" />
+              </div>
+              <div class="field">
+                <label for="inPrice">44 · Price</label>
+                <input id="inPrice" type="number" min="0.01" max="999999" step="0.01" value="138.45" />
+              </div>
+              <div class="field" id="wrapOrdType">
+                <label for="inOrdType">40 · OrdType</label>
+                <select id="inOrdType">
+                  <option value="2">2 · Limit</option>
+                  <option value="1">1 · Market</option>
+                </select>
+              </div>
+
+              <div class="field" id="wrapTif">
+                <label for="inTif">59 · TimeInForce</label>
+                <select id="inTif">
+                  <option value="0">0 · Day</option>
+                  <option value="3">3 · IOC</option>
+                  <option value="4">4 · FOK</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="inSeqNum">34 · MsgSeqNum</label>
+                <input id="inSeqNum" type="number" min="1" max="99999999" value="1042" />
+              </div>
+              <div class="field">
+                <label for="inClOrdId">11 · ClOrdID</label>
+                <input id="inClOrdId" type="text" value="202612200001042" maxlength="20" />
+              </div>
+
+              <div class="field" id="wrapHandlInst">
+                <label for="inHandlInst">21 · HandlInst</label>
+                <select id="inHandlInst">
+                  <option value="1">1 · Auto Private</option>
+                  <option value="2">2 · Auto Public</option>
+                  <option value="3">3 · Manual</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="inSender">49 · SenderCompID</label>
+                <input id="inSender" type="text" value="QUANT_DESK" maxlength="16" />
+              </div>
+              <div class="field">
+                <label for="inTarget">56 · TargetCompID</label>
+                <input id="inTarget" type="text" value="XNAS_MATCH" maxlength="16" />
+              </div>
+
+              <!-- 35=8 ExecutionReport extra fields -->
+              <div class="field hidden-field" id="wrapExecType">
+                <label for="inExecType">150 · ExecType</label>
+                <select id="inExecType">
+                  <option value="1">1 · Partial Fill</option>
+                  <option value="2">2 · Fill</option>
+                  <option value="0">0 · New</option>
+                  <option value="4">4 · Canceled</option>
+                </select>
+              </div>
+              <div class="field hidden-field" id="wrapCumQty">
+                <label for="inCumQty">14 · CumQty</label>
+                <input id="inCumQty" type="number" min="0" max="10000000" value="250" />
+              </div>
+              <div class="field hidden-field" id="wrapLastPx">
+                <label for="inLastPx">31 · LastPx</label>
+                <input id="inLastPx" type="number" min="0.01" step="0.01" value="138.44" />
+              </div>
+
+              <!-- 35=F Cancel extra field -->
+              <div class="field hidden-field" id="wrapOrigClOrdId">
+                <label for="inOrigClOrdId">41 · OrigClOrdID</label>
+                <input id="inOrigClOrdId" type="text" value="202612200001041" maxlength="20" />
+              </div>
+            </div>
+
+            <!-- RAW FIX WIRE EDITOR -->
+            <div class="wire-editor-wrap">
+              <div class="wire-toolbar">
+                <span class="micro" data-i18n="t1_raw_lbl">原始 FIX 4.2 报文编辑器（可直接篡改任意字符测试校验和）</span>
+                <div class="ctrl-group" style="gap:6px;">
+                  <button type="button" class="btn btn--sm" id="btnToggleDelim">Delim: |</button>
+                  <button type="button" class="btn btn--sm btn--danger" id="btnTamperByte" data-i18n="btn_tamper_byte">篡改价格字节</button>
+                  <button type="button" class="btn btn--sm btn--danger" id="btnTamperLen" data-i18n="btn_tamper_len">破坏长度+校验</button>
+                  <button type="button" class="btn btn--sm btn--ok" id="btnRepairFix" data-i18n="btn_repair">修复 Tag 9/10</button>
+                </div>
+              </div>
+              <textarea id="rawFixEditor" class="wire-textarea" spellcheck="false" aria-label="Raw FIX 4.2 Wire String"></textarea>
+
+              <div class="val-banner" id="fixValBanner">
+                <div class="val-pills">
+                  <span class="badge badge--ok" id="badgeWireOverall">FRAME VALID</span>
+                  <span id="valTag9Text">Tag 9: 155 / 155 B ✓</span>
+                  <span id="valTag10Text">Tag 10: 061 / 061 ✓</span>
+                </div>
+                <span id="valTamperInfo" class="micro">0 tampered bytes</span>
+              </div>
+
+              <div class="wire-highlight-box" id="wireHighlightBox" aria-label="Color-coded wire byte preview"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: SIDE-BY-SIDE COMPARATOR (FIX INSPECTOR + SBE 40B HEX DUMP) -->
+      <div>
+        <!-- SBE 40-BYTE FIXED BINARY HEX DUMP -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span data-i18n="t1_sbe_title">SBE 40 字节定长二进制帧 (Little-Endian)</span>
+              <span class="badge badge--ok">O(1) ZERO-ALLOC</span>
+            </div>
+            <span class="micro">struct &lt;HHHHQqIBBBB8s</span>
+          </div>
+          <div class="panel-body">
+            <div class="sbe-compare-bar">
+              <div class="mini-stat">
+                <div class="mini-stat__k">FIX 4.2 ASCII</div>
+                <div class="mini-stat__v" id="statFixBytes">178 B</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat__k">SBE BINARY</div>
+                <div class="mini-stat__v" id="statSbeBytes" style="color:var(--ok);">40 B</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat__k" data-i18n="stat_comp_k">字节压缩比</div>
+                <div class="mini-stat__v" id="statCompression" style="color:var(--accent);">4.45×</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat__k" data-i18n="stat_cl_k">占用 64B 缓存行</div>
+                <div class="mini-stat__v" id="statCacheLines">3 → 1 CL</div>
+              </div>
+            </div>
+
+            <div class="hex-dump" id="sbeHexDump" aria-label="SBE 40-Byte Hex Dump"></div>
+
+            <div class="sbe-hover-bar" id="sbeHoverBar">
+              <span id="sbeHoverMain">[16..23] priceMantissa (int64 LE) = 1384500 × 10⁻⁴ = 138.45</span>
+              <span id="sbeHoverC" style="color:var(--teal);">*(const int64_t*)(buf + 16)</span>
+            </div>
+
+            <div class="table-scroll" style="max-height:225px;">
+              <table class="data-table" id="sbeFieldTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_offset">偏移</th>
+                    <th data-i18n="th_field">字段名</th>
+                    <th data-i18n="th_type">类型</th>
+                    <th data-i18n="th_hex">小端 Hex</th>
+                    <th data-i18n="th_decoded">解析值</th>
+                  </tr>
+                </thead>
+                <tbody id="sbeFieldBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- FIX 4.2 TAG-BY-TAG INSPECTOR -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span data-i18n="t1_fix_insp_title">FIX 4.2 逐字段解析器 (O(N) 线性扫描)</span>
+              <span class="badge badge--warn" id="fixFieldCountBadge">17 tags</span>
+            </div>
+            <span class="micro">HEADER · BODY · TRAILER</span>
+          </div>
+          <div class="panel-body" style="padding:10px 12px;">
+            <div class="table-scroll">
+              <table class="data-table" id="fixTagTable">
+                <thead>
+                  <tr>
+                    <th>Tag</th>
+                    <th data-i18n="th_name">名称</th>
+                    <th data-i18n="th_val">原始值</th>
+                    <th data-i18n="th_meaning">语义</th>
+                    <th data-i18n="th_byte_range">字节区间</th>
+                    <th data-i18n="th_status">状态</th>
+                  </tr>
+                </thead>
+                <tbody id="fixTagBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       TAB 2: LOCK-FREE SPSC RING BUFFER & 64B CACHE-LINE FALSE SHARING
+       ======================================================================== -->
+  <section class="tab-panel" id="panelRing" role="tabpanel">
+    <div class="ctrl-bar">
+      <div class="ctrl-group">
+        <span class="micro" data-i18n="t2_layout_lbl">内存布局：</span>
+        <div class="seg-ctrl" role="group" aria-label="Cache Line Layout">
+          <button type="button" id="modeFalseShare" data-fs-mode="unpadded" data-i18n="mode_fs">未对齐 · 64B 伪共享 (False Sharing)</button>
+          <button type="button" id="modePadded" class="is-active" data-fs-mode="padded" data-i18n="mode_pad">alignas(64) 缓存行隔离 (Lock-Free)</button>
+        </div>
+        <div class="seg-ctrl" role="group" aria-label="Visual Ring Slots">
+          <button type="button" data-ring-vis="8">2³ = 8</button>
+          <button type="button" class="is-active" data-ring-vis="16">2⁴ = 16</button>
+          <button type="button" data-ring-vis="32">2⁵ = 32</button>
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <button type="button" class="btn btn--primary" id="btnRingPlay">Pause</button>
+        <button type="button" class="btn" id="btnRingPush">+ Push</button>
+        <button type="button" class="btn" id="btnRingPop">- Pop</button>
+        <button type="button" class="btn" id="btnRingBurst">Burst ×4</button>
+        <button type="button" class="btn" id="btnRingReset" data-i18n="btn_reset">重置</button>
+      </div>
+    </div>
+
+    <div class="ring-metrics">
+      <div class="mini-stat">
+        <div class="mini-stat__k">PRODUCER HEAD (CORE 0)</div>
+        <div class="mini-stat__v" id="rmHead" style="color:var(--teal);">0 (slot 0)</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat__k">CONSUMER TAIL (CORE 1)</div>
+        <div class="mini-stat__v" id="rmTail" style="color:var(--amber);">0 (slot 0)</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat__k">BITMASK (N - 1)</div>
+        <div class="mini-stat__v" id="rmMask">idx &amp; 0x0F</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat__k" data-i18n="rm_occ_k">队列占用率</div>
+        <div class="mini-stat__v" id="rmOcc">0 / 16</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat__k" data-i18n="rm_mesi_k">MESI RFO 缓存失效</div>
+        <div class="mini-stat__v" id="rmMesi" style="color:var(--ok);">0</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat__k" data-i18n="rm_stall_k">累计一致性停顿</div>
+        <div class="mini-stat__v" id="rmStall">0.0 µs</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span data-i18n="t2_canvas1_title">2^k 无锁 SPSC 环形缓冲与 64 字节 L1/L2 缓存行 MESI 一致性透视</span>
+          <span class="badge badge--ok" id="ringModeBadge">ALIGNAS(64) · ZERO FALSE SHARING</span>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item"><span class="swatch" style="background:var(--teal);"></span>Core 0 Producer (head)</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--amber);"></span>Core 1 Consumer (tail)</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--danger);"></span>MESI RFO Bounce</span>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="canvas-stage canvas-stage--ring">
+          <canvas id="ringCacheCanvas" aria-label="Lock-Free SPSC Ring Buffer and 64B Cache Line Canvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span data-i18n="t2_canvas2_title">端到端 Tick-to-Trade 延迟瀑布分解 (NIC RX → Bypass → SBE → Queue → Risk/LOB → NIC TX)</span>
+        </div>
+        <div class="seg-ctrl" role="group" aria-label="Waterfall Percentile">
+          <button type="button" class="is-active" id="wfP50" data-wf-mode="p50">P50 (Median)</button>
+          <button type="button" id="wfP999" data-wf-mode="p999">P99.9 (Tail)</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="canvas-stage canvas-stage--waterfall">
+          <canvas id="waterfallCanvas" aria-label="Tick-to-Trade Stage Latency Breakdown Waterfall"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       TAB 3: P50 / P99 / P99.9 / P99.99 TAIL-LATENCY HISTOGRAM & CCDF
+       ======================================================================== -->
+  <section class="tab-panel" id="panelTail" role="tabpanel">
+    <div class="ctrl-bar">
+      <div class="slider-grid">
+        <div class="slider-box">
+          <div class="slider-top">
+            <label for="slRate" data-i18n="sl_rate_lbl">到达速率 (k msg/s)</label>
+            <span class="slider-val" id="valRate">250 k/s</span>
+          </div>
+          <input type="range" id="slRate" min="50" max="900" step="25" value="250" />
+          <div class="slider-hint" data-i18n="sl_rate_hint">默认 250 k/s · 决定排队负载 ρ = λ/μ</div>
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-top">
+            <label for="slGc" data-i18n="sl_gc_lbl">GC / OS 中断抖动概率</label>
+            <span class="slider-val" id="valGc">0.40%</span>
+          </div>
+          <input type="range" id="slGc" min="0.05" max="2.00" step="0.05" value="0.40" />
+          <div class="slider-hint" data-i18n="sl_gc_hint">默认 0.40% · 触发 Pareto 重尾停顿</div>
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-top">
+            <label for="slRingExp" data-i18n="sl_ring_lbl">环形缓冲容量 2^k</label>
+            <span class="slider-val" id="valRingExp">2¹⁰ = 1,024</span>
+          </div>
+          <input type="range" id="slRingExp" min="6" max="14" step="1" value="10" />
+          <div class="slider-hint" data-i18n="sl_ring_hint">默认 2¹⁰ (1024 槽) · 小队列易背压</div>
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-top">
+            <label data-i18n="sl_fs_lbl">64B 伪共享开关</label>
+            <span class="slider-val" id="valFsState">OFF (Padded)</span>
+          </div>
+          <div class="seg-ctrl" style="width:100%; justify-content:space-between;">
+            <button type="button" id="tailFsOff" class="is-active" style="flex:1;">alignas(64)</button>
+            <button type="button" id="tailFsOn" style="flex:1;">False Share</button>
+          </div>
+          <div class="slider-hint" data-i18n="sl_fs_hint">切换当前目标架构与延迟高亮</div>
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-top">
+            <label data-i18n="sl_pin_lbl">隔离核绑定 (isolcpus)</label>
+            <span class="slider-val" id="valPinState">ON</span>
+          </div>
+          <div class="seg-ctrl" style="width:100%; justify-content:space-between;">
+            <button type="button" id="tailPinOn" class="is-active" style="flex:1;">Pinned</button>
+            <button type="button" id="tailPinOff" style="flex:1;">OS Shared</button>
+          </div>
+          <div class="slider-hint" data-i18n="sl_pin_hint">关闭后观察内核抢占推高 P99.99</div>
+        </div>
+      </div>
+
+      <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div class="legend-row">
+          <span class="legend-item"><span class="swatch" style="background:var(--danger);"></span><span data-i18n="leg_mutex">Mutex + 堆分配/GC + 内核协议栈</span></span>
+          <span class="legend-item"><span class="swatch" style="background:var(--amber);"></span><span data-i18n="leg_unpad">未对齐 SPSC (64B 伪共享) + Bypass</span></span>
+          <span class="legend-item"><span class="swatch" style="background:var(--ok);"></span><span data-i18n="leg_pad">64B 填充无锁 SPSC + DPDK/Solarflare</span></span>
+        </div>
+        <div class="ctrl-group" style="gap:6px;">
+          <span class="micro">PRNG: Mulberry32 · N = 10,000 · Seed</span>
+          <select id="selSeed" style="height:25px; padding:0 6px; border-radius:4px; border:1px solid var(--rule-strong); background:var(--bg-inset); font-family:var(--font-mono); font-size:11px;">
+            <option value="42">42</option>
+            <option value="101">101</option>
+            <option value="777">777</option>
+          </select>
+          <button type="button" class="btn btn--sm" id="btnResetTail" data-i18n="btn_reset_defaults">恢复默认</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERCENTILE MATRIX TABLE -->
+    <div class="panel" style="margin-bottom:14px;">
+      <div class="panel-head">
+        <div class="panel-title" data-i18n="t3_matrix_title">机构分位数延迟对照表 (单位: µs · 1 µs = 1,000 ns)</div>
+        <span class="badge badge--accent" id="tailSpeedupBadge">P99.99: 291× faster vs Mutex</span>
+      </div>
+      <div class="panel-body" style="padding:0;">
+        <div class="table-scroll" style="border:0; border-radius:0; max-height:none;">
+          <table class="data-table" id="percentileTable">
+            <thead>
+              <tr>
+                <th data-i18n="th_arch">架构路径</th>
+                <th>P50</th>
+                <th>P90</th>
+                <th>P99</th>
+                <th>P99.9</th>
+                <th>P99.99</th>
+                <th>Max</th>
+                <th data-i18n="th_tail_ratio">尾/中位比 (P99.99/P50)</th>
+              </tr>
+            </thead>
+            <tbody id="percentileBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTOGRAM & COMPLEMENTARY CDF CANVASES -->
+    <div class="grid-2-eq">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title" data-i18n="t3_hist_title">对数坐标 HDR 延迟分布直方图 (Log-X µs)</div>
+          <span class="micro">44 LOG₁₀ BINS · HOVER FOR EXACT COUNT</span>
+        </div>
+        <div class="panel-body">
+          <div class="canvas-stage canvas-stage--chart" id="histStage">
+            <canvas id="histCanvas" aria-label="Log-Scale HDR Latency Histogram"></canvas>
+            <div class="chart-tooltip" id="histTooltip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:0;">
+        <div class="panel-head">
+          <div class="panel-title" data-i18n="t3_ccdf_title">互补累积分布 1 - CDF (Log-Y 尾概率 · 突出 P99.99)</div>
+          <span class="micro">Y: 100% → 0.01% (99.99TH)</span>
+        </div>
+        <div class="panel-body">
+          <div class="canvas-stage canvas-stage--chart" id="ccdfStage">
+            <canvas id="ccdfCanvas" aria-label="Complementary CDF 1-CDF on Log-Y Axis"></canvas>
+            <div class="chart-tooltip" id="ccdfTooltip"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPLICIT HARDWARE TIMING CONFIG DISCLOSURE -->
+    <details class="param-details">
+      <summary data-i18n="t3_params_summary">查看全部显式可配置硬件时序基线参数 (DEFAULT_HARDWARE_PARAMS · 零隐藏常数)</summary>
+      <div class="param-grid" id="hwParamGrid"></div>
+    </details>
+  </section>
+</main>
+
+<!-- ==========================================================================
+     PURE DETERMINISTIC ENGINE SCRIPT (Exact Mirror of fix_sbe_engine.py)
+     Exported on globalThis.FixSbeEngine for Node.js <-> Python Parity Tests.
+     ========================================================================== -->
+<script id="fix-sbe-engine">
+(function (root) {
+  'use strict';
+
+  const SOH = '\x01';
+  const BEGIN_STRING = 'FIX.4.2';
+
+  const FIX_TAG_META = {
+    8: { name: 'BeginString', section: 'header', desc_en: 'FIX protocol version', desc_zh: 'FIX 协议版本' },
+    9: { name: 'BodyLength', section: 'header', desc_en: 'Byte count after Tag 9 up to Tag 10', desc_zh: 'Tag 9 之后至 Tag 10 前的精确字节数' },
+    35: {
+      name: 'MsgType', section: 'header', desc_en: 'Message type identifier', desc_zh: '消息类型标识',
+      enums: {
+        D: ['NewOrderSingle', '新订单 (NewOrderSingle)'],
+        '8': ['ExecutionReport', '成交回报 (ExecutionReport)'],
+        F: ['OrderCancelRequest', '撤单请求 (OrderCancelRequest)']
+      }
+    },
+    49: { name: 'SenderCompID', section: 'header', desc_en: 'Sending firm CompID', desc_zh: '发送方机构编号' },
+    56: { name: 'TargetCompID', section: 'header', desc_en: 'Receiving venue CompID', desc_zh: '接收方交易所/通道编号' },
+    34: { name: 'MsgSeqNum', section: 'header', desc_en: 'Session sequence number', desc_zh: '会话序列号' },
+    52: { name: 'SendingTime', section: 'header', desc_en: 'UTC transmission timestamp', desc_zh: 'UTC 发送时间戳' },
+    11: { name: 'ClOrdID', section: 'body', desc_en: 'Unique client order ID', desc_zh: '客户端唯一委托编号' },
+    41: { name: 'OrigClOrdID', section: 'body', desc_en: 'Original ClOrdID to cancel', desc_zh: '待撤原委托编号' },
+    37: { name: 'OrderID', section: 'body', desc_en: 'Venue-assigned order ID', desc_zh: '交易所分配订单号' },
+    17: { name: 'ExecID', section: 'body', desc_en: 'Unique execution report ID', desc_zh: '唯一成交回报编号' },
+    21: {
+      name: 'HandlInst', section: 'body', desc_en: 'Order handling instruction', desc_zh: '订单处理指令',
+      enums: {
+        '1': ['Automated Private (No Broker)', '全自动直连（无经纪商干预）'],
+        '2': ['Automated Public', '自动执行（允许经纪商干预）'],
+        '3': ['Manual Order', '人工执行']
+      }
+    },
+    55: { name: 'Symbol', section: 'body', desc_en: 'Instrument ticker symbol', desc_zh: '标的证券代码' },
+    54: {
+      name: 'Side', section: 'body', desc_en: 'Order side', desc_zh: '买卖方向',
+      enums: { '1': ['Buy', '买入 (Buy)'], '2': ['Sell', '卖出 (Sell)'] }
+    },
+    38: { name: 'OrderQty', section: 'body', desc_en: 'Total order quantity (shares/contracts)', desc_zh: '委托总数量（股/手）' },
+    40: {
+      name: 'OrdType', section: 'body', desc_en: 'Order execution type', desc_zh: '订单类型',
+      enums: { '1': ['Market', '市价单 (Market)'], '2': ['Limit', '限价单 (Limit)'] }
+    },
+    44: { name: 'Price', section: 'body', desc_en: 'Limit price', desc_zh: '限价价格' },
+    59: {
+      name: 'TimeInForce', section: 'body', desc_en: 'Order validity duration', desc_zh: '有效时长 (TIF)',
+      enums: {
+        '0': ['Day', '当日有效 (Day)'],
+        '3': ['IOC (Immediate or Cancel)', '立即成交否则撤销 (IOC)'],
+        '4': ['FOK (Fill or Kill)', '全部成交否则撤销 (FOK)']
+      }
+    },
+    60: { name: 'TransactTime', section: 'body', desc_en: 'UTC order creation/execution time', desc_zh: 'UTC 交易/触发时间戳' },
+    150: {
+      name: 'ExecType', section: 'body', desc_en: 'Execution report event type', desc_zh: '执行事件类型',
+      enums: {
+        '0': ['New', '已受理 (New)'],
+        '1': ['Partial Fill', '部分成交 (Partial Fill)'],
+        '2': ['Fill', '全部成交 (Fill)'],
+        '4': ['Canceled', '已撤单 (Canceled)'],
+        '8': ['Rejected', '已拒单 (Rejected)']
+      }
+    },
+    39: {
+      name: 'OrdStatus', section: 'body', desc_en: 'Current order lifecycle state', desc_zh: '订单当前状态',
+      enums: {
+        '0': ['New', '新建 (New)'],
+        '1': ['Partially Filled', '部成 (Partially Filled)'],
+        '2': ['Filled', '全成 (Filled)'],
+        '4': ['Canceled', '已撤 (Canceled)'],
+        '8': ['Rejected', '拒单 (Rejected)']
+      }
+    },
+    14: { name: 'CumQty', section: 'body', desc_en: 'Cumulative filled quantity', desc_zh: '累计成交数量' },
+    151: { name: 'LeavesQty', section: 'body', desc_en: 'Remaining open quantity', desc_zh: '剩余未成交数量' },
+    6: { name: 'AvgPx', section: 'body', desc_en: 'Volume-weighted average fill price', desc_zh: '成交均价' },
+    31: { name: 'LastPx', section: 'body', desc_en: 'Price of most recent fill', desc_zh: '最近一笔成交价' },
+    32: { name: 'LastShares', section: 'body', desc_en: 'Quantity of most recent fill', desc_zh: '最近一笔成交量' },
+    10: { name: 'CheckSum', section: 'trailer', desc_en: '3-digit Mod-256 byte sum', desc_zh: '3 位模 256 字节校验和' }
+  };
+
+  const FIX_REQUIRED_TAGS = {
+    D: [8, 9, 35, 49, 56, 34, 11, 21, 55, 54, 60, 38, 40, 10],
+    '8': [8, 9, 35, 49, 56, 34, 11, 17, 150, 39, 55, 54, 14, 151, 6, 10],
+    F: [8, 9, 35, 49, 56, 34, 41, 11, 55, 54, 60, 10]
+  };
+
+  const utf8Encoder = new TextEncoder();
+  const utf8Decoder = new TextDecoder('utf-8');
+
+  function toUtf8Bytes(str) {
+    return utf8Encoder.encode(String(str));
+  }
+
+  function isDigitsOnly(str) {
+    return str.length > 0 && /^[0-9]+$/.test(str);
+  }
+
+  function priceToMantissa(price) {
+    const p = Number(price);
+    const sign = p < 0 ? -1 : 1;
+    return sign * Math.floor(Math.abs(p) * 10000.0 + 0.5);
+  }
+
+  function mantissaToPrice(mantissa) {
+    return Number(mantissa) / 10000.0;
+  }
+
+  function formatFixPrice(price) {
+    const m = priceToMantissa(price);
+    const neg = m < 0;
+    const absm = Math.abs(m);
+    const whole = Math.floor(absm / 10000);
+    const frac = absm % 10000;
+    let fracStr = String(frac).padStart(4, '0').replace(/0+$/, '');
+    if (fracStr.length < 2) fracStr = fracStr.padEnd(2, '0');
+    return (neg ? '-' : '') + whole + '.' + fracStr;
+  }
+
+  function computeFixChecksum(rawBytes) {
+    let s = 0;
+    for (let i = 0; i < rawBytes.length; i++) s += rawBytes[i];
+    return s % 256;
+  }
+
+  function concatUint8(arrays) {
+    let total = 0;
+    for (let i = 0; i < arrays.length; i++) total += arrays[i].length;
+    const out = new Uint8Array(total);
+    let off = 0;
+    for (let i = 0; i < arrays.length; i++) {
+      out.set(arrays[i], off);
+      off += arrays[i].length;
+    }
+    return out;
+  }
+
+  function encodeFixMessage(spec) {
+    const msgType = String(spec.msg_type !== undefined ? spec.msg_type : 'D').trim();
+    if (msgType !== 'D' && msgType !== '8' && msgType !== 'F') {
+      throw new Error('Unsupported FIX 4.2 MsgType: ' + msgType);
+    }
+
+    const sender = String(spec.sender_comp_id !== undefined ? spec.sender_comp_id : 'QUANT_DESK').trim() || 'QUANT_DESK';
+    const target = String(spec.target_comp_id !== undefined ? spec.target_comp_id : 'XNAS_MATCH').trim() || 'XNAS_MATCH';
+    const seqNum = Math.max(1, Math.trunc(Number(spec.msg_seq_num !== undefined ? spec.msg_seq_num : 1042)));
+    const sendingTime = String(spec.sending_time !== undefined ? spec.sending_time : '20261220-14:30:00.125').trim();
+    const transactTime = String(spec.transact_time !== undefined ? spec.transact_time : sendingTime).trim();
+    const clOrdId = String(spec.cl_ord_id !== undefined ? spec.cl_ord_id : '202612200001042').trim();
+    const symbol = (String(spec.symbol !== undefined ? spec.symbol : 'NVDA').trim().toUpperCase().slice(0, 16)) || 'NVDA';
+    const side = String(spec.side !== undefined ? spec.side : '1').trim();
+    const qty = Math.max(1, Math.trunc(Number(spec.order_qty !== undefined ? spec.order_qty : 500)));
+    const ordType = String(spec.ord_type !== undefined ? spec.ord_type : '2').trim();
+    const price = Number(spec.price !== undefined ? spec.price : 138.45);
+    const tif = String(spec.tif !== undefined ? spec.tif : '0').trim();
+    const handlInst = String(spec.handl_inst !== undefined ? spec.handl_inst : '1').trim();
+
+    const bodyFields = [
+      [35, msgType],
+      [49, sender],
+      [56, target],
+      [34, String(seqNum)],
+      [52, sendingTime]
+    ];
+
+    if (msgType === 'D') {
+      bodyFields.push(
+        [11, clOrdId],
+        [21, handlInst],
+        [55, symbol],
+        [54, side],
+        [60, transactTime],
+        [38, String(qty)],
+        [40, ordType]
+      );
+      if (ordType === '2') bodyFields.push([44, formatFixPrice(price)]);
+      bodyFields.push([59, tif]);
+    } else if (msgType === '8') {
+      const execId = String(spec.exec_id !== undefined ? spec.exec_id : ('EX' + String(seqNum).padStart(7, '0'))).trim();
+      const execType = String(spec.exec_type !== undefined ? spec.exec_type : '1').trim();
+      const ordStatus = String(spec.ord_status !== undefined ? spec.ord_status : execType).trim();
+      const defaultCum = execType === '1' ? Math.floor(qty / 2) : qty;
+      const cumQty = Math.max(0, Math.min(qty, Math.trunc(Number(spec.cum_qty !== undefined ? spec.cum_qty : defaultCum))));
+      const leavesQty = Math.max(0, Math.trunc(Number(spec.leaves_qty !== undefined ? spec.leaves_qty : (qty - cumQty))));
+      const lastShares = Math.max(0, Math.trunc(Number(spec.last_shares !== undefined ? spec.last_shares : cumQty)));
+      const lastPx = Number(spec.last_px !== undefined ? spec.last_px : price);
+      const avgPx = Number(spec.avg_px !== undefined ? spec.avg_px : lastPx);
+      bodyFields.push(
+        [11, clOrdId],
+        [17, execId],
+        [150, execType],
+        [39, ordStatus],
+        [55, symbol],
+        [54, side],
+        [38, String(qty)],
+        [40, ordType],
+        [44, formatFixPrice(price)],
+        [59, tif],
+        [14, String(cumQty)],
+        [151, String(leavesQty)],
+        [6, formatFixPrice(avgPx)],
+        [31, formatFixPrice(lastPx)],
+        [32, String(lastShares)],
+        [60, transactTime]
+      );
+    } else if (msgType === 'F') {
+      const origClOrdId = String(spec.orig_cl_ord_id !== undefined ? spec.orig_cl_ord_id : '202612200001041').trim();
+      bodyFields.push(
+        [41, origClOrdId],
+        [11, clOrdId],
+        [55, symbol],
+        [54, side],
+        [38, String(qty)],
+        [60, transactTime]
+      );
+    }
+
+    let bodyStr = '';
+    for (let i = 0; i < bodyFields.length; i++) {
+      bodyStr += bodyFields[i][0] + '=' + bodyFields[i][1] + SOH;
+    }
+    const bodyBytes = toUtf8Bytes(bodyStr);
+    const bodyLength = bodyBytes.length;
+    const prefixBytes = toUtf8Bytes('8=' + BEGIN_STRING + SOH + '9=' + bodyLength + SOH);
+    const preTrailerBytes = concatUint8([prefixBytes, bodyBytes]);
+    const checksumVal = computeFixChecksum(preTrailerBytes);
+    const checksumStr = String(checksumVal).padStart(3, '0');
+    const trailerBytes = toUtf8Bytes('10=' + checksumStr + SOH);
+    const wireBytes = concatUint8([preTrailerBytes, trailerBytes]);
+    const wireSoh = utf8Decoder.decode(wireBytes);
+    const wirePipe = wireSoh.split(SOH).join('|');
+    const decoded = decodeFixMessage(wireSoh);
+
+    return {
+      wire_soh: wireSoh,
+      wire_pipe: wirePipe,
+      byte_length: wireBytes.length,
+      body_length: bodyLength,
+      checksum: checksumStr,
+      checksum_int: checksumVal,
+      decoded: decoded
+    };
+  }
+
+  function decodeFixMessage(rawText, referenceSoh) {
+    const rawStr = String(rawText || '');
+    const usesSoh = rawStr.indexOf(SOH) !== -1;
+    const normalized = usesSoh ? rawStr : rawStr.split('|').join(SOH);
+    const rawBytes = toUtf8Bytes(normalized);
+
+    const refMap = {};
+    if (referenceSoh !== undefined && referenceSoh !== null) {
+      const refNorm = referenceSoh.indexOf(SOH) !== -1 ? referenceSoh : referenceSoh.split('|').join(SOH);
+      const refToks = refNorm.split(SOH);
+      for (let i = 0; i < refToks.length; i++) {
+        const eq = refToks[i].indexOf('=');
+        if (eq > 0) {
+          const kStr = refToks[i].slice(0, eq);
+          const vStr = refToks[i].slice(eq + 1);
+          if (isDigitsOnly(kStr)) refMap[Number(kStr)] = vStr;
+        }
+      }
+    }
+
+    const fields = [];
+    const malformed = [];
+    const tagMap = {};
+
+    let cursorByte = 0;
+    const rawTokens = normalized.split(SOH);
+    const hasTrailingDelim = normalized.endsWith(SOH);
+    const tokenCount = hasTrailingDelim ? rawTokens.length - 1 : rawTokens.length;
+
+    let tag9EndByte = null;
+    let tag10StartByte = null;
+    let declaredBodyLen = null;
+    let declaredChecksum = null;
+
+    for (let idx = 0; idx < tokenCount; idx++) {
+      const tok = rawTokens[idx];
+      const tokBytes = toUtf8Bytes(tok);
+      const hasDelimAfter = idx < rawTokens.length - 1;
+      const fieldByteStart = cursorByte;
+      const fieldByteLen = tokBytes.length + (hasDelimAfter ? 1 : 0);
+      const fieldByteEnd = fieldByteStart + fieldByteLen;
+
+      const eqPos = tok.indexOf('=');
+      if (eqPos === -1) {
+        if (tok !== '') {
+          malformed.push({ token: tok, byte_start: fieldByteStart, byte_end: fieldByteEnd, reason: 'missing_equals' });
+        }
+        cursorByte = fieldByteEnd;
+        continue;
+      }
+
+      const kStr = tok.slice(0, eqPos);
+      const vStr = tok.slice(eqPos + 1);
+      if (!isDigitsOnly(kStr)) {
+        malformed.push({ token: tok, byte_start: fieldByteStart, byte_end: fieldByteEnd, reason: 'non_numeric_tag' });
+        cursorByte = fieldByteEnd;
+        continue;
+      }
+
+      const tag = Number(kStr);
+      tagMap[tag] = vStr;
+      const meta = FIX_TAG_META[tag] || {};
+      const enums = meta.enums || {};
+      const pair = enums[vStr] || [meta.desc_en || 'Custom/User Tag', meta.desc_zh || '自定义字段'];
+
+      if (tag === 9) {
+        tag9EndByte = fieldByteEnd;
+        if (isDigitsOnly(vStr)) declaredBodyLen = Number(vStr);
+      } else if (tag === 10 && tag10StartByte === null) {
+        tag10StartByte = fieldByteStart;
+        declaredChecksum = vStr;
+      }
+
+      const tampered = (Object.prototype.hasOwnProperty.call(refMap, tag) && refMap[tag] !== vStr && tag !== 9 && tag !== 10);
+      fields.push({
+        index: fields.length,
+        tag: tag,
+        name: meta.name || ('Tag' + tag),
+        section: meta.section || 'body',
+        value: vStr,
+        meaning_en: pair[0],
+        meaning_zh: pair[1],
+        byte_start: fieldByteStart,
+        byte_end: fieldByteEnd,
+        byte_len: fieldByteLen,
+        tampered: tampered,
+        status: tampered ? 'tampered' : 'ok'
+      });
+      cursorByte = fieldByteEnd;
+    }
+
+    let computedBodyLen;
+    if (tag9EndByte !== null && tag10StartByte !== null && tag10StartByte >= tag9EndByte) {
+      computedBodyLen = tag10StartByte - tag9EndByte;
+    } else if (tag9EndByte !== null) {
+      computedBodyLen = Math.max(0, rawBytes.length - tag9EndByte);
+    } else {
+      computedBodyLen = rawBytes.length;
+    }
+
+    const bodyLengthValid = (
+      declaredBodyLen !== null &&
+      tag9EndByte !== null &&
+      tag10StartByte !== null &&
+      declaredBodyLen === computedBodyLen
+    );
+
+    const preTrailer = tag10StartByte !== null ? rawBytes.slice(0, tag10StartByte) : rawBytes;
+    const computedChecksumInt = computeFixChecksum(preTrailer);
+    const computedChecksum = String(computedChecksumInt).padStart(3, '0');
+    const checksumValid = (
+      declaredChecksum !== null &&
+      declaredChecksum.length === 3 &&
+      isDigitsOnly(declaredChecksum) &&
+      declaredChecksum === computedChecksum &&
+      hasTrailingDelim
+    );
+
+    for (let i = 0; i < fields.length; i++) {
+      if (fields[i].tag === 9 && !bodyLengthValid) fields[i].status = 'error';
+      else if (fields[i].tag === 10 && !checksumValid) fields[i].status = 'error';
+    }
+
+    const msgType = tagMap[35] || '';
+    const reqTags = FIX_REQUIRED_TAGS[msgType] || [8, 9, 35, 10];
+    const missingTags = [];
+    for (let i = 0; i < reqTags.length; i++) {
+      if (!Object.prototype.hasOwnProperty.call(tagMap, reqTags[i])) missingTags.push(reqTags[i]);
+    }
+
+    const tamperedByteIndices = [];
+    if (referenceSoh !== undefined && referenceSoh !== null) {
+      const refNorm = referenceSoh.indexOf(SOH) !== -1 ? referenceSoh : referenceSoh.split('|').join(SOH);
+      const refBytes = toUtf8Bytes(refNorm);
+      const maxLen = Math.max(rawBytes.length, refBytes.length);
+      for (let i = 0; i < maxLen; i++) {
+        const bCur = i < rawBytes.length ? rawBytes[i] : -1;
+        const bRef = i < refBytes.length ? refBytes[i] : -1;
+        if (bCur !== bRef) tamperedByteIndices.push(i);
+      }
+    }
+
+    const isValid = (
+      bodyLengthValid &&
+      checksumValid &&
+      malformed.length === 0 &&
+      missingTags.length === 0 &&
+      tagMap[8] === BEGIN_STRING
+    );
+
+    const tagsOut = {};
+    const tagKeys = Object.keys(tagMap);
+    for (let i = 0; i < tagKeys.length; i++) tagsOut[tagKeys[i]] = tagMap[tagKeys[i]];
+
+    return {
+      valid: isValid,
+      delimiter: usesSoh ? 'SOH (0x01)' : 'PIPE (|)',
+      total_bytes: rawBytes.length,
+      msg_type: msgType,
+      declared_body_length: declaredBodyLen,
+      computed_body_length: computedBodyLen,
+      body_length_valid: bodyLengthValid,
+      declared_checksum: declaredChecksum,
+      computed_checksum: computedChecksum,
+      computed_checksum_int: computedChecksumInt,
+      checksum_valid: checksumValid,
+      has_trailing_delimiter: hasTrailingDelim,
+      missing_required_tags: missingTags,
+      malformed_fields: malformed,
+      tampered_byte_indices: tamperedByteIndices,
+      fields: fields,
+      tags: tagsOut
+    };
+  }
+
+  function repairFixMessage(rawText) {
+    const rawStr = String(rawText || '');
+    const usesSoh = rawStr.indexOf(SOH) !== -1;
+    const normalized = usesSoh ? rawStr : rawStr.split('|').join(SOH);
+    const toks = normalized.split(SOH);
+    let beginVal = BEGIN_STRING;
+    const bodyTokens = [];
+    for (let i = 0; i < toks.length; i++) {
+      const eq = toks[i].indexOf('=');
+      if (eq <= 0) continue;
+      const kStr = toks[i].slice(0, eq);
+      const vStr = toks[i].slice(eq + 1);
+      if (!isDigitsOnly(kStr)) continue;
+      const tag = Number(kStr);
+      if (tag === 8) beginVal = vStr;
+      else if (tag === 9 || tag === 10) continue;
+      else bodyTokens.push(tag + '=' + vStr);
+    }
+    const bodyBytes = toUtf8Bytes(bodyTokens.length ? (bodyTokens.join(SOH) + SOH) : '');
+    const prefix = toUtf8Bytes('8=' + beginVal + SOH + '9=' + bodyBytes.length + SOH);
+    const preTrailer = concatUint8([prefix, bodyBytes]);
+    const csum = String(computeFixChecksum(preTrailer)).padStart(3, '0');
+    const wireBytes = concatUint8([preTrailer, toUtf8Bytes('10=' + csum + SOH)]);
+    const repairedSoh = utf8Decoder.decode(wireBytes);
+    return {
+      wire_soh: repairedSoh,
+      wire_pipe: repairedSoh.split(SOH).join('|'),
+      decoded: decodeFixMessage(repairedSoh)
+    };
+  }
+
+  // ===========================================================================
+  // 2. SBE 40-Byte Fixed-Offset Binary Encoder & Decoder (Little-Endian)
+  // ===========================================================================
+  const SBE_HEADER_SIZE = 8;
+  const SBE_BLOCK_LENGTH = 32;
+  const SBE_TOTAL_SIZE = 40;
+  const SBE_SCHEMA_ID = 101;
+  const SBE_SCHEMA_VERSION = 1;
+  const SBE_TEMPLATE_IDS = { D: 1, '8': 2, F: 3 };
+  const SBE_TEMPLATE_NAMES = {
+    1: 'NewOrderSingle (35=D)',
+    2: 'ExecutionReport (35=8)',
+    3: 'OrderCancelRequest (35=F)'
+  };
+
+  function parseClOrdIdUint64(clOrdId) {
+    const mask64 = 0xFFFFFFFFFFFFFFFFn;
+    if (typeof clOrdId === 'bigint') return clOrdId & mask64;
+    if (typeof clOrdId === 'number' && Number.isFinite(clOrdId)) {
+      return BigInt(Math.trunc(clOrdId)) & mask64;
+    }
+    const s = String(clOrdId || '').trim();
+    const digits = s.replace(/[^0-9]/g, '');
+    if (digits.length > 0) return BigInt(digits) & mask64;
+    let h = 0xCBF29CE484222325n;
+    const bytes = toUtf8Bytes(s);
+    for (let i = 0; i < bytes.length; i++) {
+      h ^= BigInt(bytes[i]);
+      h = (h * 0x100000001B3n) & mask64;
+    }
+    return h;
+  }
+
+  function encodeSbeFrame(spec) {
+    const msgType = String(spec.msg_type !== undefined ? spec.msg_type : 'D').trim();
+    const templateId = Math.trunc(Number(spec.template_id !== undefined ? spec.template_id : (SBE_TEMPLATE_IDS[msgType] || 1)));
+    const schemaId = Math.trunc(Number(spec.schema_id !== undefined ? spec.schema_id : SBE_SCHEMA_ID));
+    const version = Math.trunc(Number(spec.version !== undefined ? spec.version : SBE_SCHEMA_VERSION));
+
+    const clOrdIdU64 = parseClOrdIdUint64(spec.cl_ord_id !== undefined ? spec.cl_ord_id : '202612200001042');
+    let priceVal;
+    if (msgType === '8' && spec.last_px !== undefined) priceVal = Number(spec.last_px);
+    else if (msgType === 'F') priceVal = Number(spec.price !== undefined ? spec.price : 0.0);
+    else priceVal = String(spec.ord_type !== undefined ? spec.ord_type : '2') === '2' ? Number(spec.price !== undefined ? spec.price : 138.45) : 0.0;
+    const priceMantissa = BigInt(priceToMantissa(priceVal));
+
+    const qtyRaw = (msgType === '8' && spec.cum_qty !== undefined)
+      ? Math.trunc(Number(spec.cum_qty))
+      : Math.trunc(Number(spec.order_qty !== undefined ? spec.order_qty : 500));
+    const qtyU32 = Math.max(0, Math.min(0xFFFFFFFF, qtyRaw));
+    const sideU8 = Math.max(0, Math.min(255, Math.trunc(Number(spec.side !== undefined ? spec.side : 1))));
+    let ordTypeU8, tifU8;
+    if (msgType === '8') {
+      ordTypeU8 = Math.max(0, Math.min(255, Math.trunc(Number(spec.exec_type !== undefined ? spec.exec_type : 1))));
+      tifU8 = Math.max(0, Math.min(255, Math.trunc(Number(spec.ord_status !== undefined ? spec.ord_status : 1))));
+    } else {
+      ordTypeU8 = Math.max(0, Math.min(255, Math.trunc(Number(spec.ord_type !== undefined ? spec.ord_type : 2))));
+      tifU8 = Math.max(0, Math.min(255, Math.trunc(Number(spec.tif !== undefined ? spec.tif : 0))));
+    }
+
+    const buf = new ArrayBuffer(SBE_TOTAL_SIZE);
+    const dv = new DataView(buf);
+    const u8 = new Uint8Array(buf);
+
+    dv.setUint16(0, SBE_BLOCK_LENGTH, true);
+    dv.setUint16(2, templateId, true);
+    dv.setUint16(4, schemaId, true);
+    dv.setUint16(6, version, true);
+    dv.setBigUint64(8, clOrdIdU64, true);
+    dv.setBigInt64(16, priceMantissa, true);
+    dv.setUint32(24, qtyU32, true);
+    dv.setUint8(28, sideU8);
+    dv.setUint8(29, ordTypeU8);
+    dv.setUint8(30, tifU8);
+    dv.setUint8(31, 0);
+
+    const symRaw = String(spec.symbol !== undefined ? spec.symbol : 'NVDA').trim().toUpperCase();
+    let written = 0;
+    for (let i = 0; i < symRaw.length && written < 8; i++) {
+      const code = symRaw.charCodeAt(i);
+      if (code < 128) {
+        u8[32 + written] = code;
+        written++;
+      }
+    }
+    return decodeSbeFrame(u8);
+  }
+
+  function decodeSbeFrame(frameBytes) {
+    const u8 = frameBytes instanceof Uint8Array ? frameBytes : new Uint8Array(frameBytes);
+    if (u8.length !== SBE_TOTAL_SIZE) {
+      throw new Error('SBE frame must be exactly 40 bytes, got ' + u8.length);
+    }
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const blockLength = dv.getUint16(0, true);
+    const templateId = dv.getUint16(2, true);
+    const schemaId = dv.getUint16(4, true);
+    const version = dv.getUint16(6, true);
+    const clOrdId = dv.getBigUint64(8, true);
+    const priceMantissa = dv.getBigInt64(16, true);
+    const qty = dv.getUint32(24, true);
+    const side = dv.getUint8(28);
+    const ordType = dv.getUint8(29);
+    const tif = dv.getUint8(30);
+    const padding = dv.getUint8(31);
+
+    let symEnd = 40;
+    while (symEnd > 32 && u8[symEnd - 1] === 0) symEnd--;
+    let symbol = '';
+    for (let i = 32; i < symEnd; i++) symbol += String.fromCharCode(u8[i]);
+
+    const priceDecoded = mantissaToPrice(Number(priceMantissa));
+    const hexBytes = [];
+    for (let i = 0; i < u8.length; i++) hexBytes.push(u8[i].toString(16).toUpperCase().padStart(2, '0'));
+    const hexString = hexBytes.join('');
+
+    const isExec = templateId === 2;
+    const tifMap = { 0: 'Day (0)', 3: 'IOC (3)', 4: 'FOK (4)' };
+    const defs = [
+      ['blockLength', 'header', 'uint16', 0, 2, blockLength, blockLength + ' B fixed root block', '*(const uint16_t*)(buf + 0)'],
+      ['templateId', 'header', 'uint16', 2, 2, templateId, SBE_TEMPLATE_NAMES[templateId] || ('Template #' + templateId), '*(const uint16_t*)(buf + 2)'],
+      ['schemaId', 'header', 'uint16', 4, 2, schemaId, 'Schema #' + schemaId, '*(const uint16_t*)(buf + 4)'],
+      ['version', 'header', 'uint16', 6, 2, version, 'v' + version, '*(const uint16_t*)(buf + 6)'],
+      ['clOrdId', 'body', 'uint64', 8, 8, clOrdId.toString(), 'ClOrdID = ' + clOrdId.toString(), '*(const uint64_t*)(buf + 8)'],
+      ['priceMantissa', 'body', 'int64', 16, 8, priceMantissa.toString(), priceMantissa.toString() + ' × 10⁻⁴ = ' + formatFixPrice(priceDecoded), '*(const int64_t*)(buf + 16)'],
+      ['qty', 'body', 'uint32', 24, 4, qty, qty.toLocaleString('en-US') + ' shs', '*(const uint32_t*)(buf + 24)'],
+      ['side', 'body', 'uint8', 28, 1, side, side === 1 ? 'Buy (1)' : (side === 2 ? 'Sell (2)' : ('Code ' + side)), 'buf[28]'],
+      [isExec ? 'execType' : 'ordType', 'body', 'uint8', 29, 1, ordType, isExec ? ('ExecType=' + ordType) : (ordType === 1 ? 'Market (1)' : 'Limit (2)'), 'buf[29]'],
+      [isExec ? 'ordStatus' : 'tif', 'body', 'uint8', 30, 1, tif, isExec ? ('OrdStatus=' + tif) : (tifMap[tif] || ('TIF=' + tif)), 'buf[30]'],
+      ['padding', 'pad', 'uint8', 31, 1, padding, '0x00 (8-byte align pad)', 'buf[31] /* pad */'],
+      ['symbol', 'body', 'char[8]', 32, 8, symbol, '"' + symbol + '" (null-padded ASCII)', 'memcpy(sym, buf + 32, 8)']
+    ];
+
+    const fieldMap = [];
+    for (let i = 0; i < defs.length; i++) {
+      const d = defs[i];
+      fieldMap.push({
+        name: d[0],
+        section: d[1],
+        type: d[2],
+        offset: d[3],
+        end_offset: d[3] + d[4] - 1,
+        length: d[4],
+        hex: hexBytes.slice(d[3], d[3] + d[4]).join(' '),
+        value: d[5],
+        display: d[6],
+        c_expr: d[7]
+      });
+    }
+
+    return {
+      total_bytes: SBE_TOTAL_SIZE,
+      header_bytes: SBE_HEADER_SIZE,
+      body_bytes: SBE_BLOCK_LENGTH,
+      hex_bytes: hexBytes,
+      hex_string: hexString,
+      raw_bytes: Array.from(u8),
+      decoded: {
+        blockLength: blockLength,
+        templateId: templateId,
+        schemaId: schemaId,
+        version: version,
+        clOrdId: clOrdId.toString(),
+        priceMantissa: priceMantissa.toString(),
+        price: priceDecoded,
+        qty: qty,
+        side: side,
+        ordType: ordType,
+        tif: tif,
+        padding: padding,
+        symbol: symbol
+      },
+      field_map: fieldMap
+    };
+  }
+
+  function compareFixVsSbe(spec) {
+    const fixRes = encodeFixMessage(spec);
+    const sbeRes = encodeSbeFrame(spec);
+    const fixBytes = fixRes.byte_length;
+    const sbeBytes = sbeRes.total_bytes;
+    const compressionRatio = fixBytes / sbeBytes;
+    const bytesSaved = fixBytes - sbeBytes;
+    const pctSaved = (bytesSaved / fixBytes) * 100.0;
+    return {
+      fix: fixRes,
+      sbe: sbeRes,
+      fix_bytes: fixBytes,
+      sbe_bytes: sbeBytes,
+      bytes_saved: bytesSaved,
+      pct_saved: pctSaved,
+      compression_ratio: compressionRatio,
+      fits_single_cache_line: sbeBytes <= 64,
+      fix_cache_lines: Math.ceil(fixBytes / 64.0),
+      sbe_cache_lines: Math.ceil(sbeBytes / 64.0)
+    };
+  }
+
+  // ===========================================================================
+  // 3. Deterministic Lock-Free SPSC Ring Buffer & 64B MESI Model
+  // ===========================================================================
+  class SPSCRingBuffer {
+    constructor(capacity, padded64b) {
+      capacity = capacity !== undefined ? capacity : 16;
+      padded64b = padded64b !== undefined ? padded64b : true;
+      if (capacity < 2 || (capacity & (capacity - 1)) !== 0) {
+        throw new Error('Ring capacity must be power of 2 >= 2');
+      }
+      this.capacity = capacity;
+      this.mask = capacity - 1;
+      this.padded_64b = Boolean(padded64b);
+      this.slots = new Array(capacity).fill(null);
+      this.head = 0;
+      this.tail = 0;
+      this.pushes = 0;
+      this.pops = 0;
+      this.full_rejects = 0;
+      this.empty_polls = 0;
+      this.mesi_invalidations = 0;
+      this.last_writer_core = null;
+      this.core0_cl0_state = 'E';
+      this.core1_cl0_state = 'I';
+      this.core0_cl1_state = 'I';
+      this.core1_cl1_state = 'E';
+    }
+    occupancy() { return this.head - this.tail; }
+    isFull() { return this.occupancy() >= this.capacity; }
+    isEmpty() { return this.head === this.tail; }
+    tryPush(seqId) {
+      if (this.isFull()) { this.full_rejects++; return false; }
+      const slotIdx = this.head & this.mask;
+      this.slots[slotIdx] = seqId;
+      this.head++;
+      this.pushes++;
+      if (!this.padded_64b) {
+        if (this.last_writer_core === 1) this.mesi_invalidations++;
+        this.core0_cl0_state = 'M';
+        this.core1_cl0_state = 'I';
+        this.last_writer_core = 0;
+      } else {
+        this.core0_cl0_state = 'M';
+        this.last_writer_core = 0;
+      }
+      return true;
+    }
+    tryPop() {
+      if (this.isEmpty()) { this.empty_polls++; return null; }
+      const slotIdx = this.tail & this.mask;
+      const val = this.slots[slotIdx];
+      this.slots[slotIdx] = null;
+      this.tail++;
+      this.pops++;
+      if (!this.padded_64b) {
+        if (this.last_writer_core === 0) this.mesi_invalidations++;
+        this.core1_cl0_state = 'M';
+        this.core0_cl0_state = 'I';
+        this.last_writer_core = 1;
+      } else {
+        this.core1_cl1_state = 'M';
+        this.last_writer_core = 1;
+      }
+      return val;
+    }
+    snapshot() {
+      return {
+        capacity: this.capacity,
+        mask: this.mask,
+        padded_64b: this.padded_64b,
+        head: this.head,
+        tail: this.tail,
+        head_slot: this.head & this.mask,
+        tail_slot: this.tail & this.mask,
+        occupancy: this.occupancy(),
+        pushes: this.pushes,
+        pops: this.pops,
+        full_rejects: this.full_rejects,
+        empty_polls: this.empty_polls,
+        mesi_invalidations: this.mesi_invalidations,
+        core0_cl0_state: this.core0_cl0_state,
+        core1_cl0_state: this.core1_cl0_state,
+        core0_cl1_state: this.core0_cl1_state,
+        core1_cl1_state: this.core1_cl1_state
+      };
+    }
+  }
+
+  // ===========================================================================
+  // 4. Deterministic Seeded PRNG (Mulberry32) & Tail-Latency Simulator
+  // ===========================================================================
+  const DEFAULT_HARDWARE_PARAMS = Object.freeze({
+    nic_rx_bypass_ns: 420.0,
+    nic_tx_bypass_ns: 380.0,
+    kernel_rx_overhead_ns: 5900.0,
+    kernel_tx_overhead_ns: 3400.0,
+    sbe_decode_ns: 35.0,
+    fix_parse_heap_ns: 1850.0,
+    padded_spsc_handoff_ns: 18.0,
+    false_sharing_rfo_ns: 115.0,
+    false_sharing_burst_ns: 1450.0,
+    mutex_uncontended_ns: 420.0,
+    mutex_futex_stall_ns: 18500.0,
+    risk_lob_match_ns: 280.0,
+    risk_lob_heap_extra_ns: 200.0,
+    mutex_capacity_kps: 320.0,
+    unpadded_capacity_kps: 950.0,
+    padded_capacity_kps: 3800.0,
+    gc_stw_scale_ns: 145000.0,
+    os_preempt_scale_ns: 28000.0,
+    smi_dma_jitter_ns: 1850.0
+  });
+
+  class Mulberry32 {
+    constructor(seed) {
+      this.state = (seed !== undefined ? seed : 42) >>> 0;
+    }
+    nextFloat() {
+      const s = (this.state + 0x6D2B79F5) >>> 0;
+      this.state = s;
+      let t = Math.imul(s ^ (s >>> 15), s | 1) >>> 0;
+      const u = Math.imul(t ^ (t >>> 7), t | 61) >>> 0;
+      t = (t ^ ((t + u) >>> 0)) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296.0;
+    }
+    nextNormal() {
+      let u1 = this.nextFloat();
+      if (u1 < 1e-12) u1 = 1e-12;
+      const u2 = this.nextFloat();
+      return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+    }
+    nextExp() {
+      let u = this.nextFloat();
+      if (u < 1e-12) u = 1e-12;
+      return -Math.log(u);
+    }
+  }
+
+  function nearestRankPercentile(sortedVals, p) {
+    const n = sortedVals.length;
+    if (n === 0) return 0.0;
+    if (p <= 0.0) return sortedVals[0];
+    if (p >= 1.0) return sortedVals[n - 1];
+    let idx = Math.ceil(p * n) - 1;
+    if (idx < 0) idx = 0;
+    else if (idx >= n) idx = n - 1;
+    return sortedVals[idx];
+  }
+
+  function summarizeSeries(samples) {
+    const s = samples.slice().sort(function (a, b) { return a - b; });
+    const n = s.length;
+    let total = 0.0;
+    for (let i = 0; i < n; i++) total += s[i];
+    const meanV = n > 0 ? total / n : 0.0;
+    const p50 = nearestRankPercentile(s, 0.50);
+    const p90 = nearestRankPercentile(s, 0.90);
+    const p99 = nearestRankPercentile(s, 0.99);
+    const p999 = nearestRankPercentile(s, 0.999);
+    const p9999 = nearestRankPercentile(s, 0.9999);
+    const vmax = n > 0 ? s[n - 1] : 0.0;
+    const vmin = n > 0 ? s[0] : 0.0;
+    return {
+      sorted: s,
+      stats: {
+        count: n,
+        min_ns: vmin,
+        mean_ns: meanV,
+        p50_ns: p50,
+        p90_ns: p90,
+        p99_ns: p99,
+        p999_ns: p999,
+        p9999_ns: p9999,
+        max_ns: vmax,
+        tail_ratio: p50 > 0 ? p9999 / p50 : 0.0
+      }
+    };
+  }
+
+  function buildLogHistogram(seriesMap, nBins, minNs, maxNs) {
+    const logMin = Math.log10(minNs);
+    const logMax = Math.log10(maxNs);
+    const step = (logMax - logMin) / nBins;
+    const edgesNs = [];
+    const centersNs = [];
+    for (let i = 0; i <= nBins; i++) edgesNs.push(Math.pow(10.0, logMin + i * step));
+    for (let i = 0; i < nBins; i++) centersNs.push(Math.pow(10.0, logMin + (i + 0.5) * step));
+
+    const histCounts = {};
+    const histPcts = {};
+    const keys = Object.keys(seriesMap);
+    for (let k = 0; k < keys.length; k++) {
+      const key = keys[k];
+      const vals = seriesMap[key];
+      const counts = new Array(nBins).fill(0);
+      const n = vals.length;
+      for (let i = 0; i < n; i++) {
+        const clamped = Math.max(minNs, Math.min(maxNs * 0.999999, vals[i]));
+        let b = Math.floor((Math.log10(clamped) - logMin) / step);
+        if (b < 0) b = 0;
+        else if (b >= nBins) b = nBins - 1;
+        counts[b]++;
+      }
+      histCounts[key] = counts;
+      histPcts[key] = counts.map(function (c) { return n > 0 ? (c / n) * 100.0 : 0.0; });
+    }
+    return {
+      n_bins: nBins,
+      min_ns: minNs,
+      max_ns: maxNs,
+      edges_ns: edgesNs,
+      centers_ns: centersNs,
+      counts: histCounts,
+      pcts: histPcts
+    };
+  }
+
+  function buildCcdf(sortedMap) {
+    const percentiles = [
+      0.00, 0.10, 0.25, 0.50, 0.70, 0.80, 0.85, 0.90,
+      0.93, 0.95, 0.97, 0.98, 0.985, 0.99, 0.992, 0.994,
+      0.996, 0.997, 0.998, 0.9985, 0.999, 0.9993, 0.9995,
+      0.9997, 0.9998, 0.9999
+    ];
+    const survivals = percentiles.map(function (p) { return Math.max(1e-4, 1.0 - p); });
+    const curves = {};
+    const keys = Object.keys(sortedMap);
+    for (let k = 0; k < keys.length; k++) {
+      const key = keys[k];
+      const sVals = sortedMap[key];
+      curves[key] = percentiles.map(function (p) { return nearestRankPercentile(sVals, p); });
+    }
+    return {
+      percentiles: percentiles,
+      survival_probs: survivals,
+      latencies_ns: curves
+    };
+  }
+
+  function simulateTailLatency(opts) {
+    opts = opts || {};
+    const hw = Object.assign({}, DEFAULT_HARDWARE_PARAMS, opts.hw || {});
+    const ringExp = Math.max(4, Math.min(16, Math.trunc(opts.ring_exp !== undefined ? opts.ring_exp : 10)));
+    const ringSize = 1 << ringExp;
+    const rate = Math.max(10.0, Math.min(2000.0, Number(opts.msg_rate_kps !== undefined ? opts.msg_rate_kps : 250.0)));
+    const gcP = Math.max(0.0001, Math.min(0.05, Number(opts.gc_jitter_prob !== undefined ? opts.gc_jitter_prob : 0.004)));
+    const corePinning = opts.core_pinning !== undefined ? Boolean(opts.core_pinning) : true;
+    const falseSharingActive = opts.false_sharing_active !== undefined ? Boolean(opts.false_sharing_active) : false;
+    const nSamples = Math.max(1000, Math.min(50000, Math.trunc(opts.n_samples !== undefined ? opts.n_samples : 10000)));
+    const seed = Math.trunc(opts.seed !== undefined ? opts.seed : 42);
+
+    const rng = new Mulberry32(seed);
+
+    const rhoMutex = Math.min(0.94, rate / hw.mutex_capacity_kps);
+    const rhoUnpad = Math.min(0.92, rate / hw.unpadded_capacity_kps);
+    const rhoPad = Math.min(0.85, rate / hw.padded_capacity_kps);
+
+    const burstPressure = Math.max(0.0, (rate / ringSize) - 0.15);
+    const ringBackpressureNs = burstPressure * 180.0;
+    const osPreemptProb = corePinning ? 0.00025 : Math.max(0.0025, gcP * 1.4);
+
+    const latMutex = new Array(nSamples);
+    const latUnpad = new Array(nSamples);
+    const latPad = new Array(nSamples);
+
+    const stageSums = {
+      mutex_heap: [0, 0, 0, 0, 0, 0],
+      unpadded_spsc: [0, 0, 0, 0, 0, 0],
+      padded_spsc: [0, 0, 0, 0, 0, 0]
+    };
+    const stageSamples = {
+      mutex_heap: [[], [], [], [], [], []],
+      unpadded_spsc: [[], [], [], [], [], []],
+      padded_spsc: [[], [], [], [], [], []]
+    };
+
+    const futexProb = Math.min(0.35, 0.012 + 0.16 * (rhoMutex * rhoMutex));
+    const rfoMult = 1.0 + 2.8 * rhoUnpad;
+    const burstProb = Math.min(0.28, 0.006 + 0.10 * (rhoUnpad * rhoUnpad));
+    const padOsProb = corePinning ? 0.00015 : osPreemptProb;
+
+    for (let i = 0; i < nSamples; i++) {
+      const zM = rng.nextNormal();
+      const eMq = rng.nextExp();
+      const uMfu = rng.nextFloat();
+      const eMfu = rng.nextExp();
+      const uMgc = rng.nextFloat();
+      const uMpar = rng.nextFloat();
+
+      const zU = rng.nextNormal();
+      const eUrfo = rng.nextExp();
+      const uUburst = rng.nextFloat();
+      const eUburst = rng.nextExp();
+      const uUos = rng.nextFloat();
+      const eUos = rng.nextExp();
+
+      const zP = rng.nextNormal();
+      const uPos = rng.nextFloat();
+      const ePos = rng.nextExp();
+      const uPsmi = rng.nextFloat();
+      const ePsmi = rng.nextExp();
+
+      // 1. Mutex + Heap + Kernel TCP
+      const mRx = hw.nic_rx_bypass_ns * Math.exp(0.06 * zM);
+      const mKern = hw.kernel_rx_overhead_ns * Math.exp(0.18 * zM) + (rhoMutex / (1.0 - rhoMutex)) * 850.0 * eMq;
+      let mDec = hw.fix_parse_heap_ns * Math.exp(0.14 * zM);
+      if (uMgc < gcP) {
+        const uClamped = Math.max(0.002, uMpar);
+        mDec += hw.gc_stw_scale_ns * Math.pow(uClamped, -0.42);
+      }
+      let mQueue = hw.mutex_uncontended_ns + (rhoMutex / (1.0 - rhoMutex)) * 620.0 * eMq + ringBackpressureNs * 2.5;
+      if (uMfu < futexProb) {
+        mQueue += hw.mutex_futex_stall_ns * (0.4 + 0.85 * eMfu);
+      }
+      const mRisk = (hw.risk_lob_match_ns + hw.risk_lob_heap_extra_ns) * Math.exp(0.08 * zM);
+      const mTx = (hw.nic_tx_bypass_ns + hw.kernel_tx_overhead_ns) * Math.exp(0.12 * zM);
+      latMutex[i] = mRx + mKern + mDec + mQueue + mRisk + mTx;
+
+      // 2. Unpadded SPSC (False Sharing) + Bypass
+      const uRx = hw.nic_rx_bypass_ns * Math.exp(0.045 * zU);
+      let uKern = 0.0;
+      const uDec = hw.sbe_decode_ns * Math.exp(0.05 * zU);
+      let uQueue = hw.padded_spsc_handoff_ns + hw.false_sharing_rfo_ns * rfoMult * (0.65 + 0.55 * eUrfo) + ringBackpressureNs * 1.4;
+      if (uUburst < burstProb) {
+        uQueue += hw.false_sharing_burst_ns * (0.6 + 1.15 * eUburst) * (1.0 + 1.2 * rhoUnpad);
+      }
+      if (uUos < osPreemptProb) {
+        uKern += hw.os_preempt_scale_ns * (0.35 + 0.9 * eUos);
+      }
+      const uRisk = hw.risk_lob_match_ns * Math.exp(0.05 * zU);
+      const uTx = hw.nic_tx_bypass_ns * Math.exp(0.045 * zU);
+      latUnpad[i] = uRx + uKern + uDec + uQueue + uRisk + uTx;
+
+      // 3. 64B Padded SPSC + Bypass
+      const pRx = hw.nic_rx_bypass_ns * Math.exp(0.035 * zP);
+      let pKern = 0.0;
+      const pDec = hw.sbe_decode_ns * Math.exp(0.04 * zP);
+      let pQueue = hw.padded_spsc_handoff_ns * (1.0 + 0.35 * rhoPad) * Math.exp(0.06 * zP) + ringBackpressureNs * 0.5;
+      if (uPos < padOsProb) {
+        if (corePinning) pKern += hw.smi_dma_jitter_ns * (0.45 + 0.65 * ePos);
+        else pKern += hw.os_preempt_scale_ns * (0.30 + 0.85 * ePos);
+      }
+      if (uPsmi < 0.0008) {
+        pQueue += hw.smi_dma_jitter_ns * 0.35 * ePsmi;
+      }
+      const pRisk = hw.risk_lob_match_ns * Math.exp(0.04 * zP);
+      const pTx = hw.nic_tx_bypass_ns * Math.exp(0.035 * zP);
+      latPad[i] = pRx + pKern + pDec + pQueue + pRisk + pTx;
+
+      const mSt = [mRx, mKern, mDec, mQueue, mRisk, mTx];
+      const uSt = [uRx, uKern, uDec, uQueue, uRisk, uTx];
+      const pSt = [pRx, pKern, pDec, pQueue, pRisk, pTx];
+      for (let sIdx = 0; sIdx < 6; sIdx++) {
+        stageSums.mutex_heap[sIdx] += mSt[sIdx];
+        stageSums.unpadded_spsc[sIdx] += uSt[sIdx];
+        stageSums.padded_spsc[sIdx] += pSt[sIdx];
+        stageSamples.mutex_heap[sIdx].push(mSt[sIdx]);
+        stageSamples.unpadded_spsc[sIdx].push(uSt[sIdx]);
+        stageSamples.padded_spsc[sIdx].push(pSt[sIdx]);
+      }
+    }
+
+    const sumM = summarizeSeries(latMutex);
+    const sumU = summarizeSeries(latUnpad);
+    const sumP = summarizeSeries(latPad);
+
+    const sortedMap = {
+      mutex_heap: sumM.sorted,
+      unpadded_spsc: sumU.sorted,
+      padded_spsc: sumP.sorted
+    };
+    const rawMap = {
+      mutex_heap: latMutex,
+      unpadded_spsc: latUnpad,
+      padded_spsc: latPad
+    };
+
+    const stageNames = ['NIC RX', 'Kernel / Bypass', 'Protocol Decode', 'Queue / Lock', 'Risk + LOB Match', 'NIC TX'];
+    const waterfall = {};
+    const archs = ['mutex_heap', 'unpadded_spsc', 'padded_spsc'];
+    for (let a = 0; a < archs.length; a++) {
+      const arch = archs[a];
+      const p50St = [];
+      const p999St = [];
+      const meanSt = [];
+      for (let idx = 0; idx < 6; idx++) {
+        const ss = stageSamples[arch][idx].slice().sort(function (x, y) { return x - y; });
+        p50St.push(nearestRankPercentile(ss, 0.50));
+        p999St.push(nearestRankPercentile(ss, 0.999));
+        meanSt.push(stageSums[arch][idx] / nSamples);
+      }
+      waterfall[arch] = { p50_ns: p50St, p999_ns: p999St, mean_ns: meanSt };
+    }
+
+    const globalMax = Math.max(sumM.stats.max_ns, sumU.stats.max_ns, sumP.stats.max_ns, 500000.0);
+    const histMax = Math.pow(10.0, Math.ceil(Math.log10(globalMax)));
+    const histogram = buildLogHistogram(rawMap, 44, 500.0, histMax);
+    const ccdf = buildCcdf(sortedMap);
+
+    const activeArch = falseSharingActive ? 'unpadded_spsc' : 'padded_spsc';
+    const activeP9999 = (falseSharingActive ? sumU : sumP).stats.p9999_ns;
+
+    return {
+      config: {
+        msg_rate_kps: rate,
+        gc_jitter_prob: gcP,
+        ring_exp: ringExp,
+        ring_size: ringSize,
+        core_pinning: corePinning,
+        false_sharing_active: falseSharingActive,
+        n_samples: nSamples,
+        seed: seed
+      },
+      hardware_params: hw,
+      active_arch: activeArch,
+      stats: {
+        mutex_heap: sumM.stats,
+        unpadded_spsc: sumU.stats,
+        padded_spsc: sumP.stats
+      },
+      ratios: {
+        active_vs_mutex_p9999: sumM.stats.p9999_ns / Math.max(1.0, activeP9999),
+        padded_vs_unpadded_p9999: sumU.stats.p9999_ns / Math.max(1.0, sumP.stats.p9999_ns),
+        padded_vs_mutex_p50: sumM.stats.p50_ns / Math.max(1.0, sumP.stats.p50_ns)
+      },
+      stage_names: stageNames,
+      waterfall: waterfall,
+      histogram: histogram,
+      ccdf: ccdf
+    };
+  }
+
+  root.FixSbeEngine = {
+    SOH: SOH,
+    BEGIN_STRING: BEGIN_STRING,
+    FIX_TAG_META: FIX_TAG_META,
+    DEFAULT_HARDWARE_PARAMS: DEFAULT_HARDWARE_PARAMS,
+    priceToMantissa: priceToMantissa,
+    mantissaToPrice: mantissaToPrice,
+    formatFixPrice: formatFixPrice,
+    computeFixChecksum: computeFixChecksum,
+    encodeFixMessage: encodeFixMessage,
+    decodeFixMessage: decodeFixMessage,
+    repairFixMessage: repairFixMessage,
+    parseClOrdIdUint64: parseClOrdIdUint64,
+    encodeSbeFrame: encodeSbeFrame,
+    decodeSbeFrame: decodeSbeFrame,
+    compareFixVsSbe: compareFixVsSbe,
+    SPSCRingBuffer: SPSCRingBuffer,
+    Mulberry32: Mulberry32,
+    nearestRankPercentile: nearestRankPercentile,
+    simulateTailLatency: simulateTailLatency
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+
+<!-- ==========================================================================
+     UI CONTROLLER, BILINGUAL I18N & HIGH-DPI CANVAS VISUALIZERS
+     ========================================================================== -->
+<script id="fix-sbe-ui">
+(function () {
+  'use strict';
+
+  const E = window.FixSbeEngine;
+  const $ = function (id) { return document.getElementById(id); };
+
+  // -------------------- Bilingual Dictionary --------------------
+  const I18N = {
+    zh: {
+      back_link: '← 返回 Studio',
+      mast_title: 'FIX 4.2 / SBE 与无锁低延迟遥测实验室',
+      hero_title: 'FIX 4.2 / SBE 二进制订单协议与无锁低延迟遥测实验室',
+      hero_sub: '逐字节解剖机构级 FIX 4.2 文本报文的 BodyLength 与 Mod-256 校验和、交易所 SBE 40 字节定长零分配内存帧，以及 64 字节 CPU 缓存行伪共享（False Sharing）如何将 P99.99 尾延迟放大一个数量级。',
+      intuition_title: '人话速懂 · 为什么高频机构放弃 FIX 文本、死磕 64 字节缓存行？',
+      intuition_tag: '一图读懂',
+      intuition_1: '<strong>FIX vs SBE：</strong>FIX 像手写快递单（<code>44=138.45|</code>），CPU 必须逐字节扫描、切分再把字符转小数；SBE 像固定格子模具，价格永远躺在第 16–23 字节，CPU 一条指针强转指令 O(1) 直读，40 字节整帧塞进 1 条缓存行。',
+      intuition_2: '<strong>64B 缓存行伪共享：</strong>CPU 核心按 64 字节整块抢内存。若生产者 <code>head</code> 和消费者 <code>tail</code> 紧挨在同一块 64B 里，两颗核会疯狂互相作废缓存（MESI 乒乓），把 P99.99 拖慢 7–10 倍；加 <code>alignas(64)</code> 隔开立刻消除。',
+      kpi_wire_lbl: 'FIX 4.2 → SBE 压缩比',
+      kpi_csum_lbl: 'FIX 报文完整性校验',
+      kpi_tail_lbl: '当前架构 P99.99 vs Mutex',
+      kpi_mesi_lbl: '64B 缓存行 MESI 失效',
+      tab_wire: 'FIX 4.2 vs SBE 报文实验室',
+      tab_ring: '无锁 SPSC 环形缓冲与 64B 缓存行',
+      tab_tail: 'P50 / P99 / P99.99 尾延迟与 CCDF',
+      t1_builder_title: '机构订单构造器 (FIX 4.2)',
+      preset_d: 'NVDA 限价买单 (35=D)',
+      preset_8: 'AAPL 部成回报 (35=8)',
+      preset_f: 'SPY 撤单请求 (35=F)',
+      preset_tamper: '篡改 1 字节演示',
+      t1_raw_lbl: '原始 FIX 4.2 报文编辑器（可手动修改任意字符实时触发红标校验）',
+      btn_tamper_byte: '篡改价格字节',
+      btn_tamper_len: '破坏长度+校验',
+      btn_repair: '修复 Tag 9/10',
+      t1_sbe_title: 'SBE 40 字节定长二进制帧 (Little-Endian)',
+      stat_comp_k: '字节压缩比',
+      stat_cl_k: '占用 64B 缓存行',
+      th_offset: '偏移',
+      th_field: '字段名',
+      th_type: '类型',
+      th_hex: '小端 Hex',
+      th_decoded: '解析值',
+      t1_fix_insp_title: 'FIX 4.2 逐字段解析器 (O(N) 线性扫描)',
+      th_name: '名称',
+      th_val: '原始值',
+      th_meaning: '语义',
+      th_byte_range: '字节区间',
+      th_status: '状态',
+      t2_layout_lbl: '内存布局：',
+      mode_fs: '未对齐 · 64B 伪共享 (False Sharing)',
+      mode_pad: 'alignas(64) 缓存行隔离 (Lock-Free)',
+      btn_reset: '重置',
+      rm_occ_k: '队列占用率',
+      rm_mesi_k: 'MESI RFO 缓存失效',
+      rm_stall_k: '累计一致性停顿',
+      t2_canvas1_title: '2^k 无锁 SPSC 环形缓冲与 64 字节 L1/L2 缓存行 MESI 一致性透视',
+      t2_canvas2_title: '端到端 Tick-to-Trade 延迟瀑布分解 (NIC RX → Bypass → SBE → Queue → Risk/LOB → NIC TX)',
+      sl_rate_lbl: '到达速率 (k msg/s)',
+      sl_rate_hint: '默认 250 k/s · 决定排队负载 ρ = λ/μ',
+      sl_gc_lbl: 'GC / OS 中断抖动概率',
+      sl_gc_hint: '默认 0.40% · 触发 Pareto 重尾停顿',
+      sl_ring_lbl: '环形缓冲容量 2^k',
+      sl_ring_hint: '默认 2¹⁰ (1024 槽) · 小队列易背压',
+      sl_fs_lbl: '64B 伪共享开关',
+      sl_fs_hint: '切换当前目标架构与延迟高亮',
+      sl_pin_lbl: '隔离核绑定 (isolcpus)',
+      sl_pin_hint: '关闭后观察内核抢占推高 P99.99',
+      leg_mutex: 'Mutex + 堆分配/GC + 内核协议栈',
+      leg_unpad: '未对齐 SPSC (64B 伪共享) + Bypass',
+      leg_pad: '64B 填充无锁 SPSC + DPDK/Solarflare',
+      btn_reset_defaults: '恢复默认',
+      t3_matrix_title: '机构分位数延迟对照表 (单位: µs · 1 µs = 1,000 ns)',
+      th_arch: '架构路径',
+      th_tail_ratio: '尾/中位比 (P99.99/P50)',
+      t3_hist_title: '对数坐标 HDR 延迟分布直方图 (Log-X µs)',
+      t3_ccdf_title: '互补累积分布 1 - CDF (Log-Y 尾概率 · 突出 P99.99)',
+      t3_params_summary: '查看全部显式可配置硬件时序基线参数 (DEFAULT_HARDWARE_PARAMS · 零隐藏常数)'
+    },
+    en: {
+      back_link: '← Studio Hub',
+      mast_title: 'FIX 4.2 / SBE & Lock-Free Telemetry Lab',
+      hero_title: 'FIX 4.2 / SBE Binary Order Protocol & Lock-Free Low-Latency Telemetry Lab',
+      hero_sub: 'Byte-accurate institutional FIX 4.2 BodyLength & Mod-256 CheckSum validator, 40-byte Little-Endian zero-allocation SBE wire comparator, and interactive 64B CPU cache-line false-sharing & P99.99 tail-latency workbench.',
+      intuition_title: 'Plain-Language Intuition · Why HFT Ditches FIX Text & Obsesses Over 64-Byte Cache Lines',
+      intuition_tag: 'FIRST PRINCIPLES',
+      intuition_1: '<strong>FIX vs SBE:</strong> FIX is a variable-length text receipt (<code>44=138.45|</code>) forcing O(N) scanning and string-to-float parsing. SBE is a fixed 40-byte binary template: price always lives at bytes 16–23 for a single O(1) pointer cast, fitting inside one 64B cache line.',
+      intuition_2: '<strong>64B Cache-Line False Sharing:</strong> CPU cores fight over 64-byte cache lines, not single variables. If Producer <code>head</code> and Consumer <code>tail</code> share one 64B line, Core 0 &amp; Core 1 ping-pong MESI invalidations, inflating P99.99 by 7–10×; <code>alignas(64)</code> padding isolates them cleanly.',
+      kpi_wire_lbl: 'FIX 4.2 → SBE Compression',
+      kpi_csum_lbl: 'FIX Wire Integrity',
+      kpi_tail_lbl: 'Active P99.99 vs Mutex',
+      kpi_mesi_lbl: '64B Cache-Line MESI',
+      tab_wire: 'FIX 4.2 vs SBE Wire Lab',
+      tab_ring: 'Lock-Free SPSC Ring & 64B Cache Line',
+      tab_tail: 'P50 / P99 / P99.99 Histogram & CCDF',
+      t1_builder_title: 'Institutional Order Builder (FIX 4.2)',
+      preset_d: 'NVDA Limit Buy (35=D)',
+      preset_8: 'AAPL Partial Fill (35=8)',
+      preset_f: 'SPY Cancel Req (35=F)',
+      preset_tamper: 'Tamper 1 Byte Demo',
+      t1_raw_lbl: 'Raw FIX 4.2 Wire Editor (edit any byte to trigger live Tag 9 / Tag 10 tamper alerts)',
+      btn_tamper_byte: 'Tamper Price Byte',
+      btn_tamper_len: 'Break Length+CSUM',
+      btn_repair: 'Repair Tag 9/10',
+      t1_sbe_title: 'SBE 40-Byte Fixed Binary Frame (Little-Endian)',
+      stat_comp_k: 'Compression Ratio',
+      stat_cl_k: '64B Cache Lines',
+      th_offset: 'Offset',
+      th_field: 'Field',
+      th_type: 'Type',
+      th_hex: 'Little-Endian Hex',
+      th_decoded: 'Decoded Value',
+      t1_fix_insp_title: 'FIX 4.2 Tag-by-Tag Inspector (O(N) Linear Scan)',
+      th_name: 'Name',
+      th_val: 'Raw Value',
+      th_meaning: 'Meaning',
+      th_byte_range: 'Byte Range',
+      th_status: 'Status',
+      t2_layout_lbl: 'Memory Layout:',
+      mode_fs: 'Unpadded · 64B False Sharing',
+      mode_pad: 'alignas(64) Cache-Line Padded',
+      btn_reset: 'Reset',
+      rm_occ_k: 'Ring Occupancy',
+      rm_mesi_k: 'MESI RFO Invalidations',
+      rm_stall_k: 'Est. Coherency Stall',
+      t2_canvas1_title: 'Power-of-Two Lock-Free SPSC Ring Buffer & 64-Byte L1/L2 Cache Line MESI Inspector',
+      t2_canvas2_title: 'End-to-End Tick-to-Trade Latency Breakdown Waterfall (NIC RX → Bypass → SBE → Queue → Risk/LOB → NIC TX)',
+      sl_rate_lbl: 'Arrival Rate (k msg/s)',
+      sl_rate_hint: 'Default 250 k/s · drives queueing load ρ = λ/μ',
+      sl_gc_lbl: 'GC / OS Interrupt Jitter',
+      sl_gc_hint: 'Default 0.40% · triggers heavy Pareto tail stalls',
+      sl_ring_lbl: 'Ring Buffer Size 2^k',
+      sl_ring_hint: 'Default 2¹⁰ (1,024 slots) · tiny rings backpressure',
+      sl_fs_lbl: '64B False Sharing Toggle',
+      sl_fs_hint: 'Switches active target pipeline & highlight',
+      sl_pin_lbl: 'Isolated Core Pinning',
+      sl_pin_hint: 'Disable to inspect OS scheduler preemption spikes',
+      leg_mutex: 'Naive Mutex + Heap/GC + Kernel Stack',
+      leg_unpad: 'Unpadded SPSC (64B False Sharing) + Bypass',
+      leg_pad: '64B Padded Lock-Free SPSC + DPDK/Solarflare',
+      btn_reset_defaults: 'Reset Defaults',
+      t3_matrix_title: 'Institutional Percentile Latency Matrix (µs · 1 µs = 1,000 ns)',
+      th_arch: 'Architecture Pipeline',
+      th_tail_ratio: 'Tail / Median (P99.99/P50)',
+      t3_hist_title: 'Log-Scale HDR Latency Histogram (Log-X µs)',
+      t3_ccdf_title: 'Complementary CDF 1 - CDF (Log-Y Tail · P99.99 Focus)',
+      t3_params_summary: 'Inspect All Explicit Configurable Hardware Timing Parameters (DEFAULT_HARDWARE_PARAMS · Zero Hidden Constants)'
+    }
+  };
+
+  const HW_PARAM_LABELS = {
+    nic_rx_bypass_ns: 'NIC RX Poll-Mode (DPDK/ef_vi)',
+    nic_tx_bypass_ns: 'NIC TX Poll-Mode (DPDK/ef_vi)',
+    kernel_rx_overhead_ns: 'Linux Kernel RX Stack + IRQ',
+    kernel_tx_overhead_ns: 'Linux Kernel TX Syscall + TCP',
+    sbe_decode_ns: 'SBE O(1) Cast Decode (L1)',
+    fix_parse_heap_ns: 'FIX ASCII Parse + Heap Alloc',
+    padded_spsc_handoff_ns: 'alignas(64) SPSC Atomic Handoff',
+    false_sharing_rfo_ns: '64B Cache-Line MESI RFO Bounce',
+    false_sharing_burst_ns: 'Contended Store-Buffer / L3 Stall',
+    mutex_uncontended_ns: 'Mutex Lock + Allocator Overhead',
+    mutex_futex_stall_ns: 'Kernel Futex Sleep/Wake Contention',
+    risk_lob_match_ns: 'In-Cache Pre-Trade Risk + LOB Match',
+    risk_lob_heap_extra_ns: 'Heap LOB Pointer-Chasing Misses',
+    mutex_capacity_kps: 'Mutex Reference Capacity (k msg/s)',
+    unpadded_capacity_kps: 'False-Sharing SPSC Capacity (k/s)',
+    padded_capacity_kps: 'Padded SPSC Capacity (k msg/s)',
+    gc_stw_scale_ns: 'GC / Heap Compaction STW Scale',
+    os_preempt_scale_ns: 'Non-Pinned OS Tick Preemption',
+    smi_dma_jitter_ns: 'Residual PCIe DMA / SMI Jitter'
+  };
+
+  // -------------------- Application State --------------------
+  const state = {
+    lang: document.documentElement.getAttribute('data-lang') || 'zh',
+    theme: document.documentElement.getAttribute('data-theme') || 'dark',
+    market: document.documentElement.getAttribute('data-market') || 'us',
+    activeTab: 'wire',
+    delimMode: 'pipe', // 'pipe' | 'soh'
+    baselineSoh: '',
+    currentFixSoh: '',
+    currentCompare: null,
+    selectedSbeFieldIdx: 5, // priceMantissa default
+    // Tab 2 Ring Buffer Visualizer
+    ringVisSize: 16,
+    ringPadded: true,
+    ringObj: new E.SPSCRingBuffer(16, true),
+    ringPlaying: true,
+    ringSeq: 1001,
+    ringLastOp: 'init',
+    ringPulse: 0, // 0..1 animated RFO bounce pulse
+    ringTickAcc: 0,
+    waterfallMode: 'p50',
+    // Tab 3 Tail Latency Simulator
+    simRate: 250,
+    simGcPct: 0.40,
+    simRingExp: 10,
+    simFalseSharing: false,
+    simCorePinning: true,
+    simSeed: 42,
+    simResult: null,
+    histHoverIdx: -1,
+    ccdfHoverIdx: -1
+  };
+
+  function getCssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function fmtUs(ns) {
+    const us = ns / 1000.0;
+    if (us >= 1000.0) return (us / 1000.0).toFixed(2) + ' ms';
+    if (us >= 100.0) return us.toFixed(1) + ' µs';
+    if (us >= 10.0) return us.toFixed(2) + ' µs';
+    return us.toFixed(3) + ' µs';
+  }
+
+  // -------------------- Theme / Lang / Market Sync --------------------
+  function applyPrefs(persist) {
+    const root = document.documentElement;
+    root.setAttribute('data-lang', state.lang);
+    root.setAttribute('lang', state.lang === 'en' ? 'en' : 'zh-CN');
+    root.setAttribute('data-theme', state.theme);
+    root.setAttribute('data-market', state.market);
+    if (persist !== false) {
+      try {
+        localStorage.setItem('studio-lang', state.lang);
+        localStorage.setItem('studio-theme', state.theme);
+        localStorage.setItem('studio-market', state.market);
+      } catch (e) {}
+    }
+
+    $('langZh').classList.toggle('is-active', state.lang === 'zh');
+    $('langEn').classList.toggle('is-active', state.lang === 'en');
+    $('themeDark').classList.toggle('is-active', state.theme === 'dark');
+    $('themeLight').classList.toggle('is-active', state.theme === 'light');
+    $('mktUs').classList.toggle('is-active', state.market === 'us');
+    $('mktCn').classList.toggle('is-active', state.market === 'cn');
+
+    const dict = I18N[state.lang] || I18N.zh;
+    const nodes = document.querySelectorAll('[data-i18n]');
+    for (let i = 0; i < nodes.length; i++) {
+      const k = nodes[i].getAttribute('data-i18n');
+      if (dict[k] !== undefined) nodes[i].innerHTML = dict[k];
+    }
+
+    renderWireValidationAndTables(true);
+    renderTailOutputs();
+    scheduleAllCanvases();
+  }
+
+  // -------------------- Tab 1: Order Builder & Wire Comparator --------------------
+  function readOrderSpecFromForm() {
+    const msgType = $('inMsgType').value;
+    const ordType = $('inOrdType').value;
+    const qty = Math.max(1, parseInt($('inQty').value, 10) || 500);
+    const price = Math.max(0.01, parseFloat($('inPrice').value) || 138.45);
+    const cumQty = Math.max(0, Math.min(qty, parseInt($('inCumQty').value, 10) || Math.floor(qty / 2)));
+    const execType = $('inExecType').value;
+    return {
+      msg_type: msgType,
+      sender_comp_id: $('inSender').value.trim() || 'QUANT_DESK',
+      target_comp_id: $('inTarget').value.trim() || 'XNAS_MATCH',
+      msg_seq_num: Math.max(1, parseInt($('inSeqNum').value, 10) || 1042),
+      sending_time: '20261220-14:30:00.125',
+      transact_time: '20261220-14:30:00.125',
+      cl_ord_id: $('inClOrdId').value.trim() || '202612200001042',
+      orig_cl_ord_id: $('inOrigClOrdId').value.trim() || '202612200001041',
+      handl_inst: $('inHandlInst').value,
+      symbol: ($('inSymbol').value.trim().toUpperCase() || 'NVDA').slice(0, 8),
+      side: $('inSide').value,
+      order_qty: qty,
+      ord_type: ordType,
+      price: price,
+      tif: $('inTif').value,
+      exec_type: execType,
+      ord_status: execType,
+      cum_qty: cumQty,
+      leaves_qty: Math.max(0, qty - cumQty),
+      last_shares: cumQty,
+      last_px: Math.max(0.01, parseFloat($('inLastPx').value) || price),
+      avg_px: Math.max(0.01, parseFloat($('inLastPx').value) || price)
+    };
+  }
+
+  function updateFormVisibility() {
+    const mt = $('inMsgType').value;
+    const isD = mt === 'D';
+    const is8 = mt === '8';
+    const isF = mt === 'F';
+    $('wrapHandlInst').classList.toggle('hidden-field', !isD);
+    $('wrapOrdType').classList.toggle('hidden-field', isF);
+    $('wrapTif').classList.toggle('hidden-field', isF);
+    $('wrapExecType').classList.toggle('hidden-field', !is8);
+    $('wrapCumQty').classList.toggle('hidden-field', !is8);
+    $('wrapLastPx').classList.toggle('hidden-field', !is8);
+    $('wrapOrigClOrdId').classList.toggle('hidden-field', !isF);
+    const labelMap = { D: '35=D · NewOrderSingle', '8': '35=8 · ExecutionReport', F: '35=F · OrderCancelRequest' };
+    $('activeMsgBadge').textContent = labelMap[mt] || '35=' + mt;
+  }
+
+  function rebuildFromForm() {
+    updateFormVisibility();
+    const spec = readOrderSpecFromForm();
+    const cmp = E.compareFixVsSbe(spec);
+    state.currentCompare = cmp;
+    state.baselineSoh = cmp.fix.wire_soh;
+    state.currentFixSoh = cmp.fix.wire_soh;
+    $('rawFixEditor').value = state.delimMode === 'soh' ? cmp.fix.wire_soh : cmp.fix.wire_pipe;
+    renderWireValidationAndTables(false);
+    renderSbeComparator(cmp);
+  }
+
+  function specFromDecodedFix(dec) {
+    const t = dec.tags || {};
+    return {
+      msg_type: (t['35'] === '8' || t['35'] === 'F') ? t['35'] : 'D',
+      cl_ord_id: t['11'] || '202612200001042',
+      symbol: (t['55'] || 'NVDA').slice(0, 8),
+      side: parseInt(t['54'] || '1', 10) || 1,
+      order_qty: parseInt(t['38'] || '500', 10) || 500,
+      ord_type: parseInt(t['40'] || '2', 10) || 2,
+      price: parseFloat(t['44'] || t['31'] || '0') || 0.0,
+      tif: parseInt(t['59'] || '0', 10) || 0,
+      exec_type: parseInt(t['150'] || '1', 10) || 1,
+      ord_status: parseInt(t['39'] || '1', 10) || 1,
+      cum_qty: t['14'] !== undefined ? (parseInt(t['14'], 10) || 0) : undefined,
+      last_px: t['31'] !== undefined ? (parseFloat(t['31']) || 0.0) : undefined
+    };
+  }
+
+  function renderWireValidationAndTables(fromLangSwitch) {
+    const rawVal = $('rawFixEditor').value;
+    const dec = E.decodeFixMessage(rawVal, state.baselineSoh);
+    const editor = $('rawFixEditor');
+    const banner = $('fixValBanner');
+    const badge = $('badgeWireOverall');
+
+    editor.classList.toggle('is-invalid', !dec.valid);
+    banner.classList.toggle('is-invalid', !dec.valid);
+
+    const isZh = state.lang === 'zh';
+    if (dec.valid) {
+      badge.className = 'badge badge--ok';
+      badge.textContent = isZh ? '报文有效 · VALID' : 'FRAME VALID';
+      $('kpiIntegrity').textContent = 'VALID';
+      $('kpiIntegrity').style.color = 'var(--ok)';
+    } else {
+      badge.className = 'badge badge--danger';
+      badge.textContent = isZh ? '校验失败 · TAMPERED' : 'TAMPERED / INVALID';
+      $('kpiIntegrity').textContent = isZh ? '校验失败' : 'INVALID';
+      $('kpiIntegrity').style.color = 'var(--danger)';
+    }
+
+    const d9 = dec.declared_body_length !== null ? dec.declared_body_length : '?';
+    const d10 = dec.declared_checksum !== null ? dec.declared_checksum : '?';
+    $('valTag9Text').textContent = 'Tag 9: ' + d9 + ' / ' + dec.computed_body_length + ' B ' + (dec.body_length_valid ? '✓' : '✗');
+    $('valTag9Text').style.color = dec.body_length_valid ? 'var(--ok)' : 'var(--danger)';
+    $('valTag10Text').textContent = 'Tag 10: ' + d10 + ' / ' + dec.computed_checksum + ' ' + (dec.checksum_valid ? '✓' : '✗');
+    $('valTag10Text').style.color = dec.checksum_valid ? 'var(--ok)' : 'var(--danger)';
+    const nTampered = dec.tampered_byte_indices.length;
+    $('valTamperInfo').textContent = isZh
+      ? (nTampered + ' 字节偏离基线 · 共 ' + dec.total_bytes + ' B')
+      : (nTampered + ' tampered byte(s) · ' + dec.total_bytes + ' B total');
+    $('valTamperInfo').style.color = nTampered > 0 ? 'var(--danger)' : 'var(--ink-2)';
+
+    $('kpiIntegritySub').textContent = 'Tag 9 = ' + d9 + ' (exp ' + dec.computed_body_length + ') · Tag 10 = ' + d10 + ' (exp ' + dec.computed_checksum + ')';
+    $('fixFieldCountBadge').textContent = dec.fields.length + ' tags · ' + dec.total_bytes + ' B';
+
+    // Color-coded highlighted raw wire preview
+    const sepVis = state.delimMode === 'soh' ? '␁' : '|';
+    let hlHtml = '';
+    for (let i = 0; i < dec.fields.length; i++) {
+      const f = dec.fields[i];
+      let cls = 'w-tok--' + f.section;
+      if (f.status === 'error') cls = 'w-tok--error';
+      else if (f.status === 'tampered') cls = 'w-tok--tampered';
+      hlHtml += '<span class="w-tok ' + cls + '" title="Tag ' + f.tag + ' (' + escapeHtml(f.name) + ') [' + f.byte_start + '..' + (f.byte_end - 1) + ']">'
+        + f.tag + '=' + escapeHtml(f.value) + '</span><span class="w-soh">' + sepVis + '</span>';
+    }
+    if (dec.malformed_fields.length > 0) {
+      for (let m = 0; m < dec.malformed_fields.length; m++) {
+        hlHtml += '<span class="w-tok w-tok--error">' + escapeHtml(dec.malformed_fields[m].token) + '</span>';
+      }
+    }
+    $('wireHighlightBox').innerHTML = hlHtml;
+
+    // FIX Tag-by-Tag Table
+    let rowsHtml = '';
+    for (let i = 0; i < dec.fields.length; i++) {
+      const f = dec.fields[i];
+      const rowCls = f.status === 'error' ? 'row-error' : (f.status === 'tampered' ? 'row-tampered' : '');
+      const chipCls = 'tag-chip--' + f.section;
+      const meaning = isZh ? f.meaning_zh : f.meaning_en;
+      let statusBadge = '<span class="badge badge--ok">OK</span>';
+      if (f.tag === 9 && !dec.body_length_valid) {
+        statusBadge = '<span class="badge badge--danger">EXP ' + dec.computed_body_length + '</span>';
+      } else if (f.tag === 10 && !dec.checksum_valid) {
+        statusBadge = '<span class="badge badge--danger">EXP ' + dec.computed_checksum + '</span>';
+      } else if (f.tampered) {
+        statusBadge = '<span class="badge badge--danger">' + (isZh ? '已篡改' : 'TAMPERED') + '</span>';
+      }
+      let valHtml = escapeHtml(f.value);
+      if (f.tag === 54) {
+        valHtml = '<span class="badge ' + (f.value === '1' ? 'badge--bull' : 'badge--bear') + '">' + valHtml + '</span>';
+      }
+      rowsHtml += '<tr class="' + rowCls + '">'
+        + '<td><span class="tag-chip ' + chipCls + '">' + f.tag + '</span></td>'
+        + '<td class="mono">' + escapeHtml(f.name) + '</td>'
+        + '<td class="mono" style="font-weight:650;color:var(--ink-0);">' + valHtml + '</td>'
+        + '<td>' + escapeHtml(meaning) + '</td>'
+        + '<td class="mono">[' + f.byte_start + '..' + (f.byte_end - 1) + '] (' + f.byte_len + 'B)</td>'
+        + '<td>' + statusBadge + '</td>'
+        + '</tr>';
+    }
+    $('fixTagBody').innerHTML = rowsHtml;
+
+    // Also keep SBE live-synced if user edited raw FIX manually
+    if (!fromLangSwitch) {
+      const sbeSpec = specFromDecodedFix(dec);
+      const sbe = E.encodeSbeFrame(sbeSpec);
+      const fixB = Math.max(1, dec.total_bytes);
+      const sbeB = sbe.total_bytes;
+      const cmpLive = {
+        fix_bytes: fixB,
+        sbe_bytes: sbeB,
+        compression_ratio: fixB / sbeB,
+        pct_saved: ((fixB - sbeB) / fixB) * 100.0,
+        fix_cache_lines: Math.ceil(fixB / 64.0),
+        sbe_cache_lines: 1,
+        sbe: sbe
+      };
+      state.currentCompare = cmpLive;
+      renderSbeComparator(cmpLive);
+    }
+  }
+
+  function sbeByteClass(offset) {
+    if (offset < 8) return 'hex-byte--header';
+    if (offset < 16) return 'hex-byte--clord';
+    if (offset < 24) return 'hex-byte--price';
+    if (offset < 28) return 'hex-byte--qty';
+    if (offset < 31) return 'hex-byte--flags';
+    if (offset === 31) return 'hex-byte--pad';
+    return 'hex-byte--sym';
+  }
+
+  function renderSbeComparator(cmp) {
+    const sbe = cmp.sbe;
+    $('statFixBytes').textContent = cmp.fix_bytes + ' B';
+    $('statSbeBytes').textContent = cmp.sbe_bytes + ' B';
+    $('statCompression').textContent = cmp.compression_ratio.toFixed(2) + '×';
+    $('statCacheLines').textContent = cmp.fix_cache_lines + ' → ' + cmp.sbe_cache_lines + ' CL';
+
+    $('kpiWireRatio').textContent = cmp.compression_ratio.toFixed(2) + '×';
+    $('kpiWireSub').textContent = cmp.fix_bytes + ' B → ' + cmp.sbe_bytes + ' B (-' + cmp.pct_saved.toFixed(1) + '% · 1 Cache Line)';
+
+    // Render 5 rows x 8 bytes xxd-style Hex Dump
+    const raw = sbe.raw_bytes;
+    let dumpHtml = '';
+    for (let row = 0; row < 5; row++) {
+      const base = row * 8;
+      let cells = '';
+      let ascii = '';
+      for (let col = 0; col < 8; col++) {
+        const off = base + col;
+        const fIdx = findSbeFieldByOffset(sbe.field_map, off);
+        const cls = sbeByteClass(off);
+        cells += '<span class="hex-byte ' + cls + '" data-byte-off="' + off + '" data-field-idx="' + fIdx + '">' + sbe.hex_bytes[off] + '</span>';
+        const ch = raw[off];
+        ascii += (ch >= 32 && ch <= 126) ? escapeHtml(String.fromCharCode(ch)) : '.';
+      }
+      dumpHtml += '<div class="hex-row">'
+        + '<span class="hex-addr">0x' + base.toString(16).toUpperCase().padStart(2, '0') + '</span>'
+        + '<div class="hex-cells">' + cells + '</div>'
+        + '<span class="hex-ascii">' + ascii + '</span>'
+        + '</div>';
+    }
+    $('sbeHexDump').innerHTML = dumpHtml;
+
+    // Render Struct Field Table
+    let tbHtml = '';
+    for (let i = 0; i < sbe.field_map.length; i++) {
+      const fm = sbe.field_map[i];
+      const offLabel = fm.length === 1 ? ('[' + fm.offset + ']') : ('[' + fm.offset + '..' + fm.end_offset + ']');
+      tbHtml += '<tr data-sbe-row="' + i + '" style="cursor:pointer;">'
+        + '<td class="mono">' + offLabel + '</td>'
+        + '<td class="mono" style="font-weight:650;color:var(--ink-0);">' + escapeHtml(fm.name) + '</td>'
+        + '<td class="mono" style="color:var(--ink-2);">' + escapeHtml(fm.type) + '</td>'
+        + '<td class="mono" style="color:var(--accent);">' + escapeHtml(fm.hex) + '</td>'
+        + '<td class="mono">' + escapeHtml(fm.display) + '</td>'
+        + '</tr>';
+    }
+    $('sbeFieldBody').innerHTML = tbHtml;
+    highlightSbeField(state.selectedSbeFieldIdx);
+  }
+
+  function findSbeFieldByOffset(fieldMap, off) {
+    for (let i = 0; i < fieldMap.length; i++) {
+      if (off >= fieldMap[i].offset && off <= fieldMap[i].end_offset) return i;
+    }
+    return 0;
+  }
+
+  function highlightSbeField(fieldIdx) {
+    if (!state.currentCompare || !state.currentCompare.sbe) return;
+    const fMap = state.currentCompare.sbe.field_map;
+    const idx = Math.max(0, Math.min(fMap.length - 1, fieldIdx));
+    state.selectedSbeFieldIdx = idx;
+    const fm = fMap[idx];
+
+    const byteEls = $('sbeHexDump').querySelectorAll('.hex-byte');
+    for (let i = 0; i < byteEls.length; i++) {
+      const fi = parseInt(byteEls[i].getAttribute('data-field-idx'), 10);
+      byteEls[i].classList.toggle('is-hl', fi === idx);
+    }
+    const rowEls = $('sbeFieldBody').querySelectorAll('tr');
+    for (let i = 0; i < rowEls.length; i++) {
+      rowEls[i].classList.toggle('row-active', i === idx);
+    }
+
+    const offSpan = fm.length === 1 ? ('[' + fm.offset + ']') : ('[' + fm.offset + '..' + fm.end_offset + ']');
+    $('sbeHoverMain').textContent = offSpan + ' ' + fm.name + ' (' + fm.type + ' LE) → ' + fm.display;
+    $('sbeHoverC').textContent = fm.c_expr;
+  }
+
+  // -------------------- Tab 2: Ring Buffer & Cache-Line Canvas --------------------
+  function resetRingVisualizer() {
+    state.ringObj = new E.SPSCRingBuffer(state.ringVisSize, state.ringPadded);
+    state.ringSeq = 1001;
+    state.ringPulse = 0;
+    state.ringLastOp = 'init';
+    // Pre-seed a few frames so the ring looks alive immediately
+    const seedCount = Math.max(3, Math.floor(state.ringVisSize / 4));
+    for (let i = 0; i < seedCount; i++) {
+      state.ringObj.tryPush(state.ringSeq++);
+    }
+    if (seedCount > 1) state.ringObj.tryPop();
+    updateRingMetrics();
+    drawRingAndCacheCanvas();
+  }
+
+  function stepRingOp(op) {
+    const r = state.ringObj;
+    const prevMesi = r.mesi_invalidations;
+    if (op === 'push') {
+      r.tryPush(state.ringSeq++);
+      state.ringLastOp = 'push';
+    } else if (op === 'pop') {
+      r.tryPop();
+      state.ringLastOp = 'pop';
+    } else if (op === 'burst') {
+      for (let i = 0; i < 4; i++) {
+        if (!r.tryPush(state.ringSeq++)) break;
+      }
+      for (let i = 0; i < 3; i++) r.tryPop();
+      state.ringLastOp = 'burst';
+    } else {
+      // Auto alternating steady-state traffic with occasional micro-bursts
+      const occ = r.occupancy();
+      if (occ <= 2) {
+        r.tryPush(state.ringSeq++);
+        state.ringLastOp = 'push';
+      } else if (occ >= r.capacity - 2) {
+        r.tryPop();
+        state.ringLastOp = 'pop';
+      } else if ((r.pushes + r.pops) % 2 === 0) {
+        r.tryPush(state.ringSeq++);
+        state.ringLastOp = 'push';
+      } else {
+        r.tryPop();
+        state.ringLastOp = 'pop';
+      }
+    }
+    if (r.mesi_invalidations > prevMesi) state.ringPulse = 1.0;
+    updateRingMetrics();
+  }
+
+  function updateRingMetrics() {
+    const snap = state.ringObj.snapshot();
+    $('rmHead').textContent = snap.head + ' (slot ' + snap.head_slot + ')';
+    $('rmTail').textContent = snap.tail + ' (slot ' + snap.tail_slot + ')';
+    $('rmMask').textContent = 'idx & 0x' + snap.mask.toString(16).toUpperCase().padStart(2, '0');
+    $('rmOcc').textContent = snap.occupancy + ' / ' + snap.capacity;
+    $('rmMesi').textContent = snap.mesi_invalidations.toLocaleString('en-US');
+    $('rmMesi').style.color = snap.mesi_invalidations > 0 ? 'var(--danger)' : 'var(--ok)';
+    const stallUs = (snap.mesi_invalidations * E.DEFAULT_HARDWARE_PARAMS.false_sharing_rfo_ns) / 1000.0;
+    $('rmStall').textContent = stallUs.toFixed(2) + ' µs';
+
+    const badge = $('ringModeBadge');
+    if (state.ringPadded) {
+      badge.className = 'badge badge--ok';
+      badge.textContent = 'ALIGNAS(64) · ZERO FALSE SHARING';
+      $('kpiMesi').textContent = '0 / msg';
+      $('kpiMesi').style.color = 'var(--ok)';
+      $('kpiMesiSub').textContent = 'alignas(64) isolated · CL#0 & CL#1 Exclusive';
+    } else {
+      badge.className = 'badge badge--danger';
+      badge.textContent = 'FALSE SHARING · 64B MESI PING-PONG';
+      $('kpiMesi').textContent = '~1–2 / msg';
+      $('kpiMesi').style.color = 'var(--danger)';
+      $('kpiMesiSub').textContent = 'head & tail share CL#0 [0..63] · RFO stalls';
+    }
+  }
+
+  function setupHiDPICanvas(canvas) {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const w = Math.max(240, Math.floor(rect.width));
+    const h = Math.max(180, Math.floor(rect.height));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawRingAndCacheCanvas() {
+    const canvas = $('ringCacheCanvas');
+    if (!canvas || canvas.offsetParent === null) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+
+    const bg = getCssVar('--bg-inset');
+    const panelBg = getCssVar('--bg-2');
+    const rule = getCssVar('--rule-strong');
+    const ink0 = getCssVar('--ink-0');
+    const ink1 = getCssVar('--ink-1');
+    const ink2 = getCssVar('--ink-2');
+    const teal = getCssVar('--teal');
+    const amber = getCssVar('--amber');
+    const accent = getCssVar('--accent');
+    const ok = getCssVar('--ok');
+    const danger = getCssVar('--danger');
+    const mono = getCssVar('--font-mono');
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const stacked = w < 680;
+    const snap = state.ringObj.snapshot();
+    const N = snap.capacity;
+
+    // ---- LEFT / TOP: Power-of-Two SPSC Ring Buffer ----
+    const ringCx = stacked ? w * 0.5 : w * 0.27;
+    const ringCy = stacked ? h * 0.29 : h * 0.52;
+    const outerR = Math.min(stacked ? w * 0.28 : w * 0.19, stacked ? h * 0.21 : h * 0.37);
+    const innerR = outerR * 0.62;
+
+    // Ring title
+    ctx.fillStyle = ink2;
+    ctx.font = '600 10.5px ' + mono;
+    ctx.textAlign = 'left';
+    ctx.fillText('LOCK-FREE SPSC RING BUFFER (N = ' + N + ', MASK = 0x' + snap.mask.toString(16).toUpperCase() + ')', 14, 22);
+
+    const stepAng = (Math.PI * 2) / N;
+    for (let i = 0; i < N; i++) {
+      const a0 = -Math.PI / 2 + i * stepAng + 0.03;
+      const a1 = -Math.PI / 2 + (i + 1) * stepAng - 0.03;
+      const filled = state.ringObj.slots[i] !== null;
+      ctx.beginPath();
+      ctx.arc(ringCx, ringCy, outerR, a0, a1);
+      ctx.arc(ringCx, ringCy, innerR, a1, a0, true);
+      ctx.closePath();
+
+      if (filled) {
+        ctx.fillStyle = state.ringPadded ? 'rgba(63, 214, 208, 0.28)' : 'rgba(247, 185, 85, 0.28)';
+        ctx.strokeStyle = state.ringPadded ? teal : amber;
+      } else {
+        ctx.fillStyle = panelBg;
+        ctx.strokeStyle = rule;
+      }
+      ctx.lineWidth = 1.25;
+      ctx.fill();
+      ctx.stroke();
+
+      // Slot index label for N <= 16
+      if (N <= 16) {
+        const midA = (a0 + a1) * 0.5;
+        const lr = (outerR + innerR) * 0.5;
+        ctx.fillStyle = filled ? ink0 : ink2;
+        ctx.font = '600 9.5px ' + mono;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(i), ringCx + Math.cos(midA) * lr, ringCy + Math.sin(midA) * lr);
+      }
+    }
+
+    // Draw Producer (head) and Consumer (tail) pointer badges
+    function drawPointer(slotIdx, color, label, offsetRad) {
+      const midA = -Math.PI / 2 + (slotIdx + 0.5) * stepAng;
+      const px = ringCx + Math.cos(midA) * (outerR + 8);
+      const py = ringCy + Math.sin(midA) * (outerR + 8);
+      const lx = ringCx + Math.cos(midA) * (outerR + offsetRad);
+      const ly = ringCy + Math.sin(midA) * (outerR + offsetRad);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(px, py, 4, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+
+      ctx.fillStyle = color;
+      ctx.font = '700 10.5px ' + mono;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, lx, ly + (Math.sin(midA) >= 0 ? 10 : -10));
+    }
+
+    drawPointer(snap.head_slot, teal, 'HEAD ' + snap.head, 22);
+    drawPointer(snap.tail_slot, amber, 'TAIL ' + snap.tail, snap.head_slot === snap.tail_slot ? 36 : 22);
+
+    // Center telemetry inside ring
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = ink0;
+    ctx.font = '700 16px ' + mono;
+    ctx.fillText(snap.occupancy + ' / ' + N, ringCx, ringCy - 8);
+    ctx.fillStyle = ink2;
+    ctx.font = '500 10px ' + mono;
+    ctx.fillText('40B SBE SLOTS', ringCx, ringCy + 9);
+    ctx.fillStyle = accent;
+    ctx.font = '500 9.5px ' + mono;
+    ctx.fillText('release / acquire', ringCx, ringCy + 23);
+
+    // ---- RIGHT / BOTTOM: 64-Byte L1/L2 Cache Line Hardware Diagram ----
+    const boxX = stacked ? 14 : Math.floor(w * 0.52);
+    const boxY = stacked ? Math.floor(h * 0.56) : 34;
+    const boxW = stacked ? w - 28 : Math.floor(w * 0.45);
+    const boxH = stacked ? h - boxY - 12 : h - 48;
+
+    ctx.fillStyle = panelBg;
+    ctx.strokeStyle = rule;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(boxX, boxY, boxW, boxH, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = ink0;
+    ctx.font = '700 11px ' + mono;
+    ctx.fillText('64-BYTE L1D CACHE LINE COHERENCY INSPECTOR (MESI)', boxX + 12, boxY + 20);
+
+    const coreW = Math.floor((boxW - 44) * 0.46);
+    const coreH = stacked ? 54 : 74;
+    const c0x = boxX + 12;
+    const c1x = boxX + boxW - coreW - 12;
+    const coreY = boxY + 32;
+
+    function drawCoreBox(x, y, cw, ch, title, sub, stateStr, borderCol) {
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(x, y, cw, ch, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = borderCol;
+      ctx.font = '700 10.5px ' + mono;
+      ctx.textAlign = 'left';
+      ctx.fillText(title, x + 9, y + 18);
+
+      ctx.fillStyle = ink1;
+      ctx.font = '500 10px ' + mono;
+      ctx.fillText(sub, x + 9, y + 34);
+
+      const pillCol = stateStr.indexOf('I') !== -1 && !state.ringPadded ? danger : ok;
+      ctx.fillStyle = pillCol;
+      ctx.font = '700 10px ' + mono;
+      ctx.fillText(stateStr, x + 9, y + ch - 10);
+    }
+
+    const c0State = state.ringPadded
+      ? 'CL#0: [' + snap.core0_cl0_state + '] Exclusive/Mod'
+      : 'CL#0: [' + snap.core0_cl0_state + '] ' + (snap.core0_cl0_state === 'I' ? 'INVALIDATED!' : 'Modified');
+    const c1State = state.ringPadded
+      ? 'CL#1: [' + snap.core1_cl1_state + '] Exclusive/Mod'
+      : 'CL#0: [' + snap.core1_cl0_state + '] ' + (snap.core1_cl0_state === 'I' ? 'INVALIDATED!' : 'Modified');
+
+    drawCoreBox(c0x, coreY, coreW, coreH, 'CORE 0 · PRODUCER', 'writes head (atomic)', c0State, teal);
+    drawCoreBox(c1x, coreY, coreW, coreH, 'CORE 1 · CONSUMER', 'writes tail (atomic)', c1State, amber);
+
+    // Coherency interconnect arrow between Core 0 and Core 1
+    const midY = coreY + coreH * 0.5;
+    const gapX0 = c0x + coreW + 4;
+    const gapX1 = c1x - 4;
+    if (!state.ringPadded) {
+      const glow = 0.45 + 0.55 * state.ringPulse;
+      ctx.strokeStyle = danger;
+      ctx.globalAlpha = glow;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(gapX0, midY - 6);
+      ctx.lineTo(gapX1, midY - 6);
+      ctx.moveTo(gapX1, midY + 6);
+      ctx.lineTo(gapX0, midY + 6);
+      ctx.stroke();
+      ctx.globalAlpha = 1.0;
+
+      ctx.fillStyle = danger;
+      ctx.font = '700 9.5px ' + mono;
+      ctx.textAlign = 'center';
+      ctx.fillText('RFO', (gapX0 + gapX1) * 0.5, midY - 12);
+      ctx.fillText('INV', (gapX0 + gapX1) * 0.5, midY + 18);
+    } else {
+      ctx.strokeStyle = ok;
+      ctx.setLineDash([3, 3]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(gapX0, midY);
+      ctx.lineTo(gapX1, midY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = ok;
+      ctx.font = '700 9px ' + mono;
+      ctx.textAlign = 'center';
+      ctx.fillText('0 RFO', (gapX0 + gapX1) * 0.5, midY - 7);
+    }
+
+    // 64-Byte Memory Layout Bars
+    const barX = boxX + 12;
+    const barW = boxW - 24;
+    const barY = coreY + coreH + (stacked ? 14 : 26);
+
+    if (!state.ringPadded) {
+      // Single shared 64-byte cache line
+      ctx.fillStyle = danger;
+      ctx.font = '700 10.5px ' + mono;
+      ctx.textAlign = 'left';
+      ctx.fillText('CACHE LINE #0 [bytes 0..63] — SHARED BY BOTH CORES (FALSE SHARING!)', barX, barY);
+
+      const ly = barY + 9;
+      const lh = 42;
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = danger;
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(barX, ly, barW, lh);
+
+      const w8 = barW * (8 / 64);
+      // head [0..7]
+      ctx.fillStyle = 'rgba(63, 214, 208, 0.35)';
+      ctx.fillRect(barX + 1, ly + 1, w8 - 1, lh - 2);
+      // tail [8..15]
+      ctx.fillStyle = 'rgba(247, 185, 85, 0.38)';
+      ctx.fillRect(barX + w8, ly + 1, w8, lh - 2);
+      // rest [16..63]
+      ctx.fillStyle = 'rgba(255, 92, 108, 0.08)';
+      ctx.fillRect(barX + w8 * 2, ly + 1, barW - w8 * 2 - 1, lh - 2);
+
+      ctx.fillStyle = ink0;
+      ctx.font = '700 9.5px ' + mono;
+      ctx.textAlign = 'center';
+      ctx.fillText('head', barX + w8 * 0.5, ly + 18);
+      ctx.fillText('0..7', barX + w8 * 0.5, ly + 33);
+      ctx.fillText('tail', barX + w8 * 1.5, ly + 18);
+      ctx.fillText('8..15', barX + w8 * 1.5, ly + 33);
+
+      ctx.fillStyle = danger;
+      ctx.font = '600 10px ' + mono;
+      ctx.fillText('SAME 64B LINE -> EVERY WRITE INVALIDATES PEER L1D (~115 ns RFO)', barX + w8 * 2 + (barW - w8 * 2) * 0.5, ly + 25);
+
+      if (!stacked) {
+        ctx.fillStyle = ink1;
+        ctx.font = '500 10.5px ' + mono;
+        ctx.textAlign = 'left';
+        ctx.fillText('struct UnpaddedSPSC { std::atomic<uint64_t> head; std::atomic<uint64_t> tail; };', barX, ly + lh + 26);
+        ctx.fillStyle = danger;
+        ctx.fillText('↳ offsetof(head)=0, offsetof(tail)=8 → MESI Ping-Pong on every push/pop!', barX, ly + lh + 44);
+      }
+    } else {
+      // Two isolated 64-byte cache lines
+      const w8 = barW * (8 / 64);
+      const lh = 34;
+
+      ctx.fillStyle = teal;
+      ctx.font = '700 10px ' + mono;
+      ctx.textAlign = 'left';
+      ctx.fillText('CACHE LINE #0 [bytes 0..63] — OWNED BY CORE 0 (PRODUCER)', barX, barY);
+      const y0 = barY + 7;
+      ctx.strokeStyle = teal;
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(barX, y0, barW, lh);
+      ctx.fillStyle = 'rgba(63, 214, 208, 0.35)';
+      ctx.fillRect(barX + 1, y0 + 1, w8 - 1, lh - 2);
+      ctx.fillStyle = 'rgba(138, 145, 158, 0.12)';
+      ctx.fillRect(barX + w8, y0 + 1, barW - w8 - 1, lh - 2);
+      ctx.fillStyle = ink0;
+      ctx.font = '700 9.5px ' + mono;
+      ctx.textAlign = 'center';
+      ctx.fillText('head', barX + w8 * 0.5, y0 + 21);
+      ctx.fillStyle = ink2;
+      ctx.fillText('56B alignas(64) padding [bytes 8..63]', barX + w8 + (barW - w8) * 0.5, y0 + 21);
+
+      const y1Lbl = y0 + lh + 18;
+      ctx.fillStyle = amber;
+      ctx.font = '700 10px ' + mono;
+      ctx.textAlign = 'left';
+      ctx.fillText('CACHE LINE #1 [bytes 64..127] — OWNED BY CORE 1 (CONSUMER)', barX, y1Lbl);
+      const y1 = y1Lbl + 7;
+      ctx.strokeStyle = amber;
+      ctx.strokeRect(barX, y1, barW, lh);
+      ctx.fillStyle = 'rgba(247, 185, 85, 0.35)';
+      ctx.fillRect(barX + 1, y1 + 1, w8 - 1, lh - 2);
+      ctx.fillStyle = 'rgba(138, 145, 158, 0.12)';
+      ctx.fillRect(barX + w8, y1 + 1, barW - w8 - 1, lh - 2);
+      ctx.fillStyle = ink0;
+      ctx.font = '700 9.5px ' + mono;
+      ctx.textAlign = 'center';
+      ctx.fillText('tail', barX + w8 * 0.5, y1 + 21);
+      ctx.fillStyle = ink2;
+      ctx.fillText('56B alignas(64) padding [bytes 72..127]', barX + w8 + (barW - w8) * 0.5, y1 + 21);
+
+      if (!stacked) {
+        ctx.fillStyle = ok;
+        ctx.font = '600 10.5px ' + mono;
+        ctx.textAlign = 'left';
+        ctx.fillText('alignas(64) std::atomic<uint64_t> head;  alignas(64) std::atomic<uint64_t> tail;', barX, y1 + lh + 22);
+      }
+    }
+  }
+
+  function drawWaterfallCanvas() {
+    const canvas = $('waterfallCanvas');
+    if (!canvas || canvas.offsetParent === null || !state.simResult) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+
+    const bg = getCssVar('--bg-inset');
+    const ink0 = getCssVar('--ink-0');
+    const ink1 = getCssVar('--ink-1');
+    const ink2 = getCssVar('--ink-2');
+    const grid = getCssVar('--grid');
+    const mono = getCssVar('--font-mono');
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const modeKey = state.waterfallMode === 'p999' ? 'p999_ns' : 'p50_ns';
+    const stageCols = ['#5cb8ff', '#ff5c6c', '#b48cff', '#f7b955', '#3fd6d0', '#34d399'];
+    const stageNames = state.simResult.stage_names;
+    const rows = [
+      { key: 'mutex_heap', label: state.lang === 'zh' ? 'Mutex + Heap + 内核栈' : 'Mutex + Heap + Kernel' },
+      { key: 'unpadded_spsc', label: state.lang === 'zh' ? '未对齐 SPSC (伪共享)' : 'Unpadded SPSC (False Share)' },
+      { key: 'padded_spsc', label: state.lang === 'zh' ? '64B 填充 SPSC + Bypass' : '64B Padded SPSC + Bypass' }
+    ];
+
+    const totals = rows.map(function (r) {
+      const arr = state.simResult.waterfall[r.key][modeKey];
+      return arr.reduce(function (a, b) { return a + b; }, 0);
+    });
+    const maxTotal = Math.max.apply(null, totals.concat([2000.0]));
+
+    // Legend row at top
+    let lx = 14;
+    const ly = 18;
+    ctx.font = '600 10px ' + mono;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (let s = 0; s < stageNames.length; s++) {
+      ctx.fillStyle = stageCols[s];
+      ctx.fillRect(lx, ly - 5, 9, 9);
+      ctx.fillStyle = ink1;
+      ctx.fillText(stageNames[s], lx + 13, ly);
+      lx += ctx.measureText(stageNames[s]).width + 24;
+      if (lx > w - 120) break;
+    }
+
+    const leftPad = w < 560 ? 12 : 182;
+    const rightPad = 78;
+    const plotW = Math.max(120, w - leftPad - rightPad);
+    const startY = 44;
+    const rowH = Math.floor((h - startY - 24) / 3);
+
+    // Log scale helper for clean visibility across 1 µs to 500 µs!
+    const useLog = maxTotal / Math.max(1, Math.min.apply(null, totals)) > 15;
+    function scaleLen(ns) {
+      if (!useLog) return (ns / maxTotal) * plotW;
+      const logMin = Math.log10(300);
+      const logMax = Math.log10(maxTotal * 1.15);
+      const v = Math.max(300, ns);
+      return ((Math.log10(v) - logMin) / (logMax - logMin)) * plotW;
+    }
+
+    // Subtle vertical grid lines
+    ctx.strokeStyle = grid;
+    ctx.lineWidth = 1;
+    for (let g = 1; g <= 4; g++) {
+      const gx = leftPad + (plotW * g) / 4;
+      ctx.beginPath();
+      ctx.moveTo(gx, startY - 6);
+      ctx.lineTo(gx, h - 18);
+      ctx.stroke();
+    }
+
+    for (let r = 0; r < rows.length; r++) {
+      const arr = state.simResult.waterfall[rows[r].key][modeKey];
+      const tot = totals[r];
+      const barY = startY + r * rowH + (w < 560 ? 18 : 10);
+      const barH = Math.min(34, rowH - (w < 560 ? 24 : 20));
+
+      ctx.fillStyle = ink0;
+      ctx.font = '600 11px ' + mono;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      if (w < 560) {
+        ctx.fillText(rows[r].label, leftPad, barY - 10);
+      } else {
+        ctx.fillText(rows[r].label, 14, barY + barH * 0.5);
+      }
+
+      const fullBarPx = Math.max(18, scaleLen(tot));
+      let curX = leftPad;
+      for (let s = 0; s < 6; s++) {
+        const segW = tot > 0 ? (arr[s] / tot) * fullBarPx : 0;
+        if (segW < 0.4) continue;
+        ctx.fillStyle = stageCols[s];
+        ctx.fillRect(curX, barY, segW, barH);
+        if (segW > 42) {
+          ctx.fillStyle = '#050608';
+          ctx.font = '700 9.5px ' + mono;
+          ctx.textAlign = 'center';
+          ctx.fillText(fmtUs(arr[s]), curX + segW * 0.5, barY + barH * 0.5);
+        }
+        curX += segW;
+      }
+
+      ctx.fillStyle = ink0;
+      ctx.font = '700 11px ' + mono;
+      ctx.textAlign = 'left';
+      ctx.fillText(fmtUs(tot), curX + 8, barY + barH * 0.5);
+    }
+
+    ctx.fillStyle = ink2;
+    ctx.font = '500 9.5px ' + mono;
+    ctx.textAlign = 'right';
+    ctx.fillText(useLog ? 'LOG-SCALED BAR WIDTHS · SEGMENT PROPORTIONS EXACT' : 'LINEAR SCALE', w - 14, h - 7);
+  }
+
+  // -------------------- Tab 3: Tail Latency Simulation & Charts --------------------
+  function runTailSimulation() {
+    state.simResult = E.simulateTailLatency({
+      msg_rate_kps: state.simRate,
+      gc_jitter_prob: state.simGcPct / 100.0,
+      ring_exp: state.simRingExp,
+      core_pinning: state.simCorePinning,
+      false_sharing_active: state.simFalseSharing,
+      n_samples: 10000,
+      seed: state.simSeed
+    });
+    renderTailOutputs();
+    scheduleAllCanvases();
+  }
+
+  function renderTailOutputs() {
+    const sim = state.simResult;
+    if (!sim) return;
+    const isZh = state.lang === 'zh';
+
+    $('valRate').textContent = state.simRate + ' k/s';
+    $('valGc').textContent = state.simGcPct.toFixed(2) + '%';
+    $('valRingExp').textContent = '2^' + state.simRingExp + ' = ' + (1 << state.simRingExp).toLocaleString('en-US');
+    $('valFsState').textContent = state.simFalseSharing ? 'ON (Shared 64B)' : 'OFF (Padded)';
+    $('valFsState').style.color = state.simFalseSharing ? 'var(--danger)' : 'var(--ok)';
+    $('valPinState').textContent = state.simCorePinning ? 'ON (isolcpus)' : 'OFF (OS Shared)';
+    $('valPinState').style.color = state.simCorePinning ? 'var(--ok)' : 'var(--amber)';
+
+    $('tailFsOff').classList.toggle('is-active', !state.simFalseSharing);
+    $('tailFsOn').classList.toggle('is-active', state.simFalseSharing);
+    $('tailPinOn').classList.toggle('is-active', state.simCorePinning);
+    $('tailPinOff').classList.toggle('is-active', !state.simCorePinning);
+
+    const activeStats = sim.stats[sim.active_arch];
+    const mutexStats = sim.stats.mutex_heap;
+    const ratio = sim.ratios.active_vs_mutex_p9999;
+
+    $('kpiP9999').textContent = fmtUs(activeStats.p9999_ns);
+    $('kpiP9999').style.color = state.simFalseSharing ? 'var(--amber)' : 'var(--ok)';
+    $('kpiP9999Sub').textContent = ratio.toFixed(1) + '× faster than Mutex+GC (' + fmtUs(mutexStats.p9999_ns) + ')';
+    $('tailSpeedupBadge').textContent = 'P99.99: ' + ratio.toFixed(1) + '× faster vs Mutex · Padding gain ' + sim.ratios.padded_vs_unpadded_p9999.toFixed(1) + '×';
+
+    const rows = [
+      { key: 'mutex_heap', color: 'var(--danger)', name: isZh ? 'Naive Mutex + 堆分配/GC + 内核栈' : 'Naive Mutex + Heap/GC + Kernel Stack' },
+      { key: 'unpadded_spsc', color: 'var(--amber)', name: isZh ? '未对齐 SPSC (64B 伪共享) + Kernel Bypass' : 'Unpadded SPSC (64B False Sharing) + Bypass' },
+      { key: 'padded_spsc', color: 'var(--ok)', name: isZh ? '64B 填充无锁 SPSC + DPDK/Solarflare' : '64B Padded Lock-Free SPSC + DPDK/Solarflare' }
+    ];
+
+    let tbHtml = '';
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const st = sim.stats[r.key];
+      const isAct = sim.active_arch === r.key;
+      tbHtml += '<tr class="' + (isAct ? 'row-active' : '') + '">'
+        + '<td><span class="swatch" style="background:' + r.color + ';margin-right:7px;vertical-align:middle;"></span>'
+        + '<strong>' + escapeHtml(r.name) + '</strong>'
+        + (isAct ? ' <span class="badge badge--accent" style="margin-left:5px;">ACTIVE</span>' : '') + '</td>'
+        + '<td class="mono">' + fmtUs(st.p50_ns) + '</td>'
+        + '<td class="mono">' + fmtUs(st.p90_ns) + '</td>'
+        + '<td class="mono">' + fmtUs(st.p99_ns) + '</td>'
+        + '<td class="mono">' + fmtUs(st.p999_ns) + '</td>'
+        + '<td class="mono" style="font-weight:700;color:' + r.color + ';">' + fmtUs(st.p9999_ns) + '</td>'
+        + '<td class="mono">' + fmtUs(st.max_ns) + '</td>'
+        + '<td class="mono">' + st.tail_ratio.toFixed(2) + '×</td>'
+        + '</tr>';
+    }
+    $('percentileBody').innerHTML = tbHtml;
+
+    // Populate transparent hardware params table once
+    const hw = sim.hardware_params;
+    const keys = Object.keys(hw);
+    let hwHtml = '';
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      const isKps = k.indexOf('kps') !== -1;
+      hwHtml += '<div class="param-row"><span>' + escapeHtml(HW_PARAM_LABELS[k] || k) + '</span><span>'
+        + hw[k].toLocaleString('en-US') + (isKps ? ' k/s' : ' ns') + '</span></div>';
+    }
+    $('hwParamGrid').innerHTML = hwHtml;
+  }
+
+  function drawHistogramCanvas() {
+    const canvas = $('histCanvas');
+    if (!canvas || canvas.offsetParent === null || !state.simResult) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+    const sim = state.simResult;
+    const hist = sim.histogram;
+
+    const bg = getCssVar('--bg-inset');
+    const grid = getCssVar('--grid');
+    const axis = getCssVar('--axis');
+    const ink0 = getCssVar('--ink-0');
+    const ink2 = getCssVar('--ink-2');
+    const danger = getCssVar('--danger');
+    const amber = getCssVar('--amber');
+    const ok = getCssVar('--ok');
+    const mono = getCssVar('--font-mono');
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 48, r: 18, t: 24, b: 38 };
+    const pw = Math.max(100, w - pad.l - pad.r);
+    const ph = Math.max(80, h - pad.t - pad.b);
+
+    const logMin = Math.log10(hist.min_ns);
+    const logMax = Math.log10(hist.max_ns);
+    function xOfNs(ns) {
+      return pad.l + ((Math.log10(Math.max(hist.min_ns, Math.min(hist.max_ns, ns))) - logMin) / (logMax - logMin)) * pw;
+    }
+
+    let maxPct = 5.0;
+    const seriesKeys = ['mutex_heap', 'unpadded_spsc', 'padded_spsc'];
+    for (let s = 0; s < seriesKeys.length; s++) {
+      const arr = hist.pcts[seriesKeys[s]];
+      for (let i = 0; i < arr.length; i++) if (arr[i] > maxPct) maxPct = arr[i];
+    }
+    maxPct = Math.min(100.0, Math.max(20.0, Math.ceil(maxPct / 20.0) * 20.0));
+
+    // Horizontal grid
+    ctx.strokeStyle = grid;
+    ctx.lineWidth = 1;
+    ctx.font = '500 10px ' + mono;
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= 4; i++) {
+      const yv = (maxPct * i) / 4;
+      const py = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, py);
+      ctx.lineTo(pad.l + pw, py);
+      ctx.stroke();
+      ctx.fillText(yv.toFixed(0) + '%', pad.l - 6, py);
+    }
+
+    // Log-X ticks (1 µs, 10 µs, 100 µs, 1 ms, ...)
+    const decades = [1000, 10000, 100000, 1000000, 10000000];
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let d = 0; d < decades.length; d++) {
+      if (decades[d] < hist.min_ns || decades[d] > hist.max_ns) continue;
+      const px = xOfNs(decades[d]);
+      ctx.strokeStyle = grid;
+      ctx.beginPath();
+      ctx.moveTo(px, pad.t);
+      ctx.lineTo(px, pad.t + ph);
+      ctx.stroke();
+      ctx.fillStyle = ink2;
+      const lbl = decades[d] >= 1000000 ? (decades[d] / 1000000) + ' ms' : (decades[d] / 1000) + ' µs';
+      ctx.fillText(lbl, px, pad.t + ph + 6);
+    }
+
+    // Draw overlapping smooth area histograms
+    const palette = [
+      { key: 'mutex_heap', stroke: danger, fill: 'rgba(255, 92, 108, 0.20)' },
+      { key: 'unpadded_spsc', stroke: amber, fill: 'rgba(247, 185, 85, 0.22)' },
+      { key: 'padded_spsc', stroke: ok, fill: 'rgba(52, 211, 153, 0.25)' }
+    ];
+
+    const nBins = hist.n_bins;
+    const binW = pw / nBins;
+    for (let s = 0; s < palette.length; s++) {
+      const p = palette[s];
+      const pcts = hist.pcts[p.key];
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t + ph);
+      for (let i = 0; i < nBins; i++) {
+        const bx = pad.l + (i + 0.5) * binW;
+        const by = pad.t + ph - (pcts[i] / maxPct) * ph;
+        ctx.lineTo(bx, by);
+      }
+      ctx.lineTo(pad.l + pw, pad.t + ph);
+      ctx.closePath();
+      ctx.fillStyle = p.fill;
+      ctx.fill();
+
+      ctx.beginPath();
+      for (let i = 0; i < nBins; i++) {
+        const bx = pad.l + (i + 0.5) * binW;
+        const by = pad.t + ph - (pcts[i] / maxPct) * ph;
+        if (i === 0) ctx.moveTo(bx, by);
+        else ctx.lineTo(bx, by);
+      }
+      ctx.strokeStyle = p.stroke;
+      ctx.lineWidth = sim.active_arch === p.key ? 2.5 : 1.7;
+      ctx.stroke();
+    }
+
+    // P99.99 vertical reference markers
+    const markers = [
+      { key: 'padded_spsc', col: ok, tag: 'P99.99 Pad' },
+      { key: 'unpadded_spsc', col: amber, tag: 'P99.99 FS' },
+      { key: 'mutex_heap', col: danger, tag: 'P99.99 Mutex' }
+    ];
+    ctx.setLineDash([4, 3]);
+    for (let m = 0; m < markers.length; m++) {
+      const mk = markers[m];
+      const x = xOfNs(sim.stats[mk.key].p9999_ns);
+      ctx.strokeStyle = mk.col;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(x, pad.t);
+      ctx.lineTo(x, pad.t + ph);
+      ctx.stroke();
+      ctx.fillStyle = mk.col;
+      ctx.font = '700 9px ' + mono;
+      ctx.textAlign = x > pad.l + pw - 70 ? 'right' : 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(mk.tag, x + (x > pad.l + pw - 70 ? -3 : 3), pad.t + 2 + m * 11);
+    }
+    ctx.setLineDash([]);
+
+    // Axes
+    ctx.strokeStyle = axis;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    // Hover highlight
+    if (state.histHoverIdx >= 0 && state.histHoverIdx < nBins) {
+      const hx = pad.l + (state.histHoverIdx + 0.5) * binW;
+      ctx.strokeStyle = ink0;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(hx, pad.t);
+      ctx.lineTo(hx, pad.t + ph);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = ink2;
+    ctx.font = '500 10px ' + mono;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('Tick-to-Trade Latency (Log₁₀ Scale)', pad.l + pw * 0.5, h - 3);
+  }
+
+  function drawCcdfCanvas() {
+    const canvas = $('ccdfCanvas');
+    if (!canvas || canvas.offsetParent === null || !state.simResult) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+    const sim = state.simResult;
+    const ccdf = sim.ccdf;
+    const hist = sim.histogram;
+
+    const bg = getCssVar('--bg-inset');
+    const grid = getCssVar('--grid');
+    const axis = getCssVar('--axis');
+    const ink0 = getCssVar('--ink-0');
+    const ink2 = getCssVar('--ink-2');
+    const danger = getCssVar('--danger');
+    const amber = getCssVar('--amber');
+    const ok = getCssVar('--ok');
+    const mono = getCssVar('--font-mono');
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 88, r: 18, t: 22, b: 38 };
+    const pw = Math.max(100, w - pad.l - pad.r);
+    const ph = Math.max(80, h - pad.t - pad.b);
+
+    const logMinX = Math.log10(hist.min_ns);
+    const logMaxX = Math.log10(hist.max_ns);
+    function xOfNs(ns) {
+      return pad.l + ((Math.log10(Math.max(hist.min_ns, Math.min(hist.max_ns, ns))) - logMinX) / (logMaxX - logMinX)) * pw;
+    }
+    // Log-Y survival from 1.0 (10^0) at top to 1e-4 (10^-4) at bottom
+    function yOfSurv(prob) {
+      const lp = Math.log10(Math.max(1e-4, Math.min(1.0, prob)));
+      return pad.t + ((-lp) / 4.0) * ph;
+    }
+
+    // Horizontal tail probability guide lines: 100%, 10%, 1% (P99), 0.1% (P99.9), 0.01% (P99.99)
+    const yTicks = [
+      { p: 1.0, lbl: '100% (P0)' },
+      { p: 0.1, lbl: '10% (P90)' },
+      { p: 0.01, lbl: '1% (P99)' },
+      { p: 0.001, lbl: '0.1% P99.9' },
+      { p: 0.0001, lbl: '0.01% P99.99' }
+    ];
+    ctx.font = '500 9.5px ' + mono;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < yTicks.length; i++) {
+      const py = yOfSurv(yTicks[i].p);
+      ctx.strokeStyle = i >= 2 ? 'rgba(139, 147, 255, 0.22)' : grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, py);
+      ctx.lineTo(pad.l + pw, py);
+      ctx.stroke();
+      ctx.fillStyle = i === 4 ? ink0 : ink2;
+      ctx.fillText(yTicks[i].lbl, pad.l - 5, py);
+    }
+
+    // Log-X ticks
+    const decades = [1000, 10000, 100000, 1000000, 10000000];
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let d = 0; d < decades.length; d++) {
+      if (decades[d] < hist.min_ns || decades[d] > hist.max_ns) continue;
+      const px = xOfNs(decades[d]);
+      ctx.strokeStyle = grid;
+      ctx.beginPath();
+      ctx.moveTo(px, pad.t);
+      ctx.lineTo(px, pad.t + ph);
+      ctx.stroke();
+      ctx.fillStyle = ink2;
+      const lbl = decades[d] >= 1000000 ? (decades[d] / 1000000) + ' ms' : (decades[d] / 1000) + ' µs';
+      ctx.fillText(lbl, px, pad.t + ph + 6);
+    }
+
+    // Plot 3 Complementary CDF curves
+    const curves = [
+      { key: 'mutex_heap', col: danger },
+      { key: 'unpadded_spsc', col: amber },
+      { key: 'padded_spsc', col: ok }
+    ];
+    const survs = ccdf.survival_probs;
+    for (let c = 0; c < curves.length; c++) {
+      const cv = curves[c];
+      const lats = ccdf.latencies_ns[cv.key];
+      ctx.beginPath();
+      for (let i = 0; i < survs.length; i++) {
+        const px = xOfNs(lats[i]);
+        const py = yOfSurv(survs[i]);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = cv.col;
+      ctx.lineWidth = sim.active_arch === cv.key ? 2.8 : 2.0;
+      ctx.stroke();
+
+      // Highlight P99.99 terminal dot
+      const lastI = survs.length - 1;
+      const lx = xOfNs(lats[lastI]);
+      const ly = yOfSurv(survs[lastI]);
+      ctx.beginPath();
+      ctx.arc(lx, ly, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = cv.col;
+      ctx.fill();
+    }
+
+    // Axes
+    ctx.strokeStyle = axis;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    // Hover horizontal band
+    if (state.ccdfHoverIdx >= 0 && state.ccdfHoverIdx < survs.length) {
+      const hy = yOfSurv(survs[state.ccdfHoverIdx]);
+      ctx.strokeStyle = ink0;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, hy);
+      ctx.lineTo(pad.l + pw, hy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.fillStyle = ink2;
+    ctx.font = '500 10px ' + mono;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('Latency Threshold x (Log₁₀ Scale) · Lower & Left = Tighter Tail', pad.l + pw * 0.5, h - 3);
+  }
+
+  // -------------------- Debounced ResizeObserver & Animation Loop --------------------
+  let redrawScheduled = false;
+  function scheduleAllCanvases() {
+    if (redrawScheduled) return;
+    redrawScheduled = true;
+    window.requestAnimationFrame(function () {
+      redrawScheduled = false;
+      if (state.activeTab === 'ring') {
+        drawRingAndCacheCanvas();
+        drawWaterfallCanvas();
+      } else if (state.activeTab === 'tail') {
+        drawHistogramCanvas();
+        drawCcdfCanvas();
+      }
+    });
+  }
+
+  let lastFrameTs = 0;
+  function animLoop(ts) {
+    if (state.activeTab === 'ring') {
+      const dt = lastFrameTs ? Math.min(0.1, (ts - lastFrameTs) / 1000.0) : 0.016;
+      if (state.ringPlaying) {
+        state.ringTickAcc += dt;
+        if (state.ringTickAcc >= 0.42) {
+          state.ringTickAcc = 0;
+          stepRingOp('auto');
+        }
+      }
+      if (state.ringPulse > 0) {
+        state.ringPulse = Math.max(0, state.ringPulse - dt * 2.2);
+      }
+      drawRingAndCacheCanvas();
+    }
+    lastFrameTs = ts;
+    window.requestAnimationFrame(animLoop);
+  }
+
+  // -------------------- Event Bindings --------------------
+  function switchTab(tabName) {
+    state.activeTab = tabName;
+    const btns = document.querySelectorAll('.tab-btn');
+    for (let i = 0; i < btns.length; i++) {
+      const active = btns[i].getAttribute('data-tab') === tabName;
+      btns[i].classList.toggle('is-active', active);
+      btns[i].setAttribute('aria-selected', active ? 'true' : 'false');
+    }
+    $('panelWire').classList.toggle('is-active', tabName === 'wire');
+    $('panelRing').classList.toggle('is-active', tabName === 'ring');
+    $('panelTail').classList.toggle('is-active', tabName === 'tail');
+    scheduleAllCanvases();
+  }
+
+  function bindEvents() {
+    // Prefs buttons
+    $('langZh').addEventListener('click', function () { state.lang = 'zh'; applyPrefs(); });
+    $('langEn').addEventListener('click', function () { state.lang = 'en'; applyPrefs(); });
+    $('themeDark').addEventListener('click', function () { state.theme = 'dark'; applyPrefs(); });
+    $('themeLight').addEventListener('click', function () { state.theme = 'light'; applyPrefs(); });
+    $('mktUs').addEventListener('click', function () { state.market = 'us'; applyPrefs(); });
+    $('mktCn').addEventListener('click', function () { state.market = 'cn'; applyPrefs(); });
+
+    // Tabs
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    for (let i = 0; i < tabBtns.length; i++) {
+      tabBtns[i].addEventListener('click', function () {
+        switchTab(this.getAttribute('data-tab'));
+      });
+    }
+
+    // Tab 1 Presets
+    $('presetNewOrder').addEventListener('click', function () {
+      $('inMsgType').value = 'D';
+      $('inSymbol').value = 'NVDA';
+      $('inSide').value = '1';
+      $('inQty').value = '500';
+      $('inPrice').value = '138.45';
+      $('inOrdType').value = '2';
+      $('inTif').value = '0';
+      $('inSeqNum').value = '1042';
+      $('inClOrdId').value = '202612200001042';
+      rebuildFromForm();
+    });
+    $('presetExecRep').addEventListener('click', function () {
+      $('inMsgType').value = '8';
+      $('inSymbol').value = 'AAPL';
+      $('inSide').value = '1';
+      $('inQty').value = '1000';
+      $('inPrice').value = '229.80';
+      $('inExecType').value = '1';
+      $('inCumQty').value = '400';
+      $('inLastPx').value = '229.78';
+      $('inSeqNum').value = '1043';
+      $('inClOrdId').value = '202612200001043';
+      rebuildFromForm();
+    });
+    $('presetCancel').addEventListener('click', function () {
+      $('inMsgType').value = 'F';
+      $('inSymbol').value = 'SPY';
+      $('inSide').value = '2';
+      $('inQty').value = '200';
+      $('inPrice').value = '592.10';
+      $('inSeqNum').value = '1044';
+      $('inOrigClOrdId').value = '202612200001041';
+      $('inClOrdId').value = '202612200001044';
+      rebuildFromForm();
+    });
+
+    function tamperPriceByte() {
+      let val = $('rawFixEditor').value;
+      // Flip first digit of tag 44 (or tag 38 if Market/Cancel) without updating Tag 9/10
+      const replaced = val.replace(/(44=)([0-9])/, function (_, pfx, dig) {
+        return pfx + ((parseInt(dig, 10) + 7) % 10);
+      });
+      if (replaced !== val) {
+        $('rawFixEditor').value = replaced;
+      } else {
+        $('rawFixEditor').value = val.replace(/(38=)([0-9])/, function (_, pfx, dig) {
+          return pfx + ((parseInt(dig, 10) + 4) % 10);
+        });
+      }
+      renderWireValidationAndTables(false);
+    }
+
+    $('presetTamper').addEventListener('click', tamperPriceByte);
+    $('btnTamperByte').addEventListener('click', tamperPriceByte);
+    $('btnTamperLen').addEventListener('click', function () {
+      const val = $('rawFixEditor').value;
+      $('rawFixEditor').value = val.replace(/(55=[A-Z0-9]+)/, '$1X');
+      renderWireValidationAndTables(false);
+    });
+    $('btnRepairFix').addEventListener('click', function () {
+      const rep = E.repairFixMessage($('rawFixEditor').value);
+      state.baselineSoh = rep.wire_soh;
+      $('rawFixEditor').value = state.delimMode === 'soh' ? rep.wire_soh : rep.wire_pipe;
+      renderWireValidationAndTables(false);
+    });
+    $('btnToggleDelim').addEventListener('click', function () {
+      const cur = $('rawFixEditor').value;
+      if (state.delimMode === 'pipe') {
+        state.delimMode = 'soh';
+        $('rawFixEditor').value = cur.split('|').join(E.SOH);
+        this.textContent = 'Delim: SOH';
+      } else {
+        state.delimMode = 'pipe';
+        $('rawFixEditor').value = cur.split(E.SOH).join('|');
+        this.textContent = 'Delim: |';
+      }
+      renderWireValidationAndTables(false);
+    });
+
+    // Order form inputs
+    const formIds = [
+      'inMsgType', 'inSymbol', 'inSide', 'inQty', 'inPrice', 'inOrdType',
+      'inTif', 'inSeqNum', 'inClOrdId', 'inHandlInst', 'inSender', 'inTarget',
+      'inExecType', 'inCumQty', 'inLastPx', 'inOrigClOrdId'
+    ];
+    for (let i = 0; i < formIds.length; i++) {
+      $(formIds[i]).addEventListener('input', rebuildFromForm);
+      $(formIds[i]).addEventListener('change', rebuildFromForm);
+    }
+    $('rawFixEditor').addEventListener('input', function () {
+      renderWireValidationAndTables(false);
+    });
+
+    // SBE hex dump & table hover/click sync
+    $('sbeHexDump').addEventListener('mouseover', function (ev) {
+      const el = ev.target.closest('.hex-byte');
+      if (el) highlightSbeField(parseInt(el.getAttribute('data-field-idx'), 10));
+    });
+    $('sbeHexDump').addEventListener('click', function (ev) {
+      const el = ev.target.closest('.hex-byte');
+      if (el) highlightSbeField(parseInt(el.getAttribute('data-field-idx'), 10));
+    });
+    $('sbeFieldBody').addEventListener('mouseover', function (ev) {
+      const tr = ev.target.closest('tr[data-sbe-row]');
+      if (tr) highlightSbeField(parseInt(tr.getAttribute('data-sbe-row'), 10));
+    });
+    $('sbeFieldBody').addEventListener('click', function (ev) {
+      const tr = ev.target.closest('tr[data-sbe-row]');
+      if (tr) highlightSbeField(parseInt(tr.getAttribute('data-sbe-row'), 10));
+    });
+
+    // Tab 2 Ring controls
+    function setFalseSharingSynced(isFalseSharing) {
+      state.ringPadded = !isFalseSharing;
+      state.simFalseSharing = isFalseSharing;
+      $('modeFalseShare').classList.toggle('is-active', isFalseSharing);
+      $('modePadded').classList.toggle('is-active', !isFalseSharing);
+      resetRingVisualizer();
+      runTailSimulation();
+    }
+    $('modeFalseShare').addEventListener('click', function () { setFalseSharingSynced(true); });
+    $('modePadded').addEventListener('click', function () { setFalseSharingSynced(false); });
+    $('tailFsOn').addEventListener('click', function () { setFalseSharingSynced(true); });
+    $('tailFsOff').addEventListener('click', function () { setFalseSharingSynced(false); });
+
+    const ringVisBtns = document.querySelectorAll('[data-ring-vis]');
+    for (let i = 0; i < ringVisBtns.length; i++) {
+      ringVisBtns[i].addEventListener('click', function () {
+        state.ringVisSize = parseInt(this.getAttribute('data-ring-vis'), 10);
+        for (let j = 0; j < ringVisBtns.length; j++) ringVisBtns[j].classList.remove('is-active');
+        this.classList.add('is-active');
+        resetRingVisualizer();
+      });
+    }
+    $('btnRingPlay').addEventListener('click', function () {
+      state.ringPlaying = !state.ringPlaying;
+      this.textContent = state.ringPlaying ? 'Pause' : 'Play';
+    });
+    $('btnRingPush').addEventListener('click', function () { stepRingOp('push'); drawRingAndCacheCanvas(); });
+    $('btnRingPop').addEventListener('click', function () { stepRingOp('pop'); drawRingAndCacheCanvas(); });
+    $('btnRingBurst').addEventListener('click', function () { stepRingOp('burst'); drawRingAndCacheCanvas(); });
+    $('btnRingReset').addEventListener('click', resetRingVisualizer);
+
+    $('wfP50').addEventListener('click', function () {
+      state.waterfallMode = 'p50';
+      $('wfP50').classList.add('is-active');
+      $('wfP999').classList.remove('is-active');
+      drawWaterfallCanvas();
+    });
+    $('wfP999').addEventListener('click', function () {
+      state.waterfallMode = 'p999';
+      $('wfP999').classList.add('is-active');
+      $('wfP50').classList.remove('is-active');
+      drawWaterfallCanvas();
+    });
+
+    // Tab 3 Sliders
+    $('slRate').addEventListener('input', function () {
+      state.simRate = parseInt(this.value, 10);
+      runTailSimulation();
+    });
+    $('slGc').addEventListener('input', function () {
+      state.simGcPct = parseFloat(this.value);
+      runTailSimulation();
+    });
+    $('slRingExp').addEventListener('input', function () {
+      state.simRingExp = parseInt(this.value, 10);
+      runTailSimulation();
+    });
+    $('tailPinOn').addEventListener('click', function () {
+      state.simCorePinning = true;
+      runTailSimulation();
+    });
+    $('tailPinOff').addEventListener('click', function () {
+      state.simCorePinning = false;
+      runTailSimulation();
+    });
+    $('selSeed').addEventListener('change', function () {
+      state.simSeed = parseInt(this.value, 10) || 42;
+      runTailSimulation();
+    });
+    $('btnResetTail').addEventListener('click', function () {
+      state.simRate = 250;
+      state.simGcPct = 0.40;
+      state.simRingExp = 10;
+      state.simFalseSharing = false;
+      state.ringPadded = true;
+      state.simCorePinning = true;
+      state.simSeed = 42;
+      $('slRate').value = '250';
+      $('slGc').value = '0.40';
+      $('slRingExp').value = '10';
+      $('selSeed').value = '42';
+      $('modeFalseShare').classList.remove('is-active');
+      $('modePadded').classList.add('is-active');
+      resetRingVisualizer();
+      runTailSimulation();
+    });
+
+    // Interactive Tooltips on Histogram & CCDF
+    $('histCanvas').addEventListener('mousemove', function (ev) {
+      if (!state.simResult) return;
+      const rect = this.getBoundingClientRect();
+      const mx = ev.clientX - rect.left;
+      const padL = 48, padR = 18;
+      const pw = Math.max(100, rect.width - padL - padR);
+      const hist = state.simResult.histogram;
+      const idx = Math.floor(((mx - padL) / pw) * hist.n_bins);
+      const tt = $('histTooltip');
+      if (idx < 0 || idx >= hist.n_bins) {
+        state.histHoverIdx = -1;
+        tt.style.display = 'none';
+        drawHistogramCanvas();
+        return;
+      }
+      state.histHoverIdx = idx;
+      drawHistogramCanvas();
+      tt.innerHTML = '<div style="color:var(--ink-2);margin-bottom:3px;">Bin: ' + fmtUs(hist.edges_ns[idx]) + ' – ' + fmtUs(hist.edges_ns[idx + 1]) + '</div>'
+        + '<div style="color:var(--ok);">Padded SPSC: ' + hist.counts.padded_spsc[idx] + ' (' + hist.pcts.padded_spsc[idx].toFixed(2) + '%)</div>'
+        + '<div style="color:var(--amber);">False-Share: ' + hist.counts.unpadded_spsc[idx] + ' (' + hist.pcts.unpadded_spsc[idx].toFixed(2) + '%)</div>'
+        + '<div style="color:var(--danger);">Mutex+GC: ' + hist.counts.mutex_heap[idx] + ' (' + hist.pcts.mutex_heap[idx].toFixed(2) + '%)</div>';
+      tt.style.display = 'block';
+      tt.style.left = Math.min(rect.width - 210, Math.max(8, mx + 12)) + 'px';
+      tt.style.top = '12px';
+    });
+    $('histCanvas').addEventListener('mouseleave', function () {
+      state.histHoverIdx = -1;
+      $('histTooltip').style.display = 'none';
+      drawHistogramCanvas();
+    });
+
+    $('ccdfCanvas').addEventListener('mousemove', function (ev) {
+      if (!state.simResult) return;
+      const rect = this.getBoundingClientRect();
+      const my = ev.clientY - rect.top;
+      const padT = 22, padB = 38;
+      const ph = Math.max(80, rect.height - padT - padB);
+      const ccdf = state.simResult.ccdf;
+      const frac = Math.max(0, Math.min(1, (my - padT) / ph));
+      const targetSurv = Math.pow(10, -4.0 * frac);
+      let bestIdx = 0, bestDiff = Infinity;
+      for (let i = 0; i < ccdf.survival_probs.length; i++) {
+        const d = Math.abs(Math.log10(ccdf.survival_probs[i]) - Math.log10(targetSurv));
+        if (d < bestDiff) { bestDiff = d; bestIdx = i; }
+      }
+      state.ccdfHoverIdx = bestIdx;
+      drawCcdfCanvas();
+      const pLabel = 'P' + (ccdf.percentiles[bestIdx] * 100).toFixed(2).replace(/\.?0+$/, '');
+      const tt = $('ccdfTooltip');
+      tt.innerHTML = '<div style="color:var(--ink-2);margin-bottom:3px;">' + pLabel + ' · Tail ' + (ccdf.survival_probs[bestIdx] * 100).toFixed(2) + '%</div>'
+        + '<div style="color:var(--ok);">Padded SPSC: ' + fmtUs(ccdf.latencies_ns.padded_spsc[bestIdx]) + '</div>'
+        + '<div style="color:var(--amber);">False-Share: ' + fmtUs(ccdf.latencies_ns.unpadded_spsc[bestIdx]) + '</div>'
+        + '<div style="color:var(--danger);">Mutex+GC: ' + fmtUs(ccdf.latencies_ns.mutex_heap[bestIdx]) + '</div>';
+      tt.style.display = 'block';
+      tt.style.right = '14px';
+      tt.style.top = '12px';
+    });
+    $('ccdfCanvas').addEventListener('mouseleave', function () {
+      state.ccdfHoverIdx = -1;
+      $('ccdfTooltip').style.display = 'none';
+      drawCcdfCanvas();
+    });
+
+    // ResizeObserver debounced via rAF
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(function () { scheduleAllCanvases(); });
+      ['ringCacheCanvas', 'waterfallCanvas', 'histCanvas', 'ccdfCanvas'].forEach(function (id) {
+        const el = $(id);
+        if (el && el.parentElement) ro.observe(el.parentElement);
+      });
+    } else {
+      window.addEventListener('resize', scheduleAllCanvases);
+    }
+
+    // Keyboard shortcuts 1 / 2 / 3 when not typing inside input/textarea
+    document.addEventListener('keydown', function (ev) {
+      const tag = ev.target && ev.target.tagName ? ev.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (ev.key === '1') switchTab('wire');
+      else if (ev.key === '2') switchTab('ring');
+      else if (ev.key === '3') switchTab('tail');
+    });
+  }
+
+  // -------------------- Boot --------------------
+  bindEvents();
+  rebuildFromForm();
+  resetRingVisualizer();
+  runTailSimulation();
+  applyPrefs(false);
+  window.requestAnimationFrame(animLoop);
+})();
+</script>
+</body>
+</html>
