@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-market="us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>自由扫雷 · 清晨食堂版（AI 推理彩蛋）</title>
+  <style>
+    :root {
+      --qs-canvas: #08090c;
+      --qs-bg: #0b0c10;
+      --qs-surface-1: #0f1115;
+      --qs-surface-2: #13151b;
+      --qs-surface-3: #181b22;
+      --qs-surface-inset: #050608;
+      --qs-line-1: rgba(255,255,255,0.06);
+      --qs-line-2: rgba(255,255,255,0.1);
+      --qs-line-3: rgba(255,255,255,0.16);
+      --qs-text-1: #eceef2;
+      --qs-text-2: #b4bac5;
+      --qs-text-3: #8a919e;
+      --qs-accent: #8b93ff;
+      --qs-accent-strong: #6e78ff;
+      --qs-accent-soft: rgba(139,147,255,0.14);
+      --qs-bull: #34d399;
+      --qs-bull-soft: rgba(52,211,153,0.12);
+      --qs-bull-line: rgba(52,211,153,0.34);
+      --qs-bear: #ff6b7a;
+      --qs-warn: #f7b955;
+      --qs-info: #5cb8ff;
+      --qs-chart-1: #8b93ff;
+      --qs-chart-2: #3fd6d0;
+      --qs-chart-4: #ff8fc7;
+      --qs-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+      --qs-font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+    [data-theme="light"] {
+      --qs-canvas: #f2f4f7;
+      --qs-bg: #f8f9fb;
+      --qs-surface-1: #ffffff;
+      --qs-surface-2: #ffffff;
+      --qs-surface-3: #f2f4f7;
+      --qs-surface-inset: #e8ebf0;
+      --qs-line-1: rgba(13,15,20,0.07);
+      --qs-line-2: rgba(13,15,20,0.12);
+      --qs-line-3: rgba(13,15,20,0.18);
+      --qs-text-1: #0d0f14;
+      --qs-text-2: #2b303b;
+      --qs-text-3: #5a6170;
+      --qs-accent: #5560f0;
+      --qs-accent-strong: #5560f0;
+      --qs-accent-soft: rgba(85,96,240,0.1);
+      --qs-bull: #0f9f6c;
+      --qs-bull-soft: rgba(15,159,108,0.09);
+      --qs-bull-line: rgba(15,159,108,0.3);
+      --qs-bear: #d8364a;
+      --qs-warn: #c9840f;
+      --qs-info: #3a9ff5;
+      --qs-chart-1: #5560f0;
+      --qs-chart-2: #0fa7a0;
+      --qs-chart-4: #e0559b;
+    }
+  </style>
+  <link rel="stylesheet" href="../design-system/studio_theme.css">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        var t = localStorage.getItem('studio-theme');
+        if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+        var m = localStorage.getItem('studio-market');
+        if (m === 'cn' || m === 'us') root.setAttribute('data-market', m);
+      } catch (e) {}
+      window.addEventListener('message', function (e) {
+        var d = e.data || {};
+        if (d.type === 'studio-theme') {
+          if (d.theme === 'light' || d.theme === 'dark') root.setAttribute('data-theme', d.theme);
+          if (d.market === 'cn' || d.market === 'us') root.setAttribute('data-market', d.market);
+        } else if (d.type === 'studio-market' && (d.market === 'cn' || d.market === 'us')) {
+          root.setAttribute('data-market', d.market);
+        }
+      });
+    })();
+  </script>
+  <style>
+    .ms-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+      display: grid;
+      gap: 16px;
+      user-select: none;
+    }
+    .ms-top {
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ms-title-group {
+      display: grid;
+      gap: 6px;
+    }
+    .ms-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .ms-controls {
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ms-meters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .ms-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--qs-r-sm, 6px);
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-2);
+      font-family: var(--qs-font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--qs-text-1);
+      font-variant-numeric: tabular-nums;
+    }
+    .ms-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .ms-main {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 760px) {
+      .ms-main {
+        grid-template-columns: 1fr;
+      }
+    }
+    .ms-board-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      overflow-x: auto;
+    }
+    .ms-board {
+      display: grid;
+      gap: 4px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-2);
+    }
+    .ms-cell {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 6px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-1);
+      font: 700 13px / 1 var(--qs-font-mono);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 110ms ease, border-color 110ms ease, transform 90ms ease;
+    }
+    .ms-cell--compact {
+      width: 26px;
+      height: 26px;
+      font-size: 11.5px;
+    }
+    .ms-cell:hover:not(.is-rev) {
+      background: var(--qs-accent-soft);
+      border-color: var(--qs-accent);
+    }
+    .ms-cell:active:not(.is-rev) {
+      transform: scale(0.95);
+    }
+    .ms-cell.is-rev {
+      background: var(--qs-bg);
+      border-color: var(--qs-line-1);
+      cursor: default;
+    }
+    .ms-cell.is-flag {
+      border-color: var(--qs-warn);
+      background: rgba(247, 185, 85, 0.14);
+    }
+    .ms-cell.is-mine {
+      background: var(--qs-bear);
+      border-color: var(--qs-bear);
+      color: #fff;
+    }
+    .ms-cell.is-ai {
+      box-shadow: 0 0 0 2px var(--qs-accent);
+    }
+    .n1 { color: var(--qs-chart-1); }
+    .n2 { color: var(--qs-bull); }
+    .n3 { color: var(--qs-bear); }
+    .n4 { color: var(--qs-chart-4); }
+    .n5 { color: var(--qs-warn); }
+    .n6 { color: var(--qs-chart-2); }
+    .n7 { color: var(--qs-text-1); }
+    .n8 { color: var(--qs-text-3); }
+
+    .ms-side {
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+    }
+    .ms-status {
+      padding: 16px 18px;
+      display: grid;
+      gap: 6px;
+    }
+    .ms-status__title {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--qs-text-1);
+    }
+    .ms-status__desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--qs-text-2);
+    }
+    .ms-recipe {
+      padding: 16px 18px;
+      border-color: var(--qs-bull-line);
+      background: var(--qs-bull-soft);
+      display: grid;
+      gap: 10px;
+    }
+    .ms-recipe.is-hidden {
+      display: none;
+    }
+    .ms-recipe__title {
+      font-size: 14px;
+      font-weight: 680;
+      color: var(--qs-bull);
+    }
+    .ms-recipe ol {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--qs-text-2);
+    }
+    .ms-stats-bar {
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--qs-text-3);
+    }
+    .ms-link-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--qs-accent);
+      font: 550 12.5px / 1 var(--qs-font-sans);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .ms-shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--qs-text-3);
+      align-items: center;
+    }
+  </style>
+</head>
+<body class="qs-root qs-atmosphere">
+  <div class="ms-wrap">
+    <header class="qs-card ms-top">
+      <div class="ms-title-group">
+        <div class="ms-badges">
+          <span class="qs-badge qs-badge--accent">ARCADE EASTER EGG</span>
+          <span class="qs-badge qs-badge--bull">SUBSET CONSTRAINT SOLVER</span>
+          <span class="qs-badge">ZERO-CDN</span>
+        </div>
+        <h1 class="qs-h2">自由扫雷 · 清晨食堂版</h1>
+      </div>
+      <div class="ms-actions">
+        <div class="qs-seg" role="group" aria-label="难度选择">
+          <button type="button" class="is-active" data-preset="9">9×9 食堂</button>
+          <button type="button" data-preset="12">12×12 进阶</button>
+          <button type="button" data-preset="16">16×16 硬核</button>
+        </div>
+        <button id="themeBtn" type="button" class="qs-btn qs-btn--sm">🌓 主题</button>
+      </div>
+    </header>
+
+    <section class="qs-card ms-controls">
+      <div class="ms-meters">
+        <span class="ms-meter">💣 <span id="minesLeft">10</span></span>
+        <span class="ms-meter">⏱ <span id="timer">0</span>s</span>
+        <span class="ms-meter">👣 <span id="steps">0</span></span>
+        <span class="ms-meter">🤖 <span id="hintsUsed">0</span></span>
+      </div>
+      <div class="ms-actions">
+        <button id="modeBtn" type="button" class="qs-btn">⛏ 挖开</button>
+        <button id="hintBtn" type="button" class="qs-btn qs-btn--primary">🤖 AI 走一步</button>
+        <button id="resetBtn" type="button" class="qs-btn">重开</button>
+      </div>
+    </section>
+
+    <main class="ms-main">
+      <section class="qs-card ms-board-card">
+        <div id="board" class="ms-board" role="grid" aria-label="扫雷棋盘"></div>
+        <div class="ms-shortcuts">
+          <span><span class="qs-kbd">H</span> AI 走一步</span>
+          <span><span class="qs-kbd">F</span> 切换插旗</span>
+          <span><span class="qs-kbd">R</span> 立刻重开</span>
+        </div>
+      </section>
+
+      <aside class="ms-side">
+        <section id="statusBox" class="qs-card ms-status" aria-live="polite">
+          <div id="statusTitle" class="ms-status__title">左键挖开 · 右键插旗（手机可点上方切换）</div>
+          <div id="statusDesc" class="ms-status__desc">首次点击保证安全区。卡住时点「AI 走一步」，我会用集合约束 + 子集消元 + 局部雷率估算帮你找最稳的一格。通关解锁今早刚学的快手菜谱！</div>
+        </section>
+
+        <section id="recipeCard" class="qs-card ms-recipe is-hidden">
+          <div class="ms-recipe__title">🎉 通关奖励 · 15 分钟港式滑蛋虾仁饭</div>
+          <ol>
+            <li>虾仁吸干水分，加盐 / 白胡椒 / 料酒 / 少许淀粉腌 3 分钟，炒至 8 成熟盛出。</li>
+            <li>3 颗鸡蛋 + <strong>水淀粉</strong>（1 勺淀粉 + 2 勺水）+ 盐 / 少许糖 / 香油打匀（丝滑灵魂）。</li>
+            <li>全程<strong>小火</strong>入蛋液轻轻往中心推，<strong>7 分熟还带流动感</strong>时倒回虾仁立刻关火，借余温铺热米饭撒葱花！</li>
+          </ol>
+        </section>
+
+        <section class="qs-card ms-stats-bar">
+          <span>求解器：<strong class="qs-mono" style="color:var(--qs-text-1);">Direct &rarr; Subset Diff &rarr; Min-P</strong></span>
+          <button id="recipeToggle" type="button" class="ms-link-btn">偷看菜谱</button>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        9: { r: 9, c: 9, m: 10 },
+        12: { r: 12, c: 12, m: 22 },
+        16: { r: 16, c: 16, m: 40 }
+      };
+
+      let R = 9, C = 9, M = 10;
+      let mines = new Set(), rev = new Set(), flg = new Set(), adj = {};
+      let started = false, over = false, flagMode = false;
+      let steps = 0, hintsUsed = 0, secs = 0, timerId = null, lastAiCell = null;
+
+      const boardEl = document.getElementById('board');
+      const minesLeftEl = document.getElementById('minesLeft');
+      const timerEl = document.getElementById('timer');
+      const stepsEl = document.getElementById('steps');
+      const hintsEl = document.getElementById('hintsUsed');
+      const statusTitle = document.getElementById('statusTitle');
+      const statusDesc = document.getElementById('statusDesc');
+      const recipeCard = document.getElementById('recipeCard');
+      const modeBtn = document.getElementById('modeBtn');
+
+      const key = (r, c) => `${r},${c}`;
+      const parse = k => k.split(',').map(Number);
+
+      function nbrs(r, c) {
+        const out = [];
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (!dr && !dc) continue;
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < R && nc >= 0 && nc < C) out.push(key(nr, nc));
+          }
+        }
+        return out;
+      }
+
+      function placeMines(sr, sc) {
+        const safe = new Set([key(sr, sc), ...nbrs(sr, sc)]);
+        const pool = [];
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            const k = key(r, c);
+            if (!safe.has(k)) pool.push(k);
+          }
+        }
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        mines = new Set(pool.slice(0, M));
+        adj = {};
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            const k = key(r, c);
+            adj[k] = nbrs(r, c).filter(nk => mines.has(nk)).length;
+          }
+        }
+        started = true;
+        timerId = setInterval(() => {
+          secs++;
+          timerEl.textContent = String(secs);
+        }, 1000);
+      }
+
+      function revealCell(k, fromAi) {
+        if (over || rev.has(k) || flg.has(k)) return;
+        lastAiCell = fromAi ? k : null;
+        const [r, c] = parse(k);
+        if (!started) placeMines(r, c);
+        steps++;
+        stepsEl.textContent = String(steps);
+        if (mines.has(k)) {
+          over = true;
+          clearInterval(timerId);
+          statusTitle.textContent = '💥 踩雷啦！不过早饭还是要吃';
+          statusDesc.textContent = '点上方「重开」再来一局，或者点右下角直接偷看菜谱～';
+          render(true);
+          return;
+        }
+        const stack = [k];
+        while (stack.length) {
+          const cur = stack.pop();
+          if (rev.has(cur) || flg.has(cur)) continue;
+          rev.add(cur);
+          if (adj[cur] === 0) {
+            const [cr, cc] = parse(cur);
+            for (const nk of nbrs(cr, cc)) {
+              if (!rev.has(nk)) stack.push(nk);
+            }
+          }
+        }
+        if (rev.size === R * C - M) {
+          over = true;
+          clearInterval(timerId);
+          for (const mk of mines) flg.add(mk);
+          statusTitle.textContent = `🏆 漂亮！${secs} 秒零失误通关`;
+          statusDesc.textContent = '早饭已端上桌，祝你今天顺顺当当！';
+          recipeCard.classList.remove('is-hidden');
+        }
+        render(false);
+      }
+
+      function toggleFlag(k) {
+        if (over || rev.has(k)) return;
+        if (flg.has(k)) flg.delete(k);
+        else flg.add(k);
+        render(false);
+      }
+
+      function aiStep() {
+        if (over) return;
+        if (!started) {
+          const mr = Math.floor(R / 2), mc = Math.floor(C / 2);
+          hintsUsed++;
+          hintsEl.textContent = String(hintsUsed);
+          statusTitle.textContent = `🤖 AI：先开中心格 (${mr + 1}, ${mc + 1})`;
+          statusDesc.textContent = '中心开局展开面积最大。';
+          revealCell(key(mr, mc), true);
+          return;
+        }
+        // 1. Direct deterministic rules
+        for (const k of rev) {
+          if (!adj[k]) continue;
+          const [r, c] = parse(k);
+          const ns = nbrs(r, c);
+          const un = ns.filter(x => !rev.has(x) && !flg.has(x));
+          const fl = ns.filter(x => flg.has(x));
+          if (!un.length) continue;
+          const rem = adj[k] - fl.length;
+          if (rem === un.length) {
+            un.forEach(x => flg.add(x));
+            lastAiCell = un[0];
+            hintsUsed++;
+            hintsEl.textContent = String(hintsUsed);
+            statusTitle.textContent = `🤖 AI 确认标雷 ${un.length} 颗`;
+            statusDesc.textContent = `根据 (${r + 1},${c + 1}) 的数字 ${adj[k]}，周边剩余未知格 100% 是雷。`;
+            render(false);
+            return;
+          }
+          if (rem === 0) {
+            hintsUsed++;
+            hintsEl.textContent = String(hintsUsed);
+            const [tr, tc] = parse(un[0]);
+            statusTitle.textContent = `🤖 AI 确定安全格 (${tr + 1},${tc + 1})`;
+            statusDesc.textContent = `(${r + 1},${c + 1}) 周边雷已找齐，直接点开！`;
+            revealCell(un[0], true);
+            return;
+          }
+        }
+        // 2. Subset reduction
+        const cons = [];
+        for (const k of rev) {
+          if (!adj[k]) continue;
+          const [r, c] = parse(k);
+          const ns = nbrs(r, c);
+          const un = ns.filter(x => !rev.has(x) && !flg.has(x));
+          if (!un.length) continue;
+          cons.push({ set: new Set(un), rem: adj[k] - ns.filter(x => flg.has(x)).length });
+        }
+        for (let i = 0; i < cons.length; i++) {
+          for (let j = 0; j < cons.length; j++) {
+            if (i === j || cons[i].set.size >= cons[j].set.size) continue;
+            let isSub = true;
+            for (const x of cons[i].set) {
+              if (!cons[j].set.has(x)) { isSub = false; break; }
+            }
+            if (!isSub) continue;
+            const diff = [...cons[j].set].filter(x => !cons[i].set.has(x));
+            const drem = cons[j].rem - cons[i].rem;
+            if (drem === 0 && diff.length) {
+              hintsUsed++;
+              hintsEl.textContent = String(hintsUsed);
+              const [tr, tc] = parse(diff[0]);
+              statusTitle.textContent = `🤖 AI 集合推理安全格 (${tr + 1},${tc + 1})`;
+              statusDesc.textContent = '通过相邻数字子集相减，锁定 100% 安全格。';
+              revealCell(diff[0], true);
+              return;
+            }
+            if (drem === diff.length && diff.length) {
+              diff.forEach(x => flg.add(x));
+              lastAiCell = diff[0];
+              hintsUsed++;
+              hintsEl.textContent = String(hintsUsed);
+              statusTitle.textContent = `🤖 AI 集合推理标雷 ${diff.length} 颗`;
+              statusDesc.textContent = '子集差值等于剩余格数，全部标雷。';
+              render(false);
+              return;
+            }
+          }
+        }
+        // 3. Lowest local mine probability guess
+        const unknown = [];
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            const k = key(r, c);
+            if (!rev.has(k) && !flg.has(k)) unknown.push(k);
+          }
+        }
+        if (!unknown.length) return;
+        const baseP = Math.max(M - flg.size, 0) / unknown.length;
+        const pMap = {};
+        unknown.forEach(u => { pMap[u] = []; });
+        cons.forEach(cn => cn.set.forEach(u => { if (pMap[u]) pMap[u].push(cn.rem / cn.set.size); }));
+        let best = unknown[0], bestP = 2;
+        for (const u of unknown) {
+          const p = pMap[u].length ? Math.max(...pMap[u]) : baseP;
+          if (p < bestP) { bestP = p; best = u; }
+        }
+        hintsUsed++;
+        hintsEl.textContent = String(hintsUsed);
+        const [br, bc] = parse(best);
+        statusTitle.textContent = `🤖 AI 概率搏一格 (${br + 1},${bc + 1})`;
+        statusDesc.textContent = `无纯逻辑必胜步，选了估计踩雷率最低的格（约 ${(bestP * 100).toFixed(0)}%）。`;
+        revealCell(best, true);
+      }
+
+      function render(showMines) {
+        const compact = C >= 16;
+        boardEl.style.gridTemplateColumns = `repeat(${C}, ${compact ? 26 : 32}px)`;
+        minesLeftEl.textContent = String(Math.max(M - flg.size, 0));
+        boardEl.innerHTML = '';
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            const k = key(r, c);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ms-cell' + (compact ? ' ms-cell--compact' : '');
+            if (k === lastAiCell) btn.classList.add('is-ai');
+            if (rev.has(k)) {
+              btn.classList.add('is-rev');
+              if (adj[k] > 0) {
+                btn.textContent = String(adj[k]);
+                btn.classList.add('n' + adj[k]);
+              }
+            } else if (showMines && mines.has(k)) {
+              btn.classList.add('is-mine');
+              btn.textContent = '💣';
+            } else if (flg.has(k)) {
+              btn.classList.add('is-flag');
+              btn.textContent = '🚩';
+            }
+            btn.addEventListener('click', () => (flagMode ? toggleFlag(k) : revealCell(k, false)));
+            btn.addEventListener('contextmenu', e => {
+              e.preventDefault();
+              toggleFlag(k);
+            });
+            boardEl.appendChild(btn);
+          }
+        }
+      }
+
+      function reset() {
+        clearInterval(timerId);
+        mines = new Set(); rev = new Set(); flg = new Set(); adj = {};
+        started = false; over = false; steps = 0; hintsUsed = 0; secs = 0; lastAiCell = null;
+        timerEl.textContent = '0';
+        stepsEl.textContent = '0';
+        hintsEl.textContent = '0';
+        statusTitle.textContent = '左键挖开 · 右键插旗（手机可点上方切换）';
+        statusDesc.textContent = '首次点击保证安全区。卡住时点「AI 走一步」，通关解锁快手菜谱！';
+        recipeCard.classList.add('is-hidden');
+        render(false);
+      }
+
+      function toggleFlagMode() {
+        flagMode = !flagMode;
+        modeBtn.textContent = flagMode ? '🚩 插旗' : '⛏ 挖开';
+      }
+
+      modeBtn.addEventListener('click', toggleFlagMode);
+      document.getElementById('hintBtn').addEventListener('click', aiStep);
+      document.getElementById('resetBtn').addEventListener('click', reset);
+      document.getElementById('recipeToggle').addEventListener('click', () => recipeCard.classList.toggle('is-hidden'));
+
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          R = p.r; C = p.c; M = p.m;
+          document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('is-active', b === btn));
+          reset();
+        });
+      });
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('studio-theme', next); } catch (e) {}
+      });
+
+      window.addEventListener('keydown', e => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        const k = e.key.toLowerCase();
+        if (k === 'r') reset();
+        else if (k === 'h') aiStep();
+        else if (k === 'f') toggleFlagMode();
+      });
+
+      reset();
+    })();
+  </script>
+</body>
+</html>

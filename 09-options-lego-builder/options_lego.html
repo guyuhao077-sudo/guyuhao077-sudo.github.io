@@ -1,0 +1,1887 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-market="us">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<title>期权乐高拼装台 · Options Lego Studio</title>
+<!-- Inline fallback tokens come BEFORE the shared stylesheet so studio_theme.css wins whenever it is present. -->
+<style id="lego-fallback-tokens">
+:root{
+  --qs-font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  --qs-font-mono:"SF Mono",ui-monospace,"JetBrains Mono","Cascadia Code",Menlo,Consolas,"Liberation Mono",monospace;
+  --qs-fs-micro:10.5px;--qs-fs-xs:11.5px;--qs-fs-sm:12.5px;--qs-fs-md:14px;--qs-fs-lg:16px;--qs-fs-xl:20px;--qs-fs-2xl:24px;--qs-fs-3xl:32px;
+  --qs-tracking-micro:0.08em;
+  --qs-sp-1:4px;--qs-sp-2:8px;--qs-sp-3:12px;--qs-sp-4:16px;--qs-sp-5:20px;--qs-sp-6:24px;--qs-sp-8:32px;
+  --qs-r-xs:4px;--qs-r-sm:6px;--qs-r-md:10px;--qs-r-lg:14px;--qs-r-xl:20px;--qs-r-pill:999px;
+  --qs-ease-out:cubic-bezier(0.16,1,0.3,1);--qs-dur-fast:120ms;--qs-dur-base:200ms;
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --qs-canvas:#08090c;--qs-bg:#0b0c10;--qs-surface-1:#0f1115;--qs-surface-2:#13151b;--qs-surface-3:#181b22;--qs-surface-inset:#050608;--qs-surface-hover:#171a21;
+  --qs-line-1:rgba(255,255,255,0.055);--qs-line-2:rgba(255,255,255,0.09);--qs-line-3:rgba(255,255,255,0.14);--qs-line-focus:rgba(139,147,255,0.55);
+  --qs-text-1:#eceef2;--qs-text-2:#b4bac5;--qs-text-3:#8a919e;--qs-text-4:#5d6472;--qs-text-inverse:#08090c;
+  --qs-accent:#8b93ff;--qs-accent-soft:rgba(139,147,255,0.14);
+  --qs-bull:#34d399;--qs-bull-soft:rgba(52,211,153,0.13);--qs-bull-line:rgba(52,211,153,0.38);
+  --qs-bear:#ff6b7a;--qs-bear-soft:rgba(255,107,122,0.13);--qs-bear-line:rgba(255,107,122,0.38);
+  --qs-warn:#f7b955;--qs-warn-soft:rgba(247,185,85,0.13);--qs-warn-line:rgba(247,185,85,0.38);
+  --qs-info:#5cb8ff;--qs-info-soft:rgba(92,184,255,0.13);--qs-info-line:rgba(92,184,255,0.38);
+  --qs-neutral:#8a919e;
+  --qs-chart-1:#8b93ff;--qs-chart-2:#3fd6d0;--qs-chart-3:#f7b955;--qs-chart-4:#ff8fc7;--qs-chart-5:#5cb8ff;--qs-chart-8:#b4bac5;
+  --qs-div-neg-2:#f2495c;--qs-div-neg-1:#8f3341;--qs-div-mid:#2a2e38;--qs-div-pos-1:#1d7a58;--qs-div-pos-2:#34d399;
+  --qs-grid:rgba(255,255,255,0.05);--qs-axis:rgba(255,255,255,0.18);--qs-crosshair:rgba(255,255,255,0.35);--qs-tooltip-bg:rgba(8,9,12,0.94);
+  --qs-shadow-2:0 8px 24px rgba(0,0,0,0.35);--qs-shadow-3:0 18px 48px rgba(0,0,0,0.5);
+}
+[data-theme="light"]{
+  color-scheme:light;
+  --qs-canvas:#f2f4f7;--qs-bg:#f8f9fb;--qs-surface-1:#ffffff;--qs-surface-2:#ffffff;--qs-surface-3:#f2f4f7;--qs-surface-inset:#e8ebf0;--qs-surface-hover:#f5f6f9;
+  --qs-line-1:rgba(13,15,20,0.06);--qs-line-2:rgba(13,15,20,0.10);--qs-line-3:rgba(13,15,20,0.16);--qs-line-focus:rgba(85,96,240,0.50);
+  --qs-text-1:#0d0f14;--qs-text-2:#2b303b;--qs-text-3:#5a6170;--qs-text-4:#7c8392;--qs-text-inverse:#ffffff;
+  --qs-accent:#5560f0;--qs-accent-soft:rgba(85,96,240,0.10);
+  --qs-bull:#0f9f6c;--qs-bull-soft:rgba(15,159,108,0.10);--qs-bull-line:rgba(15,159,108,0.35);
+  --qs-bear:#d8364a;--qs-bear-soft:rgba(216,54,74,0.10);--qs-bear-line:rgba(216,54,74,0.35);
+  --qs-warn:#c9840f;--qs-warn-soft:rgba(201,132,15,0.10);--qs-warn-line:rgba(201,132,15,0.35);
+  --qs-info:#3a9ff5;--qs-info-soft:rgba(58,159,245,0.10);--qs-info-line:rgba(58,159,245,0.35);
+  --qs-neutral:#5a6170;
+  --qs-chart-1:#5560f0;--qs-chart-2:#0fa7a0;--qs-chart-3:#d48a0c;--qs-chart-4:#e0559b;--qs-chart-5:#2b8be0;--qs-chart-8:#5a6170;
+  --qs-div-neg-2:#d8364a;--qs-div-neg-1:#f1a3ac;--qs-div-mid:#eceef2;--qs-div-pos-1:#95dcbf;--qs-div-pos-2:#0f9f6c;
+  --qs-grid:rgba(13,15,20,0.06);--qs-axis:rgba(13,15,20,0.22);--qs-crosshair:rgba(13,15,20,0.35);--qs-tooltip-bg:rgba(255,255,255,0.97);
+  --qs-shadow-2:0 6px 18px rgba(13,15,20,0.08);--qs-shadow-3:0 16px 40px rgba(13,15,20,0.14);
+}
+[data-theme="dark"][data-market="cn"]{
+  --qs-bull:#ff6b7a;--qs-bull-soft:rgba(255,107,122,0.13);--qs-bull-line:rgba(255,107,122,0.38);
+  --qs-bear:#34d399;--qs-bear-soft:rgba(52,211,153,0.13);--qs-bear-line:rgba(52,211,153,0.38);
+  --qs-div-neg-2:#34d399;--qs-div-neg-1:#1d7a58;--qs-div-pos-1:#8f3341;--qs-div-pos-2:#f2495c;
+}
+[data-theme="light"][data-market="cn"]{
+  --qs-bull:#d8364a;--qs-bull-soft:rgba(216,54,74,0.10);--qs-bull-line:rgba(216,54,74,0.35);
+  --qs-bear:#0f9f6c;--qs-bear-soft:rgba(15,159,108,0.10);--qs-bear-line:rgba(15,159,108,0.35);
+  --qs-div-neg-2:#0f9f6c;--qs-div-neg-1:#95dcbf;--qs-div-pos-1:#f1a3ac;--qs-div-pos-2:#d8364a;
+}
+</style>
+<link rel="stylesheet" href="../design-system/studio_theme.css">
+<script>
+  (function () {
+    var root = document.documentElement;
+    try {
+      var t = localStorage.getItem('studio-theme');
+      if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+      var m = localStorage.getItem('studio-market');
+      if (m === 'cn' || m === 'us') root.setAttribute('data-market', m);
+    } catch (e) {}
+    window.addEventListener('message', function (e) {
+      var d = e.data || {};
+      if (d.type === 'studio-theme') {
+        if (d.theme === 'light' || d.theme === 'dark') root.setAttribute('data-theme', d.theme);
+        if (d.market === 'cn' || d.market === 'us') root.setAttribute('data-market', d.market);
+      } else if (d.type === 'studio-market' && (d.market === 'cn' || d.market === 'us')) {
+        root.setAttribute('data-market', d.market);
+      }
+    });
+    window.addEventListener('storage', function (e) {
+      if (e.key === 'studio-theme' && (e.newValue === 'light' || e.newValue === 'dark')) root.setAttribute('data-theme', e.newValue);
+      else if (e.key === 'studio-market' && (e.newValue === 'cn' || e.newValue === 'us')) root.setAttribute('data-market', e.newValue);
+    });
+  })();
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--qs-canvas);color:var(--qs-text-2);font-family:var(--qs-font-sans);font-size:var(--qs-fs-md);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.num,.mono{font-family:var(--qs-font-mono);font-variant-numeric:tabular-nums slashed-zero;font-feature-settings:"tnum" 1,"zero" 1}
+.micro{font-family:var(--qs-font-mono);font-size:var(--qs-fs-micro);letter-spacing:var(--qs-tracking-micro);text-transform:uppercase;color:var(--qs-text-3)}
+:focus-visible{outline:2px solid var(--qs-line-focus);outline-offset:2px}
+
+.lg-app{min-height:100vh;display:grid;grid-template-columns:288px minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"top top top" "dock main stack" "greeks greeks greeks";gap:12px;padding:12px;max-width:1920px;margin:0 auto}
+.panel{background:var(--qs-surface-1);border:1px solid var(--qs-line-1);border-radius:var(--qs-r-lg)}
+.panel__hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 8px}
+.panel__title{font-size:var(--qs-fs-sm);font-weight:600;color:var(--qs-text-1);display:flex;align-items:baseline;gap:8px;margin:0}
+
+/* ---------- top bar ---------- */
+.lg-top{grid-area:top;display:flex;align-items:center;gap:14px;padding:8px 14px;min-height:52px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand h1{margin:0;font-size:var(--qs-fs-lg);font-weight:650;color:var(--qs-text-1);letter-spacing:-0.01em;white-space:nowrap}
+.brand .micro{white-space:nowrap}
+.spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:var(--qs-r-pill);border:1px solid var(--qs-line-2);
+  font-family:var(--qs-font-mono);font-size:var(--qs-fs-micro);letter-spacing:var(--qs-tracking-micro);text-transform:uppercase;color:var(--qs-text-3);white-space:nowrap}
+.chip--warn{color:var(--qs-warn);background:var(--qs-warn-soft);border-color:var(--qs-warn-line)}
+.chip--accent{color:var(--qs-accent);background:var(--qs-accent-soft);border-color:var(--qs-line-focus)}
+.chip--bull{color:var(--qs-bull);background:var(--qs-bull-soft);border-color:var(--qs-bull-line)}
+.chip--bear{color:var(--qs-bear);background:var(--qs-bear-soft);border-color:var(--qs-bear-line)}
+.seg{display:inline-flex;padding:2px;gap:2px;border-radius:var(--qs-r-sm);background:var(--qs-surface-inset);border:1px solid var(--qs-line-1)}
+.seg>button{height:26px;min-width:28px;padding:0 9px;border:0;border-radius:4px;background:transparent;color:var(--qs-text-3);cursor:pointer;font-size:var(--qs-fs-xs);font-family:var(--qs-font-mono);letter-spacing:0.04em}
+.seg>button:hover{color:var(--qs-text-1)}
+.seg>button.is-on{background:var(--qs-surface-2);color:var(--qs-text-1);box-shadow:0 0 0 1px var(--qs-line-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 11px;border-radius:var(--qs-r-sm);border:1px solid var(--qs-line-2);
+  background:var(--qs-surface-2);color:var(--qs-text-2);cursor:pointer;font-size:var(--qs-fs-xs);transition:border-color var(--qs-dur-fast) var(--qs-ease-out),background var(--qs-dur-fast) var(--qs-ease-out)}
+.btn:hover{border-color:var(--qs-line-3);color:var(--qs-text-1);background:var(--qs-surface-hover)}
+.btn--sm{height:26px;padding:0 8px}
+.btn--icon{width:26px;padding:0}
+.btn--ghost{background:transparent;border-color:transparent}
+.btn--primary{background:var(--qs-accent);border-color:transparent;color:var(--qs-text-inverse);font-weight:600}
+.btn--primary:hover{background:var(--qs-accent);color:var(--qs-text-inverse);filter:brightness(1.08)}
+select.sel{height:30px;padding:0 26px 0 10px;border-radius:var(--qs-r-sm);border:1px solid var(--qs-line-2);background:var(--qs-surface-inset);color:var(--qs-text-1);font-size:var(--qs-fs-xs);font-family:var(--qs-font-mono);
+  appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--qs-text-3) 50%),linear-gradient(135deg,var(--qs-text-3) 50%,transparent 50%);
+  background-position:calc(100% - 13px) 13px,calc(100% - 9px) 13px;background-size:4px 4px;background-repeat:no-repeat}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:var(--qs-r-xs);border:1px solid var(--qs-line-2);border-bottom-width:2px;
+  background:var(--qs-surface-inset);font-family:var(--qs-font-mono);font-size:10px;color:var(--qs-text-2)}
+
+/* ---------- dock ---------- */
+.lg-dock{grid-area:dock;display:flex;flex-direction:column;gap:12px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-bottom:110px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 10px 12px}
+.preset{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 8px 7px;border-radius:var(--qs-r-md);border:1px solid var(--qs-line-1);background:var(--qs-surface-inset);
+  cursor:pointer;text-align:left;transition:border-color var(--qs-dur-fast) var(--qs-ease-out),transform var(--qs-dur-fast) var(--qs-ease-out)}
+.preset:hover{border-color:var(--qs-line-3);transform:translateY(-1px)}
+.preset.is-on{border-color:var(--qs-line-focus);background:var(--qs-accent-soft)}
+.preset__zh{font-size:var(--qs-fs-sm);font-weight:600;color:var(--qs-text-1)}
+.preset__en{font-family:var(--qs-font-mono);font-size:9.5px;letter-spacing:0.05em;color:var(--qs-text-3);text-transform:uppercase}
+.preset svg{width:100%;height:26px;display:block}
+.preset kbd{position:absolute;top:6px;right:6px}
+.preset:last-child{grid-column:1 / -1}
+.palette{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 10px 12px}
+.palette button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:var(--qs-r-md);border:1px dashed var(--qs-line-3);background:transparent;cursor:pointer;color:var(--qs-text-2);font-size:var(--qs-fs-xs)}
+.palette button:hover{border-style:solid;color:var(--qs-text-1);background:var(--qs-surface-hover)}
+.knobs{display:flex;flex-direction:column;gap:12px;padding:2px 14px 14px}
+.knob__row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.knob__val{font-family:var(--qs-font-mono);font-variant-numeric:tabular-nums;color:var(--qs-text-1);font-size:var(--qs-fs-sm)}
+.knob__sub{font-family:var(--qs-font-mono);font-size:var(--qs-fs-micro);color:var(--qs-text-3)}
+input[type=range].rng{-webkit-appearance:none;appearance:none;width:100%;height:18px;background:transparent;cursor:pointer;margin:0}
+input[type=range].rng::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--qs-accent) var(--p,50%),var(--qs-surface-3) var(--p,50%))}
+input[type=range].rng::-moz-range-track{height:4px;border-radius:2px;background:var(--qs-surface-3)}
+input[type=range].rng::-moz-range-progress{height:4px;border-radius:2px;background:var(--qs-accent)}
+input[type=range].rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--qs-text-1);border:3px solid var(--qs-accent);box-shadow:0 1px 4px rgba(0,0,0,0.35)}
+input[type=range].rng::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--qs-text-1);border:3px solid var(--qs-accent)}
+.dock-actions{display:flex;gap:6px;padding:0 14px 14px;flex-wrap:wrap}
+
+/* ---------- center ---------- */
+.lg-main{grid-area:main;display:flex;flex-direction:column;gap:12px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding:0}
+.kpi{padding:12px 14px;border-left:1px solid var(--qs-line-1);min-width:0}
+.kpi:first-child{border-left:0}
+.kpi__label{display:block;margin-bottom:4px}
+.kpi__value{font-family:var(--qs-font-mono);font-variant-numeric:tabular-nums slashed-zero;font-size:var(--qs-fs-xl);font-weight:620;color:var(--qs-text-1);letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi__sub{font-family:var(--qs-font-mono);font-size:var(--qs-fs-micro);color:var(--qs-text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi__value.is-bull{color:var(--qs-bull)}.kpi__value.is-bear{color:var(--qs-bear)}
+.strat-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.strat-line .name{font-size:var(--qs-fs-md);font-weight:640;color:var(--qs-text-1)}
+.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+.legend span{font-size:var(--qs-fs-micro);font-family:var(--qs-font-mono);color:var(--qs-text-3);letter-spacing:0.05em;text-transform:uppercase}
+.chart-wrap{position:relative;padding:0 8px 8px}
+#payoffSvg{display:block;width:100%;height:440px;touch-action:none;user-select:none}
+#terrainCanvas{display:block;width:100%;height:340px;cursor:crosshair;border-radius:var(--qs-r-md)}
+.tip{position:absolute;pointer-events:none;z-index:20;min-width:150px;padding:8px 10px;border-radius:var(--qs-r-sm);background:var(--qs-tooltip-bg);border:1px solid var(--qs-line-2);
+  box-shadow:var(--qs-shadow-3);font-family:var(--qs-font-mono);font-size:var(--qs-fs-xs);font-variant-numeric:tabular-nums;color:var(--qs-text-2);opacity:0;transition:opacity var(--qs-dur-fast)}
+.tip.is-on{opacity:1}
+.tip b{color:var(--qs-text-1);font-weight:600}
+.tip .row{display:flex;justify-content:space-between;gap:14px}
+.terrain-legend{display:flex;align-items:center;gap:8px;padding:0 14px 12px;font-family:var(--qs-font-mono);font-size:var(--qs-fs-micro);color:var(--qs-text-3)}
+.terrain-legend .bar{flex:1;max-width:260px;height:8px;border-radius:4px;border:1px solid var(--qs-line-1)}
+.note{padding:0 14px 12px;font-size:var(--qs-fs-xs);color:var(--qs-text-3);line-height:1.55}
+.note b{color:var(--qs-text-2);font-weight:600}
+
+/* ---------- leg stack ---------- */
+.lg-stack{grid-area:stack;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;min-height:0}
+.stack-list{flex:1;overflow:auto;padding:4px 10px 110px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.leg{--c:var(--qs-chart-2);position:relative;border-radius:var(--qs-r-md);border:1px solid var(--qs-line-2);background:var(--qs-surface-2);padding:10px 10px 8px 46px;
+  transition:border-color var(--qs-dur-fast) var(--qs-ease-out),box-shadow var(--qs-dur-fast) var(--qs-ease-out),transform var(--qs-dur-base) var(--qs-ease-out);animation:legIn var(--qs-dur-base) var(--qs-ease-out)}
+@keyframes legIn{from{opacity:0;transform:translateY(-6px) scale(0.98)}to{opacity:1;transform:none}}
+.leg.is-put{--c:var(--qs-chart-4)}.leg.is-stock{--c:var(--qs-chart-3)}
+.leg:hover{border-color:var(--qs-line-3)}
+.leg.is-sel{border-color:var(--qs-line-focus);box-shadow:0 0 0 3px var(--qs-accent-soft)}
+.leg.is-hl{border-color:var(--c)}
+.brick{position:absolute;left:8px;top:10px;bottom:10px;width:30px;border-radius:6px;border:1.5px solid var(--c);display:flex;align-items:center;justify-content:center;
+  font-family:var(--qs-font-mono);font-weight:700;font-size:13px;overflow:visible;cursor:pointer}
+.leg.is-long .brick{background:var(--c);color:var(--qs-text-inverse)}
+.leg.is-short .brick{background:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,var(--c) 30%,transparent) 4px 6px);color:var(--c)}
+.brick::before,.brick::after{content:"";position:absolute;top:-5px;width:8px;height:4px;border-radius:2px 2px 0 0;border:1.5px solid var(--c);border-bottom:0}
+.brick::before{left:4px}.brick::after{right:4px}
+.leg.is-long .brick::before,.leg.is-long .brick::after{background:var(--c)}
+.leg__hd{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.tog{height:22px;padding:0 7px;border-radius:var(--qs-r-xs);border:1px solid var(--qs-line-2);background:var(--qs-surface-inset);cursor:pointer;font-family:var(--qs-font-mono);font-size:10.5px;letter-spacing:0.06em;color:var(--qs-text-2)}
+.tog:hover{border-color:var(--qs-line-3);color:var(--qs-text-1)}
+.tog.side-long{color:var(--qs-bull);border-color:var(--qs-bull-line);background:var(--qs-bull-soft)}
+.tog.side-short{color:var(--qs-bear);border-color:var(--qs-bear-line);background:var(--qs-bear-soft)}
+.leg__hd .grow{flex:1}
+.leg__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}
+.fld{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fld .micro{font-size:9.5px}
+.stp{display:flex;align-items:center;height:24px;border-radius:var(--qs-r-xs);background:var(--qs-surface-inset);border:1px solid var(--qs-line-1)}
+.stp:focus-within{border-color:var(--qs-line-focus)}
+.stp button{width:22px;height:22px;border:0;background:transparent;color:var(--qs-text-3);cursor:pointer;font-family:var(--qs-font-mono);font-size:13px;line-height:1;flex:none}
+.stp button:hover{color:var(--qs-text-1)}
+.stp input{flex:1;min-width:0;width:100%;height:22px;border:0;background:transparent;text-align:center;font-family:var(--qs-font-mono);font-variant-numeric:tabular-nums;font-size:var(--qs-fs-xs);color:var(--qs-text-1);-moz-appearance:textfield}
+.stp input::-webkit-outer-spin-button,.stp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.leg__ft{display:flex;justify-content:space-between;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed var(--qs-line-2);font-family:var(--qs-font-mono);font-size:10.5px;color:var(--qs-text-3);font-variant-numeric:tabular-nums}
+.leg__ft b{color:var(--qs-text-1);font-weight:600}
+.leg__ft .is-bull{color:var(--qs-bull)}.leg__ft .is-bear{color:var(--qs-bear)}
+.empty{margin:auto 0;padding:28px 16px;text-align:center;color:var(--qs-text-3);font-size:var(--qs-fs-sm);border:1px dashed var(--qs-line-2);border-radius:var(--qs-r-md)}
+
+/* ---------- greeks strip ---------- */
+.lg-greeks{grid-area:greeks;position:sticky;bottom:12px;z-index:10;display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));align-items:stretch;
+  background:color-mix(in srgb,var(--qs-surface-1) 88%,transparent);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:var(--qs-shadow-3)}
+.gk-head{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 16px;border-right:1px solid var(--qs-line-1)}
+.gk-head b{color:var(--qs-text-1);font-size:var(--qs-fs-sm)}
+.gk{padding:10px 14px;border-left:1px solid var(--qs-line-1);min-width:0}
+.gk:nth-child(2){border-left:0}
+.gk__top{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.gk__val{font-family:var(--qs-font-mono);font-variant-numeric:tabular-nums slashed-zero;font-size:var(--qs-fs-lg);font-weight:620;color:var(--qs-text-1);white-space:nowrap}
+.gk__bar{position:relative;height:8px;margin-top:7px;border-radius:4px;background:var(--qs-surface-inset);overflow:hidden}
+.gk__bar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--qs-axis)}
+.gk__seg{position:absolute;top:1px;bottom:1px;border-radius:2px;transition:left var(--qs-dur-base) var(--qs-ease-out),width var(--qs-dur-base) var(--qs-ease-out)}
+.gk__unit{font-family:var(--qs-font-mono);font-size:9.5px;color:var(--qs-text-4);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- overlays ---------- */
+.help{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px)}
+.help.is-on{display:flex}
+.help__card{width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;padding:20px 22px;border-radius:var(--qs-r-xl);background:var(--qs-surface-2);border:1px solid var(--qs-line-2);box-shadow:var(--qs-shadow-3)}
+.help__card h2{margin:0 0 4px;font-size:var(--qs-fs-lg);color:var(--qs-text-1)}
+.help__grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;margin:14px 0}
+.help__grid div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:var(--qs-fs-xs);padding:4px 0;border-bottom:1px solid var(--qs-line-1)}
+.help__card p{font-size:var(--qs-fs-xs);line-height:1.65;color:var(--qs-text-3);margin:8px 0}
+.help__card code{font-family:var(--qs-font-mono);color:var(--qs-text-2)}
+.toast{position:fixed;left:50%;bottom:120px;transform:translate(-50%,12px);z-index:90;padding:8px 14px;border-radius:var(--qs-r-pill);background:var(--qs-tooltip-bg);border:1px solid var(--qs-line-2);
+  font-size:var(--qs-fs-xs);color:var(--qs-text-1);opacity:0;pointer-events:none;transition:opacity var(--qs-dur-base),transform var(--qs-dur-base) var(--qs-ease-out)}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* svg chart chrome */
+.ax-t{font-family:var(--qs-font-mono);font-size:10px;fill:var(--qs-text-3);font-variant-numeric:tabular-nums}
+.ax-l{font-family:var(--qs-font-mono);font-size:9.5px;fill:var(--qs-text-4);letter-spacing:0.08em;text-transform:uppercase}
+.rail-brick{cursor:ew-resize}
+.rail-brick:hover rect.body{filter:brightness(1.15)}
+
+@media (max-width:1279px){
+  .lg-app{grid-template-columns:260px minmax(0,1fr);grid-template-areas:"top top" "dock main" "dock stack" "greeks greeks"}
+  .lg-stack{position:static;max-height:none}
+  .stack-list{flex-direction:row;overflow-x:auto;padding-bottom:12px}
+  .stack-list .leg{min-width:280px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .kpi:nth-child(5){border-left:0}
+}
+@media (max-width:859px){
+  .lg-app{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "dock" "main" "stack" "greeks"}
+  .lg-dock{position:static;max-height:none;padding-bottom:0}
+  .lg-greeks{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .gk-head{display:none}
+  .gk:nth-child(2){border-left:0}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lg-top{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;transition-duration:0.001ms!important}}
+@media print{.lg-greeks{position:static;box-shadow:none}.lg-dock,.lg-stack{position:static;max-height:none}.help,.toast{display:none!important}}
+</style>
+</head>
+<body class="qs-root qs-atmosphere">
+<div class="lg-app" id="app">
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="lg-top panel">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <rect x="2" y="15" width="12" height="11" rx="2.5" fill="var(--qs-chart-2)"/>
+        <rect x="16" y="15" width="12" height="11" rx="2.5" fill="none" stroke="var(--qs-chart-4)" stroke-width="1.6"/>
+        <rect x="8" y="4" width="14" height="10" rx="2.5" fill="var(--qs-accent)"/>
+        <rect x="10.5" y="1.5" width="3.5" height="2.5" rx="1" fill="var(--qs-accent)"/><rect x="16" y="1.5" width="3.5" height="2.5" rx="1" fill="var(--qs-accent)"/>
+      </svg>
+      <div>
+        <h1>期权乐高拼装台</h1>
+        <div class="micro">Options Lego Studio · Module 09</div>
+      </div>
+    </div>
+    <span class="chip chip--warn" title="合成标的与 BSM 理论价，仅用于教学推演，不构成投资建议">Synthetic · BSM · European · q=0</span>
+    <div class="spacer"></div>
+    <label class="micro" for="underlyingSel">Underlying</label>
+    <select class="sel" id="underlyingSel" aria-label="选择示例标的"></select>
+    <div class="seg" role="group" aria-label="主题">
+      <button type="button" data-theme-btn="dark">DARK</button><button type="button" data-theme-btn="light">LIGHT</button>
+    </div>
+    <div class="seg" role="group" aria-label="涨跌配色">
+      <button type="button" data-market-btn="us" title="美股：绿涨红跌">US</button><button type="button" data-market-btn="cn" title="A股：红涨绿跌">CN</button>
+    </div>
+    <button class="btn btn--icon" type="button" id="helpBtn" aria-label="快捷键与说明" title="快捷键 ?">?</button>
+  </header>
+
+  <!-- ================= STRATEGY DOCK ================= -->
+  <aside class="lg-dock" aria-label="策略坞">
+    <section class="panel">
+      <div class="panel__hd"><h2 class="panel__title">策略预设 <span class="micro">Presets</span></h2><span class="micro">1–7</span></div>
+      <div class="presets" id="presets"></div>
+    </section>
+    <section class="panel">
+      <div class="panel__hd"><h2 class="panel__title">积木盒 <span class="micro">Add Brick</span></h2></div>
+      <div class="palette">
+        <button type="button" data-add="call" title="添加 ATM 看涨 (C)"><svg width="28" height="18" viewBox="0 0 28 18" aria-hidden="true"><rect x="1" y="5" width="26" height="12" rx="3" fill="var(--qs-chart-2)"/><rect x="5" y="1" width="6" height="4" rx="1" fill="var(--qs-chart-2)"/><rect x="17" y="1" width="6" height="4" rx="1" fill="var(--qs-chart-2)"/></svg>+ Call <kbd>C</kbd></button>
+        <button type="button" data-add="put" title="添加 ATM 看跌 (P)"><svg width="28" height="18" viewBox="0 0 28 18" aria-hidden="true"><rect x="1" y="5" width="26" height="12" rx="3" fill="var(--qs-chart-4)"/><rect x="5" y="1" width="6" height="4" rx="1" fill="var(--qs-chart-4)"/><rect x="17" y="1" width="6" height="4" rx="1" fill="var(--qs-chart-4)"/></svg>+ Put <kbd>P</kbd></button>
+        <button type="button" data-add="stock" title="添加 100 股正股 (S)"><svg width="28" height="18" viewBox="0 0 28 18" aria-hidden="true"><rect x="1" y="7" width="26" height="10" rx="2" fill="var(--qs-chart-3)"/></svg>+ Stock <kbd>S</kbd></button>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel__hd"><h2 class="panel__title">情景旋钮 <span class="micro">Scenario</span></h2><span class="micro" id="entryChip">S₀ —</span></div>
+      <div class="knobs">
+        <div>
+          <div class="knob__row"><label class="micro" for="kSpot">Spot 现价</label><span><span class="knob__val" id="vSpot">—</span> <span class="knob__sub" id="sSpot"></span></span></div>
+          <input class="rng" type="range" id="kSpot" aria-describedby="vSpot">
+        </div>
+        <div>
+          <div class="knob__row"><label class="micro" for="kDt">Δt 已过天数</label><span><span class="knob__val" id="vDt">—</span> <span class="knob__sub" id="sDt"></span></span></div>
+          <input class="rng" type="range" id="kDt" min="0" step="1">
+        </div>
+        <div>
+          <div class="knob__row"><label class="micro" for="kIv">ΔIV 全局波动率平移</label><span><span class="knob__val" id="vIv">—</span> <span class="knob__sub">vol-pt</span></span></div>
+          <input class="rng" type="range" id="kIv" step="0.5">
+        </div>
+        <div>
+          <div class="knob__row"><label class="micro" for="kR">r 无风险利率</label><span class="knob__val" id="vR">—</span></div>
+          <input class="rng" type="range" id="kR" min="0" max="10" step="0.05">
+        </div>
+        <div>
+          <div class="knob__row"><span class="micro">POP / EV 测度</span>
+            <div class="seg" role="group" aria-label="概率测度"><button type="button" data-measure="rn" title="风险中性：μ=r，σ=前月腿加权 IV">RN</button><button type="button" data-measure="custom" title="自定义漂移与波动率观点">CUSTOM</button></div>
+          </div>
+          <div id="customMeasure" hidden>
+            <div class="knob__row"><label class="micro" for="kMu">μ 年化漂移</label><span class="knob__val" id="vMu">—</span></div>
+            <input class="rng" type="range" id="kMu" min="-60" max="60" step="0.5">
+            <div class="knob__row" style="margin-top:8px"><label class="micro" for="kSig">σ 实现波动率观点</label><span class="knob__val" id="vSig">—</span></div>
+            <input class="rng" type="range" id="kSig" min="1" max="150" step="0.5">
+          </div>
+        </div>
+      </div>
+      <div class="dock-actions">
+        <button type="button" class="btn btn--sm" id="resetBtn" title="旋钮复位 (R)">复位旋钮 <kbd>R</kbd></button>
+        <button type="button" class="btn btn--sm" id="remarkBtn" title="以当前情景重新冻结入场价：DTE 扣减 Δt、IV 叠加 ΔIV、S₀=现价">按当前情景重新入场</button>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ================= CENTER ================= -->
+  <main class="lg-main" aria-label="盈亏分析">
+    <section class="panel">
+      <div class="panel__hd">
+        <div class="strat-line"><span class="name" id="stratName">—</span><span class="chip" id="stratMeta">—</span><span class="chip" id="caseChip">—</span></div>
+        <span class="micro" id="netDebitLabel"></span>
+      </div>
+      <div class="kpis" id="kpis">
+        <div class="kpi"><span class="micro kpi__label" id="kNetLbl">Net Debit</span><div class="kpi__value" id="kNet">—</div><div class="kpi__sub" id="kNetSub">—</div></div>
+        <div class="kpi"><span class="micro kpi__label">Max Profit</span><div class="kpi__value is-bull" id="kMaxP">—</div><div class="kpi__sub" id="kMaxPSub">—</div></div>
+        <div class="kpi"><span class="micro kpi__label">Max Loss</span><div class="kpi__value is-bear" id="kMaxL">—</div><div class="kpi__sub" id="kMaxLSub">—</div></div>
+        <div class="kpi"><span class="micro kpi__label">Breakevens</span><div class="kpi__value" id="kBE" style="font-size:var(--qs-fs-md)">—</div><div class="kpi__sub" id="kBESub">—</div></div>
+        <div class="kpi" title="POP = Σ 盈利区间对数正态概率质量"><span class="micro kpi__label">POP 盈利概率</span><div class="kpi__value" id="kPop">—</div><div class="kpi__sub" id="kPopSub">—</div></div>
+        <div class="kpi" title="EV = E[到期盈亏]，对数正态精确积分"><span class="micro kpi__label">EV 期望盈亏</span><div class="kpi__value" id="kEv">—</div><div class="kpi__sub" id="kEvSub">—</div></div>
+        <div class="kpi"><span class="micro kpi__label">Reward / Risk</span><div class="kpi__value" id="kRR">—</div><div class="kpi__sub" id="kRRSub">—</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel__hd">
+        <h2 class="panel__title">到期盈亏 vs T+k 曲线 <span class="micro">Payoff · Strike Rail · RN Density</span></h2>
+        <div class="legend">
+          <span><i style="border-color:var(--qs-chart-1)"></i>@ Front Expiry T₁</span>
+          <span><i style="border-color:var(--qs-chart-2);border-top-style:dashed"></i><span id="lgTk">T+0</span></span>
+          <span><i style="border-color:var(--qs-text-4);border-top-style:dotted"></i>Legs <kbd>G</kbd></span>
+        </div>
+      </div>
+      <div class="chart-wrap" id="payoffWrap">
+        <svg id="payoffSvg" role="img" aria-label="多腿组合到期盈亏、T+k 盈亏曲线与风险中性概率密度"></svg>
+        <div class="tip" id="payoffTip"></div>
+      </div>
+      <p class="note" id="payoffNote"></p>
+    </section>
+
+    <section class="panel">
+      <div class="panel__hd">
+        <h2 class="panel__title">二维盈亏地形 <span class="micro">P&amp;L Terrain · Iso-Profit Contours</span></h2>
+        <div class="seg" role="group" aria-label="地形坐标轴">
+          <button type="button" data-axis="iv">Spot × IV</button><button type="button" data-axis="days">Spot × Days</button>
+        </div>
+      </div>
+      <div class="chart-wrap" id="terrainWrap">
+        <canvas id="terrainCanvas" role="img" aria-label="二维盈亏热力地形与等盈亏线"></canvas>
+        <div class="tip" id="terrainTip"></div>
+      </div>
+      <div class="terrain-legend"><span id="tlMin">—</span><div class="bar" id="tlBar"></div><span id="tlMax">—</span><span style="margin-left:auto">粗线 = 0 盈亏平衡脊 · 点击地形移动情景 · <kbd>T</kbd> 切换坐标</span></div>
+    </section>
+  </main>
+
+  <!-- ================= LEG STACK ================= -->
+  <aside class="lg-stack panel" aria-label="多腿积木栈">
+    <div class="panel__hd"><h2 class="panel__title">积木栈 <span class="micro">Leg Stack</span></h2><span class="chip" id="legCount">0 legs</span></div>
+    <div class="stack-list" id="stack" role="list"></div>
+  </aside>
+
+  <!-- ================= GREEKS STRIP ================= -->
+  <footer class="lg-greeks panel" aria-label="组合希腊值">
+    <div class="gk-head"><b>组合希腊值</b><span class="micro">Net Greeks · ×M</span></div>
+    <div class="gk" data-g="delta"><div class="gk__top"><span class="micro">Δ Delta</span><span class="gk__val" id="gDelta">—</span></div><div class="gk__bar" id="bDelta"></div><div class="gk__unit">股等价 · share-equiv</div></div>
+    <div class="gk" data-g="gamma"><div class="gk__top"><span class="micro">Γ Gamma</span><span class="gk__val" id="gGamma">—</span></div><div class="gk__bar" id="bGamma"></div><div class="gk__unit">Δ / $1 现价变动</div></div>
+    <div class="gk" data-g="vega"><div class="gk__top"><span class="micro">ν Vega</span><span class="gk__val" id="gVega">—</span></div><div class="gk__bar" id="bVega"></div><div class="gk__unit">$ / +1 vol-pt</div></div>
+    <div class="gk" data-g="theta"><div class="gk__top"><span class="micro">Θ Theta</span><span class="gk__val" id="gTheta">—</span></div><div class="gk__bar" id="bTheta"></div><div class="gk__unit">$ / 自然日</div></div>
+    <div class="gk" data-g="vanna"><div class="gk__top"><span class="micro">Vanna</span><span class="gk__val" id="gVanna">—</span></div><div class="gk__bar" id="bVanna"></div><div class="gk__unit">Δ / +1 vol-pt</div></div>
+  </footer>
+</div>
+
+<div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="help__card">
+    <h2 id="helpTitle">快捷键与模型说明</h2>
+    <div class="micro">Keyboard · Model Notes</div>
+    <div class="help__grid">
+      <div><span>载入预设</span><span><kbd>1</kbd>–<kbd>7</kbd></span></div>
+      <div><span>添加 Call / Put / Stock</span><span><kbd>C</kbd> <kbd>P</kbd> <kbd>S</kbd></span></div>
+      <div><span>选择上/下一条腿</span><span><kbd>J</kbd> <kbd>K</kbd></span></div>
+      <div><span>克隆选中腿</span><span><kbd>D</kbd></span></div>
+      <div><span>多空翻转 Long↔Short</span><span><kbd>F</kbd></span></div>
+      <div><span>看涨看跌互换 Call↔Put</span><span><kbd>X</kbd></span></div>
+      <div><span>删除选中腿</span><span><kbd>Del</kbd></span></div>
+      <div><span>现价 ∓/± 一档行权间距</span><span><kbd>←</kbd> <kbd>→</kbd> (<kbd>⇧</kbd>×5)</span></div>
+      <div><span>ΔIV ±1 vol-pt</span><span><kbd>↑</kbd> <kbd>↓</kbd></span></div>
+      <div><span>Δt ∓/± 1 天</span><span><kbd>[</kbd> <kbd>]</kbd></span></div>
+      <div><span>地形坐标切换</span><span><kbd>T</kbd></span></div>
+      <div><span>显示/隐藏分腿曲线</span><span><kbd>G</kbd></span></div>
+      <div><span>旋钮复位</span><span><kbd>R</kbd></span></div>
+      <div><span>关闭</span><span><kbd>Esc</kbd></span></div>
+    </div>
+    <p><b>定价</b>：每条腿按 Black-Scholes-Merton 欧式公式（365 自然日、连续复利、q=0）。入场价在建腿/改腿时以入场基准 <code>S₀</code> 冻结；旋钮只移动“评估情景”，因此看到的是“入场之后世界变化”的盈亏。</p>
+    <p><b>到期曲线</b>：在最近到期日 <code>T₁</code> 评估。所有期权同到期时为精确分段线性收益（Max P/L 与盈亏平衡点为解析解）；日历/对角价差的远月腿在 <code>T₁</code> 仍按 BSM 保留剩余时间价值（数值二分求根，标注 ≈）。</p>
+    <p><b>POP / EV</b>：终值服从对数正态 <code>ln S_T ~ N(ln S + (μ − σ²/2)T, σ²T)</code>，对盈利区间做精确概率积分；同到期组合的 EV 用分段线性闭式解。风险中性测度下若各腿 IV 相同，则 <code>EV = 净支出 × (e^{rT} − 1)</code>——这是定价自洽（鞅性），不代表“没有优势”；要表达你的观点，请切换到 CUSTOM 测度设置 μ 与实现波动率 σ。</p>
+    <p>本页为合成数据的理论推演工具，不连接任何行情或券商，不构成投资建议。</p>
+    <div style="text-align:right;margin-top:10px"><button class="btn btn--primary" type="button" id="helpClose">知道了</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ======================================================================
+     LEGO BSM ENGINE — pure, DOM-free. Verified by test_options_lego.py via node.
+     ====================================================================== -->
+<script id="lego-bsm-engine">
+(function (root) {
+  'use strict';
+
+  var DAYS_PER_YEAR = 365.0;
+  var SQRT_2 = Math.SQRT2;
+  var INV_SQRT_2PI = 1.0 / Math.sqrt(2.0 * Math.PI);
+
+  /** Configurable numerical parameters (not financial assumptions). */
+  var CONFIG = {
+    multiplier: 100,      // shares per contract (and per stock lot)
+    sigmaFloor: 1e-4,     // σ' floor after ΔIV shift (0.01 vol-pt)
+    gridN: 4001,          // Case B dense log-grid size
+    gridZ: 8,             // Case B grid half-width in σ√T units
+    simpsonN: 4000,       // Case B EV Simpson intervals in z-space (even)
+    simpsonZ: 10,         // Case B EV integration half-width in z
+    bisectIter: 200,
+    bisectRelTol: 1e-12
+  };
+
+  /** Preset geometry: wing width = wingSigma × (1σ move to expiry); calendar back DTE = ratio × front DTE. */
+  var PRESET_CFG = { wingSigma: 1.0, calendarBackRatio: 2.0 };
+
+  // ---------------- erf / normal (Cody 1969, identical to module 05) ----------------
+  function erf(x) {
+    if (x === 0) return 0;
+    if (x !== x) return NaN;
+    var sign = x < 0 ? -1 : 1;
+    var ax = Math.abs(x);
+    var i, xnum, xden, res, erfcVal;
+    if (ax <= 0.46875) {
+      var y = ax * ax;
+      var a = [3.16112374387056560e00, 1.13864154151050156e02, 3.77485237685302021e02, 3.20937758913846947e03, 1.85777706184603153e-1];
+      var b = [2.36012909523441209e01, 2.44024637934444173e02, 1.28261652607737228e03, 2.84423683343917062e03];
+      xnum = a[4] * y; xden = y;
+      for (i = 0; i < 3; i++) { xnum = (xnum + a[i]) * y; xden = (xden + b[i]) * y; }
+      return sign * ax * (xnum + a[3]) / (xden + b[3]);
+    }
+    if (ax <= 4.0) {
+      var c = [5.64188496988670089e-1, 8.88314979438837594e00, 6.61191906371416295e01, 2.98635138197400131e02, 8.81952221241769090e02,
+               1.71204761263407058e03, 2.05107837782607147e03, 1.23033935479799725e03, 2.15311535474403846e-8];
+      var d = [1.57449261107098347e01, 1.17693950891312499e02, 5.37181101862009858e02, 1.62138957456669019e03, 3.29079923573345963e03,
+               4.36261909014324716e03, 3.43936767414372164e03, 1.23033935480374942e03];
+      xnum = c[8] * ax; xden = ax;
+      for (i = 0; i < 7; i++) { xnum = (xnum + c[i]) * ax; xden = (xden + d[i]) * ax; }
+      res = (xnum + c[7]) / (xden + d[7]);
+      var ysq = Math.floor(ax * 16.0) / 16.0;
+      var del = (ax - ysq) * (ax + ysq);
+      erfcVal = Math.exp(-ysq * ysq) * Math.exp(-del) * res;
+      return sign * (1.0 - erfcVal);
+    }
+    if (ax > 26.5) return sign;
+    var p = [3.05326634961232344e-1, 3.60344899949804439e-1, 1.25781726111229246e-1, 1.60837851487422766e-2, 6.58749161529837803e-4, 1.63153871373020978e-2];
+    var q = [2.56852019228982242e00, 1.87295284992346047e00, 5.27905102951428412e-1, 6.05183413124413191e-2, 2.33520497626869185e-3];
+    var yy = 1.0 / (ax * ax);
+    xnum = p[5] * yy; xden = yy;
+    for (i = 0; i < 4; i++) { xnum = (xnum + p[i]) * yy; xden = (xden + q[i]) * yy; }
+    res = yy * (xnum + p[4]) / (xden + q[4]);
+    erfcVal = Math.exp(-ax * ax) * (INV_SQRT_2PI * SQRT_2 - res) / ax;
+    return sign * (1.0 - erfcVal);
+  }
+  function normPdf(x) { return isFinite(x) ? INV_SQRT_2PI * Math.exp(-0.5 * x * x) : 0; }
+  function normCdf(x) {
+    if (x === Infinity) return 1;
+    if (x === -Infinity) return 0;
+    return 0.5 * (1.0 + erf(x / SQRT_2));
+  }
+
+  // ---------------- single-leg BSM ----------------
+  var ZERO_GREEKS = { gamma: 0, theta: 0, thetaAnnual: 0, vega: 0, vegaRaw: 0, vanna: 0, vannaRaw: 0 };
+  function withZero(price, delta) {
+    return { price: price, delta: delta, gamma: 0, theta: 0, thetaAnnual: 0, vega: 0, vegaRaw: 0, vanna: 0, vannaRaw: 0 };
+  }
+
+  /**
+   * Black-Scholes-Merton per-share value & Greeks.
+   * theta = per calendar day; vega / vanna = per +1 vol-pt (0.01); *Raw = raw partial derivatives.
+   */
+  function bsm(type, S, K, tau, r, sigma, q) {
+    q = q || 0;
+    if (type === 'stock') return withZero(S, 1);
+    var isCall = type !== 'put';
+    tau = Math.max(0, tau);
+    sigma = Math.max(0, sigma);
+    if (tau === 0) {
+      var intr = isCall ? Math.max(S - K, 0) : Math.max(K - S, 0);
+      var dl = isCall ? (S > K ? 1 : (S === K ? 0.5 : 0)) : (S < K ? -1 : (S === K ? -0.5 : 0));
+      return withZero(intr, dl);
+    }
+    var dq = Math.exp(-q * tau), dr = Math.exp(-r * tau);
+    var sqt = Math.sqrt(tau);
+    var sst = sigma * sqt;
+    if (sst < 1e-14) {
+      var fwd = S * dq - K * dr, o;
+      if (isCall) {
+        o = withZero(Math.max(fwd, 0), fwd > 0 ? dq : 0);
+        o.thetaAnnual = fwd > 0 ? (q * S * dq - r * K * dr) : 0;
+      } else {
+        o = withZero(Math.max(-fwd, 0), fwd < 0 ? -dq : 0);
+        o.thetaAnnual = fwd < 0 ? (r * K * dr - q * S * dq) : 0;
+      }
+      o.theta = o.thetaAnnual / DAYS_PER_YEAR;
+      return o;
+    }
+    S = Math.max(S, 1e-12);
+    var d1 = (Math.log(S / K) + (r - q + 0.5 * sigma * sigma) * tau) / sst;
+    var d2 = d1 - sst;
+    var pdf = normPdf(d1);
+    var price, delta, thA;
+    var common = -S * dq * pdf * sigma / (2 * sqt);
+    if (isCall) {
+      var Nd1 = normCdf(d1), Nd2 = normCdf(d2);
+      price = S * dq * Nd1 - K * dr * Nd2;
+      delta = dq * Nd1;
+      thA = common - r * K * dr * Nd2 + q * S * dq * Nd1;
+    } else {
+      var Nm1 = normCdf(-d1), Nm2 = normCdf(-d2);
+      price = K * dr * Nm2 - S * dq * Nm1;
+      delta = -dq * Nm1;
+      thA = common + r * K * dr * Nm2 - q * S * dq * Nm1;
+    }
+    var gamma = dq * pdf / (S * sst);
+    var vegaRaw = S * dq * pdf * sqt;
+    var vannaRaw = -dq * pdf * d2 / sigma;
+    return {
+      price: price, delta: delta, gamma: gamma,
+      theta: thA / DAYS_PER_YEAR, thetaAnnual: thA,
+      vega: vegaRaw * 0.01, vegaRaw: vegaRaw,
+      vanna: vannaRaw * 0.01, vannaRaw: vannaRaw,
+      d1: d1, d2: d2
+    };
+  }
+
+  // ---------------- leg & position ----------------
+  function mult(M) { return (M === undefined || M === null) ? CONFIG.multiplier : M; }
+  function sideSign(leg) { return leg.side === 'short' ? -1 : 1; }
+  function weight(leg, M) { return sideSign(leg) * (Number(leg.qty) || 0) * mult(M); }
+  function isOption(leg) { return leg.type === 'call' || leg.type === 'put'; }
+  function legSigma(leg, dIV) { return Math.max(((Number(leg.iv) || 0) + (dIV || 0)) / 100, CONFIG.sigmaFloor); }
+  function legTau(leg, dt) { return Math.max((Number(leg.dte) || 0) - (dt || 0), 0) / DAYS_PER_YEAR; }
+  function legEval(leg, st) {
+    return bsm(leg.type, st.S, leg.strike, legTau(leg, st.dt), st.r || 0, legSigma(leg, st.dIV), st.q || 0);
+  }
+  function legValue(leg, st) { return legEval(leg, st).price; }
+  /** Freeze the entry premium of a leg at spot S0, rate r (decimal). */
+  function priceLeg(leg, S0, r, q) {
+    leg.entry = leg.type === 'stock' ? S0 : bsm(leg.type, S0, leg.strike, legTau(leg, 0), r || 0, legSigma(leg, 0), q || 0).price;
+    return leg;
+  }
+  function legPnL(leg, st, M) { return weight(leg, M) * (legValue(leg, st) - (leg.entry || 0)); }
+  function positionValue(legs, st, M) {
+    var v = 0;
+    for (var i = 0; i < legs.length; i++) v += weight(legs[i], M) * legValue(legs[i], st);
+    return v;
+  }
+  function positionPnL(legs, st, M) {
+    var v = 0;
+    for (var i = 0; i < legs.length; i++) v += weight(legs[i], M) * (legValue(legs[i], st) - (legs[i].entry || 0));
+    return v;
+  }
+  function netDebit(legs, M) {
+    var v = 0;
+    for (var i = 0; i < legs.length; i++) v += weight(legs[i], M) * (legs[i].entry || 0);
+    return v;
+  }
+  function netGreeks(legs, st, M) {
+    var keys = ['delta', 'gamma', 'vega', 'theta', 'vanna'];
+    var out = { delta: 0, gamma: 0, vega: 0, theta: 0, vanna: 0, perLeg: [] };
+    for (var i = 0; i < legs.length; i++) {
+      var g = legEval(legs[i], st), w = weight(legs[i], M), row = {};
+      for (var k = 0; k < keys.length; k++) { row[keys[k]] = w * g[keys[k]]; out[keys[k]] += row[keys[k]]; }
+      out.perLeg.push(row);
+    }
+    return out;
+  }
+  function frontExpiry(legs) {
+    var t = Infinity;
+    for (var i = 0; i < legs.length; i++) if (isOption(legs[i])) t = Math.min(t, Number(legs[i].dte) || 0);
+    return t === Infinity ? null : t;
+  }
+  function isSingleExpiry(legs) {
+    var T1 = frontExpiry(legs);
+    for (var i = 0; i < legs.length; i++) if (isOption(legs[i]) && Number(legs[i].dte) !== T1) return false;
+    return true;
+  }
+  function blendedSigma(legs, dIV, T1) {
+    var num = 0, den = 0;
+    for (var i = 0; i < legs.length; i++) {
+      var L = legs[i];
+      if (!isOption(L) || Number(L.dte) !== T1) continue;
+      var w = Math.abs(Number(L.qty) || 0);
+      num += w * legSigma(L, dIV); den += w;
+    }
+    return den > 0 ? num / den : CONFIG.sigmaFloor;
+  }
+  function uniqueSorted(arr) {
+    var a = arr.slice().sort(function (x, y) { return x - y; }), out = [];
+    for (var i = 0; i < a.length; i++) if (!out.length || Math.abs(a[i] - out[out.length - 1]) > 1e-12) out.push(a[i]);
+    return out;
+  }
+  function optionStrikes(legs) {
+    var ks = [];
+    for (var i = 0; i < legs.length; i++) if (isOption(legs[i])) ks.push(Number(legs[i].strike));
+    return uniqueSorted(ks);
+  }
+
+  // ---------------- expiry analysis ----------------
+  function mergeIntervals(iv) {
+    var out = [];
+    for (var i = 0; i < iv.length; i++) {
+      var last = out[out.length - 1];
+      if (last && Math.abs(iv[i][0] - last[1]) <= 1e-12 * Math.max(1, Math.abs(last[1]))) last[1] = iv[i][1];
+      else out.push([iv[i][0], iv[i][1]]);
+    }
+    return out;
+  }
+  function bounds(intervals) {
+    var b = [];
+    for (var i = 0; i < intervals.length; i++) {
+      if (intervals[i][0] > 0 && isFinite(intervals[i][0])) b.push(intervals[i][0]);
+      if (isFinite(intervals[i][1])) b.push(intervals[i][1]);
+    }
+    return b;
+  }
+
+  /**
+   * Analyse the P&L at the front expiry T1.
+   * st: {dIV, r, q, S (centre for Case B grid)}. Returns segments (Case A), breakevens, max P/L, profit intervals.
+   */
+  function analyzeExpiry(legs, st, M) {
+    if (!legs || !legs.length) return null;
+    M = mult(M);
+    var T1 = frontExpiry(legs);
+    var hasOpt = T1 !== null;
+    if (!hasOpt) T1 = 0;
+    var est = { dt: T1, dIV: st.dIV || 0, r: st.r || 0, q: st.q || 0 };
+    var f = function (S) { est.S = S; return positionPnL(legs, est, M); };
+    var res = isSingleExpiry(legs) ? caseA(legs, f, M) : caseB(legs, f, st, M, T1);
+    res.T1 = T1;
+    res.hasOption = hasOpt;
+    res.f = f;
+    return res;
+  }
+
+  function caseA(legs, f, M) {
+    var ks = optionStrikes(legs);
+    var knots = [0].concat(ks.filter(function (k) { return k > 0; }));
+    var slopeInf = 0;
+    for (var i = 0; i < legs.length; i++) if (legs[i].type === 'call' || legs[i].type === 'stock') slopeInf += weight(legs[i], M);
+    var vals = knots.map(f);
+    var scale = 1;
+    for (i = 0; i < vals.length; i++) scale = Math.max(scale, Math.abs(vals[i]));
+    var tolZ = 1e-9 * scale, tolS = 1e-9 * Math.max(1, mult(M));
+    var segs = [];
+    for (i = 0; i < knots.length; i++) {
+      var a = knots[i], fa = vals[i], b, beta;
+      if (i < knots.length - 1) { b = knots[i + 1]; beta = (vals[i + 1] - fa) / (b - a); }
+      else { b = Infinity; beta = slopeInf; }
+      segs.push({ a: a, b: b, alpha: fa - beta * a, beta: beta, fa: fa });
+    }
+    var maxP = -Infinity, maxL = Infinity, atP = 0, atL = 0;
+    for (i = 0; i < vals.length; i++) {
+      if (vals[i] > maxP) { maxP = vals[i]; atP = knots[i]; }
+      if (vals[i] < maxL) { maxL = vals[i]; atL = knots[i]; }
+    }
+    if (slopeInf > tolS) { maxP = Infinity; atP = Infinity; }
+    if (slopeInf < -tolS) { maxL = -Infinity; atL = Infinity; }
+    var profit = [], flat = [];
+    for (i = 0; i < segs.length; i++) {
+      var sg = segs[i], pts = [sg.a];
+      if (Math.abs(sg.beta) > tolS) {
+        var root = -sg.alpha / sg.beta;
+        if (root > sg.a && root < sg.b) pts.push(root);
+      }
+      pts.push(sg.b);
+      for (var j = 0; j < pts.length - 1; j++) {
+        var p = pts[j], qq = pts[j + 1];
+        var mid = isFinite(qq) ? 0.5 * (p + qq) : p + Math.max(1, p);
+        var fm = sg.alpha + sg.beta * mid;
+        if (fm > tolZ) profit.push([p, qq]);
+        else if (Math.abs(fm) <= tolZ && Math.abs(sg.beta) <= tolS) flat.push([p, qq]);
+      }
+    }
+    profit = mergeIntervals(profit);
+    return {
+      caseA: true, segments: segs, knots: knots, slopeInf: slopeInf,
+      maxProfit: maxP, maxLoss: maxL, maxProfitAt: atP, maxLossAt: atL,
+      profitIntervals: profit, breakevens: bounds(profit), flatZero: mergeIntervals(flat)
+    };
+  }
+
+  function caseB(legs, f, st, M, T1) {
+    var ks = optionStrikes(legs);
+    var centre = st.S0 || st.S || (ks.length ? ks[Math.floor(ks.length / 2)] : 100);
+    var sigRef = 0, nOpt = 0;
+    for (var i = 0; i < legs.length; i++) if (isOption(legs[i])) { sigRef += legSigma(legs[i], st.dIV || 0); nOpt++; }
+    sigRef = nOpt ? sigRef / nOpt : 0.3;
+    var maxDte = 0;
+    for (i = 0; i < legs.length; i++) if (isOption(legs[i])) maxDte = Math.max(maxDte, Number(legs[i].dte) || 0);
+    var s = Math.max(sigRef * Math.sqrt(Math.max(maxDte, 1) / DAYS_PER_YEAR), 0.02);
+    var lo = Math.min(centre, ks.length ? ks[0] : centre) * Math.exp(-CONFIG.gridZ * s);
+    var hi = Math.max(centre, ks.length ? ks[ks.length - 1] : centre) * Math.exp(CONFIG.gridZ * s);
+    var n = CONFIG.gridN, xs = new Array(n), vs = new Array(n), lr = Math.log(hi / lo);
+    for (i = 0; i < n; i++) { xs[i] = lo * Math.exp(lr * i / (n - 1)); vs[i] = f(xs[i]); }
+    // breakevens by sign change + bisection
+    var bes = [];
+    for (i = 0; i < n - 1; i++) {
+      if (vs[i] === 0) { bes.push(xs[i]); continue; }
+      if ((vs[i] < 0) !== (vs[i + 1] < 0) && vs[i + 1] !== 0) {
+        var a = xs[i], b = xs[i + 1], fa = vs[i];
+        for (var it = 0; it < CONFIG.bisectIter && (b - a) > CONFIG.bisectRelTol * b; it++) {
+          var m = 0.5 * (a + b), fm = f(m);
+          if ((fm < 0) === (fa < 0)) { a = m; fa = fm; } else b = m;
+        }
+        bes.push(0.5 * (a + b));
+      }
+    }
+    if (vs[n - 1] === 0) bes.push(xs[n - 1]);
+    bes = uniqueSorted(bes);
+    var edges = [0].concat(bes, [Infinity]), profit = [];
+    for (i = 0; i < edges.length - 1; i++) {
+      var p = edges[i], q = edges[i + 1];
+      var probe = i === 0 ? (bes.length ? Math.min(lo, bes[0] * 0.5) : lo) : (isFinite(q) ? Math.sqrt(p * q) : Math.max(hi, p * 2));
+      if (f(probe) > 0) profit.push([p, q]);
+    }
+    profit = mergeIntervals(profit);
+    // extrema: dense grid + golden refinement + asymptotic tails
+    var slopeInf = 0;
+    for (i = 0; i < legs.length; i++) if (legs[i].type === 'call' || legs[i].type === 'stock') slopeInf += weight(legs[i], M);
+    function golden(a0, b0, sgn) {
+      var gr = (Math.sqrt(5) - 1) / 2, a1 = a0, b1 = b0;
+      var c = b1 - gr * (b1 - a1), d = a1 + gr * (b1 - a1), fc = sgn * f(c), fd = sgn * f(d);
+      for (var k = 0; k < 80; k++) {
+        if (fc > fd) { b1 = d; d = c; fd = fc; c = b1 - gr * (b1 - a1); fc = sgn * f(c); }
+        else { a1 = c; c = d; fc = fd; d = a1 + gr * (b1 - a1); fd = sgn * f(d); }
+      }
+      var x = 0.5 * (a1 + b1);
+      return { x: x, v: f(x) };
+    }
+    var iMax = 0, iMin = 0;
+    for (i = 1; i < n; i++) { if (vs[i] > vs[iMax]) iMax = i; if (vs[i] < vs[iMin]) iMin = i; }
+    var gP = iMax > 0 && iMax < n - 1 ? golden(xs[iMax - 1], xs[iMax + 1], 1) : { x: xs[iMax], v: vs[iMax] };
+    var gL = iMin > 0 && iMin < n - 1 ? golden(xs[iMin - 1], xs[iMin + 1], -1) : { x: xs[iMin], v: vs[iMin] };
+    var cands = [{ x: 1e-9 * centre, v: f(1e-9 * centre) }, { x: centre * 1e3, v: f(centre * 1e3) }, gP, gL];
+    var maxP = -Infinity, maxL = Infinity, atP = 0, atL = 0;
+    for (i = 0; i < cands.length; i++) {
+      if (cands[i].v > maxP) { maxP = cands[i].v; atP = cands[i].x; }
+      if (cands[i].v < maxL) { maxL = cands[i].v; atL = cands[i].x; }
+    }
+    var tolS = 1e-9 * Math.max(1, mult(M));
+    if (slopeInf > tolS) { maxP = Infinity; atP = Infinity; }
+    if (slopeInf < -tolS) { maxL = -Infinity; atL = Infinity; }
+    return {
+      caseA: false, segments: null, knots: ks, slopeInf: slopeInf, grid: { lo: lo, hi: hi },
+      maxProfit: maxP, maxLoss: maxL, maxProfitAt: atP, maxLossAt: atL,
+      profitIntervals: profit, breakevens: bounds(profit), flatZero: []
+    };
+  }
+
+  // ---------------- POP & EV ----------------
+  /**
+   * measure: {mode:'rn'} or {mode:'custom', mu: decimal drift, sigma: decimal vol}.
+   * st: {S (current spot), dt (days passed), dIV, r, q}.
+   */
+  function popEv(legs, st, M, measure) {
+    var an = analyzeExpiry(legs, st, M);
+    if (!an) return null;
+    var T1 = an.T1;
+    var Th = Math.max(T1 - (st.dt || 0), 0) / DAYS_PER_YEAR;
+    var custom = measure && measure.mode === 'custom';
+    var sigP = custom ? Math.max(measure.sigma, CONFIG.sigmaFloor) : blendedSigma(legs, st.dIV || 0, T1);
+    var mu = custom ? measure.mu : (st.r || 0);
+    var q = st.q || 0, r = st.r || 0;
+    var S = st.S;
+    var base = { analysis: an, T1: T1, Th: Th, sigmaP: sigP, mu: mu };
+    if (Th <= 0 || sigP * Math.sqrt(Th) < 1e-12) {
+      var ST = S * Math.exp((mu - q) * Th), fv = an.f(ST);
+      base.pop = fv > 0 ? 1 : 0; base.ev = fv; base.pvEv = fv * Math.exp(-r * Th);
+      base.muL = Math.log(ST); base.s = 0; base.deterministic = true;
+      return base;
+    }
+    var s = sigP * Math.sqrt(Th);
+    var muL = Math.log(S) + (mu - q - 0.5 * sigP * sigP) * Th;
+    var F = Math.exp(muL + 0.5 * s * s);
+    var z = function (x) { return x <= 0 ? -Infinity : (x === Infinity ? Infinity : (Math.log(x) - muL) / s); };
+    var pop = 0, i;
+    for (i = 0; i < an.profitIntervals.length; i++) {
+      var iv = an.profitIntervals[i];
+      pop += normCdf(z(iv[1])) - normCdf(z(iv[0]));
+    }
+    var ev = 0;
+    if (an.caseA) {
+      for (i = 0; i < an.segments.length; i++) {
+        var sg = an.segments[i], za = z(sg.a), zb = z(sg.b);
+        ev += sg.alpha * (normCdf(zb) - normCdf(za)) + sg.beta * F * (normCdf(zb - s) - normCdf(za - s));
+      }
+    } else {
+      var N = CONFIG.simpsonN, Z = CONFIG.simpsonZ, h = 2 * Z / N, acc = 0;
+      for (i = 0; i <= N; i++) {
+        var zz = -Z + i * h, wgt = (i === 0 || i === N) ? 1 : (i % 2 ? 4 : 2);
+        acc += wgt * an.f(Math.exp(muL + s * zz)) * normPdf(zz);
+      }
+      ev = acc * h / 3;
+    }
+    base.pop = Math.min(1, Math.max(0, pop));
+    base.ev = ev;
+    base.pvEv = ev * Math.exp(-r * Th);
+    base.muL = muL; base.s = s; base.F = F;
+    base.density = function (x) { return x <= 0 ? 0 : normPdf((Math.log(x) - muL) / s) / (x * s); };
+    base.quantile = function (k) { return Math.exp(muL + k * s); };
+    return base;
+  }
+
+  // ---------------- 2D terrain & contours ----------------
+  function linspace(a, b, n) {
+    var out = new Array(n);
+    for (var i = 0; i < n; i++) out[i] = n === 1 ? a : a + (b - a) * i / (n - 1);
+    return out;
+  }
+  /** axis: 'iv' (Y = ΔIV vol-pts) | 'days' (Y = Δt days). Z is row-major: Z[k*nx + j] at (xs[j], ys[k]). */
+  function terrain(legs, st, M, axis, nx, ny, rg) {
+    var xs = linspace(rg.xlo, rg.xhi, nx), ys = linspace(rg.ylo, rg.yhi, ny);
+    var Z = new Float64Array(nx * ny), zmin = Infinity, zmax = -Infinity;
+    var s2 = { S: 0, dt: st.dt || 0, dIV: st.dIV || 0, r: st.r || 0, q: st.q || 0 };
+    for (var k = 0; k < ny; k++) {
+      if (axis === 'days') s2.dt = ys[k]; else s2.dIV = ys[k];
+      for (var j = 0; j < nx; j++) {
+        s2.S = xs[j];
+        var v = positionPnL(legs, s2, M);
+        Z[k * nx + j] = v;
+        if (v < zmin) zmin = v;
+        if (v > zmax) zmax = v;
+      }
+    }
+    return { xs: xs, ys: ys, Z: Z, nx: nx, ny: ny, zmin: zmin, zmax: zmax, axis: axis };
+  }
+  function niceStep(raw) {
+    if (!(raw > 0) || !isFinite(raw)) return 1;
+    var e = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), f = raw / e;
+    var m = f < 1.5 ? 1 : f < 2.25 ? 2 : f < 3.5 ? 2.5 : f < 7.5 ? 5 : 10;
+    return m * e;
+  }
+  function niceLevels(zmin, zmax, target) {
+    if (!(zmax > zmin)) return [];
+    var step = niceStep((zmax - zmin) / (target || 8)), out = [];
+    for (var v = Math.ceil(zmin / step) * step; v <= zmax + 1e-9 * step; v += step) out.push(Math.abs(v) < 1e-9 * step ? 0 : v);
+    return out;
+  }
+  /** Marching squares with linear interpolation and saddle disambiguation by cell-centre mean. */
+  function contours(g, levels) {
+    var out = [], xs = g.xs, ys = g.ys, Z = g.Z, nx = g.nx, ny = g.ny;
+    for (var li = 0; li < levels.length; li++) {
+      var L = levels[li], segs = [];
+      for (var k = 0; k < ny - 1; k++) {
+        for (var j = 0; j < nx - 1; j++) {
+          var v0 = Z[k * nx + j], v1 = Z[k * nx + j + 1], v2 = Z[(k + 1) * nx + j + 1], v3 = Z[(k + 1) * nx + j];
+          var c = (v0 > L ? 1 : 0) | (v1 > L ? 2 : 0) | (v2 > L ? 4 : 0) | (v3 > L ? 8 : 0);
+          if (c === 0 || c === 15) continue;
+          var x0 = xs[j], x1 = xs[j + 1], y0 = ys[k], y1 = ys[k + 1];
+          var E = function (e) {
+            var t;
+            if (e === 0) { t = (L - v0) / (v1 - v0); return [x0 + t * (x1 - x0), y0]; }
+            if (e === 1) { t = (L - v1) / (v2 - v1); return [x1, y0 + t * (y1 - y0)]; }
+            if (e === 2) { t = (L - v3) / (v2 - v3); return [x0 + t * (x1 - x0), y1]; }
+            t = (L - v0) / (v3 - v0); return [x0, y0 + t * (y1 - y0)];
+          };
+          var pairs;
+          switch (c) {
+            case 1: case 14: pairs = [[0, 3]]; break;
+            case 2: case 13: pairs = [[0, 1]]; break;
+            case 3: case 12: pairs = [[1, 3]]; break;
+            case 4: case 11: pairs = [[1, 2]]; break;
+            case 6: case 9: pairs = [[0, 2]]; break;
+            case 7: case 8: pairs = [[2, 3]]; break;
+            case 5: pairs = (0.25 * (v0 + v1 + v2 + v3) > L) ? [[0, 1], [2, 3]] : [[0, 3], [1, 2]]; break;
+            case 10: pairs = (0.25 * (v0 + v1 + v2 + v3) > L) ? [[0, 3], [1, 2]] : [[0, 1], [2, 3]]; break;
+            default: pairs = [];
+          }
+          for (var pi = 0; pi < pairs.length; pi++) {
+            var A = E(pairs[pi][0]), B = E(pairs[pi][1]);
+            segs.push([A[0], A[1], B[0], B[1]]);
+          }
+        }
+      }
+      out.push({ level: L, segments: segs });
+    }
+    return out;
+  }
+
+  // ---------------- presets ----------------
+  var PRESETS = [
+    { id: 'iron_condor', zh: '铁鹰', en: 'Iron Condor' },
+    { id: 'bull_call', zh: '牛市看涨价差', en: 'Bull Call Spread' },
+    { id: 'bear_put', zh: '熊市看跌价差', en: 'Bear Put Spread' },
+    { id: 'long_straddle', zh: '买入跨式', en: 'Long Straddle' },
+    { id: 'long_strangle', zh: '买入宽跨', en: 'Long Strangle' },
+    { id: 'long_butterfly', zh: '蝶式', en: 'Long Butterfly' },
+    { id: 'calendar', zh: '日历价差', en: 'Calendar Spread' }
+  ];
+  function roundStep(x, h) { return Math.round(Math.round(x / h) * h * 1e8) / 1e8; }
+  /** o: {S0, iv (pct), dte (days), step, r (decimal), q, cfg?} → legs with frozen entry premiums. */
+  function buildPreset(id, o) {
+    var cfg = o.cfg || PRESET_CFG, h = o.step || 1;
+    var K0 = roundStep(o.S0, h);
+    var m1 = o.S0 * (o.iv / 100) * Math.sqrt(o.dte / DAYS_PER_YEAR);
+    var a = Math.max(h, roundStep(cfg.wingSigma * m1, h));
+    while (K0 - 2 * a <= 0 && a > h) a -= h;
+    var L = function (type, side, qty, K, dte) { return { type: type, side: side, qty: qty, strike: K, dte: dte === undefined ? o.dte : dte, iv: o.iv }; };
+    var legs;
+    switch (id) {
+      case 'iron_condor': legs = [L('put', 'long', 1, K0 - 2 * a), L('put', 'short', 1, K0 - a), L('call', 'short', 1, K0 + a), L('call', 'long', 1, K0 + 2 * a)]; break;
+      case 'bull_call': legs = [L('call', 'long', 1, K0), L('call', 'short', 1, K0 + a)]; break;
+      case 'bear_put': legs = [L('put', 'long', 1, K0), L('put', 'short', 1, K0 - a)]; break;
+      case 'long_straddle': legs = [L('call', 'long', 1, K0), L('put', 'long', 1, K0)]; break;
+      case 'long_strangle': legs = [L('put', 'long', 1, K0 - a), L('call', 'long', 1, K0 + a)]; break;
+      case 'long_butterfly': legs = [L('call', 'long', 1, K0 - a), L('call', 'short', 2, K0), L('call', 'long', 1, K0 + a)]; break;
+      case 'calendar': legs = [L('call', 'short', 1, K0, o.dte), L('call', 'long', 1, K0, Math.max(o.dte + 1, Math.round(o.dte * cfg.calendarBackRatio)))]; break;
+      default: throw new Error('unknown preset ' + id);
+    }
+    for (var i = 0; i < legs.length; i++) priceLeg(legs[i], o.S0, o.r || 0, o.q || 0);
+    return legs;
+  }
+
+  var api = {
+    DAYS_PER_YEAR: DAYS_PER_YEAR, CONFIG: CONFIG, PRESET_CFG: PRESET_CFG, PRESETS: PRESETS,
+    erf: erf, normPdf: normPdf, normCdf: normCdf, bsm: bsm,
+    sideSign: sideSign, weight: weight, isOption: isOption, legSigma: legSigma, legTau: legTau,
+    legEval: legEval, legValue: legValue, priceLeg: priceLeg, legPnL: legPnL,
+    positionValue: positionValue, positionPnL: positionPnL, netDebit: netDebit, netGreeks: netGreeks,
+    frontExpiry: frontExpiry, isSingleExpiry: isSingleExpiry, blendedSigma: blendedSigma, optionStrikes: optionStrikes,
+    analyzeExpiry: analyzeExpiry, popEv: popEv,
+    linspace: linspace, terrain: terrain, niceStep: niceStep, niceLevels: niceLevels, contours: contours,
+    roundStep: roundStep, buildPreset: buildPreset
+  };
+  root.LegoEngine = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+
+<!-- ======================================================================
+     UI LAYER
+     ====================================================================== -->
+<script id="lego-ui">
+(function () {
+  'use strict';
+  var E = window.LegoEngine;
+  var doc = document, html = doc.documentElement;
+  var $ = function (id) { return doc.getElementById(id); };
+
+  /** Synthetic underlyings (illustrative only, no live data). */
+  var UNDERLYINGS = [
+    { id: 'SYN', label: 'SYN-100 · 合成', S0: 100, step: 1, iv: 30, dte: 30 },
+    { id: 'SPYX', label: 'SPY-like 580 · 指数', S0: 580, step: 5, iv: 16, dte: 30 },
+    { id: 'NVDX', label: 'NVDA-like 140 · 高波', S0: 140, step: 2.5, iv: 50, dte: 30 },
+    { id: 'TSLX', label: 'TSLA-like 250 · 极高波', S0: 250, step: 5, iv: 60, dte: 21 }
+  ];
+  var UI_CFG = { spotWindowZ: 3.5, chartWindowZ: 3.5, terrainCompress: 3, terrainCell: 5 };
+
+  var st = {
+    und: UNDERLYINGS[0], S0: 100, entryR: 0.045,
+    legs: [], sel: null, nextId: 1, preset: 'iron_condor',
+    spot: 100, dt: 0, dIV: 0, rPct: 4.5,
+    measure: 'rn', muPct: 4.5, sigPct: 30,
+    axis: 'iv', ghosts: true, hoverS: null
+  };
+
+  // ---------------- helpers ----------------
+  function cssVar(n) { return getComputedStyle(html).getPropertyValue(n).trim(); }
+  function parseColor(c) {
+    c = (c || '').trim();
+    var m;
+    if (c[0] === '#') {
+      if (c.length === 4) return [parseInt(c[1] + c[1], 16), parseInt(c[2] + c[2], 16), parseInt(c[3] + c[3], 16), 1];
+      return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16), 1];
+    }
+    if ((m = c.match(/rgba?\(([^)]+)\)/))) {
+      var p = m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat);
+      return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+    }
+    return [128, 128, 128, 1];
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function sign(v) { return v > 0 ? '+' : v < 0 ? '−' : ''; }
+  function fmtMoney(v, forceDec) {
+    if (v === Infinity) return '+∞';
+    if (v === -Infinity) return '−∞';
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    var a = Math.abs(v), d = forceDec !== undefined ? forceDec : (a >= 100 ? 0 : 2);
+    if (a < 0.005 && d === 2) return '$0.00';
+    return sign(v) + '$' + a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function fmtNum(v, d) {
+    if (!isFinite(v)) return v > 0 ? '+∞' : v < 0 ? '−∞' : '—';
+    var a = Math.abs(v);
+    if (a < 0.5 * Math.pow(10, -d)) return (0).toFixed(d);
+    return sign(v) + a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function fmtPx(v) {
+    var h = st.und.step;
+    var d = h < 1 || st.S0 < 50 ? 2 : (h % 1 ? 1 : 2);
+    return Number(v).toFixed(d);
+  }
+  function fmtStrike(k) { return (Math.abs(k - Math.round(k)) < 1e-9) ? String(Math.round(k)) : Number(k).toFixed(1); }
+  function stateObj() { return { S: st.spot, dt: st.dt, dIV: st.dIV, r: st.rPct / 100, q: 0, S0: st.S0 }; }
+  function measureObj() { return st.measure === 'custom' ? { mode: 'custom', mu: st.muPct / 100, sigma: st.sigPct / 100 } : { mode: 'rn' }; }
+  function legById(id) { for (var i = 0; i < st.legs.length; i++) if (st.legs[i].id === id) return st.legs[i]; return null; }
+  function maxDte() { var m = 0; st.legs.forEach(function (l) { if (E.isOption(l)) m = Math.max(m, l.dte); }); return m || st.und.dte; }
+  function T1() { var t = E.frontExpiry(st.legs); return t === null ? st.und.dte : t; }
+  function reprice(leg) { E.priceLeg(leg, st.S0, st.entryR, 0); }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('is-on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('is-on'); }, 1800);
+  }
+
+  // ---------------- rendering scheduler ----------------
+  var pending = { all: false, stack: false };
+  var raf = 0;
+  function schedule(stack) {
+    pending.all = true; if (stack) pending.stack = true;
+    if (!raf) raf = requestAnimationFrame(flush);
+  }
+  function flush() {
+    raf = 0;
+    var doStack = pending.stack;
+    pending.all = pending.stack = false;
+    if (doStack) renderStack();
+    renderAll();
+  }
+
+  // ---------------- presets ----------------
+  function presetGlyph(id) {
+    var u = UNDERLYINGS[0];
+    var legs = E.buildPreset(id, { S0: u.S0, iv: u.iv, dte: u.dte, step: u.step, r: 0.045 });
+    var an = E.analyzeExpiry(legs, { dIV: 0, r: 0.045, S: u.S0, S0: u.S0 }, 100);
+    var s = u.iv / 100 * Math.sqrt(u.dte / 365), lo = u.S0 * Math.exp(-2.6 * s), hi = u.S0 * Math.exp(2.6 * s);
+    var n = 48, pts = [], vals = [], mx = 0;
+    for (var i = 0; i < n; i++) { var x = lo + (hi - lo) * i / (n - 1), v = an.f(x); vals.push(v); mx = Math.max(mx, Math.abs(v)); }
+    for (i = 0; i < n; i++) pts.push((i / (n - 1) * 116 + 2).toFixed(1) + ',' + (13 - vals[i] / (mx || 1) * 11).toFixed(1));
+    var debit = E.netDebit(legs, 100) > 0;
+    return { svg: '<svg viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="13" x2="120" y2="13" stroke="var(--qs-axis)" stroke-width="1" stroke-dasharray="2 2"/>' +
+      '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--qs-chart-1)" stroke-width="1.6" stroke-linejoin="round"/></svg>', debit: debit };
+  }
+  function buildPresetTiles() {
+    var box = $('presets'), h = '';
+    E.PRESETS.forEach(function (p, i) {
+      var g = presetGlyph(p.id);
+      h += '<button type="button" class="preset" data-preset="' + p.id + '" title="' + esc(p.zh + ' · ' + p.en) + ' (' + (i + 1) + ')">' +
+        '<kbd>' + (i + 1) + '</kbd><span class="preset__zh">' + esc(p.zh) + '</span><span class="preset__en">' + esc(p.en) +
+        (p.id === 'calendar' ? ' · mixed DTE' : '') + ' · ' + (g.debit ? 'debit' : 'credit') + '</span>' + g.svg + '</button>';
+    });
+    box.innerHTML = h;
+  }
+  function loadPreset(id) {
+    var u = st.und;
+    st.S0 = st.spot = u.S0; st.dt = 0; st.dIV = 0; st.entryR = st.rPct / 100;
+    var legs = E.buildPreset(id, { S0: u.S0, iv: u.iv, dte: u.dte, step: u.step, r: st.entryR });
+    legs.forEach(function (l) { l.id = st.nextId++; });
+    st.legs = legs; st.preset = id; st.sel = legs.length ? legs[0].id : null;
+    configureKnobs();
+    schedule(true);
+  }
+  function markCustom() { st.preset = null; }
+
+  // ---------------- knobs ----------------
+  function setRange(el, min, max, step, val) {
+    el.min = min; el.max = max; if (step) el.step = step; el.value = val; paintRange(el);
+  }
+  function paintRange(el) {
+    var p = (el.value - el.min) / ((el.max - el.min) || 1) * 100;
+    el.style.setProperty('--p', Math.max(0, Math.min(100, p)) + '%');
+  }
+  function spotBounds() {
+    var u = st.und, s = u.iv / 100 * Math.sqrt(Math.max(T1(), 1) / 365);
+    var z = UI_CFG.spotWindowZ;
+    return [st.S0 * Math.exp(-z * s), st.S0 * Math.exp(z * s)];
+  }
+  function configureKnobs() {
+    var b = spotBounds();
+    setRange($('kSpot'), b[0].toFixed(2), b[1].toFixed(2), (st.und.step / 20).toFixed(3), st.spot);
+    setRange($('kDt'), 0, maxDte(), 1, st.dt);
+    var minIv = 100;
+    st.legs.forEach(function (l) { if (E.isOption(l)) minIv = Math.min(minIv, l.iv); });
+    if (minIv === 100) minIv = st.und.iv;
+    setRange($('kIv'), -Math.max(0, Math.floor(minIv - 1)), Math.max(20, st.und.iv), 0.5, st.dIV);
+    setRange($('kR'), 0, 10, 0.05, st.rPct);
+    setRange($('kMu'), -60, 60, 0.5, st.muPct);
+    setRange($('kSig'), 1, 150, 0.5, st.sigPct);
+  }
+  function syncKnobLabels() {
+    $('vSpot').textContent = fmtPx(st.spot);
+    var ch = (st.spot / st.S0 - 1) * 100;
+    $('sSpot').textContent = (ch >= 0 ? '+' : '−') + Math.abs(ch).toFixed(2) + '%';
+    $('sSpot').style.color = ch > 0.005 ? 'var(--qs-bull)' : ch < -0.005 ? 'var(--qs-bear)' : 'var(--qs-text-3)';
+    $('vDt').textContent = 'T+' + st.dt + 'd';
+    var rem = T1() - st.dt;
+    $('sDt').textContent = rem >= 0 ? 'T₁ 剩 ' + rem + 'd' : 'T₁ 已过 ' + (-rem) + 'd';
+    $('vIv').textContent = (st.dIV >= 0 ? '+' : '−') + Math.abs(st.dIV).toFixed(1);
+    $('vR').textContent = st.rPct.toFixed(2) + '%';
+    $('vMu').textContent = (st.muPct >= 0 ? '+' : '−') + Math.abs(st.muPct).toFixed(1) + '%';
+    $('vSig').textContent = st.sigPct.toFixed(1) + '%';
+    $('entryChip').textContent = 'S₀ ' + fmtPx(st.S0) + ' · r₀ ' + (st.entryR * 100).toFixed(2) + '%';
+    ['kSpot', 'kDt', 'kIv', 'kR', 'kMu', 'kSig'].forEach(function (k) { paintRange($(k)); });
+    doc.querySelectorAll('[data-measure]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-measure') === st.measure); });
+    $('customMeasure').hidden = st.measure !== 'custom';
+    doc.querySelectorAll('[data-axis]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-axis') === st.axis); });
+    doc.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-preset') === st.preset); });
+  }
+
+  // ---------------- leg stack ----------------
+  function stepper(key, val, label, unit) {
+    return '<label class="fld"><span class="micro">' + label + (unit ? ' <span style="color:var(--qs-text-4)">' + unit + '</span>' : '') + '</span>' +
+      '<span class="stp"><button type="button" data-act="dec" data-k="' + key + '" aria-label="' + label + ' 减">−</button>' +
+      '<input type="number" inputmode="decimal" data-k="' + key + '" value="' + val + '" aria-label="' + label + '">' +
+      '<button type="button" data-act="inc" data-k="' + key + '" aria-label="' + label + ' 加">+</button></span></label>';
+  }
+  function renderStack() {
+    var box = $('stack');
+    var focusInfo = null, ae = doc.activeElement;
+    if (ae && box.contains(ae)) {
+      var card = ae.closest('.leg');
+      focusInfo = { id: card && card.getAttribute('data-id'), k: ae.getAttribute('data-k'), act: ae.getAttribute('data-act'), tag: ae.tagName };
+    }
+    if (!st.legs.length) {
+      box.innerHTML = '<div class="empty">积木栈是空的<br><span class="micro">按 1–7 载入预设，或 C / P / S 添加积木</span></div>';
+    } else {
+      var order = st.legs.slice();
+      box.innerHTML = order.map(function (l) {
+        var opt = E.isOption(l);
+        var cls = 'leg is-' + l.type + ' is-' + l.side + (l.id === st.sel ? ' is-sel' : '');
+        var glyph = l.type === 'call' ? 'C' : l.type === 'put' ? 'P' : 'S';
+        var mny = opt ? ((l.strike / st.S0 - 1) * 100) : 0;
+        var h = '<div class="' + cls + '" data-id="' + l.id + '" role="listitem" aria-label="' + esc((l.side === 'long' ? '买入 ' : '卖出 ') + l.qty + ' ' + l.type + (opt ? ' K' + l.strike + ' ' + l.dte + '天' : '')) + '">' +
+          '<div class="brick" data-act="select" title="选择此腿">' + glyph + '</div>' +
+          '<div class="leg__hd">' +
+          '<button type="button" class="tog side-' + l.side + '" data-act="flip" title="多空翻转 (F)">' + (l.side === 'long' ? 'LONG ▲' : 'SHORT ▼') + '</button>' +
+          (opt ? '<button type="button" class="tog" data-act="swap" title="看涨↔看跌 (X)">' + l.type.toUpperCase() + ' ⇄</button>' : '<span class="tog" style="cursor:default">STOCK</span>') +
+          '<span class="grow"></span>' +
+          '<button type="button" class="btn btn--sm btn--icon btn--ghost" data-act="clone" title="克隆 (D)" aria-label="克隆">⧉</button>' +
+          '<button type="button" class="btn btn--sm btn--icon btn--ghost" data-act="remove" title="删除 (Del)" aria-label="删除">✕</button>' +
+          '</div><div class="leg__grid">' +
+          stepper('qty', l.qty, opt ? 'Qty 张' : 'Lots 手', '×' + E.CONFIG.multiplier);
+        if (opt) {
+          h += stepper('strike', fmtStrike(l.strike), 'Strike', (mny >= 0 ? '+' : '−') + Math.abs(mny).toFixed(1) + '%') +
+            stepper('dte', l.dte, 'DTE', 'd') + stepper('iv', Number(l.iv).toFixed(1), 'IV', '%');
+        } else {
+          h += '<div class="fld"><span class="micro">Entry</span><span class="mono" style="font-size:var(--qs-fs-xs);color:var(--qs-text-1);line-height:24px">' + fmtPx(l.entry) + '</span></div>';
+        }
+        h += '</div><div class="leg__ft"><span>入场 <b>' + (opt ? Number(l.entry).toFixed(2) : fmtPx(l.entry)) + '</b></span>' +
+          '<span>Δ <b data-live="delta">—</b></span><span>P&amp;L <b data-live="pnl">—</b></span></div></div>';
+        return h;
+      }).join('');
+    }
+    $('legCount').textContent = st.legs.length + (st.legs.length === 1 ? ' leg' : ' legs');
+    if (focusInfo && focusInfo.id) {
+      var c2 = box.querySelector('.leg[data-id="' + focusInfo.id + '"]');
+      if (c2) {
+        var sel = focusInfo.act ? '[data-act="' + focusInfo.act + '"]' + (focusInfo.k ? '[data-k="' + focusInfo.k + '"]' : '') :
+          (focusInfo.k ? 'input[data-k="' + focusInfo.k + '"]' : null);
+        var el = sel && c2.querySelector(sel);
+        if (el) el.focus({ preventScroll: true });
+      }
+    }
+  }
+  function renderLegLive() {
+    var s = stateObj();
+    st.legs.forEach(function (l) {
+      var card = $('stack').querySelector('.leg[data-id="' + l.id + '"]');
+      if (!card) return;
+      var g = E.legEval(l, s), w = E.weight(l, E.CONFIG.multiplier), pnl = w * (g.price - l.entry);
+      var d = card.querySelector('[data-live="delta"]'), p = card.querySelector('[data-live="pnl"]');
+      if (d) d.textContent = fmtNum(w * g.delta, 1);
+      if (p) { p.textContent = fmtMoney(pnl); p.className = pnl > 0.005 ? 'is-bull' : pnl < -0.005 ? 'is-bear' : ''; }
+    });
+  }
+  function adjustLeg(l, k, dir, raw) {
+    var h = st.und.step;
+    if (k === 'qty') l.qty = Math.max(1, Math.min(999, Math.round(raw !== undefined ? raw : l.qty + dir)));
+    else if (k === 'strike') l.strike = Math.max(h, raw !== undefined ? Math.round(raw * 100) / 100 : E.roundStep(l.strike + dir * h, h));
+    else if (k === 'dte') l.dte = Math.max(0, Math.min(1095, Math.round(raw !== undefined ? raw : l.dte + dir)));
+    else if (k === 'iv') l.iv = Math.max(0.5, Math.min(300, raw !== undefined ? raw : Math.round((l.iv + dir) * 2) / 2));
+    if (k !== 'qty') reprice(l);
+    markCustom();
+    if (k === 'dte') configureKnobs();
+  }
+  function addLeg(type) {
+    var K = E.roundStep(st.spot, st.und.step);
+    var l = { id: st.nextId++, type: type, side: 'long', qty: 1, strike: K, dte: E.frontExpiry(st.legs) || st.und.dte, iv: st.und.iv };
+    reprice(l);
+    st.legs.push(l); st.sel = l.id; markCustom();
+    configureKnobs(); schedule(true);
+    toast('已添加 ' + (type === 'stock' ? '正股 ×' + E.CONFIG.multiplier : 'ATM ' + type.toUpperCase() + ' K' + fmtStrike(K)));
+  }
+  function cloneLeg(l) {
+    var c = JSON.parse(JSON.stringify(l)); c.id = st.nextId++;
+    st.legs.splice(st.legs.indexOf(l) + 1, 0, c); st.sel = c.id; markCustom(); schedule(true);
+  }
+  function removeLeg(l) {
+    var i = st.legs.indexOf(l); if (i < 0) return;
+    st.legs.splice(i, 1);
+    st.sel = st.legs.length ? st.legs[Math.min(i, st.legs.length - 1)].id : null;
+    markCustom(); configureKnobs(); schedule(true);
+  }
+  function flipLeg(l) { l.side = l.side === 'long' ? 'short' : 'long'; markCustom(); schedule(true); }
+  function swapLeg(l) { if (!E.isOption(l)) return; l.type = l.type === 'call' ? 'put' : 'call'; reprice(l); markCustom(); schedule(true); }
+
+  $('stack').addEventListener('click', function (e) {
+    var card = e.target.closest('.leg'); if (!card) return;
+    var l = legById(+card.getAttribute('data-id')); if (!l) return;
+    var b = e.target.closest('[data-act]');
+    var act = b && b.getAttribute('data-act');
+    if (st.sel !== l.id) { st.sel = l.id; if (!act || act === 'select') { schedule(true); return; } }
+    if (act === 'flip') flipLeg(l);
+    else if (act === 'swap') swapLeg(l);
+    else if (act === 'clone') cloneLeg(l);
+    else if (act === 'remove') removeLeg(l);
+    else if (act === 'inc' || act === 'dec') { adjustLeg(l, b.getAttribute('data-k'), act === 'inc' ? 1 : -1); schedule(true); }
+    else schedule(true);
+  });
+  $('stack').addEventListener('change', function (e) {
+    var inp = e.target; if (inp.tagName !== 'INPUT') return;
+    var card = inp.closest('.leg'), l = card && legById(+card.getAttribute('data-id'));
+    var v = parseFloat(inp.value);
+    if (!l || !isFinite(v)) { schedule(true); return; }
+    adjustLeg(l, inp.getAttribute('data-k'), 0, v); schedule(true);
+  });
+  $('stack').addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault(); e.stopPropagation();
+      var card = e.target.closest('.leg'), l = card && legById(+card.getAttribute('data-id'));
+      if (l) { adjustLeg(l, e.target.getAttribute('data-k'), e.key === 'ArrowUp' ? 1 : -1); schedule(true); }
+    }
+  });
+
+  // ---------------- KPI ----------------
+  var lastPE = null;
+  function renderKpis() {
+    var M = E.CONFIG.multiplier, s = stateObj();
+    var pe = st.legs.length ? E.popEv(st.legs, s, M, measureObj()) : null;
+    lastPE = pe;
+    var nd = E.netDebit(st.legs, M);
+    var name = st.preset ? E.PRESETS.filter(function (p) { return p.id === st.preset; })[0] : null;
+    $('stratName').textContent = name ? name.zh + ' · ' + name.en : (st.legs.length ? '自定义组合 · Custom' : '空仓 · Empty');
+    $('stratMeta').textContent = st.legs.length + ' LEGS · T₁ ' + T1() + 'D · ' + st.und.id;
+    var an = pe && pe.analysis;
+    $('caseChip').textContent = !an ? '—' : an.caseA ? 'EXACT · PIECEWISE-LINEAR' : '≈ NUMERIC · MIXED DTE';
+    $('caseChip').className = 'chip ' + (an && !an.caseA ? 'chip--warn' : 'chip--accent');
+    $('kNetLbl').textContent = nd >= 0 ? 'Net Debit 净支出' : 'Net Credit 净收入';
+    $('kNet').textContent = fmtMoney(Math.abs(nd));
+    $('kNetSub').textContent = '每股 ' + (Math.abs(nd) / M).toFixed(3) + ' · ×' + M;
+    if (!an) {
+      ['kMaxP', 'kMaxL', 'kBE', 'kPop', 'kEv', 'kRR'].forEach(function (k) { $(k).textContent = '—'; });
+      ['kMaxPSub', 'kMaxLSub', 'kBESub', 'kPopSub', 'kEvSub', 'kRRSub'].forEach(function (k) { $(k).textContent = '—'; });
+      return;
+    }
+    var approx = an.caseA ? '' : '≈';
+    $('kMaxP').textContent = an.maxProfit === Infinity ? '∞' : approx + fmtMoney(an.maxProfit);
+    $('kMaxPSub').textContent = an.maxProfit === Infinity ? 'UNBOUNDED ↑' : '@ S=' + (isFinite(an.maxProfitAt) ? fmtPx(an.maxProfitAt) : '∞');
+    $('kMaxL').textContent = an.maxLoss === -Infinity ? '−∞' : approx + fmtMoney(an.maxLoss);
+    $('kMaxLSub').textContent = an.maxLoss === -Infinity ? 'UNBOUNDED ↓' : '@ S=' + (isFinite(an.maxLossAt) ? fmtPx(an.maxLossAt) : '∞');
+    var bes = an.breakevens;
+    $('kBE').textContent = bes.length ? bes.slice(0, 3).map(fmtPx).join(' / ') + (bes.length > 3 ? ' …' : '') : '无 · none';
+    $('kBESub').textContent = bes.length ? bes.slice(0, 3).map(function (b) { var c = (b / st.S0 - 1) * 100; return (c >= 0 ? '+' : '−') + Math.abs(c).toFixed(1) + '%'; }).join(' / ') : (an.maxLoss >= 0 ? '全区间盈利' : '全区间亏损');
+    $('kPop').textContent = (pe.pop * 100).toFixed(1) + '%';
+    $('kPopSub').textContent = (st.measure === 'rn' ? 'RN' : 'CUSTOM') + ' · σ ' + (pe.sigmaP * 100).toFixed(1) + '% · ' + Math.max(0, T1() - st.dt) + 'D';
+    $('kEv').textContent = fmtMoney(pe.ev);
+    $('kEv').className = 'kpi__value ' + (pe.ev > 0.005 ? 'is-bull' : pe.ev < -0.005 ? 'is-bear' : '');
+    $('kEvSub').textContent = 'PV ' + fmtMoney(pe.pvEv) + ' · μ ' + (pe.mu * 100).toFixed(1) + '%';
+    var rr = (isFinite(an.maxProfit) && isFinite(an.maxLoss) && an.maxLoss < 0) ? an.maxProfit / -an.maxLoss : null;
+    $('kRR').textContent = rr === null ? '—' : rr.toFixed(2) + '×';
+    $('kRRSub').textContent = rr === null ? (an.maxProfit === Infinity || an.maxLoss === -Infinity ? '单侧无界' : '—') : 'MaxP / |MaxL|';
+    $('payoffNote').innerHTML = an.caseA ?
+      '<b>精确解</b>：所有期权同到期 → 到期收益分段线性，最大盈亏取于行权价节点 / 尾部斜率，盈亏平衡点为线性根，EV 为对数正态分段闭式积分。' +
+      (st.measure === 'rn' ? ' 风险中性下 EV ≈ 净支出 × (e^{rT}−1)（鞅性，定价自洽），切换 CUSTOM 表达你的 μ / σ 观点。' : '') :
+      '<b>混合到期</b>：远月腿在 T₁ 仍按 BSM 估值（剩余 ' + st.legs.filter(E.isOption).map(function (l) { return l.dte - T1(); }).filter(function (d) { return d > 0; }).join('/') + ' 天），盈亏平衡点由二分法求根（|ΔS| < 1e-12·S），EV 采用 z 空间 Simpson 积分，标注 ≈。';
+  }
+
+  // ---------------- payoff chart ----------------
+  var PX = { l: 66, r: 18, railTop: 6, railBase: 50, top: 62, mainH: 252, axisY: 332, bellTop: 346, bellH: 78, H: 440 };
+  var payoffScale = null;
+  function chartRange() {
+    var u = st.und, ks = E.optionStrikes(st.legs);
+    var sig = u.iv / 100;
+    var s = Math.max(sig * Math.sqrt(Math.max(T1(), 1) / 365), 0.03), z = UI_CFG.chartWindowZ;
+    var lo = st.S0 * Math.exp(-z * s), hi = st.S0 * Math.exp(z * s);
+    if (ks.length) { lo = Math.min(lo, ks[0] * Math.exp(-0.6 * s)); hi = Math.max(hi, ks[ks.length - 1] * Math.exp(0.6 * s)); }
+    lo = Math.min(lo, st.spot * 0.98); hi = Math.max(hi, st.spot * 1.02);
+    return [lo, hi];
+  }
+  function niceTicks(lo, hi, n) {
+    var step = E.niceStep((hi - lo) / n), out = [];
+    for (var v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10));
+    return out;
+  }
+  function renderPayoff() {
+    var svg = $('payoffSvg'), W = svg.clientWidth || 800, P = PX, M = E.CONFIG.multiplier;
+    var plotW = W - P.l - P.r;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + P.H);
+    if (!st.legs.length) {
+      svg.innerHTML = '<text x="' + W / 2 + '" y="' + P.H / 2 + '" text-anchor="middle" class="ax-t" style="font-size:13px">添加积木或载入预设以查看盈亏曲线</text>';
+      payoffScale = null; return;
+    }
+    var rg = chartRange(), lo = rg[0], hi = rg[1];
+    var X = function (s) { return P.l + (s - lo) / (hi - lo) * plotW; };
+    var t1 = T1(), s0 = stateObj();
+    var an = lastPE ? lastPE.analysis : E.analyzeExpiry(st.legs, s0, M);
+    // sample points with exact kinks
+    var n = Math.max(160, Math.min(420, Math.round(plotW / 2.5))), xs = [];
+    for (var i = 0; i < n; i++) xs.push(lo + (hi - lo) * i / (n - 1));
+    E.optionStrikes(st.legs).concat(an.breakevens, [st.spot]).forEach(function (k) { if (k > lo && k < hi) xs.push(k); });
+    xs.sort(function (a, b) { return a - b; });
+    var exp = xs.map(an.f);
+    var tk = { S: 0, dt: st.dt, dIV: st.dIV, r: st.rPct / 100, q: 0 };
+    var cur = xs.map(function (x) { tk.S = x; return E.positionPnL(st.legs, tk, M); });
+    var ymin = 0, ymax = 0;
+    for (i = 0; i < xs.length; i++) { ymin = Math.min(ymin, exp[i], cur[i]); ymax = Math.max(ymax, exp[i], cur[i]); }
+    var pad = (ymax - ymin) * 0.1 || 1; ymin -= pad; ymax += pad;
+    var Y = function (v) { return P.top + (ymax - v) / (ymax - ymin) * P.mainH; };
+    payoffScale = { lo: lo, hi: hi, X: X, Y: Y, W: W, plotW: plotW, an: an };
+    var y0 = Y(0), o = [];
+    o.push('<defs><clipPath id="cpPos"><rect x="' + P.l + '" y="' + P.top + '" width="' + plotW + '" height="' + Math.max(0, y0 - P.top) + '"/></clipPath>' +
+      '<clipPath id="cpNeg"><rect x="' + P.l + '" y="' + y0 + '" width="' + plotW + '" height="' + Math.max(0, P.top + P.mainH - y0) + '"/></clipPath>' +
+      '<clipPath id="cpPlot"><rect x="' + P.l + '" y="' + P.top + '" width="' + plotW + '" height="' + P.mainH + '"/></clipPath>' +
+      '<pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="currentColor" stroke-width="1.4"/></pattern></defs>');
+    // y grid
+    niceTicks(ymin, ymax, 5).forEach(function (v) {
+      var y = Y(v).toFixed(1);
+      o.push('<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + y + '" y2="' + y + '" stroke="var(--qs-grid)" shape-rendering="crispEdges"/>');
+      o.push('<text class="ax-t" x="' + (P.l - 8) + '" y="' + (+y + 3) + '" text-anchor="end">' + fmtMoney(v, 0) + '</text>');
+    });
+    // x ticks
+    niceTicks(lo, hi, Math.max(4, Math.round(plotW / 110))).forEach(function (v) {
+      var x = X(v).toFixed(1);
+      o.push('<line x1="' + x + '" x2="' + x + '" y1="' + P.top + '" y2="' + (P.top + P.mainH) + '" stroke="var(--qs-grid)" shape-rendering="crispEdges"/>');
+      o.push('<text class="ax-t" x="' + x + '" y="' + (P.axisY) + '" text-anchor="middle">' + fmtStrike(v) + '</text>');
+    });
+    o.push('<text class="ax-l" x="' + P.l + '" y="' + (P.top - 4) + '">P&amp;L $ · ×' + M + '</text>');
+    // strikes
+    E.optionStrikes(st.legs).forEach(function (k) {
+      if (k < lo || k > hi) return;
+      o.push('<line x1="' + X(k).toFixed(1) + '" x2="' + X(k).toFixed(1) + '" y1="' + P.railBase + '" y2="' + (P.top + P.mainH) + '" stroke="var(--qs-line-2)" stroke-dasharray="2 3"/>');
+    });
+    // areas
+    var line = function (vals) { return xs.map(function (x, i) { return (i ? 'L' : 'M') + X(x).toFixed(2) + ',' + Y(vals[i]).toFixed(2); }).join(''); };
+    var area = line(exp) + 'L' + X(xs[xs.length - 1]).toFixed(2) + ',' + y0.toFixed(2) + 'L' + X(xs[0]).toFixed(2) + ',' + y0.toFixed(2) + 'Z';
+    o.push('<path d="' + area + '" fill="var(--qs-bull-soft)" clip-path="url(#cpPos)"/>');
+    o.push('<path d="' + area + '" fill="var(--qs-bear-soft)" clip-path="url(#cpNeg)"/>');
+    o.push('<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" stroke="var(--qs-axis)" stroke-width="1"/>');
+    // ghost legs (expiry P&L per leg)
+    var g = '<g clip-path="url(#cpPlot)">';
+    if (st.ghosts && st.legs.length > 1) {
+      var es = { S: 0, dt: t1, dIV: st.dIV, r: st.rPct / 100, q: 0 };
+      st.legs.forEach(function (l) {
+        var d = xs.map(function (x, i) { es.S = x; return (i ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(E.legPnL(l, es, M)).toFixed(1); }).join('');
+        var col = l.type === 'call' ? 'var(--qs-chart-2)' : l.type === 'put' ? 'var(--qs-chart-4)' : 'var(--qs-chart-3)';
+        g += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (l.id === st.sel ? 1.6 : 1) + '" stroke-dasharray="1.5 3" opacity="' + (l.id === st.sel ? 0.95 : 0.45) + '"/>';
+      });
+    }
+    g += '<path d="' + line(cur) + '" fill="none" stroke="var(--qs-chart-2)" stroke-width="1.8" stroke-dasharray="6 4"/>';
+    g += '<path d="' + line(exp) + '" fill="none" stroke="var(--qs-chart-1)" stroke-width="2.2" stroke-linejoin="round"/>';
+    g += '</g>';
+    o.push(g);
+    // breakevens
+    an.breakevens.forEach(function (b) {
+      if (b < lo || b > hi) return;
+      var x = X(b);
+      o.push('<circle cx="' + x.toFixed(1) + '" cy="' + y0.toFixed(1) + '" r="4" fill="var(--qs-surface-1)" stroke="var(--qs-text-1)" stroke-width="1.5"/>');
+      o.push('<text class="ax-t" x="' + x.toFixed(1) + '" y="' + (y0 + 16).toFixed(1) + '" text-anchor="middle" style="fill:var(--qs-text-2)">BE ' + fmtPx(b) + '</text>');
+    });
+    // max P / L labels
+    if (isFinite(an.maxProfit) && an.maxProfitAt >= lo && an.maxProfitAt <= hi) {
+      o.push('<text class="ax-t" x="' + X(an.maxProfitAt).toFixed(1) + '" y="' + (Y(an.maxProfit) - 8).toFixed(1) + '" text-anchor="middle" style="fill:var(--qs-bull);font-weight:600">MAX ' + fmtMoney(an.maxProfit) + '</text>');
+    }
+    if (isFinite(an.maxLoss) && an.maxLossAt >= lo && an.maxLossAt <= hi && an.maxLoss < 0) {
+      o.push('<text class="ax-t" x="' + Math.max(P.l + 40, Math.min(W - P.r - 40, X(an.maxLossAt))).toFixed(1) + '" y="' + (Y(an.maxLoss) + 15).toFixed(1) + '" text-anchor="middle" style="fill:var(--qs-bear);font-weight:600">MAX ' + fmtMoney(an.maxLoss) + '</text>');
+    }
+    // strike rail
+    o.push('<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + P.railBase + '" y2="' + P.railBase + '" stroke="var(--qs-line-3)" stroke-width="1.5"/>');
+    o.push('<text class="ax-l" x="' + P.l + '" y="' + (P.railTop + 6) + '">Strike Rail · 拖动积木改行权价</text>');
+    var stackAt = {}, mD = maxDte();
+    st.legs.forEach(function (l) {
+      if (!E.isOption(l) || l.strike < lo || l.strike > hi) return;
+      var key = fmtStrike(l.strike), nAt = stackAt[key] || 0; stackAt[key] = nAt + 1;
+      var bw = 18, bh = 9 + 13 * (l.dte / mD), x = X(l.strike) + (nAt % 2 ? 1 : -1) * Math.ceil(nAt / 2) * (bw + 2) - bw / 2;
+      if (nAt === 0) x = X(l.strike) - bw / 2;
+      var y = P.railBase - bh - 1;
+      var col = l.type === 'call' ? 'var(--qs-chart-2)' : 'var(--qs-chart-4)';
+      var sel = l.id === st.sel;
+      o.push('<g class="rail-brick" data-leg="' + l.id + '" style="color:' + col + '"><title>' + (l.side === 'long' ? 'LONG ' : 'SHORT ') + l.qty + '× ' + l.type.toUpperCase() + ' K' + key + ' · ' + l.dte + 'D</title>' +
+        '<rect x="' + (x + 3).toFixed(1) + '" y="' + (y - 3) + '" width="4" height="3" rx="1" fill="' + (l.side === 'long' ? col : 'none') + '" stroke="' + col + '" stroke-width="1"/>' +
+        '<rect x="' + (x + bw - 7).toFixed(1) + '" y="' + (y - 3) + '" width="4" height="3" rx="1" fill="' + (l.side === 'long' ? col : 'none') + '" stroke="' + col + '" stroke-width="1"/>' +
+        '<rect class="body" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw + '" height="' + bh.toFixed(1) + '" rx="3" fill="' + (l.side === 'long' ? col : 'url(#hatch)') + '" stroke="' + (sel ? 'var(--qs-text-1)' : col) + '" stroke-width="' + (sel ? 1.8 : 1.2) + '"/>' +
+        '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (y + bh / 2 + 3.5).toFixed(1) + '" text-anchor="middle" style="font:700 9.5px var(--qs-font-mono);fill:' + (l.side === 'long' ? 'var(--qs-text-inverse)' : col) + ';pointer-events:none">' + (l.type === 'call' ? 'C' : 'P') + (l.qty > 1 ? l.qty : '') + '</text></g>');
+    });
+    // spot needle + entry marker
+    var xs0 = X(st.S0), xsp = X(st.spot);
+    o.push('<line x1="' + xs0.toFixed(1) + '" x2="' + xs0.toFixed(1) + '" y1="' + P.top + '" y2="' + (P.bellTop + P.bellH) + '" stroke="var(--qs-text-4)" stroke-dasharray="1 3"/>');
+    o.push('<line x1="' + xsp.toFixed(1) + '" x2="' + xsp.toFixed(1) + '" y1="' + (P.railBase + 2) + '" y2="' + (P.bellTop + P.bellH) + '" stroke="var(--qs-accent)" stroke-width="1.2"/>');
+    o.push('<path d="M' + (xsp - 5).toFixed(1) + ',' + (P.railBase + 9) + 'L' + (xsp + 5).toFixed(1) + ',' + (P.railBase + 9) + 'L' + xsp.toFixed(1) + ',' + (P.railBase + 2) + 'Z" fill="var(--qs-accent)"/>');
+    tk.S = st.spot;
+    var curNow = E.positionPnL(st.legs, tk, M);
+    o.push('<circle cx="' + xsp.toFixed(1) + '" cy="' + Y(curNow).toFixed(1) + '" r="4.5" fill="var(--qs-chart-2)" stroke="var(--qs-surface-1)" stroke-width="2"/>');
+    o.push('<text class="ax-t" x="' + (xsp + 8).toFixed(1) + '" y="' + (Y(curNow) - 8).toFixed(1) + '" style="fill:var(--qs-text-1);font-weight:600">' + fmtMoney(curNow) + '</text>');
+    // probability band
+    o.push(renderBell(xs, exp, X));
+    // hover overlay
+    o.push('<g id="xhair" style="display:none;pointer-events:none"><line id="xhLine" y1="' + P.top + '" y2="' + (P.bellTop + P.bellH) + '" stroke="var(--qs-crosshair)" stroke-dasharray="3 3"/>' +
+      '<circle id="xhE" r="3.5" fill="var(--qs-chart-1)"/><circle id="xhC" r="3.5" fill="var(--qs-chart-2)"/></g>');
+    o.push('<rect id="hoverZone" x="' + P.l + '" y="' + P.top + '" width="' + plotW + '" height="' + (P.bellTop + P.bellH - P.top) + '" fill="transparent" style="cursor:crosshair"/>');
+    svg.innerHTML = o.join('');
+    if (st.hoverS !== null) updateHover(st.hoverS);
+  }
+  function renderBell(xs, exp, X) {
+    var P = PX, pe = lastPE, o = [];
+    o.push('<line x1="' + P.l + '" x2="' + (P.l + payoffScale.plotW) + '" y1="' + (P.bellTop + P.bellH) + '" y2="' + (P.bellTop + P.bellH) + '" stroke="var(--qs-axis)"/>');
+    o.push('<text class="ax-l" x="' + P.l + '" y="' + (P.bellTop + 2) + '">' + (st.measure === 'rn' ? 'Risk-Neutral' : 'Custom') + ' Lognormal Density @ T₁</text>');
+    if (!pe || pe.deterministic || !pe.density) { o.push('<text class="ax-t" x="' + (P.l + 6) + '" y="' + (P.bellTop + 40) + '">已到期：终值确定</text>'); return o.join(''); }
+    var dens = xs.map(pe.density), mx = 0;
+    dens.forEach(function (d) { mx = Math.max(mx, d); });
+    var base = P.bellTop + P.bellH, Yd = function (d) { return base - d / (mx || 1) * (P.bellH - 14); };
+    // runs of constant P&L sign (breakevens are injected as exact samples, so each sub-interval is single-signed)
+    var sg = [];
+    for (var i = 0; i < xs.length - 1; i++) sg.push(payoffScale.an.f(0.5 * (xs[i] + xs[i + 1])) > 0);
+    var a = 0;
+    for (i = 1; i <= sg.length; i++) {
+      if (i === sg.length || sg[i] !== sg[a]) {
+        var d = 'M' + X(xs[a]).toFixed(1) + ',' + base;
+        for (var j = a; j <= i; j++) d += 'L' + X(xs[j]).toFixed(1) + ',' + Yd(dens[j]).toFixed(1);
+        d += 'L' + X(xs[i]).toFixed(1) + ',' + base + 'Z';
+        o.push('<path d="' + d + '" fill="' + (sg[a] ? 'var(--qs-bull)' : 'var(--qs-bear)') + '" opacity="' + (sg[a] ? 0.32 : 0.16) + '"/>');
+        a = i;
+      }
+    }
+    o.push('<path d="' + xs.map(function (x, i) { return (i ? 'L' : 'M') + X(x).toFixed(1) + ',' + Yd(dens[i]).toFixed(1); }).join('') + '" fill="none" stroke="var(--qs-text-3)" stroke-width="1.2"/>');
+    [-2, -1, 1, 2].forEach(function (k) {
+      var q = pe.quantile(k);
+      if (q < payoffScale.lo || q > payoffScale.hi) return;
+      var x = X(q).toFixed(1);
+      o.push('<line x1="' + x + '" x2="' + x + '" y1="' + (P.bellTop + 8) + '" y2="' + base + '" stroke="var(--qs-line-3)" stroke-dasharray="2 3"/>');
+      o.push('<text class="ax-t" x="' + x + '" y="' + (P.bellTop + 8) + '" text-anchor="middle" style="font-size:9px">' + (k > 0 ? '+' : '−') + Math.abs(k) + 'σ</text>');
+    });
+    o.push('<text class="ax-t" x="' + (P.l + payoffScale.plotW) + '" y="' + (P.bellTop + 2) + '" text-anchor="end" style="fill:var(--qs-bull);font-weight:600">POP ' + (pe.pop * 100).toFixed(1) + '%</text>');
+    return o.join('');
+  }
+  function updateHover(S) {
+    var sc = payoffScale, tip = $('payoffTip');
+    if (!sc || S === null) { tip.classList.remove('is-on'); var xh0 = $('xhair'); if (xh0) xh0.style.display = 'none'; return; }
+    var M = E.CONFIG.multiplier, x = sc.X(S);
+    var e = sc.an.f(S);
+    var c = E.positionPnL(st.legs, { S: S, dt: st.dt, dIV: st.dIV, r: st.rPct / 100, q: 0 }, M);
+    var xh = $('xhair'); if (!xh) return;
+    xh.style.display = '';
+    $('xhLine').setAttribute('x1', x); $('xhLine').setAttribute('x2', x);
+    $('xhE').setAttribute('cx', x); $('xhE').setAttribute('cy', Math.max(PX.top, Math.min(PX.top + PX.mainH, sc.Y(e))));
+    $('xhC').setAttribute('cx', x); $('xhC').setAttribute('cy', Math.max(PX.top, Math.min(PX.top + PX.mainH, sc.Y(c))));
+    var dens = lastPE && lastPE.density ? lastPE.density(S) : 0;
+    var pAbove = lastPE && lastPE.s ? 1 - E.normCdf((Math.log(S) - lastPE.muL) / lastPE.s) : null;
+    tip.innerHTML = '<div class="row"><span>S</span><b>' + fmtPx(S) + ' <span style="color:var(--qs-text-3)">(' + ((S / st.S0 - 1) * 100).toFixed(1) + '%)</span></b></div>' +
+      '<div class="row"><span style="color:var(--qs-chart-1)">@T₁</span><b style="color:' + (e >= 0 ? 'var(--qs-bull)' : 'var(--qs-bear)') + '">' + fmtMoney(e) + '</b></div>' +
+      '<div class="row"><span style="color:var(--qs-chart-2)">T+' + st.dt + '</span><b style="color:' + (c >= 0 ? 'var(--qs-bull)' : 'var(--qs-bear)') + '">' + fmtMoney(c) + '</b></div>' +
+      (pAbove !== null ? '<div class="row"><span>P(S_T&gt;S)</span><b>' + (pAbove * 100).toFixed(1) + '%</b></div>' : '') +
+      '<div class="row"><span>pdf</span><b>' + dens.toExponential(2) + '</b></div>';
+    var wrap = $('payoffWrap'), wr = wrap.clientWidth;
+    var left = x + 16; if (left + 180 > wr) left = x - 196;
+    tip.style.left = left + 'px'; tip.style.top = (PX.top + 10) + 'px';
+    tip.classList.add('is-on');
+  }
+  function svgS(evt) {
+    var svg = $('payoffSvg'), r = svg.getBoundingClientRect(), sc = payoffScale;
+    if (!sc) return null;
+    var x = (evt.clientX - r.left) * (sc.W / r.width);
+    var S = sc.lo + (x - PX.l) / sc.plotW * (sc.hi - sc.lo);
+    return Math.max(sc.lo, Math.min(sc.hi, S));
+  }
+  var drag = null;
+  $('payoffSvg').addEventListener('pointermove', function (e) {
+    if (drag) return;
+    var t = e.target;
+    if (t && t.id === 'hoverZone') { st.hoverS = svgS(e); updateHover(st.hoverS); }
+    else if (st.hoverS !== null) { st.hoverS = null; updateHover(null); }
+  });
+  $('payoffSvg').addEventListener('pointerleave', function () { st.hoverS = null; updateHover(null); });
+  $('payoffSvg').addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'hoverZone') {
+      var S = svgS(e); if (S === null) return;
+      st.spot = Math.max(+$('kSpot').min, Math.min(+$('kSpot').max, S)); $('kSpot').value = st.spot; schedule(false);
+    }
+  });
+  $('payoffSvg').addEventListener('pointerdown', function (e) {
+    var g = e.target.closest && e.target.closest('.rail-brick');
+    if (!g) return;
+    var l = legById(+g.getAttribute('data-leg')); if (!l) return;
+    e.preventDefault();
+    st.sel = l.id; drag = { leg: l };
+    schedule(true);
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var S = svgS(e); if (S === null) return;
+    var K = Math.max(st.und.step, E.roundStep(S, st.und.step));
+    if (K !== drag.leg.strike) { drag.leg.strike = K; reprice(drag.leg); markCustom(); schedule(true); }
+  });
+  window.addEventListener('pointerup', function () { if (drag) { drag = null; toast('行权价已调整'); } });
+
+  // ---------------- terrain ----------------
+  var TP = { l: 58, r: 14, t: 12, b: 30 };
+  var terrainCache = null;
+  function divRamp() {
+    return {
+      n2: parseColor(cssVar('--qs-div-neg-2')), n1: parseColor(cssVar('--qs-div-neg-1')), m: parseColor(cssVar('--qs-div-mid')),
+      p1: parseColor(cssVar('--qs-div-pos-1')), p2: parseColor(cssVar('--qs-div-pos-2'))
+    };
+  }
+  function lerpC(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function rampAt(R, u) {
+    if (u >= 0) return u < 0.5 ? lerpC(R.m, R.p1, u / 0.5) : lerpC(R.p1, R.p2, (u - 0.5) / 0.5);
+    u = -u; return u < 0.5 ? lerpC(R.m, R.n1, u / 0.5) : lerpC(R.n1, R.n2, (u - 0.5) / 0.5);
+  }
+  function compress(z, zpos, zneg) {
+    var K = UI_CFG.terrainCompress, den = Math.log(K + Math.sqrt(K * K + 1));
+    var asinh = function (x) { return Math.log(x + Math.sqrt(x * x + 1)); };
+    if (z >= 0) return zpos > 0 ? asinh(K * z / zpos) / den : 0;
+    return zneg < 0 ? -asinh(K * z / zneg) / den : 0;
+  }
+  function terrainRanges() {
+    var rg = chartRange();
+    if (st.axis === 'days') return { xlo: rg[0], xhi: rg[1], ylo: 0, yhi: Math.max(1, T1()) };
+    var minIv = 100;
+    st.legs.forEach(function (l) { if (E.isOption(l)) minIv = Math.min(minIv, l.iv); });
+    if (minIv === 100) minIv = st.und.iv;
+    return { xlo: rg[0], xhi: rg[1], ylo: -Math.max(0, minIv - 1), yhi: Math.max(20, st.und.iv) };
+  }
+  function renderTerrain() {
+    var cv = $('terrainCanvas'), dpr = window.devicePixelRatio || 1;
+    var W = cv.clientWidth || 800, H = cv.clientHeight || 340;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var pw = W - TP.l - TP.r, ph = H - TP.t - TP.b;
+    ctx.fillStyle = cssVar('--qs-bg'); ctx.fillRect(TP.l, TP.t, pw, ph);
+    var mono = cssVar('--qs-font-mono') || 'monospace';
+    if (!st.legs.length) {
+      ctx.fillStyle = cssVar('--qs-text-3'); ctx.font = '13px ' + mono; ctx.textAlign = 'center';
+      ctx.fillText('添加积木后生成盈亏地形', W / 2, H / 2); terrainCache = null; return;
+    }
+    var rg = terrainRanges(), M = E.CONFIG.multiplier, cell = UI_CFG.terrainCell;
+    var nx = Math.max(40, Math.min(200, Math.round(pw / cell))), ny = Math.max(24, Math.min(120, Math.round(ph / cell)));
+    var g = E.terrain(st.legs, stateObj(), M, st.axis, nx, ny, rg);
+    var R = divRamp(), off = doc.createElement('canvas'); off.width = nx; off.height = ny;
+    var octx = off.getContext('2d'), img = octx.createImageData(nx, ny);
+    var zpos = Math.max(0, g.zmax), zneg = Math.min(0, g.zmin);
+    for (var k = 0; k < ny; k++) {
+      var row = ny - 1 - k;
+      for (var j = 0; j < nx; j++) {
+        var c = rampAt(R, compress(g.Z[k * nx + j], zpos, zneg)), p = (row * nx + j) * 4;
+        img.data[p] = c[0]; img.data[p + 1] = c[1]; img.data[p + 2] = c[2]; img.data[p + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(TP.l, TP.t, pw, ph); ctx.clip();
+    ctx.imageSmoothingEnabled = true;
+    // Each sample is a cell centre: stretch so sample centres map to the data coordinates.
+    var cw = pw / (nx - 1), chh = ph / (ny - 1);
+    ctx.drawImage(off, TP.l - cw / 2, TP.t - chh / 2, pw + cw, ph + chh);
+    var X = function (s) { return TP.l + (s - rg.xlo) / (rg.xhi - rg.xlo) * pw; };
+    var Y = function (y) { return TP.t + (rg.yhi - y) / (rg.yhi - rg.ylo) * ph; };
+    // contours
+    var levels = E.niceLevels(g.zmin, g.zmax, 8);
+    if (levels.indexOf(0) < 0 && g.zmin < 0 && g.zmax > 0) levels.push(0);
+    var cs = E.contours(g, levels);
+    var bullL = cssVar('--qs-bull-line'), bearL = cssVar('--qs-bear-line'), t1c = cssVar('--qs-text-1');
+    var labels = [];
+    cs.forEach(function (cl, ci) {
+      if (!cl.segments.length) return;
+      var zero = cl.level === 0;
+      ctx.strokeStyle = zero ? t1c : (cl.level > 0 ? bullL : bearL);
+      ctx.lineWidth = zero ? 1.8 : 1;
+      ctx.setLineDash(zero ? [] : (cl.level > 0 ? [] : [3, 2]));
+      ctx.beginPath();
+      var best = null, bestScore = -1, target = 0.15 + 0.7 * ((ci * 0.618) % 1);
+      cl.segments.forEach(function (sg) {
+        ctx.moveTo(X(sg[0]), Y(sg[1])); ctx.lineTo(X(sg[2]), Y(sg[3]));
+        var mx = (X(sg[0]) + X(sg[2])) / 2, my = (Y(sg[1]) + Y(sg[3])) / 2;
+        var fx = (mx - TP.l) / pw, fy = (my - TP.t) / ph;
+        var score = 1 - Math.abs(fx - target) - 0.5 * Math.abs(fy - 0.5);
+        if (fx > 0.06 && fx < 0.94 && fy > 0.08 && fy < 0.92 && score > bestScore) { bestScore = score; best = [mx, my]; }
+      });
+      ctx.stroke();
+      if (best) labels.push({ x: best[0], y: best[1], v: cl.level, zero: zero });
+    });
+    ctx.setLineDash([]);
+    ctx.font = '600 10px ' + mono; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var bgc = cssVar('--qs-tooltip-bg');
+    labels.forEach(function (lb) {
+      var txt = lb.zero ? 'BE 0' : fmtMoney(lb.v, 0), w = ctx.measureText(txt).width + 8;
+      ctx.fillStyle = bgc; ctx.fillRect(lb.x - w / 2, lb.y - 7, w, 14);
+      ctx.fillStyle = lb.zero ? t1c : (lb.v > 0 ? cssVar('--qs-bull') : cssVar('--qs-bear'));
+      ctx.fillText(txt, lb.x, lb.y);
+    });
+    // reticle
+    var ry = st.axis === 'days' ? st.dt : st.dIV;
+    var rx = X(st.spot), ryy = Y(Math.max(rg.ylo, Math.min(rg.yhi, ry)));
+    ctx.strokeStyle = cssVar('--qs-crosshair'); ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(rx, TP.t); ctx.lineTo(rx, TP.t + ph); ctx.moveTo(TP.l, ryy); ctx.lineTo(TP.l + pw, ryy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(rx, ryy, 6, 0, Math.PI * 2); ctx.strokeStyle = cssVar('--qs-accent'); ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(rx, ryy, 2, 0, Math.PI * 2); ctx.fillStyle = cssVar('--qs-accent'); ctx.fill();
+    ctx.restore();
+    // axes
+    ctx.fillStyle = cssVar('--qs-text-3'); ctx.font = '10px ' + mono; ctx.textBaseline = 'alphabetic';
+    ctx.strokeStyle = cssVar('--qs-axis'); ctx.lineWidth = 1;
+    ctx.strokeRect(TP.l + 0.5, TP.t + 0.5, pw - 1, ph - 1);
+    ctx.textAlign = 'center';
+    niceTicks(rg.xlo, rg.xhi, Math.max(4, Math.round(pw / 110))).forEach(function (v) { ctx.fillText(fmtStrike(v), X(v), TP.t + ph + 16); });
+    ctx.textAlign = 'right';
+    niceTicks(rg.ylo, rg.yhi, 5).forEach(function (v) {
+      ctx.fillText(st.axis === 'days' ? 'T+' + v : (v > 0 ? '+' : '') + v, TP.l - 6, Y(v) + 3);
+    });
+    ctx.save(); ctx.translate(12, TP.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center';
+    ctx.fillStyle = cssVar('--qs-text-4'); ctx.font = '9.5px ' + mono;
+    ctx.fillText(st.axis === 'days' ? 'DAYS PASSED Δt' : 'ΔIV  VOL-PT', 0, 0); ctx.restore();
+    ctx.textAlign = 'right'; ctx.fillStyle = cssVar('--qs-text-4'); ctx.font = '9.5px ' + mono;
+    ctx.fillText('SPOT →', TP.l + pw, TP.t + ph + 27);
+    terrainCache = { g: g, rg: rg, X: X, Y: Y, pw: pw, ph: ph };
+    // legend
+    $('tlMin').textContent = fmtMoney(g.zmin, 0);
+    $('tlMax').textContent = fmtMoney(g.zmax, 0);
+    var stops = [];
+    for (var s = 0; s <= 10; s++) {
+      var u = -1 + s / 5, cc = rampAt(R, u);
+      stops.push('rgb(' + cc.map(Math.round).join(',') + ') ' + (s * 10) + '%');
+    }
+    $('tlBar').style.background = 'linear-gradient(90deg,' + stops.join(',') + ')';
+  }
+  function terrainPoint(e) {
+    var tc = terrainCache; if (!tc) return null;
+    var cv = $('terrainCanvas'), r = cv.getBoundingClientRect();
+    var x = e.clientX - r.left, y = e.clientY - r.top;
+    if (x < TP.l || x > TP.l + tc.pw || y < TP.t || y > TP.t + tc.ph) return null;
+    var S = tc.rg.xlo + (x - TP.l) / tc.pw * (tc.rg.xhi - tc.rg.xlo);
+    var yy = tc.rg.yhi - (y - TP.t) / tc.ph * (tc.rg.yhi - tc.rg.ylo);
+    return { S: S, y: yy, px: x, py: y };
+  }
+  $('terrainCanvas').addEventListener('pointermove', function (e) {
+    var p = terrainPoint(e), tip = $('terrainTip');
+    if (!p) { tip.classList.remove('is-on'); return; }
+    var s = stateObj(); s.S = p.S;
+    if (st.axis === 'days') s.dt = Math.round(p.y); else s.dIV = p.y;
+    var v = E.positionPnL(st.legs, s, E.CONFIG.multiplier), gk = E.netGreeks(st.legs, s, E.CONFIG.multiplier);
+    tip.innerHTML = '<div class="row"><span>S</span><b>' + fmtPx(p.S) + '</b></div>' +
+      '<div class="row"><span>' + (st.axis === 'days' ? 'Δt' : 'ΔIV') + '</span><b>' + (st.axis === 'days' ? 'T+' + Math.round(p.y) + 'd' : fmtNum(p.y, 1) + ' pt') + '</b></div>' +
+      '<div class="row"><span>P&amp;L</span><b style="color:' + (v >= 0 ? 'var(--qs-bull)' : 'var(--qs-bear)') + '">' + fmtMoney(v) + '</b></div>' +
+      '<div class="row"><span>Δ</span><b>' + fmtNum(gk.delta, 1) + '</b></div>';
+    var wr = $('terrainWrap').clientWidth, left = p.px + 22; if (left + 170 > wr) left = p.px - 180;
+    tip.style.left = left + 'px'; tip.style.top = Math.max(4, p.py - 40) + 'px';
+    tip.classList.add('is-on');
+  });
+  $('terrainCanvas').addEventListener('pointerleave', function () { $('terrainTip').classList.remove('is-on'); });
+  $('terrainCanvas').addEventListener('click', function (e) {
+    var p = terrainPoint(e); if (!p) return;
+    st.spot = Math.max(+$('kSpot').min, Math.min(+$('kSpot').max, p.S)); $('kSpot').value = st.spot;
+    if (st.axis === 'days') { st.dt = Math.max(0, Math.min(+$('kDt').max, Math.round(p.y))); $('kDt').value = st.dt; }
+    else { st.dIV = Math.max(+$('kIv').min, Math.min(+$('kIv').max, Math.round(p.y * 2) / 2)); $('kIv').value = st.dIV; }
+    schedule(false);
+  });
+
+  // ---------------- greeks strip ----------------
+  var GK = [
+    { k: 'delta', el: 'gDelta', bar: 'bDelta', d: 1 },
+    { k: 'gamma', el: 'gGamma', bar: 'bGamma', d: 3 },
+    { k: 'vega', el: 'gVega', bar: 'bVega', d: 2 },
+    { k: 'theta', el: 'gTheta', bar: 'bTheta', d: 2 },
+    { k: 'vanna', el: 'gVanna', bar: 'bVanna', d: 3 }
+  ];
+  function renderGreeks() {
+    var g = E.netGreeks(st.legs, stateObj(), E.CONFIG.multiplier);
+    GK.forEach(function (spec) {
+      var v = g[spec.k];
+      $(spec.el).textContent = (spec.k === 'vega' || spec.k === 'theta') ? fmtMoney(v) : fmtNum(v, spec.d);
+      var pos = 0, neg = 0;
+      g.perLeg.forEach(function (row) { if (row[spec.k] > 0) pos += row[spec.k]; else neg -= row[spec.k]; });
+      var scale = Math.max(pos, neg) || 1, accP = 0, accN = 0, h = '';
+      g.perLeg.forEach(function (row, i) {
+        var l = st.legs[i], val = row[spec.k]; if (!val) return;
+        var w = Math.abs(val) / scale * 50, left;
+        if (val > 0) { left = 50 + accP; accP += w; } else { accN += w; left = 50 - accN; }
+        var col = l.type === 'call' ? 'var(--qs-chart-2)' : l.type === 'put' ? 'var(--qs-chart-4)' : 'var(--qs-chart-3)';
+        h += '<span class="gk__seg" data-leg="' + l.id + '" title="' + esc(l.side + ' ' + l.qty + '× ' + l.type + (E.isOption(l) ? ' K' + fmtStrike(l.strike) + ' ' + l.dte + 'D' : '') + ' : ' + val.toFixed(spec.d + 1)) + '" style="left:' + left.toFixed(2) + '%;width:' + Math.max(0.6, w - 0.4).toFixed(2) + '%;background:' + col + ';opacity:' + (l.side === 'long' ? 0.95 : 0.55) + '"></span>';
+      });
+      $(spec.bar).innerHTML = h;
+    });
+  }
+  doc.querySelector('.lg-greeks').addEventListener('mouseover', function (e) {
+    var s = e.target.closest('.gk__seg');
+    doc.querySelectorAll('.leg.is-hl').forEach(function (c) { c.classList.remove('is-hl'); });
+    if (s) { var c = $('stack').querySelector('.leg[data-id="' + s.getAttribute('data-leg') + '"]'); if (c) c.classList.add('is-hl'); }
+  });
+
+  // ---------------- render all ----------------
+  function renderAll() {
+    syncKnobLabels();
+    renderKpis();
+    renderPayoff();
+    renderTerrain();
+    renderGreeks();
+    renderLegLive();
+    $('lgTk').textContent = 'T+' + st.dt + (st.dIV ? ' · ΔIV ' + fmtNum(st.dIV, 1) : '');
+  }
+
+  // ---------------- controls ----------------
+  function bindRange(id, fn) { $(id).addEventListener('input', function () { fn(parseFloat(this.value)); schedule(false); }); }
+  bindRange('kSpot', function (v) { st.spot = v; });
+  bindRange('kDt', function (v) { st.dt = Math.round(v); });
+  bindRange('kIv', function (v) { st.dIV = v; });
+  bindRange('kR', function (v) { st.rPct = v; });
+  bindRange('kMu', function (v) { st.muPct = v; });
+  bindRange('kSig', function (v) { st.sigPct = v; });
+  doc.querySelectorAll('[data-measure]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      st.measure = b.getAttribute('data-measure');
+      if (st.measure === 'custom' && lastPE) { st.sigPct = Math.round(lastPE.sigmaP * 200) / 2; st.muPct = st.rPct; configureKnobs(); }
+      schedule(false);
+    });
+  });
+  doc.querySelectorAll('[data-axis]').forEach(function (b) { b.addEventListener('click', function () { st.axis = b.getAttribute('data-axis'); schedule(false); }); });
+  $('presets').addEventListener('click', function (e) { var b = e.target.closest('[data-preset]'); if (b) loadPreset(b.getAttribute('data-preset')); });
+  doc.querySelectorAll('[data-add]').forEach(function (b) { b.addEventListener('click', function () { addLeg(b.getAttribute('data-add')); }); });
+  function resetKnobs() {
+    st.spot = st.S0; st.dt = 0; st.dIV = 0; st.rPct = st.entryR * 100;
+    configureKnobs(); schedule(false); toast('情景旋钮已复位');
+  }
+  $('resetBtn').addEventListener('click', resetKnobs);
+  $('remarkBtn').addEventListener('click', function () {
+    if (!st.legs.length) return;
+    var dt = st.dt, div = st.dIV;
+    st.legs.forEach(function (l) {
+      if (E.isOption(l)) { l.dte = Math.max(0, l.dte - dt); l.iv = Math.max(0.5, l.iv + div); }
+    });
+    st.S0 = st.spot; st.entryR = st.rPct / 100; st.dt = 0; st.dIV = 0;
+    st.legs.forEach(reprice);
+    configureKnobs(); schedule(true);
+    toast('已按当前情景重新冻结入场价（S₀=' + fmtPx(st.S0) + '）');
+  });
+  var uSel = $('underlyingSel');
+  uSel.innerHTML = UNDERLYINGS.map(function (u) { return '<option value="' + u.id + '">' + esc(u.label) + '</option>'; }).join('');
+  uSel.addEventListener('change', function () {
+    st.und = UNDERLYINGS.filter(function (u) { return u.id === uSel.value; })[0] || UNDERLYINGS[0];
+    loadPreset(st.preset || 'iron_condor');
+    toast('标的切换为 ' + st.und.label + '（合成）');
+  });
+
+  // theme / market
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    try { localStorage.setItem('studio-theme', t); } catch (_) {}
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'studio-theme', theme: t, market: html.getAttribute('data-market') }, '*'); } catch (_) {}
+  }
+  function applyMarket(m) {
+    html.setAttribute('data-market', m);
+    try { localStorage.setItem('studio-market', m); } catch (_) {}
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'studio-market', market: m }, '*'); } catch (_) {}
+  }
+  function syncToggles() {
+    doc.querySelectorAll('[data-theme-btn]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-theme-btn') === html.getAttribute('data-theme')); });
+    doc.querySelectorAll('[data-market-btn]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-market-btn') === html.getAttribute('data-market')); });
+  }
+  doc.querySelectorAll('[data-theme-btn]').forEach(function (b) { b.addEventListener('click', function () { applyTheme(b.getAttribute('data-theme-btn')); }); });
+  doc.querySelectorAll('[data-market-btn]').forEach(function (b) { b.addEventListener('click', function () { applyMarket(b.getAttribute('data-market-btn')); }); });
+  new MutationObserver(function () { syncToggles(); schedule(false); }).observe(html, { attributes: true, attributeFilter: ['data-theme', 'data-market'] });
+
+  // help
+  function setHelp(on) { $('help').classList.toggle('is-on', on); if (on) $('helpClose').focus(); }
+  $('helpBtn').addEventListener('click', function () { setHelp(true); });
+  $('helpClose').addEventListener('click', function () { setHelp(false); });
+  $('help').addEventListener('click', function (e) { if (e.target === $('help')) setHelp(false); });
+
+  // keyboard
+  function nudge(id, key, delta) {
+    var el = $(id), v = Math.max(+el.min, Math.min(+el.max, st[key] + delta));
+    st[key] = key === 'dt' ? Math.round(v) : v; el.value = st[key]; schedule(false);
+  }
+  function selected() { return legById(st.sel); }
+  doc.addEventListener('keydown', function (e) {
+    var tg = e.target, tag = tg && tg.tagName;
+    if (e.key === 'Escape') { setHelp(false); return; }
+    if (tag === 'INPUT' && tg.type !== 'range' || tag === 'SELECT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (tag === 'INPUT' && tg.type === 'range' && /^Arrow/.test(e.key)) return;
+    var k = e.key, l = selected(), h = st.und.step;
+    if (/^[1-7]$/.test(k)) { loadPreset(E.PRESETS[+k - 1].id); return; }
+    switch (k.toLowerCase()) {
+      case 'c': addLeg('call'); break;
+      case 'p': addLeg('put'); break;
+      case 's': addLeg('stock'); break;
+      case 'j': case 'k':
+        if (st.legs.length) {
+          var i = Math.max(0, st.legs.indexOf(l));
+          i = (i + (k.toLowerCase() === 'k' ? 1 : -1) + st.legs.length) % st.legs.length;
+          st.sel = st.legs[i].id; schedule(true);
+        } break;
+      case 'd': if (l) cloneLeg(l); break;
+      case 'f': if (l) flipLeg(l); break;
+      case 'x': if (l) swapLeg(l); break;
+      case 'delete': case 'backspace': if (l) { e.preventDefault(); removeLeg(l); } break;
+      case 'arrowleft': e.preventDefault(); nudge('kSpot', 'spot', -(e.shiftKey ? 5 : 1) * h); break;
+      case 'arrowright': e.preventDefault(); nudge('kSpot', 'spot', (e.shiftKey ? 5 : 1) * h); break;
+      case 'arrowup': e.preventDefault(); nudge('kIv', 'dIV', 1); break;
+      case 'arrowdown': e.preventDefault(); nudge('kIv', 'dIV', -1); break;
+      case '[': nudge('kDt', 'dt', -1); break;
+      case ']': nudge('kDt', 'dt', 1); break;
+      case 't': st.axis = st.axis === 'iv' ? 'days' : 'iv'; schedule(false); break;
+      case 'g': st.ghosts = !st.ghosts; schedule(false); toast(st.ghosts ? '显示分腿曲线' : '隐藏分腿曲线'); break;
+      case 'r': resetKnobs(); break;
+      case '?': setHelp(true); break;
+      default: if (k === '/' && e.shiftKey) setHelp(true);
+    }
+  });
+
+  var ro = new ResizeObserver(function () { schedule(false); });
+  ro.observe($('payoffWrap')); ro.observe($('terrainWrap'));
+
+  // boot
+  buildPresetTiles();
+  syncToggles();
+  loadPreset('iron_condor');
+})();
+</script>
+</body>
+</html>

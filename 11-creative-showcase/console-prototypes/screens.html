@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=430,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>指挥台 PWA · 五屏界面示意（脱敏展品）</title>
+<style>
+:root{--bg:#EEF1F6;--card:#fff;--ink:#0F172A;--mut:#64748B;--line:rgba(15,23,42,.08);--acc:#2563EB;--accs:#E8F0FE;--amb:#B45309;--ambb:#FEF6DC;--ambl:#F3D58C;--grn:#15803D;--grnb:#DCFCE7;--red:#DC2626;--redb:#FEE2E2}
+*{box-sizing:border-box}
+html,body{margin:0;width:430px;height:932px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.35}
+.screen{display:none;position:relative;width:430px;height:932px;overflow:hidden;background:radial-gradient(520px 300px at 88% -40px,rgba(37,99,235,.13),transparent 70%),radial-gradient(420px 260px at 0% 6%,rgba(240,138,93,.12),transparent 70%),var(--bg)}
+.screen.on{display:block}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:8px 36px 0;font-weight:600;font-size:16px;z-index:9}
+.isl{position:absolute;top:11px;left:50%;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;z-index:10}
+.home{position:absolute;bottom:8px;left:50%;width:138px;height:5px;margin-left:-69px;border-radius:3px;background:rgba(15,23,42,.85);z-index:20}
+.glass{background:rgba(255,255,255,.56);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 30px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35)}
+.body{position:absolute;top:54px;left:0;right:0;bottom:0;padding:0 18px}
+h1{font-size:34px;font-weight:700;letter-spacing:-.5px;margin:0}
+.lab{font-size:13px;font-weight:600;color:var(--mut);margin:18px 4px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.t{font-size:16px;font-weight:600}.s{font-size:14px;color:var(--mut)}.xs{font-size:12.5px;color:var(--mut)}
+.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}.dot.g{background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.2)}.dot.a{background:#F59E0B;box-shadow:0 0 0 3px rgba(245,158,11,.22)}.dot.n{background:#CBD5E1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600;white-space:nowrap}
+.btn.p{background:var(--acc);color:#fff}.btn.q{background:rgba(15,23,42,.06);color:var(--ink)}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12.5px}
+.tabbar{position:absolute;left:20px;right:96px;bottom:26px;height:64px;border-radius:32px;display:flex;align-items:center;justify-content:space-around;z-index:15}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);padding:8px 16px;border-radius:24px}
+.tab.on{color:var(--acc);background:rgba(37,99,235,.10)}
+.fab{position:absolute;right:20px;bottom:26px;width:64px;height:64px;border-radius:32px;display:flex;align-items:center;justify-content:center;z-index:15;color:var(--ink)}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.li:last-child{border-bottom:0}
+.badge{min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.ico{width:40px;height:40px;border-radius:20px;background:var(--accs);color:var(--acc);display:flex;align-items:center;justify-content:center;flex:none}
+.bub{max-width:292px;border-radius:20px;padding:10px 14px;font-size:15px}
+.bub.me{background:var(--acc);color:#fff;margin-left:auto;border-bottom-right-radius:6px}
+.bub.ai{background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
+.sys{text-align:center;font-size:12.5px;color:var(--mut);margin:10px 0}
+.ln{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;padding:2px 12px;white-space:nowrap;overflow:hidden}
+.ln.add{background:#E7F8EC;color:#14532D}.ln.del{background:#FDECEC;color:#7F1D1D}
+.kv{display:grid;grid-template-columns:76px 1fr;gap:7px 10px;font-size:15px}.kv span:nth-child(odd){color:var(--mut)}
+.sw{width:50px;height:30px;border-radius:15px;background:#34C759;display:inline-flex;align-items:center;justify-content:flex-end;padding:2px;flex:none}.sw i{width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw.off{background:#D5DAE2;justify-content:flex-start}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px 5px 5px;font-size:14px;font-weight:600;background:rgba(255,255,255,.75);border:1px solid var(--line);white-space:nowrap;flex:none}
+.chip.on{background:var(--accs);border-color:rgba(37,99,235,.35);color:var(--acc)}
+.cell{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600}
+.cell.off{background:#E6EAF0;border-style:dashed;color:var(--mut)}
+.crate{font-size:11px;font-weight:600;padding:2px 6px;border-radius:7px;background:#FFF3D6;border:1px solid #EBCB7A;color:#6B4A06;white-space:nowrap}
+.crate.b{background:#E3EEFF;border-color:#A9C6F5;color:#1E3A8A}.crate.g{background:#DFF5E6;border-color:#9FD9B2;color:#14532D}
+.st{background:#fff;border:1px solid var(--line);border-radius:16px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.belt{width:6px;height:14px;margin:0 auto;background:repeating-linear-gradient(#94A3B8 0 3px,transparent 3px 6px);border-radius:3px}
+</style>
+</head>
+<body>
+
+<section class="screen" id="s1">
+<div class="isl"></div><div class="sb"><span>9:41</span><span style="font-size:13px">5G ▮▮▮</span></div>
+<div class="body">
+<div class="row between" style="margin-top:6px"><h1>指挥台</h1></div>
+<div class="card row between" style="margin-top:12px;padding:11px 14px;border-radius:18px">
+<span class="row" style="gap:8px;font-size:14px;font-weight:600"><b class="dot g"></b>2 件施工中<span style="color:var(--mut)">·</span><b class="dot a"></b>1 件等你<span style="color:var(--mut)">·</span>4/5 在线</span><i data-i="right" data-s="16" style="color:var(--mut)"></i></div>
+<div class="lab">等你处理 · 2</div>
+<div class="card" style="background:var(--ambb);border-color:var(--ambl)">
+<div class="row between"><span class="t">修复导出时区</span><span class="pill" style="background:#fff;color:var(--amb);padding:4px 10px">等你签批</span></div>
+<div class="s" style="margin-top:2px;color:#7A5A18">Codex 审过 · 3 文件 +48 −6 · 测试 12/12</div>
+<div class="row between" style="margin-top:10px"><span class="row" style="gap:0"><span data-m="cc" data-s="30"></span><span data-m="cx" data-s="30" style="margin-left:-6px"></span></span><span class="btn p" style="padding:8px 16px"><i data-i="faceid" data-s="17"></i>去审阅</span></div>
+</div>
+<div class="card" style="margin-top:10px">
+<div class="row"><span data-m="cx" data-s="34"></span><div class="grow"><div class="t">Codex 在问你</div><div class="s">旧字段 exported_at_utc 要不要保留？</div></div></div>
+<div class="row" style="margin-top:10px;gap:8px"><span class="btn q" style="padding:7px 14px">保留</span><span class="btn q" style="padding:7px 14px">删掉</span><span class="btn q" style="padding:7px 14px;color:var(--mut)">回复…</span></div>
+</div>
+<div class="lab">对话</div>
+<div class="card" style="padding:2px 16px">
+<div class="li"><span class="ico"><i data-i="users" data-s="22"></i></span><div class="grow"><div class="t">大厅</div><div class="s el">Antigravity：分工已更新</div></div><span class="badge">3</span></div>
+<div class="li"><span data-m="cc" data-s="40"></span><div class="grow"><div class="t">回测脚本重构</div><div class="s el">Claude Code 施工中 · 第 2 步，共 4 步</div></div><b class="dot g"></b></div>
+<div class="li"><span data-m="cx" data-s="40"></span><div class="grow"><div class="t">整理产出索引</div><div class="s el">Codex 施工中…</div></div><b class="dot g"></b></div>
+<div class="li"><span data-m="cc" data-s="40"></span><div class="grow"><div class="t">Claude Code <span class="xs">私聊</span></div><div class="s el">好，我看一下那段日志</div></div><span class="xs">22:41</span></div>
+<div class="li"><span data-m="ag" data-s="40"></span><div class="grow"><div class="t">Antigravity <span class="xs">私聊</span></div><div class="s el">蓝图第三节已经补上</div></div><span class="xs">昨天</span></div>
+<div class="li"><span data-m="mu" data-s="40"></span><div class="grow"><div class="t">Muse <span class="xs">私聊</span></div><div class="s el">接力单今天没有新挂起项</div></div><span class="xs">昨天</span></div>
+</div>
+</div>
+<div class="tabbar glass"><span class="tab on"><i data-i="chat" data-s="24"></i>对话</span><span class="tab"><i data-i="folder" data-s="24"></i>项目</span><span class="tab"><i data-i="factory" data-s="24"></i>车间</span></div>
+<div class="fab glass"><i data-i="plus" data-s="28"></i></div><div class="home"></div>
+</section>
+
+<section class="screen" id="s2">
+<div class="isl"></div><div class="sb"><span>9:41</span><span style="font-size:13px">5G ▮▮▮</span></div>
+<div class="body" style="padding-top:78px">
+<div class="bub me">@Claude Code 把导出时间改成悉尼时区，别动旧字段</div>
+<div class="sys">Claude Code 已认领 · 独立工作区已建好</div>
+<div class="row" style="align-items:flex-end;gap:8px"><span data-m="cc" data-s="32"></span><div class="bub ai">改了 3 处。export.py 统一用 ZoneInfo，旧字段保留。测试 12/12 通过。</div></div>
+<div class="card" style="margin:10px 0 0 40px;padding:12px 0 6px;border-radius:20px">
+<div class="row between" style="padding:0 14px 8px"><span class="t">提交改动</span><span class="s">3 文件 · +48 −6</span></div>
+<div class="row between" style="padding:6px 14px"><span class="mono">export.py</span><span class="xs row" style="gap:4px">+31 −4<i data-i="down" data-s="14"></i></span></div>
+<div class="ln del">- ts = datetime.now()</div>
+<div class="ln add">+ SYD = ZoneInfo("Australia/Sydney")</div>
+<div class="ln add">+ ts = datetime.now(SYD)</div>
+<div class="row between" style="padding:8px 14px 4px;border-top:1px solid var(--line);margin-top:6px"><span class="mono">test_export.py</span><span class="xs row" style="gap:4px">+15 −0<i data-i="right" data-s="14"></i></span></div>
+<div class="row between" style="padding:6px 14px"><span class="mono">README.md</span><span class="xs row" style="gap:4px">+2 −2<i data-i="right" data-s="14"></i></span></div>
+</div>
+<div class="sys">Codex 开始审阅</div>
+<div class="row" style="align-items:flex-end;gap:8px"><span data-m="cx" data-s="32"></span><div class="bub ai">审阅通过。1 条建议，不阻断：时区名可以提成常量。</div></div>
+<div class="card row between" style="margin-top:12px;background:var(--ambb);border-color:var(--ambl)"><div><div class="t">等你签批</div><div class="s" style="color:#7A5A18">这一版改动已冻结</div></div><span class="btn p" style="padding:8px 16px"><i data-i="faceid" data-s="17"></i>去审阅</span></div>
+</div>
+<div class="glass" style="position:absolute;top:58px;left:14px;right:14px;height:58px;border-radius:29px;display:flex;align-items:center;gap:8px;padding:0 12px 0 10px;z-index:12">
+<i data-i="back" data-s="24"></i><div class="grow"><div class="t el">修复导出时区</div><div class="xs">quant-tools · 待签批 · 已花 $0.31</div></div><span data-m="cc" data-s="30"></span><span data-m="cx" data-s="30" style="margin-left:-12px"></span></div>
+<div class="glass" style="position:absolute;left:14px;right:14px;bottom:26px;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 20px;z-index:12"><span class="s">发消息，@ 点名唤醒</span><span style="width:40px;height:40px;border-radius:20px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center"><i data-i="up" data-s="22"></i></span></div>
+<div class="home"></div>
+</section>
+
+<section class="screen" id="s3">
+<div class="isl"></div><div class="sb"><span>9:41</span><span style="font-size:13px">5G ▮▮▮</span></div>
+<div class="body">
+<div class="row between" style="margin-top:6px"><div><h1 style="font-size:30px">审阅</h1><div class="s">修复导出时区 · quant-tools</div></div><span style="width:36px;height:36px;border-radius:18px;background:rgba(15,23,42,.07);display:flex;align-items:center;justify-content:center"><i data-i="x" data-s="18"></i></span></div>
+<div class="card" style="margin-top:14px"><div class="kv">
+<span>目标</span><span>导出时间改成悉尼时区，旧字段不动</span>
+<span>改动</span><span>3 文件 · +48 −6</span>
+<span>独立审阅</span><span style="color:var(--grn);font-weight:600">Codex 通过 · 1 条建议</span>
+<span>测试</span><span style="color:var(--grn);font-weight:600">12/12 通过</span>
+<span>风险</span><span>没有碰受保护路径</span>
+</div></div>
+<div class="lab">改动（点开看）</div>
+<div class="card" style="padding:12px 0 8px">
+<div class="row between" style="padding:0 16px 8px"><span class="mono" style="font-size:14px">export.py</span><span class="s row" style="gap:4px">+31 −4<i data-i="down" data-s="16"></i></span></div>
+<div class="ln" style="color:var(--mut)">@@ def export_rows(rows):</div>
+<div class="ln del">- ts = datetime.now()</div>
+<div class="ln add">+ SYD = ZoneInfo("Australia/Sydney")</div>
+<div class="ln add">+ ts = datetime.now(SYD)</div>
+<div class="ln">  row["exported_at"] = ts.isoformat()</div>
+<div class="ln add">+ row["exported_at_utc"] = utc.isoformat()</div>
+</div>
+<div class="card row between" style="margin-top:10px"><span class="mono" style="font-size:14px">test_export.py</span><span class="s row" style="gap:4px">+15 −0<i data-i="right" data-s="16"></i></span></div>
+<div class="card row between" style="margin-top:10px"><span class="mono" style="font-size:14px">README.md</span><span class="s row" style="gap:4px">+2 −2<i data-i="right" data-s="16"></i></span></div>
+<div class="card" style="margin-top:10px"><div class="row" style="gap:8px"><span data-m="cx" data-s="28"></span><span class="t" style="font-size:15px">Codex 的审阅意见</span></div><div class="s" style="margin-top:6px">逻辑正确，旧字段保留。建议把时区名提成常量，方便以后改。</div></div>
+</div>
+<div class="glass" style="position:absolute;left:14px;right:14px;bottom:26px;border-radius:34px;padding:12px;z-index:12">
+<div class="xs" style="text-align:center;margin-bottom:10px">将签 <span class="mono">a1b2c3d</span> · 3 文件 · +48 −6</div>
+<div class="row"><span class="btn q" style="flex:1;padding:14px 0">打回</span><span class="btn p" style="flex:2;padding:14px 0"><i data-i="faceid" data-s="20"></i>Face ID 签批</span></div></div>
+<div class="home"></div>
+</section>
+
+<section class="screen" id="s4">
+<div class="isl"></div><div class="sb"><span>9:41</span><span style="font-size:13px">5G ▮▮▮</span></div>
+<div class="body">
+<div class="row between" style="margin-top:6px"><h1>车间</h1><span class="pill" style="background:var(--redb);color:var(--red)">全线暂停</span></div>
+<div class="row" style="margin-top:8px;gap:10px"><span class="s">今日花费</span><div class="grow" style="height:6px;border-radius:3px;background:rgba(15,23,42,.08)"><div style="width:37%;height:6px;border-radius:3px;background:var(--acc)"></div></div><span class="s" style="font-weight:600;color:var(--ink)">$1.84 / $5</span></div>
+<div style="margin-top:12px;border-radius:26px;padding:12px;background:linear-gradient(#E3E8F0,#DCE2EB);border:1px solid var(--line)">
+<div class="st"><span class="row" style="gap:8px"><i data-i="inbox" data-s="20"></i>来料 · 待认领 1</span><span class="crate b">周报汇总</span></div>
+<div class="belt"></div>
+<div class="row" style="gap:5px;align-items:stretch">
+<div class="cell"><span data-m="cc" data-s="44"></span>Claude<span class="row" style="gap:4px;color:var(--grn)"><b class="dot g" style="width:6px;height:6px"></b>施工</span><span class="crate">回测重构</span></div>
+<div class="cell"><span data-m="cx" data-s="44"></span>Codex<span class="row" style="gap:4px;color:var(--grn)"><b class="dot g" style="width:6px;height:6px"></b>施工</span><span class="crate g">产出索引</span></div>
+<div class="cell off"><span data-m="ag" data-s="44" style="opacity:.45"></span>AGY<span>未接入</span></div>
+<div class="cell off"><span data-m="oc" data-s="44" style="opacity:.45"></span>云端<span>已关</span></div>
+<div class="cell"><span data-m="mu" data-s="44"></span>Muse<span class="row" style="gap:4px;color:var(--mut)"><b class="dot n" style="width:6px;height:6px"></b>待命</span></div>
+</div>
+<div class="belt"></div>
+<div class="st"><span class="row" style="gap:8px"><i data-i="scan" data-s="20"></i>质检 · Codex 在审</span><span class="crate">日志清理</span></div>
+<div class="belt"></div>
+<div class="st" style="background:var(--ambb);border-color:var(--ambl)"><span class="row" style="gap:8px"><i data-i="faceid" data-s="20"></i>签批闸门 · 等你 1</span><span class="crate">导出时区</span></div>
+<div class="belt"></div>
+<div class="st"><span class="row" style="gap:8px"><i data-i="box" data-s="20"></i>成品 · 今日已合入</span><span style="color:var(--grn)">3</span></div>
+</div>
+<div class="xs" style="text-align:center;margin-top:6px">示意摆放 · 最终画面为等距车间</div>
+<div class="lab" style="margin-top:10px">工人</div>
+<div class="card row between"><span class="row"><span data-m="cc" data-s="40"></span><div><div class="t">Claude Code</div><div class="s">施工中 · 回测脚本重构 · $0.92</div></div></span><span class="sw"><i></i></span></div>
+<div class="card row between" style="margin-top:10px"><span class="row"><span data-m="oc" data-s="40"></span><div><div class="t">OpenClaw</div><div class="s">云端已关</div></div></span><span class="btn q" style="padding:8px 14px">启动</span></div>
+</div>
+<div class="tabbar glass"><span class="tab"><i data-i="chat" data-s="24"></i>对话</span><span class="tab"><i data-i="folder" data-s="24"></i>项目</span><span class="tab on"><i data-i="factory" data-s="24"></i>车间</span></div>
+<div class="fab glass"><i data-i="plus" data-s="28"></i></div><div class="home"></div>
+</section>
+
+<section class="screen" id="s5">
+<div class="isl"></div><div class="sb"><span>9:41</span><span style="font-size:13px">5G ▮▮▮</span></div>
+<div class="body">
+<div class="row between" style="margin-top:6px"><h1>指挥台</h1></div>
+<div class="card" style="margin-top:12px;height:46px;border-radius:18px"></div>
+<div class="lab">等你处理 · 2</div>
+<div class="card" style="background:var(--ambb);border-color:var(--ambl);height:112px"></div>
+<div class="card" style="margin-top:10px;height:96px"></div>
+</div>
+<div style="position:absolute;inset:0;background:rgba(15,23,42,.28);z-index:11"></div>
+<div class="glass" style="position:absolute;left:8px;right:8px;bottom:8px;border-radius:40px;padding:10px 16px 20px;z-index:12;background:rgba(255,255,255,.78)">
+<div style="width:40px;height:5px;border-radius:3px;background:rgba(15,23,42,.2);margin:0 auto 12px"></div>
+<div class="xs" style="margin:0 2px 8px;font-weight:600">发给</div>
+<div style="display:flex;gap:8px;overflow:hidden;margin-right:-16px;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent)">
+<span class="chip on"><span data-m="cc" data-s="28"></span>Claude Code</span>
+<span class="chip"><span data-m="cx" data-s="28"></span>Codex</span>
+<span class="chip"><span data-m="ag" data-s="28"></span>Antigravity</span>
+<span class="chip"><span data-m="oc" data-s="28"></span>OpenClaw</span>
+<span class="chip"><span data-m="mu" data-s="28"></span>Muse</span>
+</div>
+<div class="card" style="margin-top:12px;min-height:92px;font-size:17px;border-radius:20px">把导出时间改成悉尼时区，别动旧字段<span style="display:inline-block;width:2px;height:20px;background:var(--acc);vertical-align:-4px;margin-left:1px"></span></div>
+<div class="row between" style="margin-top:14px;padding:0 2px"><div><div class="t">让它动手</div><div class="s">开：建一件任务，产出要你签批</div></div><span class="sw"><i></i></span></div>
+<div class="card" style="margin-top:12px;padding:2px 16px;border-radius:20px">
+<div class="li" style="justify-content:space-between"><span class="s">项目</span><span class="row" style="gap:4px;font-weight:600">quant-tools<i data-i="right" data-s="15" style="color:var(--mut)"></i></span></div>
+<div class="li" style="justify-content:space-between"><span class="s">谁来审</span><span class="row" style="gap:6px;font-weight:600"><span data-m="cx" data-s="24"></span>Codex<i data-i="right" data-s="15" style="color:var(--mut)"></i></span></div>
+<div class="li" style="justify-content:space-between"><span class="s">花费上限</span><span class="row" style="gap:4px;font-weight:600">US$2<i data-i="right" data-s="15" style="color:var(--mut)"></i></span></div>
+</div>
+<div class="row between" style="margin-top:14px;padding:0 2px"><span class="s">关掉开关 = 只读回答，不建任务</span><span style="width:44px;height:44px;border-radius:22px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center"><i data-i="up" data-s="24"></i></span></div>
+</div>
+<div class="home"></div>
+</section>
+
+<script>
+const C={cc:'#F08A5D',cx:'#2BB58A',ag:'#7C6CF0',oc:'#E5484D',mu:'#F38BB5'};
+function m(id,s){const c=C[id];let pre='',post='',cy=22;
+if(id==='cc')pre=[0,45,90,135,180,225,270,315].map(a=>`<rect x="18" y="2" width="4" height="10" rx="2" fill="${c}" transform="rotate(${a} 20 22)"/>`).join('');
+if(id==='cx')pre=`<circle cx="20" cy="6.5" r="3.4" fill="none" stroke="${c}" stroke-width="2.4"/><rect x="19" y="9" width="2" height="3" fill="${c}"/>`;
+if(id==='ag'){cy=19;pre=`<ellipse cx="20" cy="36" rx="9" ry="2.2" fill="none" stroke="${c}" stroke-width="1.8" opacity=".7"/>`}
+if(id==='oc')pre=`<circle cx="6" cy="16" r="4.6" fill="${c}"/><circle cx="34" cy="16" r="4.6" fill="${c}"/>`;
+if(id==='mu')post=`<path d="M8.5 19a11.5 11.5 0 0 1 23 0" fill="none" stroke="#B4577E" stroke-width="2.2" stroke-linecap="round"/><path d="M18 25.5h4L20 28.4z" fill="#F2A33A"/>`;
+return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" style="display:block;flex:none">${pre}<circle cx="20" cy="${cy}" r="12" fill="${c}"/><ellipse cx="20" cy="${cy-5}" rx="7" ry="3.2" fill="#fff" opacity=".22"/>${post}<ellipse cx="15.5" cy="${cy-.5}" rx="2" ry="2.7" fill="#1b1b29"/><ellipse cx="24.5" cy="${cy-.5}" rx="2" ry="2.7" fill="#1b1b29"/><circle cx="16.2" cy="${cy-1.6}" r=".85" fill="#fff"/><circle cx="25.2" cy="${cy-1.6}" r=".85" fill="#fff"/></svg>`}
+const I={chat:'M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16A2.5 2.5 0 0 1 4 13.5z',folder:'M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z',factory:'M3.5 20V10.5l5 3v-3l5 3V5.5h4.2L19.5 20zM7.5 16.5h2M12.5 16.5h2',plus:'M12 5v14M5 12h14',back:'M14.5 5l-7 7 7 7',right:'M9.5 5l7 7-7 7',down:'M5 9.5l7 7 7-7',up:'M12 19V5M5.5 11.5L12 5l6.5 6.5',faceid:'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5V11M15 9.5V11M12 9.5V13h-1M9 15.5c1.8 1.4 4.2 1.4 6 0',inbox:'M4 13l2.5-7.5h11L20 13v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18zM4 13h4.5l1 2h5l1-2H20',box:'M12 3.5l8 4.2v8.6l-8 4.2-8-4.2V7.7zM4 7.7l8 4.2 8-4.2M12 11.9v8.6',scan:'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10',users:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 11a2.6 2.6 0 1 0 0-5.2M17 14.2c2.2.5 3.5 2.3 3.5 4.8',x:'M6 6l12 12M18 6L6 18'};
+document.querySelectorAll('[data-m]').forEach(e=>{e.style.display='inline-flex';e.insertAdjacentHTML('afterbegin',m(e.dataset.m,+e.dataset.s||36))});
+document.querySelectorAll('[data-i]').forEach(e=>{const s=+e.dataset.s||22;e.style.display='inline-flex';e.innerHTML=`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${I[e.dataset.i]}"/></svg>`});
+function applyScreen(id){
+  const target=document.getElementById(id)||document.getElementById('s1');
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('on'));
+  target.classList.add('on');
+}
+applyScreen((location.hash||'#s1').slice(1));
+window.addEventListener('hashchange',()=>applyScreen((location.hash||'#s1').slice(1)));
+window.addEventListener('message',e=>{
+  const d=e.data||{};
+  if(d.type==='console-screen'&&typeof d.screen==='string')applyScreen(d.screen);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gu Yuhao · Quant Research &amp; Interactive AI Lab</title>
+<meta name="description" content="Interactive quantitative finance workstation, historical market crash simulator, multi-leg options payoff terrain, PIT backtest auditing CLI, and engineering architecture showcase." />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://guyuhao077-sudo.github.io/" />
+<meta property="og:title" content="Gu Yuhao · Quant Research &amp; Engineering Lab" />
+<meta property="og:description" content="16 interactive static apps: Quant Desk 3-workspace workstation, Paper Trade B/S K-line replay, Multi-Leg Options Lego terrain, PIT Backtest Doctor CLI &amp; historical crash simulator." />
+<meta property="og:image" content="https://guyuhao077-sudo.github.io/og-card.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Gu Yuhao · Quant Research &amp; Engineering Lab" />
+<meta name="twitter:description" content="Interactive quantitative finance workstation, multi-leg options terrain, PIT backtest CLI &amp; market simulators." />
+<meta name="twitter:image" content="https://guyuhao077-sudo.github.io/og-card.jpg" />
+<style>
+:root {
+  --qs-bg-0:#090d14; --qs-bg-1:#101622; --qs-bg-2:#161f30;
+  --qs-border:rgba(148,163,184,.16); --qs-border-strong:rgba(148,163,184,.28);
+  --qs-text-0:#f8fafc; --qs-text-1:#94a3b8; --qs-text-2:#64748b;
+  --qs-accent:#38bdf8; --qs-accent-2:#a78bfa; --qs-bull:#22c55e; --qs-bear:#ef4444;
+}
+html[data-theme="light"] {
+  --qs-bg-0:#f5f7fb; --qs-bg-1:#ffffff; --qs-bg-2:#eef2f8;
+  --qs-border:rgba(15,23,42,.12); --qs-border-strong:rgba(15,23,42,.24);
+  --qs-text-0:#0f172a; --qs-text-1:#475569; --qs-text-2:#64748b;
+  --qs-accent:#0284c7; --qs-accent-2:#7c3aed;
+}
+html[data-market="cn"] { --qs-bull:#ef4444; --qs-bear:#22c55e; }
+</style>
+<link rel="stylesheet" href="design-system/studio_theme.css" />
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0; min-height:100vh;
+  background: radial-gradient(1200px 600px at 15% -10%, rgba(56,189,248,.11), transparent 60%),
+              radial-gradient(900px 520px at 88% 0%, rgba(167,139,250,.10), transparent 55%),
+              var(--qs-bg-0);
+  color:var(--qs-text-0);
+  font-family:var(--qs-font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif);
+}
+.topbar {
+  position:sticky; top:0; z-index:40; backdrop-filter:blur(14px);
+  background:color-mix(in srgb, var(--qs-bg-0) 82%, transparent);
+  border-bottom:1px solid var(--qs-border);
+}
+.topbar-in {
+  max-width:1320px; margin:0 auto; padding:12px 20px;
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+}
+.brand { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-.02em; font-size:15px; }
+.brand-dot { width:10px; height:10px; border-radius:999px; background:linear-gradient(135deg, var(--qs-accent), var(--qs-accent-2)); box-shadow:0 0 12px var(--qs-accent); }
+.brand-sub { color:var(--qs-text-1); font-weight:500; font-size:12px; font-family:ui-monospace, SFMono-Regular, monospace; }
+.ctrl-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.pill-btn {
+  padding:6px 12px; border-radius:999px; border:1px solid var(--qs-border);
+  background:var(--qs-bg-1); color:var(--qs-text-0); font-size:12px; font-weight:600;
+  cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px;
+  transition:border-color .15s, transform .15s, background .15s;
+}
+.pill-btn:hover { border-color:var(--qs-accent); transform:translateY(-1px); }
+.pill-btn.active { background:var(--qs-accent); color:#04111d; border-color:transparent; }
+.wrap { max-width:1320px; margin:0 auto; padding:32px 20px 80px; }
+.hero {
+  position:relative; overflow:hidden; border-radius:22px;
+  border:1px solid var(--qs-border); background:var(--qs-bg-1);
+  padding:36px 32px; margin-bottom:28px;
+}
+.hero-grid { display:grid; grid-template-columns:1.5fr 1fr; gap:24px; align-items:center; }
+@media (max-width:860px) { .hero-grid { grid-template-columns:1fr; } }
+.eyebrow {
+  display:inline-flex; align-items:center; gap:8px; padding:4px 11px; border-radius:999px;
+  background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.28); color:var(--qs-accent);
+  font-size:12px; font-weight:600; margin-bottom:14px;
+}
+.hero h1 { margin:0 0 10px; font-size:clamp(26px, 3.4vw, 40px); line-height:1.15; letter-spacing:-.03em; }
+.hero p { margin:0 0 20px; color:var(--qs-text-1); font-size:15px; line-height:1.65; max-width:640px; }
+.hero-cta { display:flex; gap:10px; flex-wrap:wrap; }
+.cta-primary {
+  padding:10px 18px; border-radius:12px; border:none; cursor:pointer; font-weight:700; font-size:14px;
+  background:linear-gradient(135deg, var(--qs-accent), #60a5fa); color:#04111d;
+}
+.cta-ghost {
+  padding:10px 16px; border-radius:12px; border:1px solid var(--qs-border-strong); cursor:pointer;
+  background:var(--qs-bg-2); color:var(--qs-text-0); font-weight:600; font-size:14px; text-decoration:none;
+}
+.stat-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+.stat-box { background:var(--qs-bg-2); border:1px solid var(--qs-border); border-radius:14px; padding:14px 16px; }
+.stat-num { font-size:24px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+.stat-lbl { font-size:12px; color:var(--qs-text-1); margin-top:3px; }
+.filter-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+.tabs { display:flex; gap:8px; flex-wrap:wrap; }
+.search-in {
+  padding:8px 13px; border-radius:10px; border:1px solid var(--qs-border);
+  background:var(--qs-bg-1); color:var(--qs-text-0); font-size:13px; min-width:220px;
+}
+.hall-section { margin-bottom:32px; }
+.hall-head { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px; border-bottom:1px solid var(--qs-border); padding-bottom:8px; }
+.hall-head h2 { margin:0; font-size:18px; letter-spacing:-.01em; }
+.hall-head span { color:var(--qs-text-1); font-size:12px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(305px, 1fr)); gap:16px; }
+.card {
+  background:var(--qs-bg-1); border:1px solid var(--qs-border); border-radius:16px;
+  padding:18px 20px; display:flex; flex-direction:column; gap:10px;
+  transition:border-color .18s, transform .18s, box-shadow .18s; cursor:pointer;
+}
+.card:hover { border-color:var(--qs-accent); transform:translateY(-2px); box-shadow:0 12px 30px rgba(0,0,0,.22); }
+.card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.card-num { font-family:ui-monospace, SFMono-Regular, monospace; font-size:12px; color:var(--qs-text-2); font-weight:700; }
+.card-badge { font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(56,189,248,.14); color:var(--qs-accent); }
+.card h3 { margin:0; font-size:16px; line-height:1.35; }
+.card .en { font-size:11.5px; color:var(--qs-text-2); font-family:ui-monospace, SFMono-Regular, monospace; margin-top:-6px; }
+.card p { margin:0; font-size:13px; color:var(--qs-text-1); line-height:1.58; flex:1; }
+.tags { display:flex; flex-wrap:wrap; gap:6px; }
+.tag { font-size:11px; padding:2px 8px; border-radius:6px; background:var(--qs-bg-2); color:var(--qs-text-1); border:1px solid var(--qs-border); }
+.card-foot { display:flex; align-items:center; justify-content:space-between; padding-top:8px; border-top:1px solid var(--qs-border); font-size:12px; font-weight:600; color:var(--qs-accent); }
+.card-foot a { color:var(--qs-text-1); text-decoration:none; font-weight:500; }
+.card-foot a:hover { color:var(--qs-text-0); text-decoration:underline; }
+/* Full-stage live modal */
+.stage-overlay {
+  position:fixed; inset:0; z-index:80; background:rgba(5,8,14,.82); backdrop-filter:blur(8px);
+  display:none; flex-direction:column; padding:14px;
+}
+.stage-overlay.open { display:flex; }
+.stage-bar {
+  background:var(--qs-bg-1); border:1px solid var(--qs-border); border-bottom:none;
+  border-radius:14px 14px 0 0; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+}
+.stage-title { font-weight:700; font-size:14px; display:flex; align-items:center; gap:10px; }
+.stage-frame-wrap {
+  flex:1; background:var(--qs-bg-0); border:1px solid var(--qs-border);
+  border-radius:0 0 14px 14px; overflow:hidden; position:relative;
+}
+.stage-frame-wrap iframe, .stage-frame-wrap video { width:100%; height:100%; border:0; display:block; background:#000; }
+footer {
+  margin-top:36px; padding-top:20px; border-top:1px solid var(--qs-border);
+  display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  color:var(--qs-text-2); font-size:12px;
+}
+</style>
+</head>
+<body class="qs-root">
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Gu Yuhao · Quant &amp; AI Lab</span>
+      <span class="brand-sub">guyuhao077-sudo.github.io</span>
+    </div>
+    <div class="ctrl-row">
+      <button class="pill-btn" id="marketBtn" type="button" title="切换美股绿涨红跌 / A股红涨绿跌">盘面: 美股绿涨</button>
+      <button class="pill-btn" id="themeBtn" type="button" title="切换暗色 / 亮色主题">主题: 暗黑</button>
+      <a class="pill-btn" href="https://github.com/guyuhao077-sudo" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Pure Static · Zero Backend · Privacy-Audited Build</div>
+        <h1>量化交互实验室 &amp; AI 创意作品集</h1>
+        <p>这里全景收录我构建的旗舰 <strong>Quant Desk v1 机构级三工位工作台</strong>、模拟盘 K 线 B/S 买卖点演示、历史股灾逃生游戏、多腿期权定价地形图、量化防泄露基建、全栈生态展厅与创意原型。全部纯静态运行，经隐私防火墙严格脱敏，打开即玩。</p>
+        <div class="hero-cta">
+          <button class="cta-primary" id="openQuantDeskBtn" type="button">旗舰体验 · Quant Desk v1 三工位工作台</button>
+          <button class="cta-ghost" id="openPaperBsBtn" type="button">模拟盘 K 线 B/S 买卖点</button>
+          <button class="cta-ghost" id="playFeaturedBtn" type="button">历史大股灾逃生游戏</button>
+          <button class="cta-ghost" id="openLegoBtn" type="button">多腿期权乐高画板</button>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-num">16</div><div class="stat-lbl">交互展品与开源工具</div></div>
+        <div class="stat-box"><div class="stat-num">4</div><div class="stat-lbl">主题展馆（金融 / 基建 / 影片 / 原型）</div></div>
+        <div class="stat-box"><div class="stat-num">100%</div><div class="stat-lbl">纯静态零后端 · 隐私扫描通过</div></div>
+        <div class="stat-box"><div class="stat-num">US/CN</div><div class="stat-lbl">全站明暗主题 + 红绿盘面联动</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="filter-bar">
+    <div class="tabs" id="hallTabs">
+      <button class="pill-btn active" data-hall="all" type="button">全部展品 (16)</button>
+      <button class="pill-btn" data-hall="finance" type="button">交互金融与模拟 (6)</button>
+      <button class="pill-btn" data-hall="infra" type="button">量化基建与系统 (5)</button>
+      <button class="pill-btn" data-hall="motion" type="button">工程拓扑与影片 (2)</button>
+      <button class="pill-btn" data-hall="creative" type="button">交互原型与彩蛋 (3)</button>
+    </div>
+    <input class="search-in" id="searchInput" type="search" placeholder="搜索展品：Quant Desk、PIT、B/S、模拟盘、期权、股灾、星图、扫雷…" />
+  </div>
+
+  <div id="catalogRoot"></div>
+
+  <section class="hall-section" style="margin-top:36px;">
+    <div class="hall-head">
+      <h2>关于本站与工程准则 · Engineering Standards</h2>
+      <span>Pure Static · Point-in-Time Discipline · Privacy-Audited Build</span>
+    </div>
+    <div class="cards" style="grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));">
+      <div class="stat-box">
+        <div class="card-badge" style="display:inline-block;margin-bottom:8px;">研究纪律</div>
+        <h3 style="margin:0 0 6px;font-size:15px;">严格 PIT 防泄露与统计门禁</h3>
+        <p style="margin:0;font-size:12.5px;color:var(--qs-text-1);line-height:1.6;">全部历史市场模拟严守 <code>&lt;= 2019-12-31</code> 研究边界、次日因果执行、含息总回报（TR）基准对齐与 Deflated Sharpe Ratio（DSR）多重检验审计。</p>
+      </div>
+      <div class="stat-box">
+        <div class="card-badge" style="display:inline-block;margin-bottom:8px;">工程架构</div>
+        <h3 style="margin:0 0 6px;font-size:15px;">零后端 · HiDPI Canvas · 单一设计系统</h3>
+        <p style="margin:0;font-size:12.5px;color:var(--qs-text-1);line-height:1.6;">后端工具坚持 Python 3 零第三方依赖，前端纯原生 JS + HiDPI Canvas 绘制 K 线、等高线地形与星图，全站支持暗/亮主题及美股/A股红绿盘面实时联动。</p>
+      </div>
+      <div class="stat-box">
+        <div class="card-badge" style="display:inline-block;margin-bottom:8px;">安全与脱敏</div>
+        <h3 style="margin:0 0 6px;font-size:15px;">Fail-Closed 原子打包与隐私防火墙</h3>
+        <p style="margin:0;font-size:12.5px;color:var(--qs-text-1);line-height:1.6;">公网版本经由临时目录原子构建与正则门禁扫描（拦截本机/云端路径、私有主机、账号与密钥），实盘模拟与运营类展品均以纯合成数据独立演示。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>© 2026 Gu Yuhao · Quant Research &amp; Engineering Lab · Public Sanitized Showcase</div>
+    <div>Built 2026-12-20 14:57 UTC · Zero Private Hosts / Zero Account Data / Strict Pre-2020 Research Firewall</div>
+  </footer>
+</main>
+
+<div class="stage-overlay" id="stageOverlay" role="dialog" aria-modal="true" aria-label="展品实时舞台">
+  <div class="stage-bar">
+    <div class="stage-title">
+      <span id="stageNum" class="card-badge">01</span>
+      <span id="stageName">Exhibit</span>
+    </div>
+    <div class="ctrl-row">
+      <button class="pill-btn" id="stageMp4Btn" type="button" style="display:none;">切换 1080p MP4 视频</button>
+      <a class="pill-btn" id="stageNewTab" href="#" target="_blank" rel="noopener">新标签全屏 ↗</a>
+      <button class="pill-btn active" id="stageClose" type="button">关闭 (ESC)</button>
+    </div>
+  </div>
+  <div class="stage-frame-wrap" id="stageFrameWrap">
+    <iframe id="stageIframe" title="Exhibit Stage"></iframe>
+  </div>
+</div>
+
+<script>
+const EXHIBITS = [{"id": "quant-desk-demo", "num": "01", "hall": "finance", "hall_zh": "交互金融与交易模拟", "title": "Quant Desk v1 · 机构级三工位量化工作台 (Demo)", "en": "Quant Desk v1 · 3-Workspace Institutional Workbench (Sanitized Demo)", "desc": "旗舰三工位纯前端交互演示：48px 实时延迟计时指挥条与 ⌘K 命令面板、工位 1 合成策略矩阵 + SHA-256 哈希链 L2 人工签批、工位 2 基准 K 线 B/S/D 钉扎与单股 1M K 线回放、工位 3 60 基因策略库与在线 PIT-001..007 静态体检诊所。", "href": "12-public-demos/quant_desk_demo.html", "tags": ["三工位工作台", "L2 SHA-256 签批", "B/S/D K线回放", "在线 PIT 诊所"], "badge": "FLAGSHIP · #01 旗舰"}, {"id": "crash-game", "num": "02", "hall": "finance", "hall_zh": "交互金融与交易模拟", "title": "历史大股灾实盘逃生游戏", "en": "Historical Crash Survival Time-Machine", "desc": "用 2000–2018 真实日线 K 线与 VIX（科网泡沫、雷曼海啸、美债降级、2015 股灾、2018 波动率末日）玩盲盒实盘逃生：次日开盘成交、移动止损、切美债/黄金、AI 均线机器人对照与操作心理体检。", "href": "07-crash-survival-game/crash_game.html", "tags": ["6 场大股灾", "真实 OHLCV K线", "盲盒模式", "零未来泄露"], "badge": "HOT · 可玩"}, {"id": "paper-bs-demo", "num": "03", "hall": "finance", "hall_zh": "交互金融与交易模拟", "title": "模拟盘收益 vs SPY/QQQ K 线 + B/S 买卖点 (Demo)", "en": "Paper Portfolio vs Benchmark K-Line & B/S Replay (Sanitized Demo)", "desc": "全链路 63 日合成脱敏模拟盘回放：归一化基准 K 线 + 净值曲线 + 高对比 B(买)/S(卖)/D(分红) 钉扎，下方直出 8 标的精确 (Date, Fill Price) 单股 K 线回放、持仓成本虚线与扣费含息平账对账。", "href": "12-public-demos/paper_bs_demo.html", "tags": ["B/S/D 买卖点", "8 股 K 线回放", "含息总回报", "公开脱敏 Demo"], "badge": "NEW · 焦点演示"}, {"id": "options-lego", "num": "04", "hall": "finance", "hall_zh": "交互金融与交易模拟", "title": "多腿期权乐高拼装画板", "en": "Multi-Leg Options Lego Studio", "desc": "像搭乐高一样拼出铁鹰（Iron Condor）、日历价差（混搭不同到期日）、跨式与蝶式组合；拖拽行权价与波动率实时渲染 2D 盈亏等高线地形图、胜率区间（POP）与期望值（EV）。", "href": "09-options-lego-builder/options_lego.html", "tags": ["7 大经典预设", "2D 等高线地形图", "POP / EV", "精度 1e-17"], "badge": "专业工具"}, {"id": "options-iv", "num": "05", "hall": "finance", "hall_zh": "交互金融与交易模拟", "title": "期权 IV 塌缩与 Put 保险沙盒", "en": "Earnings IV Crush & Tail Hedge Lab", "desc": "一拉滑块秒懂“财报方向看对了为什么还亏 30%”——覆盖 BSM 定价、Theta 时间衰减加速曲线、买 Put 尾险成本核算与 Greeks 热力图。", "href": "05-options-iv-sandbox/options_sandbox.html", "tags": ["IV Crush 演示", "Greeks 热力图", "Put 保险对比"], "badge": "交互沙盒"}, {"id": "portfolio-xray", "num": "06", "hall": "finance", "hall_zh": "交互金融与交易模拟", "title": "组合股灾 X 光机 · 假分散探测器", "en": "Portfolio Crash X-Ray & Fake-Diversification Detector", "desc": "给自选美股组合做四大历史股灾压力测试与相关系数突变扫描，揪出“平时各自涨跌、崩盘一起跳水”的伪分散陷阱（严格 Pre-2020 历史数据）。", "href": "02-portfolio-xray/portfolio_xray.html", "tags": ["80 标的 Pre-2020", "相关系数热力图", "反波动率加权"], "badge": "风险体检"}, {"id": "quant-lake", "num": "07", "hall": "infra", "hall_zh": "量化基建与研究系统", "title": "Quant Research Lake 全景数据与架构展示本", "en": "Global PIT Data Lake & Quant Architecture", "desc": "全景呈现 Point-in-Time 多资产数据湖、防泄露时间边界、宏观/个股/事件三层解耦风控与统计晋升门禁体系。", "href": "11-creative-showcase/quant_lake_showcase.html", "tags": ["PIT 数据湖", "系统架构", "多资产风控"], "badge": "架构蓝图"}, {"id": "pit-doctor", "num": "08", "hall": "infra", "hall_zh": "量化基建与研究系统", "title": "Backtest PIT Doctor · 回测防泄露体检 CLI", "en": "Zero-Dependency AST & DSR Audit CLI", "desc": "零第三方依赖 Python 回测体检器，12 条规则自动拦截未来函数、幸存者偏差与多重检验过拟合（DSR 对齐误差 0.00e+00），附源码下载与双语文档。", "href": "04-workbench-polish/pit_doctor_showcase.html", "tags": ["12 条规则", "0 依赖 CLI", "20/20 单测"], "badge": "开源工具"}, {"id": "strategy-museum-demo", "num": "09", "hall": "infra", "hall_zh": "量化基建与研究系统", "title": "量化策略基因博物馆 (Demo)", "en": "Strategy Genome Museum & 11-Gate Funnel (Demo)", "desc": "60 个脱敏合成策略基因 × 6 大经典家族的 Sharpe × MaxDD 交互散点图、可点击 11 道存活漏斗与诚实失败墓碑（过拟合、摩擦断崖、前视泄露、体制失效）。", "href": "12-public-demos/strategy_museum_demo.html", "tags": ["Sharpe×MaxDD", "11 关漏斗", "诚实墓碑", "公开脱敏 Demo"], "badge": "NEW · 研究展"}, {"id": "morning-briefing-demo", "num": "10", "hall": "infra", "hall_zh": "量化基建与研究系统", "title": "运营晨报驾驶舱与 macOS 菜单栏预览 (Demo)", "en": "Quant Morning Ops Cockpit & Menu Bar Sentinel (Demo)", "desc": "可切换绿灯巡航 / 黄灯待人工签批 / 红灯 Fail-Closed 熔断三态健康灯，实时联动顶部模拟 macOS 菜单栏哨兵与三层解耦风控矩阵。", "href": "12-public-demos/morning_briefing_demo.html", "tags": ["三态健康灯", "macOS 菜单栏", "Fail-Closed", "公开脱敏 Demo"], "badge": "NEW · 运维展"}, {"id": "ecosystem-apps", "num": "11", "hall": "infra", "hall_zh": "量化基建与研究系统", "title": "Quant Terminal & Workbench 全栈生态展厅", "en": "Full-Stack Quant Terminal (:8780), Workbench (:8765) & MV Gallery", "desc": "全景集成无法直接跑在静态页面的本地全栈项目：内置 Quant Terminal 3 标签交互桌面预览、Quant Workbench 四层因果蓝图与 HyperFrames 动画 MV 实播。", "href": "12-public-demos/ecosystem_apps_gallery.html", "tags": ["Terminal :8780", "Workbench :8765", "动画 MV 实播", "全景集成"], "badge": "NEW · 全栈集成"}, {"id": "launch-trailer", "num": "12", "hall": "motion", "hall_zh": "工程拓扑与影片展示", "title": "Quant Factory 20 秒极客宣传片", "en": "Code-Driven 1080p Launch Film", "desc": "纯 HTML/CSS/Canvas 驱动的 20 秒动效产品宣传片 + 合成音轨，支持网页实时播放和 1080p30 H.264 MP4 成片切换。", "href": "06-launch-trailer/trailer.html", "alt_mp4": "06-launch-trailer/quant_factory_trailer.mp4", "tags": ["1080p30 MP4", "纯代码动效", "合成配乐"], "badge": "影片展示"}, {"id": "project-starmap-demo", "num": "13", "hall": "motion", "hall_zh": "工程拓扑与影片展示", "title": "多工程数字考古星图 & 磁盘瘦身模拟器 (Demo)", "en": "Multi-Project Star Map & Safe Disk Diet Simulator (Demo)", "desc": "24 个脱敏合成工程 × 5 大领域星座拓扑画布（滚轮缩放/拖拽平移/依赖连线高亮），右侧附只读 du 巡检与注释版移入废纸篓安全瘦身清单（零 rm -rf）。", "href": "12-public-demos/project_starmap_demo.html", "tags": ["星座拓扑图", "缩放/平移", "只读磁盘瘦身", "公开脱敏 Demo"], "badge": "NEW · 拓扑展"}, {"id": "factory-3d", "num": "14", "hall": "creative", "hall_zh": "交互原型与创意彩蛋", "title": "OpenClaw 小镇工厂 · 3D / 2.5D 交互演示原型", "en": "OpenClaw Agent Factory Sandbox", "desc": "把多 Agent 流水线可视化成一座运转中的微缩小镇工厂（内置 2.5D Canvas 零外链默认引擎，在线时渐进增强加载 jsDelivr Three.js 3D 视角）。", "href": "11-creative-showcase/factory3d_demo.html", "tags": ["2.5D 离线 / 3D 增强", "Agent 流水线", "离线演示"], "badge": "创意原型"}, {"id": "console-2d", "num": "15", "hall": "creative", "hall_zh": "交互原型与创意彩蛋", "title": "指挥台 2D 贴纸风界面设计展", "en": "Command Console 2D Sticker UI Exhibition", "desc": "收录多版轻盈活泼的 2D 贴纸风控制台首屏与移动端交互设计原型，展示从冷峻金融终端到拟物创意 UI 的反差美学。", "href": "11-creative-showcase/command_console_exhibition.html", "tags": ["3 套视觉稿", "2D 贴纸风", "UI 实验"], "badge": "设计展"}, {"id": "minesweeper", "num": "16", "hall": "creative", "hall_zh": "交互原型与创意彩蛋", "title": "彩蛋 · 自由扫雷", "en": "Easter Egg · Classic Minesweeper", "desc": "看图表看累了？随时开一局丝滑无广告、支持暗/亮主题切换和插旗计时的经典扫雷。", "href": "11-creative-showcase/minesweeper.html", "tags": ["彩蛋游戏", "零广告", "明暗主题"], "badge": "Easter Egg"}];
+const HALLS = [
+  { id: 'finance', title: '展馆 I · 交互金融与交易模拟', sub: 'Quant Desk v1 三工位旗舰台 · 历史股灾逃生 · 模拟盘 K 线 B/S 点 · 多腿期权 · IV 塌缩 · 组合 X 光' },
+  { id: 'infra', title: '展馆 II · 量化基建与研究系统', sub: 'PIT 数据湖架构 · 回测体检 CLI · 策略基因博物馆 · 晨报哨兵 · 全栈生态展厅' },
+  { id: 'motion', title: '展馆 III · 工程拓扑与影片展示', sub: '20s 纯代码宣传片 (HTML+MP4) · 多工程数字考古星图与磁盘瘦身模拟器' },
+  { id: 'creative', title: '展馆 IV · 交互原型与创意彩蛋', sub: '3D/2.5D 小镇工厂 · 2D 贴纸风指挥台设计展 · 经典扫雷彩蛋' },
+];
+
+let activeHall = 'all';
+let searchQuery = '';
+let currentExhibit = null;
+let showingMp4 = false;
+
+function getTheme() { return document.documentElement.getAttribute('data-theme') || 'dark'; }
+function getMarket() { return document.documentElement.getAttribute('data-market') === 'cn' ? 'cn' : 'us'; }
+
+function broadcastPrefs() {
+  const iframe = document.getElementById('stageIframe');
+  if (iframe && iframe.contentWindow) {
+    try {
+      iframe.contentWindow.postMessage({ type: 'studio-theme', theme: getTheme() }, '*');
+      iframe.contentWindow.postMessage({ type: 'studio-market', market: getMarket() }, '*');
+    } catch (e) {}
+  }
+}
+
+function applyTheme(t) {
+  const next = t === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('studio-theme', next); } catch (e) {}
+  document.getElementById('themeBtn').textContent = next === 'dark' ? '主题: 暗黑' : '主题: 纸白';
+  broadcastPrefs();
+}
+
+function applyMarket(m) {
+  const next = m === 'cn' ? 'cn' : 'us';
+  if (next === 'cn') document.documentElement.setAttribute('data-market', 'cn');
+  else document.documentElement.removeAttribute('data-market');
+  try { localStorage.setItem('studio-market', next); } catch (e) {}
+  document.getElementById('marketBtn').textContent = next === 'cn' ? '盘面: A股红涨' : '盘面: 美股绿涨';
+  broadcastPrefs();
+}
+
+function openExhibit(ex) {
+  currentExhibit = ex;
+  showingMp4 = false;
+  document.getElementById('stageNum').textContent = ex.num;
+  document.getElementById('stageName').textContent = ex.title + ' · ' + ex.en;
+  document.getElementById('stageNewTab').href = ex.href;
+  const mp4Btn = document.getElementById('stageMp4Btn');
+  mp4Btn.style.display = ex.alt_mp4 ? 'inline-flex' : 'none';
+  mp4Btn.textContent = '切换 1080p MP4 视频';
+  mountIframe(ex.href);
+  document.getElementById('stageOverlay').classList.add('open');
+}
+
+function mountIframe(src) {
+  const wrap = document.getElementById('stageFrameWrap');
+  wrap.innerHTML = '';
+  const ifr = document.createElement('iframe');
+  ifr.id = 'stageIframe';
+  ifr.title = currentExhibit ? currentExhibit.title : 'Exhibit Stage';
+  ifr.src = src;
+  ifr.addEventListener('load', () => setTimeout(broadcastPrefs, 80));
+  wrap.appendChild(ifr);
+}
+
+function mountVideo(src) {
+  const wrap = document.getElementById('stageFrameWrap');
+  wrap.innerHTML = '';
+  const v = document.createElement('video');
+  v.src = src;
+  v.controls = true;
+  v.autoplay = true;
+  v.playsInline = true;
+  wrap.appendChild(v);
+}
+
+function closeStage() {
+  document.getElementById('stageOverlay').classList.remove('open');
+  document.getElementById('stageFrameWrap').innerHTML = '<iframe id="stageIframe" title="Exhibit Stage"></iframe>';
+  currentExhibit = null;
+}
+
+function renderCatalog() {
+  const root = document.getElementById('catalogRoot');
+  const q = searchQuery.trim().toLowerCase();
+  root.innerHTML = '';
+  for (const hall of HALLS) {
+    if (activeHall !== 'all' && activeHall !== hall.id) continue;
+    const items = EXHIBITS.filter(ex => ex.hall === hall.id && (!q || (ex.title + ' ' + ex.en + ' ' + ex.desc + ' ' + ex.tags.join(' ')).toLowerCase().includes(q)));
+    if (!items.length) continue;
+    const sec = document.createElement('section');
+    sec.className = 'hall-section';
+    sec.innerHTML = `<div class="hall-head"><h2>${hall.title}</h2><span>${hall.sub}</span></div>`;
+    const grid = document.createElement('div');
+    grid.className = 'cards';
+    for (const ex of items) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.tabIndex = 0;
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="card-num">#${ex.num}</span>
+          <span class="card-badge">${ex.badge}</span>
+        </div>
+        <h3>${ex.title}</h3>
+        <div class="en">${ex.en}</div>
+        <p>${ex.desc}</p>
+        <div class="tags">${ex.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        <div class="card-foot">
+          <span>在当前页打开体验 →</span>
+          <a href="${ex.href}" target="_blank" rel="noopener" onclick="event.stopPropagation()">独立新页 ↗</a>
+        </div>`;
+      card.addEventListener('click', () => openExhibit(ex));
+      card.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openExhibit(ex); } });
+      grid.appendChild(card);
+    }
+    sec.appendChild(grid);
+    root.appendChild(sec);
+  }
+  if (!root.children.length) {
+    root.innerHTML = '<div class="stat-box" style="text-align:center;padding:36px;color:var(--qs-text-1);">没有找到匹配的展品，清空关键词即可浏览全部 16 项作品。</div>';
+  }
+}
+
+document.getElementById('themeBtn').addEventListener('click', () => applyTheme(getTheme() === 'dark' ? 'light' : 'dark'));
+document.getElementById('marketBtn').addEventListener('click', () => applyMarket(getMarket() === 'cn' ? 'us' : 'cn'));
+document.getElementById('stageClose').addEventListener('click', closeStage);
+document.getElementById('stageOverlay').addEventListener('click', (e) => { if (e.target.id === 'stageOverlay') closeStage(); });
+document.getElementById('stageMp4Btn').addEventListener('click', () => {
+  if (!currentExhibit || !currentExhibit.alt_mp4) return;
+  showingMp4 = !showingMp4;
+  if (showingMp4) {
+    mountVideo(currentExhibit.alt_mp4);
+    document.getElementById('stageMp4Btn').textContent = '切回实时动效 HTML';
+  } else {
+    mountIframe(currentExhibit.href);
+    document.getElementById('stageMp4Btn').textContent = '切换 1080p MP4 视频';
+  }
+});
+document.getElementById('hallTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-hall]');
+  if (!btn) return;
+  activeHall = btn.dataset.hall;
+  document.querySelectorAll('#hallTabs button').forEach(b => b.classList.toggle('active', b === btn));
+  renderCatalog();
+});
+document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value; renderCatalog(); });
+document.getElementById('openQuantDeskBtn').addEventListener('click', () => openExhibit(EXHIBITS.find(x => x.id === 'quant-desk-demo')));
+document.getElementById('openPaperBsBtn').addEventListener('click', () => openExhibit(EXHIBITS.find(x => x.id === 'paper-bs-demo')));
+document.getElementById('playFeaturedBtn').addEventListener('click', () => openExhibit(EXHIBITS.find(x => x.id === 'crash-game')));
+document.getElementById('openLegoBtn').addEventListener('click', () => openExhibit(EXHIBITS.find(x => x.id === 'options-lego')));
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeStage(); });
+
+try {
+  applyTheme(localStorage.getItem('studio-theme') || 'dark');
+  applyMarket(localStorage.getItem('studio-market') || 'us');
+} catch (e) {
+  applyTheme('dark'); applyMarket('us');
+}
+renderCatalog();
+</script>
+</body>
+</html>

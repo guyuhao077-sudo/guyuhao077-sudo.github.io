@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Backtest PIT Doctor · 量化回测防泄露体检工具</title>
+<style>
+:root {
+  --qs-bg-0: #0b0e14; --qs-bg-1: #111622; --qs-bg-2: #171e2e;
+  --qs-border: rgba(148,163,184,.16); --qs-text-0: #f1f5f9; --qs-text-1: #94a3b8;
+  --qs-accent: #38bdf8; --qs-good: #22c55e; --qs-warn: #f59e0b; --qs-bad: #ef4444;
+}
+html[data-theme="light"] {
+  --qs-bg-0: #f8fafc; --qs-bg-1: #ffffff; --qs-bg-2: #f1f5f9;
+  --qs-border: rgba(15,23,42,.12); --qs-text-0: #0f172a; --qs-text-1: #475569;
+  --qs-accent: #0284c7;
+}
+</style>
+<link rel="stylesheet" href="../design-system/studio_theme.css" />
+<style>
+body { margin:0; background:var(--qs-bg-0); color:var(--qs-text-0); font-family:var(--qs-font-sans, -apple-system, BlinkMacSystemFont, sans-serif); line-height:1.6; }
+.wrap { max-width:1120px; margin:0 auto; padding:28px 20px 64px; }
+.hero { background:var(--qs-bg-1); border:1px solid var(--qs-border); border-radius:16px; padding:24px 28px; margin-bottom:20px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; align-items:center; }
+.hero h1 { margin:0 0 6px; font-size:24px; letter-spacing:-.02em; }
+.hero p { margin:0; color:var(--qs-text-1); font-size:14px; max-width:680px; }
+.actions { display:flex; gap:10px; flex-wrap:wrap; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:10px; border:1px solid var(--qs-border); background:var(--qs-bg-2); color:var(--qs-text-0); text-decoration:none; font-size:13px; cursor:pointer; font-weight:600; }
+.btn--primary { background:var(--qs-accent); color:#04111d; border-color:transparent; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:20px; }
+.kpi { background:var(--qs-bg-1); border:1px solid var(--qs-border); border-radius:14px; padding:16px 18px; }
+.kpi .lbl { font-size:12px; color:var(--qs-text-1); margin-bottom:6px; }
+.kpi .val { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
+.panel { background:var(--qs-bg-1); border:1px solid var(--qs-border); border-radius:16px; padding:20px 22px; margin-bottom:20px; }
+.panel h2 { margin:0 0 12px; font-size:16px; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--qs-border); }
+th { color:var(--qs-text-1); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+.mono { font-family:var(--qs-font-mono, ui-monospace, SFMono-Regular, monospace); font-size:12px; }
+pre.doc { background:var(--qs-bg-0); border:1px solid var(--qs-border); border-radius:12px; padding:16px; overflow:auto; max-height:460px; font-size:12.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word; }
+.qs-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+.qs-badge--danger { background:rgba(239,68,68,.16); color:#f87171; }
+.qs-badge--warn { background:rgba(245,158,11,.16); color:#fbbf24; }
+.qs-badge--info { background:rgba(56,189,248,.16); color:#38bdf8; }
+</style>
+</head>
+<body class="qs-root">
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Backtest PIT Doctor · 量化回测防泄露静态体检器</h1>
+      <p>零第三方依赖 Python AST + 统计指标审计 CLI：自动抓出前视泄露与日历/停牌陷阱（PIT-001..007）及多重检验过拟合（MET-001..005），DSR 计算与研究内核误差 0.00e+00。</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn--primary" href="backtest_pit_doctor.py" download>下载 CLI 源码 (.py)</a>
+      <a class="btn" href="SHOWCASE_README.md" target="_blank">查看完整双语 README</a>
+      <button class="btn" id="themeBtn" type="button">切换明/暗主题</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="kpi"><div class="lbl">内置审计规则</div><div class="val">12 条 (7 PIT + 5 MET)</div></div>
+    <div class="kpi"><div class="lbl">外部依赖</div><div class="val">0 (Pure Stdlib)</div></div>
+    <div class="kpi"><div class="lbl">DSR 数值对齐误差</div><div class="val">0.00e+00</div></div>
+    <div class="kpi"><div class="lbl">单元测试通过</div><div class="val">20 / 20 PASS (pytest)</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>12 道回测防泄露与统计门禁清单（与 backtest_pit_doctor.py 源码实时同步）</h2>
+    <table>
+      <thead><tr><th>规则编号</th><th>严重级</th><th>检测对象与防作弊原理</th></tr></thead>
+      <tbody><tr>
+          <td><code class="mono">PIT-001</code></td>
+          <td><span class="qs-badge qs-badge--danger">CRITICAL</span></td>
+          <td>`pd.offsets.BDay` / `bdate_range` ignoring exchange holidays (R121)</td>
+        </tr>
+<tr>
+          <td><code class="mono">PIT-002</code></td>
+          <td><span class="qs-badge qs-badge--danger">CRITICAL</span></td>
+          <td>Lookahead via `shift(-k)`, `bfill()`, full-sample normalization/rank/fit</td>
+        </tr>
+<tr>
+          <td><code class="mono">PIT-003</code></td>
+          <td><span class="qs-badge qs-badge--danger">CRITICAL</span></td>
+          <td>Halt/missing-price zeroing + `pct_change(fill_method=None)` dropping resume gap (R121 F4)</td>
+        </tr>
+<tr>
+          <td><code class="mono">PIT-004</code></td>
+          <td><span class="qs-badge qs-badge--warn">HIGH</span></td>
+          <td>Nominal price-level filter on split-adjusted series (R66)</td>
+        </tr>
+<tr>
+          <td><code class="mono">PIT-005</code></td>
+          <td><span class="qs-badge qs-badge--info">MEDIUM</span></td>
+          <td>Unconfigured hardcoded magic thresholds in strategy logic</td>
+        </tr>
+<tr>
+          <td><code class="mono">PIT-006</code></td>
+          <td><span class="qs-badge qs-badge--info">MEDIUM</span></td>
+          <td>Unseeded randomness (`random` / `np.random` / `.sample()`)</td>
+        </tr>
+<tr>
+          <td><code class="mono">PIT-007</code></td>
+          <td><span class="qs-badge qs-badge--danger">CRITICAL</span></td>
+          <td>Hardcoded date crossing the sealed `2023+` holdout boundary</td>
+        </tr>
+<tr>
+          <td><code class="mono">MET-001</code></td>
+          <td><span class="qs-badge qs-badge--warn">HIGH</span></td>
+          <td>Gross -&gt; Net friction cliff &amp; fee-monotonicity check</td>
+        </tr>
+<tr>
+          <td><code class="mono">MET-002</code></td>
+          <td><span class="qs-badge qs-badge--warn">HIGH</span></td>
+          <td>Sample length, Lo (2002) Sharpe SE &amp; Bailey-LdP MinTRL statistical power</td>
+        </tr>
+<tr>
+          <td><code class="mono">MET-003</code></td>
+          <td><span class="qs-badge qs-badge--danger">CRITICAL</span></td>
+          <td>Deflated Sharpe Ratio (Bailey &amp; Lopez de Prado 2014) &amp; trial-breadth inflation</td>
+        </tr>
+<tr>
+          <td><code class="mono">MET-004</code></td>
+          <td><span class="qs-badge qs-badge--info">MEDIUM</span></td>
+          <td>Single-leg / incumbent high-correlation &amp; Jaccard overlap</td>
+        </tr>
+<tr>
+          <td><code class="mono">MET-005</code></td>
+          <td><span class="qs-badge qs-badge--warn">HIGH</span></td>
+          <td>Tail collapse / net-worth wipeout &amp; lookahead-gate sanity check</td>
+        </tr></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>快速命令行用法</h2>
+    <pre class="doc mono"># 1. 静态 AST 扫描策略源码（抓 BDay 假日漂移、shift(-k)、停牌复牌跳空等 PIT-001..007）
+python3 backtest_pit_doctor.py scan-code path/to/strategy.py --format markdown
+
+# 2. 诊断回测收益/指标文件与 Deflated Sharpe Ratio (DSR) 多重检验通胀（MET-001..005）
+python3 backtest_pit_doctor.py scan-metrics path/to/results.json --n-trials 50 --format html --out clinic_report.html
+
+# 3. 代码 + 指标联合体检（输出综合 A/B/C/D/F 评级报告）
+python3 backtest_pit_doctor.py full-check --code path/to/strategy.py --metrics path/to/results.json
+
+# 4. 导出全部可配置参数表（DoctorConfig，零硬编码魔法数）
+python3 backtest_pit_doctor.py dump-config</pre>
+  </div>
+
+  <div class="panel">
+    <h2>开源项目双语文档预览 (SHOWCASE_README.md)</h2>
+    <pre class="doc"># Quant Workbench × Backtest PIT Doctor
+
+**Zero-Dependency Institutional Point-in-Time (PIT) Backtesting Workbench &amp; Automated Backtest Pitfall Auditor**  
+**零依赖机构级防前视（PIT）量化研究工作台 × 一键回测防坑体检医生**
+
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab.svg)](#quick-start)
+[![Zero Core Dependencies](https://img.shields.io/badge/core%20deps-stdlib%20only-10b981.svg)](#why-zero-dependencies)
+[![PIT Audit Rules](https://img.shields.io/badge/PIT%20rules-7%20AST%20%2B%205%20Stat-f59e0b.svg)](#backtest-pit-doctor)
+[![Tests](https://img.shields.io/badge/doctor%20tests-20%2F20%20passed-10b981.svg)](#verification--ci-integration)
+
+&gt; **Distilled from 120+ pre-registered quantitative strategy trials** (`R1–R124`, strict L0/L6 statistical gates): most retail and academic backtests do not fail because of weak ideas—they fail silently from **calendar holiday shifts, halt-day gap erasure, retroactive split-factor leakage, friction cliffs, and multiple-testing inflation**.  
+&gt; **提炼自 120+ 次预注册量化研究实战（`R1–R124` 严格统计门禁）**：绝大多数回测的致命伤不是想法不够炫，而是悄悄潜伏在代码里的**假日日历偏差、停牌复牌跳空归零、未来拆股因子倒灌、毛→净摩擦断崖与多试验夏普通胀**。
+
+---
+
+## Architecture Overview · 系统架构图
+
+```mermaid
+flowchart LR
+    subgraph WB[&quot;Quant Workbench Core (Python 3 Stdlib · Zero Deps)&quot;]
+        DATA[&quot;Raw Unadjusted Bars + Splits/Divs&lt;br/&gt;(EODHD / Sharadar / CSV)&quot;]
+        TR[&quot;Total-Return Engine&lt;br/&gt;(Real-Time Split &amp; Cash Div Accounting)&quot;]
+        HALT[&quot;causal-close-v1 Policy&lt;br/&gt;(Frozen Halt Weights + Dual Recovery)&quot;]
+        WF[&quot;Prefix-Isolated Walk-Forward&lt;br/&gt;(Train / Gap / Val / Gap / Test)&quot;]
+        LEDGER[&quot;Append-Only Trial Ledger&lt;br/&gt;(SQLite + Bailey-LdP DSR Gate)&quot;]
+        DATA --&gt; TR --&gt; HALT --&gt; WF --&gt; LEDGER
+    end
+
+    subgraph EXT[&quot;Optional Isolated Engines (Subprocess / Docker)&quot;]
+        QLIB[&quot;Qlib Alpha158 / GRU&quot;]
+        RDA[&quot;RD-Agent Factor Loop&quot;]
+        ALPHA[&quot;Alphalens / Zipline / ArcticDB&quot;]
+    end
+
+    subgraph DOC[&quot;Backtest PIT Doctor (Standalone Zero-Dep CLI)&quot;]
+        AST[&quot;scan-code: Python AST Auditor&lt;br/&gt;(PIT-001 .. PIT-007)&quot;]
+        STAT[&quot;scan-metrics: JSON / CSV Diagnostician&lt;br/&gt;(MET-001 .. MET-005)&quot;]
+        CFG[&quot;Versioned DoctorConfig&lt;br/&gt;(No Hardcoded Magic Cutoffs)&quot;]
+        RPT[&quot;Clinic Report Generator&lt;br/&gt;(Grade A-F · Markdown / HTML / JSON)&quot;]
+        CFG --&gt; AST --&gt; RPT
+        CFG --&gt; STAT --&gt; RPT
+    end
+
+    WB -.-&gt;|&quot;Subprocess Sandbox&quot;| EXT
+    WB --&gt;|&quot;Strategy .py &amp; Results .json/.csv&quot;| DOC
+```
+
+---
+
+## Why This Matters · 为什么它比普通回测框架更硬核？
+
+| Institutional Pitfall · 真实踩过的机构级大坑 | What Typically Goes Wrong · 常见隐蔽死法 | How Workbench &amp; PIT Doctor Defend Against It · 本套件的硬核防线 |
+|---|---|---|
+| **Exchange Holiday Calendar Drift (`R121`)** | `pd.offsets.BDay(4)` only skips Sat/Sun, ignoring NYSE holidays (Good Friday, Thanksgiving, unscheduled closures) so 8-K PIT lags enter 1–2 sessions too early. | **`PIT-001`** flags `BDay`, `BusinessDay`, and uncalibrated `bdate_range` / `CustomBusinessDay` and enforces exchange-session calendar shifts. |
+| **Silent Lookahead Leakage** | `.shift(-k)`, `.bfill()`, `.interpolate()`, or full-sample `(x - x.mean()) / x.std()`, `.rank()`, `StandardScaler().fit_transform()` leak future distributions. | **`PIT-002`** catches negative shifts, backward fills, non-causal interpolation, full-sample moments/ranks, and global scalers while allowing causal `.rolling()` / `axis=1`. |
+| **Halt Zeroing + `pct_change(fill_method=None)` (`R121 F4`)** | Zeroing positions when `px.isna()` plus `pct_change(fill_method=None)` + `.fillna(0.0)` erases the entire multi-day halt-to-resume crash gap as `0%` return. | **`PIT-003`** catches the compound halt-zeroing + `fill_method=None` pattern at `CRITICAL` severity; Workbench enforces `causal-close-v1` `frozen_weight` &amp; dual recovery sensitivity. |
+| **Split-Adjusted Nominal Price Filter (`R66`)** | Filtering `close &gt;= 5` or `closeadj &gt; 5` on retroactively split-adjusted panels embeds future splits (e.g., AAPL 2020 4:1, TSLA 15:1) into pre-2020 history. | **`PIT-004`** flags nominal price-level comparisons on adjusted/vendor `close` series; Workbench defaults to unadjusted `total_return` execution accounting. |
+| **Ad-Hoc Magic Thresholds** | Hardcoding undocumented lookbacks, cutoffs, and fee numbers directly in code invites curve-fitting and breaks `±20%` plateau audits. | **`PIT-005`** flags unconfigured strategy literals and enforces versioned config externalization (`DoctorConfig` itself is 100% externalizable via JSON/CLI). |
+| **Non-Reproducible Stochastic Gates** | Unseeded `random.*`, `np.random.*`, `default_rng()`, or `.sample()` produces irreproducible bootstrap / permutation p-values. | **`PIT-006`** flags every unseeded RNG call and missing `random_state=` argument. |
+| **Holdout Contamination (`2023+`)** | Accidentally slicing discovery scripts into the sealed post-2023 holdout period permanently invalidates out-of-sample evaluation. | **`PIT-007`** detects hardcoded `2023+` dates in strings and `Timestamp`/`date` constructors (while cleanly ignoring docstring metadata). |
+| **Friction Cliffs, Short Track Records &amp; DSR Inflation** | High turnover flips gross Sharpe `+1.22` into net `-17.53` (`R107`), or 123 searched trials deflate a `0.87` net Sharpe to `DSR = 0.655 &lt; 0.95` (`R110`). | **`MET-001`–`MET-005`** compute friction erosion, Lo (2002) Sharpe SE, Bailey–LdP MinTRL, exact DSR (bit-for-bit parity with `qwb/deflated.py`), pairwise leg correlations, and tail collapse. |
+
+---
+
+## Quick Start · 30 秒开箱上手
+
+### 1. Run `Backtest PIT Doctor` (Zero Dependencies — Just Python 3!)
+
+```bash
+# Audit a Python backtest script (or an entire research directory)
+python3 backtest_pit_doctor.py scan-code path/to/strategy.py --format markdown
+
+# Audit backtest JSON results or a multi-leg returns CSV (outputs standalone HTML with SVG DSR chart)
+python3 backtest_pit_doctor.py scan-metrics path/to/results.json --n-trials 50 --format html --out clinic_report.html
+python3 backtest_pit_doctor.py scan-metrics path/to/returns.csv --format html --out csv_clinic.html
+
+# Combined full-clinic check + CI fail-closed gate (exits with code 2 if grade &lt; B)
+python3 backtest_pit_doctor.py full-check \
+  --code path/to/strategy.py \
+  --metrics path/to/results.json \
+  --fail-under B \
+  --format html --out full_clinic.html
+
+# Inspect or customize every threshold (zero hidden magic numbers)
+python3 backtest_pit_doctor.py dump-config &gt; my_doctor_config.json
+python3 backtest_pit_doctor.py scan-code strategy.py --config my_doctor_config.json
+```
+
+### 2. Launch `Quant Workbench` (Zero-Dependency Web UI)
+
+```bash
+git clone https://github.com/guyuhao077-sudo/quant-workbench.git
+cd quant-workbench
+python3 -m qwb
+# Open http://127.0.0.1:8765 — zero pip/npm install required for the core engine
+```
+
+---
+
+## Real-World Demo Output · 真实量化研究脚本实跑体检单
+
+### Demo A: Static AST Scan on Real Research Script `r121_experiment.py`
+
+Running `python3 backtest_pit_doctor.py scan-code r121_experiment.py --format text` immediately catches the **two real structural bugs** discovered during institutional post-mortem review (`R121 F4` halt-gap erasure + `BDay` holiday drift) with **zero false positives** on lookahead, seeds, or holdout dates:
+
+```text
+=== Backtest PIT Doctor (scan-code) ===
+Grade: F (34/100) — Fail-Closed — Severe Leakage / Statistical Collapse
+Severity: CRITICAL=1 HIGH=2 MEDIUM=0 LOW=2 INFO=0
+--------------------------------------------------------------------
+[CRITICAL] PIT-003 [r121_experiment.py:114]: Halt-day position zeroing + pct_change(fill_method=None) drops resume-day gap return (R121 F4 pitfall)
+    code: self.ret = px.pct_change(fill_method=None)
+    why : &#x27;px.pct_change(fill_method=None)&#x27; at line 114 produces NaN on both halted/missing-price days AND the subsequent resume day. Combined with missing-price position masking (lines [136]) and return fillna(0.0) (lines [149, 319]), the entire halt-to-resume price gap is silently erased as 0% return.
+    fix : Freeze weights across missing-price/halted bars (frozen_weight invariant), compute multi-day return across resume gaps, and disclose zero_recovery vs last_close_recovery sensitivity.
+[HIGH    ] PIT-001 [r121_experiment.py:75]: Calendar pitfall: pd.offsets.BDay() ignores exchange holidays (R121 pitfall)
+    code: e = e.assign(date=e.date + pd.offsets.BDay(LAG_BD))
+    why : &#x27;pd.offsets.BDay&#x27; only skips Sat/Sun and ignores NYSE/exchange holidays (Good Friday, MLK Day, Thanksgiving, unscheduled closures). Around holiday weeks, PIT filing lags land 1–2 sessions too early.
+    fix : Advance lags along a verified exchange session calendar (e.g. exchange_calendars or integer index shift on the trading-day calendar).
+[HIGH    ] PIT-003 [r121_experiment.py:254]: pct_change(fill_method=None) drops multi-day return across missing-price/halt gaps
+    code: cash = epx.BIL.pct_change(fill_method=None)
+    why : &#x27;epx.BIL.pct_change(fill_method=None)&#x27; at line 254 leaves resume-day returns as NaN after any missing bar; with return .fillna(0.0) also present in this file (lines [149, 319]), resume gaps silently become 0%.
+    fix : Explicitly track last tradable price across halts so resume-day PnL captures the full gap, and forbid zeroing positions on halted days.
+[LOW     ] PIT-005 [r121_experiment.py:54]: Hardcoded magic thresholds/parameters (7 literals) without config externalization
+    code: FEE_STK, FEE_SPY, BORROW = 10.0 / 1e4, 2.0 / 1e4, 0.01
+    ...
+[LOW     ] PIT-001 [r121_experiment.py:350]: Calendar pitfall: pd.bdate_range() ignores exchange holidays (in test/synthetic helper)
+    code: idx = pd.bdate_range(&quot;2007-06-01&quot;, &quot;2012-12-31&quot;)
+    ...
+```
+
+### Demo B: Statistical Metrics Audit on Real Lab Trials (`R107` Friction Cliff &amp; `R110` Multiple-Testing Inflation)
+
+```text
+--- r107_results.json (Turnover Friction Wipeout) ---
+Grade: F (40/100) — Fail-Closed — Severe Leakage / Statistical Collapse
+Metrics: gross_sr=1.2215 net_sr=-17.5281 T=3021 N=123 DSR=0.0000 MinTRL=None
+[CRITICAL] MET-001: Gross-to-Net friction cliff: complete alpha wipeout (+1.221 -&gt; -17.528)
+[CRITICAL] MET-003: Deflated Sharpe Ratio collapse: DSR=0.000 (&lt; 0.50) at N=123 trials
+
+--- r110_results.json (Looks Great Naively, Fails Multiple-Testing DSR Gate) ---
+Grade: C (85/100) — Caution — Material Backtest Risk Detected
+Metrics: gross_sr=0.9650 net_sr=0.8673 T=3021 N=123 DSR=0.6552 MinTRL=908.8
+[HIGH    ] MET-003: Deflated Sharpe Ratio below gate: DSR=0.655 &lt; 0.95 (N=123)
+    why : Net Sharpe 0.867 clears SR0=0.752 weakly (DSR=0.655, z=0.40), failing the Bailey &amp; Lopez de Prado 0.95 gate.
+```
+
+---
+
+## Grading Rubric &amp; Statistical Formulas · 评分标准与数理基础
+
+- **Deflated Sharpe Ratio (Bailey &amp; López de Prado, 2014)**:
+  $$E\left[\max_{1 \le n \le N} SR_0\right] = \frac{(1 - \gamma)\Phi^{-1}(1 - 1/N) + \gamma\Phi^{-1}(1 - 1/(Ne))}{\sqrt{T - 1}}, \quad \text{DSR} = \Phi\!\left(\frac{(\widehat{SR}_p - SR_0)\sqrt{T-1}}{\sqrt{1 - \gamma_3 \widehat{SR}_p + \frac{\gamma_4 - 1}{4}\widehat{SR}_p^2}}\right)$$
+  Verified to **`0.00e+00` numerical difference** against `quant-workbench/qwb/deflated.py` using pure-Python `math.erf` and Acklam&#x27;s inverse normal CDF (`|err| &lt; 1.15e-9`).
+- **Minimum Track Record Length (Bailey &amp; López de Prado, 2012; Lo, 2002)**:
+  $$\text{MinTRL} = 1 + \left(1 - \gamma_3 \widehat{SR}_p + \frac{\gamma_4 - 1}{4}\widehat{SR}_p^2\right)\left(\frac{z_{1-\alpha}}{\widehat{SR}_p - SR^*}\right)^2$$
+- **Fail-Closed Clinic Grades (`A / B / C / D / F`)**:
+  - **A (`90–100`)**: 0 Critical, 0 High — Institutional PIT-Ready.
+  - **B (`80–89`)**: 0 Critical, 0 High — Healthy, minor hygiene notes.
+  - **C (`65–79` or capped by ≥1 High)**: Caution — material backtest risk.
+  - **D (`50–64` or capped by 1 Critical)**: High Risk — do not promote without remediation.
+  - **F (`0–49` or ≥2 Critical)**: Fail-Closed — severe leakage or statistical collapse.
+
+---
+
+## Verification &amp; CI Integration · 验证与 CI 门禁集成
+
+```bash
+# Run full unit + real-world R121/R119 integration test suite (20/20 passed)
+pytest -v test_backtest_pit_doctor.py
+```
+
+Drop into GitHub Actions to block leaky backtest PRs automatically:
+
+```yaml
+- name: Backtest PIT Doctor Gate
+  run: |
+    python3 backtest_pit_doctor.py scan-code strategies/ \
+      --fail-under B \
+      --format markdown --out pit_report.md
+```
+
+---
+
+## Ecosystem Map · 生态矩阵
+
+- **`quant-workbench`** — Zero-dependency Python stdlib local quant research workbench (`python3 -m qwb`) + `causal-close-v1` engine + isolated Qlib/RD-Agent/Alphalens/Zipline/ArcticDB adapters.
+- **`backtest_pit_doctor.py`** *(this plugin)* — Standalone zero-dependency AST + DSR/MinTRL/friction/correlation clinic CLI.
+- **`quant-terminal`** *(sister repo)* — Institutional dual-plane FastAPI + React/Vite trading &amp; risk terminal with Research/Ops physical isolation, split Stock/Risk trial ledgers, 3-layer decoupled risk overlays, and sub-second WS→SSE quotes.
+</pre>
+  </div>
+</div>
+<script>
+(function() {
+  function applyTheme(t) {
+    if (t === 'light' || t === 'dark') {
+      document.documentElement.setAttribute('data-theme', t);
+      try { localStorage.setItem('studio-theme', t); } catch (e) {}
+    }
+  }
+  try {
+    var saved = localStorage.getItem('studio-theme');
+    if (saved) applyTheme(saved);
+  } catch (e) {}
+  window.addEventListener('message', function(ev) {
+    if (ev && ev.data && ev.data.type === 'studio-theme') applyTheme(ev.data.theme);
+  });
+  document.getElementById('themeBtn').addEventListener('click', function() {
+    var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+})();
+</script>
+</body>
+</html>

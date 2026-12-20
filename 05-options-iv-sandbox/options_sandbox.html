@@ -1,0 +1,3590 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>短线期权 &amp; IV 塌缩实战沙盘 · Black-Scholes 交互推演</title>
+  <!-- Standalone fallback subset (overridden by ../design-system/studio_theme.css when present) -->
+  <style id="qs-fallback-tokens">
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --qs-canvas: #08090c; --qs-bg: #0b0c10; --qs-surface-1: #0f1115; --qs-surface-2: #13151b;
+      --qs-surface-3: #181b22; --qs-surface-hover: #1e212a; --qs-surface-inset: #050608;
+      --qs-glass: rgba(15, 17, 21, 0.72);
+      --qs-line-1: rgba(255, 255, 255, 0.055); --qs-line-2: rgba(255, 255, 255, 0.09);
+      --qs-line-3: rgba(255, 255, 255, 0.14); --qs-line-focus: rgba(139, 147, 255, 0.55);
+      --qs-text-1: #eceef2; --qs-text-2: #b4bac5; --qs-text-3: #8a919e; --qs-text-4: #5d6472;
+      --qs-text-inverse: #0d0f14;
+      --qs-accent: #8b93ff; --qs-accent-strong: #6e78ff; --qs-accent-soft: rgba(139, 147, 255, 0.12);
+      --qs-accent-glow: rgba(110, 120, 255, 0.28);
+      --qs-bull: #34d399; --qs-bull-soft: rgba(52, 211, 153, 0.12); --qs-bull-line: rgba(52, 211, 153, 0.32);
+      --qs-bear: #ff6b7a; --qs-bear-soft: rgba(255, 107, 122, 0.12); --qs-bear-line: rgba(255, 107, 122, 0.32);
+      --qs-warn: #f7b955; --qs-warn-soft: rgba(247, 185, 85, 0.12); --qs-warn-line: rgba(247, 185, 85, 0.32);
+      --qs-neutral: #8a919e; --qs-neutral-soft: rgba(138, 145, 158, 0.12); --qs-neutral-line: rgba(138, 145, 158, 0.28);
+      --qs-info: #5cb8ff; --qs-info-soft: rgba(92, 184, 255, 0.12); --qs-info-line: rgba(92, 184, 255, 0.3);
+      --qs-chart-1: #8b93ff; --qs-chart-2: #3fd6d0; --qs-chart-3: #f7b955; --qs-chart-4: #ff8fc7;
+      --qs-chart-5: #5cb8ff; --qs-chart-6: #b6e35a; --qs-chart-7: #b48cff; --qs-chart-8: #b4bac5;
+      --qs-div-neg-2: #f2495c; --qs-div-neg-1: #8f3341; --qs-div-mid: #2a2e38;
+      --qs-div-pos-1: #1d7a58; --qs-div-pos-2: #34d399;
+      --qs-grid: rgba(255, 255, 255, 0.05); --qs-axis: rgba(255, 255, 255, 0.18);
+      --qs-crosshair: rgba(255, 255, 255, 0.35); --qs-tooltip-bg: rgba(8, 9, 12, 0.94);
+      --qs-shadow-1: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
+      --qs-shadow-2: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+      --qs-shadow-3: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 64px -16px rgba(0, 0, 0, 0.75);
+      --qs-shadow-glow: 0 0 0 1px var(--qs-line-focus), 0 0 32px -6px var(--qs-accent-glow);
+      --qs-aurora-1: rgba(110, 120, 255, 0.16); --qs-aurora-2: rgba(63, 214, 208, 0.08);
+      --qs-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --qs-font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+      --qs-r-xs: 4px; --qs-r-sm: 6px; --qs-r-md: 10px; --qs-r-lg: 14px; --qs-r-pill: 999px;
+      --qs-ease-out: cubic-bezier(0.16, 1, 0.3, 1); --qs-dur-fast: 120ms; --qs-dur-base: 200ms;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --qs-canvas: #f2f4f7; --qs-bg: #f8f9fb; --qs-surface-1: #ffffff; --qs-surface-2: #ffffff;
+      --qs-surface-3: #f2f4f7; --qs-surface-hover: #f2f4f7; --qs-surface-inset: #e8ebf0;
+      --qs-glass: rgba(255, 255, 255, 0.78);
+      --qs-line-1: rgba(13, 15, 20, 0.06); --qs-line-2: rgba(13, 15, 20, 0.10);
+      --qs-line-3: rgba(13, 15, 20, 0.16); --qs-line-focus: rgba(85, 96, 240, 0.5);
+      --qs-text-1: #0d0f14; --qs-text-2: #2b303b; --qs-text-3: #5a6170; --qs-text-4: #7c8392;
+      --qs-text-inverse: #ffffff;
+      --qs-accent: #5560f0; --qs-accent-strong: #5560f0; --qs-accent-soft: rgba(85, 96, 240, 0.09);
+      --qs-accent-glow: rgba(85, 96, 240, 0.18);
+      --qs-bull: #0f9f6c; --qs-bull-soft: rgba(15, 159, 108, 0.09); --qs-bull-line: rgba(15, 159, 108, 0.3);
+      --qs-bear: #d8364a; --qs-bear-soft: rgba(216, 54, 74, 0.08); --qs-bear-line: rgba(216, 54, 74, 0.28);
+      --qs-warn: #c9840f; --qs-warn-soft: rgba(201, 132, 15, 0.1); --qs-warn-line: rgba(201, 132, 15, 0.3);
+      --qs-neutral: #5a6170; --qs-neutral-soft: rgba(90, 97, 112, 0.08); --qs-neutral-line: rgba(90, 97, 112, 0.24);
+      --qs-info: #3a9ff5; --qs-info-soft: rgba(58, 159, 245, 0.09); --qs-info-line: rgba(58, 159, 245, 0.28);
+      --qs-chart-1: #5560f0; --qs-chart-2: #0fa7a0; --qs-chart-3: #d48a0c; --qs-chart-4: #e0559b;
+      --qs-chart-5: #2b8be0; --qs-chart-6: #6f9e1a; --qs-chart-7: #8a5cf0; --qs-chart-8: #5a6170;
+      --qs-div-neg-2: #d8364a; --qs-div-neg-1: #f1a3ac; --qs-div-mid: #eceef2;
+      --qs-div-pos-1: #95dcbf; --qs-div-pos-2: #0f9f6c;
+      --qs-grid: rgba(13, 15, 20, 0.06); --qs-axis: rgba(13, 15, 20, 0.22);
+      --qs-crosshair: rgba(13, 15, 20, 0.35); --qs-tooltip-bg: rgba(255, 255, 255, 0.97);
+      --qs-shadow-1: 0 1px 2px rgba(13, 15, 20, 0.06);
+      --qs-shadow-2: 0 1px 2px rgba(13, 15, 20, 0.04), 0 8px 24px -10px rgba(13, 15, 20, 0.14);
+      --qs-shadow-3: 0 2px 4px rgba(13, 15, 20, 0.04), 0 24px 56px -18px rgba(13, 15, 20, 0.22);
+      --qs-shadow-glow: 0 0 0 1px var(--qs-line-focus), 0 0 28px -8px var(--qs-accent-glow);
+      --qs-aurora-1: rgba(85, 96, 240, 0.09); --qs-aurora-2: rgba(15, 167, 160, 0.06);
+    }
+    [data-market="cn"] {
+      --qs-bull: #ff6b7a; --qs-bull-soft: rgba(255, 107, 122, 0.12); --qs-bull-line: rgba(255, 107, 122, 0.32);
+      --qs-bear: #34d399; --qs-bear-soft: rgba(52, 211, 153, 0.12); --qs-bear-line: rgba(52, 211, 153, 0.32);
+      --qs-div-neg-2: #34d399; --qs-div-neg-1: #1d7a58; --qs-div-pos-1: #8f3341; --qs-div-pos-2: #f2495c;
+    }
+    [data-theme="light"][data-market="cn"] {
+      --qs-bull: #d8364a; --qs-bull-soft: rgba(216, 54, 74, 0.08); --qs-bull-line: rgba(216, 54, 74, 0.28);
+      --qs-bear: #0f9f6c; --qs-bear-soft: rgba(15, 159, 108, 0.09); --qs-bear-line: rgba(15, 159, 108, 0.3);
+      --qs-div-neg-2: #0f9f6c; --qs-div-neg-1: #95dcbf; --qs-div-pos-1: #f1a3ac; --qs-div-pos-2: #d8364a;
+    }
+  </style>
+  <link rel="stylesheet" href="../design-system/studio_theme.css" />
+  <style>
+    /* Map module tokens onto Quant Ecosystem Studio --qs-* semantic tokens */
+    :root,
+    [data-theme],
+    [data-market] {
+      --font-sans: var(--qs-font-sans);
+      --font-mono: var(--qs-font-mono);
+      --radius-lg: var(--qs-r-lg, 14px);
+      --radius-md: var(--qs-r-md, 10px);
+      --radius-sm: var(--qs-r-sm, 6px);
+      --transition: var(--qs-dur-base, 200ms) var(--qs-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+
+      --bg-base: var(--qs-canvas);
+      --surface: var(--qs-surface-1);
+      --surface-elevated: var(--qs-surface-2);
+      --surface-subtle: var(--qs-surface-inset);
+      --surface-hover: var(--qs-surface-hover);
+      --border: var(--qs-line-1);
+      --border-strong: var(--qs-line-2);
+      --border-heavy: var(--qs-line-3);
+      --text-primary: var(--qs-text-1);
+      --text-secondary: var(--qs-text-2);
+      --text-muted: var(--qs-text-3);
+      --accent: var(--qs-accent);
+      --accent-strong: var(--qs-accent-strong);
+      --accent-soft: var(--qs-accent-soft);
+      --profit: var(--qs-bull);
+      --profit-strong: var(--qs-bull);
+      --profit-soft: var(--qs-bull-soft);
+      --profit-line: var(--qs-bull-line);
+      --loss: var(--qs-bear);
+      --loss-strong: var(--qs-bear);
+      --loss-soft: var(--qs-bear-soft);
+      --loss-line: var(--qs-bear-line);
+      --warn: var(--qs-warn);
+      --warn-strong: var(--qs-warn);
+      --warn-soft: var(--qs-warn-soft);
+      --warn-line: var(--qs-warn-line);
+      --purple: var(--qs-chart-7);
+      --purple-soft: rgba(180, 140, 255, 0.14);
+      --teal: var(--qs-chart-2);
+      --canvas-bg: var(--qs-surface-inset);
+      --canvas-grid: var(--qs-grid);
+      --canvas-axis: var(--qs-axis);
+      --canvas-crosshair: var(--qs-crosshair);
+      --canvas-text: var(--qs-text-3);
+      --shadow: var(--qs-shadow-1);
+      --shadow-raised: var(--qs-shadow-2);
+      --tooltip-bg: var(--qs-tooltip-bg);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body.qs-root {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(1100px 520px at 10% -8%, var(--qs-aurora-1), transparent 60%),
+        radial-gradient(880px 460px at 92% -2%, var(--qs-aurora-2), transparent 55%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    /* Unified accessible focus ring */
+    :focus-visible {
+      outline: 2px solid var(--qs-line-focus);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+    .num-input:focus-visible {
+      outline: none;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--qs-chart-1), var(--qs-chart-7));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 18px;
+      box-shadow: var(--qs-shadow-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 660;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--text-primary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--qs-line-focus);
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-btn.active {
+      background: var(--qs-surface-3);
+      border-color: var(--border-heavy);
+      color: var(--text-primary);
+      box-shadow: var(--shadow);
+    }
+
+    .mode-btn:not(.active):hover {
+      color: var(--text-primary);
+      background: var(--surface-hover);
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 550;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .theme-btn:hover {
+      border-color: var(--border-heavy);
+      background: var(--surface-hover);
+    }
+
+    .mkt-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .mkt-dots i {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+    .mkt-dots .dot-up { background: var(--profit); }
+    .mkt-dots .dot-dn { background: var(--loss); }
+
+    /* Disclaimer Banner — crisp left-accent callout */
+    .disclaimer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--warn-soft);
+      border: 1px solid var(--border);
+      border-left: 2.5px solid var(--warn);
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .disclaimer strong {
+      color: var(--text-primary);
+      font-weight: 650;
+    }
+
+    /* Presets Strip */
+    .presets-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .preset-card {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition), transform var(--transition), box-shadow var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .preset-card:hover {
+      border-color: var(--border-heavy);
+      transform: translateY(-1px);
+      background: var(--surface-elevated);
+      box-shadow: var(--shadow-raised);
+    }
+
+    .preset-card.active {
+      border-color: var(--qs-line-focus);
+      background: linear-gradient(155deg, var(--surface-elevated), var(--accent-soft));
+      box-shadow: var(--qs-shadow-glow);
+    }
+
+    .preset-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .preset-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+    }
+
+    .preset-title {
+      font-size: 13.5px;
+      font-weight: 640;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .preset-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.42;
+    }
+
+    /* Main Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .controls-panel {
+      position: sticky;
+      top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Segmented toggle */
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+    }
+
+    .seg-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active-call {
+      background: var(--profit-soft);
+      border-color: var(--profit-line);
+      color: var(--profit);
+      box-shadow: var(--shadow);
+    }
+
+    .seg-btn.active-put {
+      background: var(--loss-soft);
+      border-color: var(--loss-line);
+      color: var(--loss);
+      box-shadow: var(--shadow);
+    }
+
+    .seg-btn.active-neutral {
+      background: var(--qs-surface-3);
+      border-color: var(--border-heavy);
+      color: var(--text-primary);
+      box-shadow: var(--shadow);
+    }
+
+    /* Form controls */
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ctrl-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .ctrl-label {
+      color: var(--text-secondary);
+      font-weight: 560;
+    }
+
+    .num-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 3px 8px;
+      gap: 3px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .num-input-wrap:focus-within {
+      border-color: var(--qs-line-focus);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .num-prefix, .num-suffix {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .num-input {
+      width: 68px;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 680;
+      text-align: right;
+      outline: none;
+    }
+
+    .num-input.wide {
+      width: 92px;
+    }
+
+    /* Precision sliders: WCAG SC 2.5.8 >= 24px touch target + filled track */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 24px;
+      background: transparent;
+      outline: none;
+      cursor: pointer;
+      --_track-fill: var(--accent);
+    }
+
+    input[type="range"].range-warn {
+      --_track-fill: var(--warn);
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--_track-fill) 0%,
+        var(--_track-fill) var(--range-pct, 50%),
+        var(--border-strong) var(--range-pct, 50%),
+        var(--border-strong) 100%
+      );
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+    }
+
+    input[type="range"]::-moz-range-progress {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--_track-fill);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      margin-top: -10px;
+      border-radius: 50%;
+      background: var(--qs-surface-2);
+      border: 2px solid var(--_track-fill);
+      box-shadow:
+        inset 0 0 0 4px var(--qs-surface-2),
+        inset 0 0 0 8px var(--_track-fill),
+        0 2px 6px rgba(0, 0, 0, 0.34);
+      transition: transform var(--qs-dur-fast, 120ms) var(--qs-ease-out), box-shadow var(--qs-dur-fast, 120ms) var(--qs-ease-out);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--qs-surface-2);
+      border: 2px solid var(--_track-fill);
+      box-shadow:
+        inset 0 0 0 4px var(--qs-surface-2),
+        inset 0 0 0 8px var(--_track-fill),
+        0 2px 6px rgba(0, 0, 0, 0.34);
+      transition: transform var(--qs-dur-fast, 120ms) var(--qs-ease-out), box-shadow var(--qs-dur-fast, 120ms) var(--qs-ease-out);
+    }
+
+    input[type="range"]:hover::-webkit-slider-thumb,
+    input[type="range"]:focus-visible::-webkit-slider-thumb {
+      transform: scale(1.08);
+      box-shadow:
+        inset 0 0 0 4px var(--qs-surface-2),
+        inset 0 0 0 8px var(--_track-fill),
+        0 0 0 4px var(--accent-soft),
+        0 2px 8px rgba(0, 0, 0, 0.42);
+    }
+
+    input[type="range"].range-warn:hover::-webkit-slider-thumb,
+    input[type="range"].range-warn:focus-visible::-webkit-slider-thumb {
+      box-shadow:
+        inset 0 0 0 4px var(--qs-surface-2),
+        inset 0 0 0 8px var(--_track-fill),
+        0 0 0 4px var(--warn-soft),
+        0 2px 8px rgba(0, 0, 0, 0.42);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      min-height: 26px;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 560;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .chip-btn:hover {
+      border-color: var(--qs-line-focus);
+      background: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .chip-btn.cta-warn {
+      background: var(--warn-soft);
+      border-color: var(--warn-line);
+      color: var(--warn);
+      font-weight: 650;
+    }
+
+    .chip-btn.cta-warn:hover {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: var(--qs-text-inverse);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    /* Right column stack */
+    .main-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .kpi-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-elevated);
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 560;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 680;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .val-profit { color: var(--profit); }
+    .val-loss { color: var(--loss); }
+    .val-warn { color: var(--warn); }
+    .val-accent { color: var(--accent); }
+    .val-purple { color: var(--purple); }
+    .val-teal { color: var(--teal); }
+
+    .split-bar {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--surface-hover);
+      overflow: hidden;
+      display: flex;
+      margin-top: 4px;
+    }
+
+    .split-bar-intrinsic { background: var(--qs-chart-2); height: 100%; }
+    .split-bar-time { background: var(--qs-chart-7); height: 100%; }
+
+    /* Insight Callout */
+    .insight-box {
+      border-radius: var(--radius-md);
+      padding: 12px 15px;
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.58;
+      color: var(--text-secondary);
+    }
+
+    .insight-box strong { color: var(--text-primary); }
+
+    .insight-box.is-crush {
+      border-color: var(--border-strong);
+      border-left-color: var(--loss);
+      background: linear-gradient(120deg, var(--loss-soft), var(--surface) 48%);
+    }
+
+    .insight-box.is-good {
+      border-color: var(--border-strong);
+      border-left-color: var(--profit);
+      background: linear-gradient(120deg, var(--profit-soft), var(--surface) 48%);
+    }
+
+    .insight-icon {
+      font-size: 17px;
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+
+    /* Canvas Wrapper */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .chart-canvas {
+      display: block;
+      width: 100%;
+      height: 330px;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+
+    .chart-canvas.tall {
+      height: 350px;
+    }
+
+    .chart-canvas.short {
+      height: 245px;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line {
+      width: 16px;
+      height: 2.5px;
+      border-radius: 2px;
+    }
+
+    .legend-line.dashed {
+      background: transparent !important;
+      border-top: 2px dashed var(--qs-chart-7);
+      height: 0;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--tooltip-bg);
+      border: 1px solid var(--border-heavy);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      font-size: 12px;
+      box-shadow: var(--qs-shadow-3);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 20;
+      min-width: 200px;
+      display: none;
+    }
+
+    .tt-head {
+      font-weight: 650;
+      margin-bottom: 5px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-strong);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--text-primary);
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 3px;
+      color: var(--text-secondary);
+    }
+
+    /* Heatmap & diverging scale legend */
+    .hm-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hm-scale {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .hm-scale-bar {
+      width: 96px;
+      height: 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(
+        90deg,
+        var(--qs-div-neg-2) 0%,
+        var(--qs-div-neg-1) 28%,
+        var(--qs-div-mid) 50%,
+        var(--qs-div-pos-1) 72%,
+        var(--qs-div-pos-2) 100%
+      );
+    }
+
+    .heatmap-scroll {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+    }
+
+    .heatmap-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 12px;
+    }
+
+    .heatmap-table th,
+    .heatmap-table td {
+      padding: 8px 6px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .heatmap-table th {
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      font-weight: 620;
+      font-size: 11px;
+    }
+
+    .heatmap-table th.col-focus {
+      color: var(--accent);
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    .heatmap-table th.row-focus {
+      color: var(--warn);
+      box-shadow: inset 3px 0 0 var(--warn);
+    }
+
+    .hm-cell {
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 660;
+      color: var(--text-primary);
+      transition: box-shadow var(--qs-dur-fast, 120ms) var(--qs-ease-out);
+      position: relative;
+    }
+
+    .hm-cell:hover,
+    .hm-cell:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--text-primary);
+      outline: none;
+      z-index: 2;
+    }
+
+    .hm-cell.cell-focus {
+      box-shadow: inset 0 0 0 2px var(--warn);
+    }
+
+    .hm-sub {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+
+    /* Two-column lower section */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 16px;
+    }
+
+    .greeks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .greek-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .greek-card:hover {
+      border-color: var(--border-heavy);
+      background: var(--qs-surface-3);
+    }
+
+    .greek-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .greek-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .greek-chip {
+      display: inline-grid;
+      place-items: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: var(--qs-r-xs, 4px);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .greek-unit {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+
+    .greek-main {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .greek-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.42;
+    }
+
+    .greek-bar-track {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      overflow: hidden;
+      margin-top: 1px;
+    }
+
+    .greek-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width var(--transition);
+    }
+
+    /* Mode B Table */
+    .stress-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .stress-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 12.5px;
+    }
+
+    .stress-table th,
+    .stress-table td {
+      padding: 9px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stress-table th {
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+    }
+
+    .stress-table th:first-child,
+    .stress-table td:first-child {
+      text-align: left;
+      font-weight: 650;
+    }
+
+    .stress-table tbody tr:hover td {
+      background: var(--surface-hover);
+    }
+
+    .stress-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .stress-table tr.row-highlight td {
+      background: var(--profit-soft);
+    }
+
+    .pill-toggle {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .pill-toggle button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .pill-toggle button:hover {
+      color: var(--text-primary);
+    }
+
+    .pill-toggle button.active {
+      background: var(--qs-surface-3);
+      border-color: var(--border-heavy);
+      color: var(--text-primary);
+      box-shadow: var(--shadow);
+    }
+
+    .hidden { display: none !important; }
+
+    .footer-note {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .footer-note code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 1160px) {
+      .presets-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: 1fr; }
+      .controls-panel { position: static; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell { padding: 12px 12px 32px; }
+      .presets-bar { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .greeks-grid { grid-template-columns: 1fr; }
+      .brand h1 { font-size: 16.5px; }
+      .mode-btn { padding: 6px 10px; font-size: 12px; }
+      .chart-canvas { height: 270px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="qs-root qs-atmosphere">
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">σ</div>
+        <div>
+          <div class="brand-eyebrow">QUANT ECOSYSTEM STUDIO · MODULE 05</div>
+          <h1>
+            短线期权 &amp; IV 塌缩实战沙盘
+            <span class="badge">BSM 精确解析引擎 · 零外部依赖</span>
+          </h1>
+          <div class="brand-sub">1–45 天单腿期权财报 IV Crush · Theta 末日加速衰减 · 组合急跌 OTM Put 保险推演</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="mode-switch" role="tablist" aria-label="沙盘模式">
+          <button class="mode-btn active" id="tabModeA" role="tab" aria-selected="true">模式 A · 单腿 Call/Put &amp; IV Crush</button>
+          <button class="mode-btn" id="tabModeB" role="tab" aria-selected="false">模式 B · 组合急跌买 Put 保险</button>
+        </div>
+        <button class="theme-btn market-btn" id="marketToggle" type="button" aria-pressed="false" title="切换涨跌配色口径（美股绿涨红跌 / A股红涨绿跌）">
+          <span class="mkt-dots" aria-hidden="true"><i class="dot-up"></i><i class="dot-dn"></i></span>
+          <span id="marketLabel">美股绿涨</span>
+        </button>
+        <button class="theme-btn" id="themeToggle" type="button" title="切换暗色/亮色主题">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">亮色</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Strict Academic/Sandbox Disclaimer -->
+    <div class="disclaimer">
+      <div>
+        <strong>纯理论 Black-Scholes 教学 / 情景推演沙盘：</strong>
+        所有定价与 Greeks 均为连续欧式 BSM 理论值，未计入买卖点差、滑点、分红/美式提前行权及波动率偏斜（Skew），<strong>不构成任何投资建议或交易信号</strong>。
+      </div>
+      <div class="mono" style="font-size:11.5px; color:var(--text-secondary);">公式口径：365自然日 · 1张=100股</div>
+    </div>
+
+    <!-- 4 One-Click Preset Scenarios -->
+    <section class="presets-bar" aria-label="一键预设场景">
+      <button class="preset-card active" data-preset="earnings">
+        <div class="preset-top">
+          <span>场景 ① · 财报 IV 塌缩</span>
+          <span class="preset-tag">模式 A</span>
+        </div>
+        <div class="preset-title">科技股财报前 7 天 ATM Call</div>
+        <div class="preset-desc">IV 从 85% 砸到 45%，看懂为何次日正股涨 +3% 反而亏损</div>
+      </button>
+
+      <button class="preset-card" data-preset="doomsday">
+        <div class="preset-top">
+          <span>场景 ② · Theta 融化</span>
+          <span class="preset-tag">模式 A</span>
+        </div>
+        <div class="preset-title">追高买 5 天 OTM 末日 Call</div>
+        <div class="preset-desc">+6% 虚值末日合约，感受最后 5 天时间价值悬崖加速衰减</div>
+      </button>
+
+      <button class="preset-card" data-preset="spyhedge">
+        <div class="preset-top">
+          <span>场景 ③ · 急跌 Put 保险</span>
+          <span class="preset-tag">模式 B</span>
+        </div>
+        <div class="preset-title">$10 万持仓买 14 天 5% OTM SPY Put</div>
+        <div class="preset-desc">1% 预算防急跌：保费损耗、起赔点与大盘暴跌临界回本点</div>
+      </button>
+
+      <button class="preset-card" data-preset="highvol">
+        <div class="preset-top">
+          <span>场景 ④ · 高波成长股</span>
+          <span class="preset-tag">模式 A</span>
+        </div>
+        <div class="preset-title">RKLB / ASTS 风格宽幅震荡对比</div>
+        <div class="preset-desc">10 天 10% OTM 高波 Call (IV 110%→65%)，正股涨 6% 仍倒亏 25%</div>
+      </button>
+    </section>
+
+    <!-- ===================== MODE A ===================== -->
+    <main id="viewModeA" class="workspace">
+      <!-- Left Controls -->
+      <aside class="panel controls-panel">
+        <div>
+          <div class="panel-header" style="margin-bottom:8px;">
+            <div class="panel-title">合约与事件参数</div>
+            <span class="panel-sub">买方单腿视角</span>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn active-call" id="btnCall">买入 Call (看涨)</button>
+            <button class="seg-btn" id="btnPut">买入 Put (看跌)</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label">标的价格 S</span>
+            <span class="num-input-wrap"><span class="num-prefix">$</span><input class="num-input" id="numS" type="number" step="0.5" min="1" max="2000" value="150" /></span>
+          </div>
+          <input type="range" id="rngS" min="5" max="800" step="0.5" value="150" />
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label">行权价 K <span id="moneynessBadge" class="mono" style="color:var(--accent); font-size:11px;">(ATM)</span></span>
+            <span class="num-input-wrap"><span class="num-prefix">$</span><input class="num-input" id="numK" type="number" step="0.5" min="1" max="2500" value="150" /></span>
+          </div>
+          <input type="range" id="rngK" min="5" max="800" step="0.5" value="150" />
+          <div class="chip-row">
+            <button class="chip-btn" data-kmult="0.90">-10%</button>
+            <button class="chip-btn" data-kmult="0.95">-5%</button>
+            <button class="chip-btn" data-kmult="1.00">ATM 平值</button>
+            <button class="chip-btn" data-kmult="1.05">+5%</button>
+            <button class="chip-btn" data-kmult="1.10">+10%</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label">剩余天数 DTE</span>
+            <span class="num-input-wrap"><input class="num-input" id="numDTE" type="number" step="1" min="1" max="45" value="7" /><span class="num-suffix">天</span></span>
+          </div>
+          <input type="range" id="rngDTE" min="1" max="45" step="1" value="7" />
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label">事件后经过天数 Δt</span>
+            <span class="num-input-wrap"><input class="num-input" id="numElapsed" type="number" step="1" min="0" max="45" value="1" /><span class="num-suffix">天</span></span>
+          </div>
+          <input type="range" id="rngElapsed" min="0" max="7" step="1" value="1" />
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label">当前隐含波动率 IV₀</span>
+            <span class="num-input-wrap"><input class="num-input" id="numIV0" type="number" step="1" min="5" max="250" value="85" /><span class="num-suffix">%</span></span>
+          </div>
+          <input type="range" id="rngIV0" min="10" max="200" step="1" value="85" />
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label" style="color:var(--warn);">事件后目标 IV₁</span>
+            <span class="num-input-wrap" style="border-color:var(--warn-line);"><input class="num-input" id="numIV1" type="number" step="1" min="5" max="250" value="45" /><span class="num-suffix">%</span></span>
+          </div>
+          <input type="range" class="range-warn" id="rngIV1" min="5" max="200" step="1" value="45" />
+          <div class="chip-row">
+            <button class="chip-btn cta-warn" id="btnHalveIV">⚡ 一键 IV 腰斩</button>
+            <button class="chip-btn" id="btnDropIV30">-30% pt</button>
+            <button class="chip-btn" id="btnSpikeIV">+25% 暴涨</button>
+            <button class="chip-btn" id="btnResetIV">还原 IV₀</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label">观察焦点 · 正股涨跌幅</span>
+            <span class="num-input-wrap"><input class="num-input" id="numFocusMove" type="number" step="0.5" min="-30" max="30" value="3" /><span class="num-suffix">%</span></span>
+          </div>
+          <input type="range" id="rngFocusMove" min="-15" max="15" step="0.5" value="3" />
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="ctrl-group">
+            <div class="ctrl-label-row">
+              <span class="ctrl-label">无风险利率 r</span>
+            </div>
+            <span class="num-input-wrap" style="width:100%; justify-content:space-between;">
+              <input class="num-input" style="width:100%; text-align:left;" id="numRateA" type="number" step="0.25" min="0" max="15" value="4.5" />
+              <span class="num-suffix">%</span>
+            </span>
+          </div>
+          <div class="ctrl-group">
+            <div class="ctrl-label-row">
+              <span class="ctrl-label">合约张数 N</span>
+            </div>
+            <span class="num-input-wrap" style="width:100%; justify-content:space-between;">
+              <input class="num-input" style="width:100%; text-align:left;" id="numContracts" type="number" step="1" min="1" max="500" value="2" />
+              <span class="num-suffix">张</span>
+            </span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Analysis Workspace -->
+      <section class="main-stack">
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label"><span>理论期权价 (单股 / 总权利金)</span><span class="mono" id="kpiTypeTag">CALL</span></div>
+            <div class="kpi-val mono" id="kpiPrice">$7.10</div>
+            <div class="kpi-sub mono" id="kpiCost">总投入 $1,420 · 时间价值占比 100%</div>
+            <div class="split-bar">
+              <div class="split-bar-intrinsic" id="barIntrinsic" style="width:0%"></div>
+              <div class="split-bar-time" id="barTime" style="width:100%"></div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label"><span>到期盈亏平衡点 BE</span><span class="mono" id="kpiBePct">+4.73%</span></div>
+            <div class="kpi-val mono val-accent" id="kpiBe">$157.10</div>
+            <div class="kpi-sub" id="kpiBeDesc">到期日正股须涨超该价方能回本</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label"><span id="kpiSimLabel">焦点情景 (+3.0% · IV 85%→45%)</span></div>
+            <div class="kpi-val mono val-loss" id="kpiSimPnl">-$165 (-11.6%)</div>
+            <div class="kpi-sub mono" id="kpiSimCompare">若 IV 不变：+$415 (+29.2%)</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label"><span>每日时间损耗 Theta</span><span class="mono val-warn" id="kpiThetaPct">-7.2%/天</span></div>
+            <div class="kpi-val mono val-loss" id="kpiThetaDay">-$102.18/天</div>
+            <div class="kpi-sub mono" id="kpiVegaSummary">Vega: $16.54 / 每 1% IV</div>
+          </div>
+        </div>
+
+        <!-- Live Insight Box -->
+        <div class="insight-box is-crush" id="insightBoxA">
+          <div class="insight-icon" id="insightIconA">⚠️</div>
+          <div id="insightTextA">加载中...</div>
+        </div>
+
+        <!-- Chart 1: 3-Curve P&L Comparison -->
+        <div class="panel">
+          <div class="panel-header" style="flex-wrap:wrap;">
+            <div>
+              <div class="panel-title">① 三线同图盈亏对比：当下 vs 事件后 (IV Crush) vs 到期日</div>
+              <div class="panel-sub">鼠标悬停或拖动查看任意标的价格下的三条曲线精确盈亏与理论价</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-line" style="background:var(--qs-chart-1)"></span>当下 (<span id="legNow">7d · IV 85%</span>)</span>
+                <span class="legend-item"><span class="legend-line" style="background:var(--qs-chart-3)"></span>事件后 (<span id="legPost">6d · IV 45%</span>)</span>
+                <span class="legend-item"><span class="legend-line dashed"></span>到期日 (T=0)</span>
+              </div>
+              <div class="pill-toggle">
+                <button class="active" id="pnlUnitDollar">$ 美元</button>
+                <button id="pnlUnitPct">% 收益率</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="canvasPnlA" class="chart-canvas"></canvas>
+            <div id="tooltipPnlA" class="chart-tooltip"></div>
+          </div>
+        </div>
+
+        <!-- Chart 2: 2D Heatmap -->
+        <div class="panel">
+          <div class="panel-header" style="flex-wrap:wrap;">
+            <div>
+              <div class="panel-title">② 「正股涨跌幅 × IV 变动」二维盈亏热力矩阵</div>
+              <div class="panel-sub">模拟经过 <span class="mono" id="hmElapsedLabel">1</span> 天后不同股价与 IV 组合下的买方盈亏；悬停预览，点击联动焦点</div>
+            </div>
+            <div class="hm-controls">
+              <div class="hm-scale" aria-label="盈亏发散色阶（以0%为中点）">
+                <span>−100%</span>
+                <span class="hm-scale-bar"></span>
+                <span>+100%</span>
+              </div>
+              <div class="pill-toggle">
+                <button class="active" id="hmUnitPct">显示 %</button>
+                <button id="hmUnitDollar">显示 $</button>
+              </div>
+            </div>
+          </div>
+          <div id="hmPreviewBar" class="mono" style="margin-bottom:10px; padding:7px 11px; border-radius:8px; background:var(--surface-subtle); border:1px solid var(--border); font-size:12px; color:var(--text-secondary);">
+            悬停任意单元格查看精确期权理论价与盈亏拆解
+          </div>
+          <div class="heatmap-scroll">
+            <table class="heatmap-table" id="heatmapTable"></table>
+          </div>
+        </div>
+
+        <!-- Module 3: Greeks Dashboard + Theta Countdown -->
+        <div class="split-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">③ Greeks 全景仪表盘</div>
+                <div class="panel-sub">一阶方向/波动/时间 + 二阶交叉风险 Vanna &amp; Charm</div>
+              </div>
+            </div>
+            <div class="greeks-grid" id="greeksGrid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">④ 每日时间损耗 Theta 倒计时条</div>
+                <div class="panel-sub">假设股价与 IV₀ 不变，观察剩余时间价值衰减与末日加速</div>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="canvasTheta" class="chart-canvas short"></canvas>
+              <div id="tooltipTheta" class="chart-tooltip"></div>
+            </div>
+            <div style="margin-top:10px; font-size:12px; color:var(--text-secondary); display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+              <span>紫面积 = 剩余时间价值 · 橙柱 = 当日燃烧 Theta</span>
+              <span class="mono" id="thetaHalfLife"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================== MODE B ===================== -->
+    <main id="viewModeB" class="workspace hidden">
+      <!-- Left Controls -->
+      <aside class="panel controls-panel">
+        <div class="panel-header" style="margin-bottom:2px;">
+          <div class="panel-title">组合急跌 Put 保险参数</div>
+          <span class="panel-sub">尾部对冲模拟</span>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label">股票组合总市值 V₀</span>
+            <span class="num-input-wrap"><span class="num-prefix">$</span><input class="num-input wide" id="numPortVal" type="number" step="5000" min="10000" max="5000000" value="100000" /></span>
+          </div>
+          <input type="range" id="rngPortVal" min="10000" max="1000000" step="5000" value="100000" />
+          <div class="chip-row">
+            <button class="chip-btn" data-port="50000">$5万</button>
+            <button class="chip-btn" data-port="100000">$10万</button>
+            <button class="chip-btn" data-port="250000">$25万</button>
+            <button class="chip-btn" data-port="500000">$50万</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label">对冲标的现价 (如 SPY)</span>
+            <span class="num-input-wrap"><span class="num-prefix">$</span><input class="num-input" id="numSpyPrice" type="number" step="1" min="20" max="2000" value="580" /></span>
+          </div>
+          <input type="range" id="rngSpyPrice" min="100" max="1000" step="1" value="580" />
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label">买 Put 预算占比</span>
+            <span class="num-input-wrap"><input class="num-input" id="numBudgetPct" type="number" step="0.1" min="0.1" max="8" value="1.0" /><span class="num-suffix">%</span></span>
+          </div>
+          <input type="range" id="rngBudgetPct" min="0.2" max="5.0" step="0.1" value="1.0" />
+          <div class="chip-row">
+            <button class="chip-btn" data-bpct="0.5">0.5%</button>
+            <button class="chip-btn" data-bpct="1.0">1.0%</button>
+            <button class="chip-btn" data-bpct="2.0">2.0%</button>
+            <button class="chip-btn cta-warn" id="btnOneToOne">设为 1:1 等值覆盖</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label">虚值程度 OTM% <span class="mono" id="lblHedgeStrike" style="color:var(--accent); font-size:11px;">(K=$551)</span></span>
+            <span class="num-input-wrap"><input class="num-input" id="numOtmPct" type="number" step="0.5" min="0" max="25" value="5" /><span class="num-suffix">%</span></span>
+          </div>
+          <input type="range" id="rngOtmPct" min="0" max="20" step="0.5" value="5" />
+          <div class="chip-row">
+            <button class="chip-btn" data-otm="0">ATM 0%</button>
+            <button class="chip-btn" data-otm="5">5% OTM</button>
+            <button class="chip-btn" data-otm="10">10% OTM</button>
+            <button class="chip-btn" data-otm="15">15% OTM</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label">保护期限 DTE</span>
+            <span class="num-input-wrap"><input class="num-input" id="numHedgeDTE" type="number" step="1" min="5" max="90" value="14" /><span class="num-suffix">天</span></span>
+          </div>
+          <input type="range" id="rngHedgeDTE" min="5" max="90" step="1" value="14" />
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label">基准隐含波动率 IV</span>
+            <span class="num-input-wrap"><input class="num-input" id="numHedgeIV" type="number" step="1" min="8" max="100" value="22" /><span class="num-suffix">%</span></span>
+          </div>
+          <input type="range" id="rngHedgeIV" min="10" max="80" step="1" value="22" />
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label" style="color:var(--accent);">急跌中途恐慌 IV 增量 (每跌10%)</span>
+            <span class="num-input-wrap"><span class="num-prefix">+</span><input class="num-input" id="numPanicIV" type="number" step="1" min="0" max="60" value="15" /><span class="num-suffix">pt</span></span>
+          </div>
+          <input type="range" id="rngPanicIV" min="0" max="40" step="1" value="15" />
+          <div style="font-size:11px; color:var(--text-muted);">用于绘制“剩余半程且急跌伴随 VIX 飙升”时的中途提前平仓保护参考曲线</div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label">合约张数口径</span>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn active-neutral" id="btnSizingInt">整数张数 (实盘)</button>
+            <button class="seg-btn" id="btnSizingExact">精确比例 (理论)</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-label">无风险利率 r</span>
+            <span class="num-input-wrap"><input class="num-input" id="numRateB" type="number" step="0.25" min="0" max="15" value="4.5" /><span class="num-suffix">%</span></span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Analysis Workspace -->
+      <section class="main-stack">
+        <!-- Mode B KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label"><span>实际保费损耗</span><span class="mono val-warn" id="kpiBSpendPct">0.97%</span></div>
+            <div class="kpi-val mono val-warn" id="kpiBSpend">$968</div>
+            <div class="kpi-sub mono" id="kpiBUnitPut">单张 Put $121 · 买 8 张</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label"><span>名义覆盖倍数</span><span class="mono" id="kpiBCoverTag">尾部超额</span></div>
+            <div class="kpi-val mono val-accent" id="kpiBCover">464%</div>
+            <div class="kpi-sub" id="kpiBCoverDesc">名义对冲市值 vs 股票组合总市值</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label"><span>到期真回本临界跌幅</span><span class="mono val-profit">跑赢无保险</span></div>
+            <div class="kpi-val mono val-profit" id="kpiBBreakeven">-5.21%</div>
+            <div class="kpi-sub mono" id="kpiBZeroLine">行权价起赔：-5.0%</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label"><span>大盘暴跌 -20% 时效果</span><span class="mono">到期对比</span></div>
+            <div class="kpi-val mono val-profit" id="kpiBCrash20">+$68,632</div>
+            <div class="kpi-sub mono" id="kpiBCrash20Sub">净值 $148,632 vs 无保险 $80,000</div>
+          </div>
+        </div>
+
+        <!-- Mode B Insight Box -->
+        <div class="insight-box is-good" id="insightBoxB">
+          <div class="insight-icon">🛡️</div>
+          <div id="insightTextB">加载中...</div>
+        </div>
+
+        <!-- Chart: Portfolio Protection Curve -->
+        <div class="panel">
+          <div class="panel-header" style="flex-wrap:wrap;">
+            <div>
+              <div class="panel-title">① 「无保险 vs 买 Put 保险」大盘急跌净值保护曲线</div>
+              <div class="panel-sub">口径：总初始净值 V₀，买 Put 保费从净值支出；展示 +10% 至 -35% 完整区间</div>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-line dashed" style="border-color:var(--loss);"></span>无保险组合净值</span>
+              <span class="legend-item"><span class="legend-line" style="background:var(--profit-strong);"></span>买 Put 保险 (到期精确)</span>
+              <span class="legend-item"><span class="legend-line" style="background:var(--qs-chart-2);"></span>急跌中途 (半程 + IV 飙升)</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="canvasHedge" class="chart-canvas tall"></canvas>
+            <div id="tooltipHedge" class="chart-tooltip"></div>
+          </div>
+        </div>
+
+        <!-- Stress Test Table -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">② 大盘暴跌 -5% ~ -30% 分档压力测试对照表</div>
+              <div class="panel-sub">对比上涨保费拖累与急跌保护净收益，高亮行为保险净值正式反超无保险的区间</div>
+            </div>
+          </div>
+          <div class="stress-table-wrap">
+            <table class="stress-table" id="stressTable"></table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      <div>模型内核：欧式 Black-Scholes-Merton 闭式解（高精度 IEEE-754 误差函数 erf），与同目录 <code>bs_verify.py</code> 数学定义严格一致（误差 &lt; 10⁻¹⁰）。</div>
+      <div>免责声明：纯理论教学与情景推演工具，不构成投资建议；期权买方最大理论亏损为全部投入权利金。</div>
+    </footer>
+  </div>
+
+  <script>
+    // === BSM_ENGINE_START ===
+    const DAYS_PER_YEAR = 365.0;
+    const SQRT_2 = Math.SQRT2;
+    const INV_SQRT_2PI = 1.0 / Math.sqrt(2.0 * Math.PI);
+
+    /**
+     * 高精度双精度误差函数 erf(x)（Cody 1969 有理 Chebyshev 逼近，精度 ~1e-15，对齐 libm / Python math.erf）
+     */
+    function erf(x) {
+      if (x === 0) return 0;
+      const sign = x < 0 ? -1 : 1;
+      const ax = Math.abs(x);
+
+      if (ax <= 0.46875) {
+        const y = ax * ax;
+        const a = [
+          3.16112374387056560e00,
+          1.13864154151050156e02,
+          3.77485237685302021e02,
+          3.20937758913846947e03,
+          1.85777706184603153e-1
+        ];
+        const b = [
+          2.36012909523441209e01,
+          2.44024637934444173e02,
+          1.28261652607737228e03,
+          2.84423683343917062e03
+        ];
+        let xnum = a[4] * y;
+        let xden = y;
+        for (let i = 0; i < 3; i++) {
+          xnum = (xnum + a[i]) * y;
+          xden = (xden + b[i]) * y;
+        }
+        return sign * ax * (xnum + a[3]) / (xden + b[3]);
+      }
+
+      if (ax <= 4.0) {
+        const c = [
+          5.64188496988670089e-1,
+          8.88314979438837594e00,
+          6.61191906371416295e01,
+          2.98635138197400131e02,
+          8.81952221241769090e02,
+          1.71204761263407058e03,
+          2.05107837782607147e03,
+          1.23033935479799725e03,
+          2.15311535474403846e-8
+        ];
+        const d = [
+          1.57449261107098347e01,
+          1.17693950891312499e02,
+          5.37181101862009858e02,
+          1.62138957456669019e03,
+          3.29079923573345963e03,
+          4.36261909014324716e03,
+          3.43936767414372164e03,
+          1.23033935480374942e03
+        ];
+        let xnum = c[8] * ax;
+        let xden = ax;
+        for (let i = 0; i < 7; i++) {
+          xnum = (xnum + c[i]) * ax;
+          xden = (xden + d[i]) * ax;
+        }
+        const res = (xnum + c[7]) / (xden + d[7]);
+        const ysq = Math.floor(ax * 16.0) / 16.0;
+        const del = (ax - ysq) * (ax + ysq);
+        const erfcVal = Math.exp(-ysq * ysq) * Math.exp(-del) * res;
+        return sign * (1.0 - erfcVal);
+      }
+
+      if (ax > 26.5) return sign;
+      const p = [
+        3.05326634961232344e-1,
+        3.60344899949804439e-1,
+        1.25781726111229246e-1,
+        1.60837851487422766e-2,
+        6.58749161529837803e-4,
+        1.63153871373020978e-2
+      ];
+      const q = [
+        2.56852019228982242e00,
+        1.87295284992346047e00,
+        5.27905102951428412e-1,
+        6.05183413124413191e-2,
+        2.33520497626869185e-3
+      ];
+      const y = 1.0 / (ax * ax);
+      let xnum = p[5] * y;
+      let xden = y;
+      for (let i = 0; i < 4; i++) {
+        xnum = (xnum + p[i]) * y;
+        xden = (xden + q[i]) * y;
+      }
+      const res = y * (xnum + p[4]) / (xden + q[4]);
+      const erfcVal = Math.exp(-ax * ax) * (INV_SQRT_2PI * SQRT_2 - res) / ax;
+      return sign * (1.0 - erfcVal);
+    }
+
+    function normPdf(x) {
+      return INV_SQRT_2PI * Math.exp(-0.5 * x * x);
+    }
+
+    function normCdf(x) {
+      return 0.5 * (1.0 + erf(x / SQRT_2));
+    }
+
+    function blackScholes(optionType, spot, strike, timeYears, rate, volatility, dividendYield = 0.0, daysPerYear = DAYS_PER_YEAR) {
+      const opt = optionType === "put" ? "put" : "call";
+      const S = Number(spot);
+      const K = Number(strike);
+      const T = Math.max(0.0, Number(timeYears));
+      const r = Number(rate);
+      const sigma = Math.max(0.0, Number(volatility));
+      const q = Number(dividendYield);
+
+      const intrinsic = opt === "call" ? Math.max(S - K, 0.0) : Math.max(K - S, 0.0);
+
+      if (T === 0.0) {
+        const price = intrinsic;
+        const delta = opt === "call"
+          ? (S > K ? 1.0 : (S === K ? 0.5 : 0.0))
+          : (S < K ? -1.0 : (S === K ? -0.5 : 0.0));
+        const breakeven = opt === "call" ? K + price : K - price;
+        return {
+          option_type: opt, spot: S, strike: K, time_years: T, rate: r, volatility: sigma, dividend_yield: q,
+          price, intrinsic_value: intrinsic, time_value: 0.0,
+          breakeven, breakeven_move_pct: (breakeven - S) / S,
+          d1: S > K ? Infinity : (S < K ? -Infinity : 0.0),
+          d2: S > K ? Infinity : (S < K ? -Infinity : 0.0),
+          delta, gamma: 0.0, theta: 0.0, theta_annual: 0.0,
+          vega: 0.0, vega_raw: 0.0, vanna: 0.0, vanna_per_pct: 0.0,
+          charm: 0.0, charm_annual: 0.0
+        };
+      }
+
+      const discQ = Math.exp(-q * T);
+      const discR = Math.exp(-r * T);
+
+      if (sigma === 0.0) {
+        const fwdDiff = S * discQ - K * discR;
+        let price, delta, thetaAnnual, breakeven;
+        if (opt === "call") {
+          price = Math.max(fwdDiff, 0.0);
+          const inMoney = fwdDiff > 0.0;
+          delta = inMoney ? discQ : 0.0;
+          thetaAnnual = inMoney ? (q * S * discQ - r * K * discR) : 0.0;
+          breakeven = K + price;
+        } else {
+          price = Math.max(-fwdDiff, 0.0);
+          const inMoney = fwdDiff < 0.0;
+          delta = inMoney ? -discQ : 0.0;
+          thetaAnnual = inMoney ? (-q * S * discQ + r * K * discR) : 0.0;
+          breakeven = K - price;
+        }
+        return {
+          option_type: opt, spot: S, strike: K, time_years: T, rate: r, volatility: sigma, dividend_yield: q,
+          price, intrinsic_value: intrinsic, time_value: price - intrinsic,
+          breakeven, breakeven_move_pct: (breakeven - S) / S,
+          d1: fwdDiff > 0 ? Infinity : (fwdDiff < 0 ? -Infinity : 0.0),
+          d2: fwdDiff > 0 ? Infinity : (fwdDiff < 0 ? -Infinity : 0.0),
+          delta, gamma: 0.0, theta: thetaAnnual / daysPerYear, theta_annual: thetaAnnual,
+          vega: 0.0, vega_raw: 0.0, vanna: 0.0, vanna_per_pct: 0.0,
+          charm: 0.0, charm_annual: 0.0
+        };
+      }
+
+      const sqrtT = Math.sqrt(T);
+      const volSqrtT = sigma * sqrtT;
+      const d1 = (Math.log(S / K) + (r - q + 0.5 * sigma * sigma) * T) / volSqrtT;
+      const d2 = d1 - volSqrtT;
+
+      const pdfD1 = normPdf(d1);
+      const nd1 = normCdf(d1);
+      const nd2 = normCdf(d2);
+
+      const gamma = (discQ * pdfD1) / (S * volSqrtT);
+      const vegaRaw = S * discQ * pdfD1 * sqrtT;
+      const vega = vegaRaw / 100.0;
+      const vanna = -discQ * pdfD1 * (d2 / sigma);
+      const vannaPerPct = vanna / 100.0;
+
+      const dd1dT = (2.0 * (r - q) * T - d2 * volSqrtT) / (2.0 * T * volSqrtT);
+      const charmCommon = -discQ * pdfD1 * dd1dT;
+
+      let price, delta, thetaAnnual, charmAnnual, breakeven;
+      if (opt === "call") {
+        price = S * discQ * nd1 - K * discR * nd2;
+        delta = discQ * nd1;
+        thetaAnnual = -(S * discQ * pdfD1 * sigma) / (2.0 * sqrtT) - r * K * discR * nd2 + q * S * discQ * nd1;
+        charmAnnual = q * discQ * nd1 + charmCommon;
+        breakeven = K + price;
+      } else {
+        const nNegD1 = normCdf(-d1);
+        const nNegD2 = normCdf(-d2);
+        price = K * discR * nNegD2 - S * discQ * nNegD1;
+        delta = discQ * (nd1 - 1.0);
+        thetaAnnual = -(S * discQ * pdfD1 * sigma) / (2.0 * sqrtT) + r * K * discR * nNegD2 - q * S * discQ * nNegD1;
+        charmAnnual = -q * discQ * nNegD1 + charmCommon;
+        breakeven = K - price;
+      }
+
+      if (price < 0.0 && price > -1e-14) price = 0.0;
+
+      return {
+        option_type: opt, spot: S, strike: K, time_years: T, rate: r, volatility: sigma, dividend_yield: q,
+        price, intrinsic_value: intrinsic, time_value: price - intrinsic,
+        breakeven, breakeven_move_pct: (breakeven - S) / S,
+        d1, d2, delta, gamma,
+        theta: thetaAnnual / daysPerYear, theta_annual: thetaAnnual,
+        vega, vega_raw: vegaRaw, vanna, vanna_per_pct: vannaPerPct,
+        charm: charmAnnual / daysPerYear, charm_annual: charmAnnual
+      };
+    }
+    // === BSM_ENGINE_END ===
+
+    // ================= App State =================
+    const state = {
+      mode: "A",
+      preset: "earnings",
+      theme: "dark",
+      market: "us", // 'us' (green up) | 'cn' (red up)
+      // Mode A
+      optType: "call",
+      S: 150,
+      K: 150,
+      DTE: 7,
+      elapsed: 1,
+      IV0: 85,
+      IV1: 45,
+      rateA: 4.5,
+      contracts: 2,
+      focusMovePct: 3.0,
+      pnlUnit: "dollar", // 'dollar' | 'pct'
+      hmUnit: "pct",     // 'pct' | 'dollar'
+      // Mode B
+      portVal: 100000,
+      spyPrice: 580,
+      budgetPct: 1.0,
+      otmPct: 5.0,
+      hedgeDTE: 14,
+      hedgeIV: 22,
+      panicIV: 15,
+      rateB: 4.5,
+      sizingMode: "int"  // 'int' | 'exact'
+    };
+
+    const PRESETS = {
+      earnings: {
+        mode: "A", optType: "call", S: 150, K: 150, DTE: 7, elapsed: 1, IV0: 85, IV1: 45,
+        rateA: 4.5, contracts: 2, focusMovePct: 3.0
+      },
+      doomsday: {
+        mode: "A", optType: "call", S: 200, K: 212, DTE: 5, elapsed: 2, IV0: 65, IV1: 60,
+        rateA: 4.5, contracts: 5, focusMovePct: 2.0
+      },
+      spyhedge: {
+        mode: "B", portVal: 100000, spyPrice: 580, budgetPct: 1.0, otmPct: 5.0,
+        hedgeDTE: 14, hedgeIV: 22, panicIV: 15, rateB: 4.5, sizingMode: "int"
+      },
+      highvol: {
+        mode: "A", optType: "call", S: 28, K: 30.8, DTE: 10, elapsed: 1, IV0: 110, IV1: 65,
+        rateA: 4.5, contracts: 10, focusMovePct: 6.0
+      }
+    };
+
+    // ================= Formatting Helpers =================
+    const $ = (id) => document.getElementById(id);
+
+    function fmtMoney(v, digits = 0, signed = false) {
+      const absStr = Math.abs(v).toLocaleString("en-US", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+      if (v < 0) return "-$" + absStr;
+      if (signed && v > 0) return "+$" + absStr;
+      return "$" + absStr;
+    }
+
+    function fmtPct(v, digits = 1, signed = true) {
+      const val = v * 100;
+      const sign = signed && val > 0 ? "+" : "";
+      return sign + val.toFixed(digits) + "%";
+    }
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function parseCssColor(str) {
+      if (!str) return [139, 147, 255];
+      const s = str.trim();
+      if (s.startsWith("#")) {
+        let hex = s.slice(1);
+        if (hex.length === 3) hex = hex.split("").map((c) => c + c).join("");
+        if (hex.length >= 6) {
+          return [
+            parseInt(hex.slice(0, 2), 16) || 0,
+            parseInt(hex.slice(2, 4), 16) || 0,
+            parseInt(hex.slice(4, 6), 16) || 0
+          ];
+        }
+      }
+      const m = s.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+      if (m) return [Number(m[1]), Number(m[2]), Number(m[3])];
+      return [139, 147, 255];
+    }
+
+    function colorWithAlpha(cssStr, alpha) {
+      const [r, g, b] = parseCssColor(cssStr);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function mixCssColor(c1Str, c2Str, t) {
+      const a = parseCssColor(c1Str);
+      const b = parseCssColor(c2Str);
+      const k = Math.max(0, Math.min(1, t));
+      const r = Math.round(a[0] + (b[0] - a[0]) * k);
+      const g = Math.round(a[1] + (b[1] - a[1]) * k);
+      const bl = Math.round(a[2] + (b[2] - a[2]) * k);
+      return `rgb(${r}, ${g}, ${bl})`;
+    }
+
+    function updateRangeFill(el) {
+      if (!el || el.type !== "range") return;
+      const min = parseFloat(el.min || "0");
+      const max = parseFloat(el.max || "100");
+      const val = parseFloat(el.value || "0");
+      const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+      el.style.setProperty("--range-pct", pct.toFixed(2) + "%");
+    }
+
+    function updateAllRangeFills() {
+      document.querySelectorAll('input[type="range"]').forEach(updateRangeFill);
+    }
+
+    function setupCanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(280, Math.round(rect.width));
+      const h = Math.max(180, Math.round(rect.height));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    // ================= Mode A Rendering =================
+    let chartACache = null;
+    let chartThetaCache = null;
+
+    function renderModeA() {
+      const S = Math.max(1, state.S);
+      const K = Math.max(0.5, state.K);
+      const DTE = Math.max(1, state.DTE);
+      const elapsed = Math.min(DTE, Math.max(0, state.elapsed));
+      const dteAfter = Math.max(0, DTE - elapsed);
+      const iv0 = Math.max(0.01, state.IV0 / 100);
+      const iv1 = Math.max(0.01, state.IV1 / 100);
+      const r = state.rateA / 100;
+      const mult = 100 * Math.max(1, Math.round(state.contracts));
+
+      const T0 = DTE / DAYS_PER_YEAR;
+      const T1 = dteAfter / DAYS_PER_YEAR;
+      const entry = blackScholes(state.optType, S, K, T0, r, iv0);
+      const costTotal = entry.price * mult;
+
+      // Moneyness badge
+      const rel = (K - S) / S;
+      const isCall = state.optType === "call";
+      let mText = "ATM 平值";
+      if (Math.abs(rel) >= 0.005) {
+        const isOTM = isCall ? K > S : K < S;
+        mText = `${isOTM ? "OTM 虚值" : "ITM 实值"} ${Math.abs(rel * 100).toFixed(1)}%`;
+      }
+      $("moneynessBadge").textContent = `(${mText})`;
+
+      // Focus Scenario
+      const moveFrac = state.focusMovePct / 100;
+      const SFocus = S * (1 + moveFrac);
+      const postCrush = blackScholes(state.optType, SFocus, K, T1, r, iv1);
+      const postNoCrush = blackScholes(state.optType, SFocus, K, T1, r, iv0);
+      const pnlCrush = (postCrush.price - entry.price) * mult;
+      const pnlCrushPct = costTotal > 0 ? pnlCrush / costTotal : 0;
+      const pnlNoCrush = (postNoCrush.price - entry.price) * mult;
+      const pnlNoCrushPct = costTotal > 0 ? pnlNoCrush / costTotal : 0;
+
+      // KPI 1: Option Price & Value Split
+      $("kpiTypeTag").textContent = isCall ? "LONG CALL" : "LONG PUT";
+      $("kpiTypeTag").style.color = isCall ? "var(--profit)" : "var(--loss)";
+      $("kpiPrice").textContent = fmtMoney(entry.price, 2);
+      const tvRatio = entry.price > 0 ? Math.max(0, Math.min(1, entry.time_value / entry.price)) : 0;
+      const ivRatio = 1 - tvRatio;
+      $("kpiCost").textContent = `总权利金 ${fmtMoney(costTotal, 0)} · 时间价值 ${(tvRatio * 100).toFixed(0)}%`;
+      $("barIntrinsic").style.width = `${(ivRatio * 100).toFixed(1)}%`;
+      $("barTime").style.width = `${(tvRatio * 100).toFixed(1)}%`;
+
+      // KPI 2: Breakeven
+      $("kpiBe").textContent = fmtMoney(entry.breakeven, 2);
+      $("kpiBePct").textContent = fmtPct(entry.breakeven_move_pct, 2, true);
+      $("kpiBeDesc").textContent = isCall
+        ? `到期日正股须涨超 ${fmtMoney(entry.breakeven, 2)} 才开始盈利`
+        : `到期日正股须跌破 ${fmtMoney(entry.breakeven, 2)} 才开始盈利`;
+
+      // KPI 3: Scenario Comparison
+      $("kpiSimLabel").textContent = `焦点 (${fmtPct(moveFrac, 1)} · 过${elapsed}天 · IV ${state.IV0}%→${state.IV1}%)`;
+      const simEl = $("kpiSimPnl");
+      simEl.textContent = `${fmtMoney(pnlCrush, 0, true)} (${fmtPct(pnlCrushPct, 1, true)})`;
+      simEl.className = "kpi-val mono " + (pnlCrush >= 0 ? "val-profit" : "val-loss");
+      $("kpiSimCompare").textContent = `若 IV 维持 ${state.IV0}%：${fmtMoney(pnlNoCrush, 0, true)} (${fmtPct(pnlNoCrushPct, 1, true)})`;
+
+      // KPI 4: Theta & Vega
+      const thetaTotal = entry.theta * mult;
+      const thetaPctDay = entry.price > 0 ? entry.theta / entry.price : 0;
+      $("kpiThetaDay").textContent = `${fmtMoney(thetaTotal, 2, true)}/天`;
+      $("kpiThetaPct").textContent = `${fmtPct(thetaPctDay, 1, true)}/天`;
+      $("kpiVegaSummary").textContent = `Vega: ${fmtMoney(entry.vega * mult, 2)} / 每 1% IV`;
+
+      // Legend tags
+      $("legNow").textContent = `${DTE}d · IV ${state.IV0}%`;
+      $("legPost").textContent = `${dteAfter}d · IV ${state.IV1}%`;
+      $("hmElapsedLabel").textContent = elapsed;
+
+      // Dynamic Insight Callout
+      const dS = SFocus - S;
+      const dIVPts = state.IV1 - state.IV0;
+      const approxDG = (entry.delta * dS + 0.5 * entry.gamma * dS * dS) * mult;
+      const approxVega = entry.vega * dIVPts * mult;
+      const approxTheta = entry.theta * elapsed * mult;
+      const ivDamage = pnlCrush - pnlNoCrush;
+
+      const box = $("insightBoxA");
+      const icon = $("insightIconA");
+      const txt = $("insightTextA");
+
+      const dirRight = (isCall && moveFrac > 0) || (!isCall && moveFrac < 0);
+      if (dirRight && pnlNoCrush > 0 && pnlCrush < 0) {
+        box.className = "insight-box is-crush";
+        icon.textContent = "💥";
+        txt.innerHTML =
+          `<strong>典型 IV Crush 陷阱触发：</strong>你完全看对了方向（正股${moveFrac >= 0 ? "上涨" : "下跌"} <span class="mono">${fmtPct(moveFrac, 1)}</span> 至 <span class="mono">${fmtMoney(SFocus, 2)}</span>），` +
+          `若隐含波动率不变本可盈利 <span class="mono val-profit">${fmtMoney(pnlNoCrush, 0, true)} (${fmtPct(pnlNoCrushPct, 1)})</span>；` +
+          `但 IV 从 <span class="mono">${state.IV0}%</span> 塌缩至 <span class="mono">${state.IV1}%</span> 直接蒸发了 <span class="mono val-loss">${fmtMoney(ivDamage, 0, true)}</span> 波动率溢价，` +
+          `叠加 <span class="mono">${elapsed}</span> 天时间衰减后，最终反亏 <span class="mono val-loss">${fmtMoney(pnlCrush, 0, true)} (${fmtPct(pnlCrushPct, 1)})</span>。` +
+          `<span style="color:var(--text-secondary);">（一阶归因参考：方向 Delta+Gamma ≈ ${fmtMoney(approxDG, 0, true)}，波动率 Vega ≈ ${fmtMoney(approxVega, 0, true)}，时间 Theta ≈ ${fmtMoney(approxTheta, 0, true)}）</span>`;
+      } else if (dIVPts > 5 && pnlCrush > pnlNoCrush) {
+        box.className = "insight-box is-good";
+        icon.textContent = "🚀";
+        txt.innerHTML =
+          `<strong>IV 扩张红利生效：</strong>隐含波动率由 <span class="mono">${state.IV0}%</span> 飙升至 <span class="mono">${state.IV1}%</span>，为买方额外贡献了 <span class="mono val-profit">${fmtMoney(ivDamage, 0, true)}</span> 的 Vega 浮盈（情景总盈亏 <span class="mono">${fmtMoney(pnlCrush, 0, true)} / ${fmtPct(pnlCrushPct, 1)}</span>）。` +
+          `事件前 IV 急拉时提前锁利，正是规避落地后 IV Crush 的核心思路。`;
+      } else if (elapsed > 0 && Math.abs(moveFrac) <= 0.025 && pnlCrush < 0) {
+        box.className = "insight-box is-crush";
+        icon.textContent = "⏳";
+        txt.innerHTML =
+          `<strong>短到期 Theta 加速融化警示：</strong>当前合约仅剩 <span class="mono">${DTE}</span> 天且时间价值占比高达 <span class="mono">${(tvRatio * 100).toFixed(0)}%</span>，` +
+          `仅经过 <span class="mono">${elapsed}</span> 天且正股温和变动 <span class="mono">${fmtPct(moveFrac, 1)}</span>，仓位即亏损 <span class="mono val-loss">${fmtMoney(pnlCrush, 0, true)} (${fmtPct(pnlCrushPct, 1)})</span>（当前每日时间损耗约占权利金的 <span class="mono val-warn">${fmtPct(thetaPctDay, 1)}</span>）。`;
+      } else {
+        box.className = pnlCrush >= 0 ? "insight-box is-good" : "insight-box";
+        icon.textContent = pnlCrush >= 0 ? "✅" : "📊";
+        txt.innerHTML =
+          `<strong>焦点情景推演：</strong>经过 <span class="mono">${elapsed}</span> 天、正股变动 <span class="mono">${fmtPct(moveFrac, 1)}</span>（至 <span class="mono">${fmtMoney(SFocus, 2)}</span>）且 IV 由 <span class="mono">${state.IV0}%</span> 变为 <span class="mono">${state.IV1}%</span> 时，` +
+          `期权理论价由 <span class="mono">${fmtMoney(entry.price, 2)}</span> 变为 <span class="mono">${fmtMoney(postCrush.price, 2)}</span>，总盈亏 <span class="mono ${pnlCrush >= 0 ? "val-profit" : "val-loss"}">${fmtMoney(pnlCrush, 0, true)} (${fmtPct(pnlCrushPct, 1)})</span>` +
+          `；相比 IV 不变情景差异为 <span class="mono">${fmtMoney(ivDamage, 0, true)}</span>。`;
+      }
+
+      // Render 3 visualizations
+      drawPnlChartA({ S, K, DTE, dteAfter, T0, T1, iv0, iv1, r, mult, entry, costTotal, SFocus });
+      renderHeatmapA({ S, K, T1, iv0, iv1, r, mult, entry, costTotal });
+      renderGreeksA(entry, mult, costTotal);
+      drawThetaCountdown({ S, K, DTE, iv0, r, mult, entry });
+    }
+
+    function drawPnlChartA(ctxData, hoverS = null) {
+      chartACache = ctxData;
+      const canvas = $("canvasPnlA");
+      const { ctx, w, h } = setupCanvas(canvas);
+      const { S, K, T0, T1, iv0, iv1, r, mult, entry, costTotal, SFocus } = ctxData;
+
+      // Dynamic price span covering S, K, breakeven, and +/- 22%
+      const spanRatio = Math.max(0.22, Math.abs(K - S) / S + 0.14, Math.abs(entry.breakeven_move_pct) + 0.10, Math.abs(state.focusMovePct) / 100 + 0.06);
+      const sMin = Math.max(0.5, S * (1 - spanRatio));
+      const sMax = S * (1 + spanRatio);
+      const steps = 140;
+
+      const xs = [];
+      const yNow = [];
+      const yPost = [];
+      const yExp = [];
+
+      const toYVal = (optPrice) => {
+        const pnl = (optPrice - entry.price) * mult;
+        return state.pnlUnit === "pct" ? (costTotal > 0 ? (pnl / costTotal) * 100 : 0) : pnl;
+      };
+
+      let minY = 0;
+      let maxY = 0;
+      for (let i = 0; i <= steps; i++) {
+        const s = sMin + ((sMax - sMin) * i) / steps;
+        const pNow = blackScholes(state.optType, s, K, T0, r, iv0).price;
+        const pPost = blackScholes(state.optType, s, K, T1, r, iv1).price;
+        const pExp = blackScholes(state.optType, s, K, 0, r, iv1).price;
+        const vNow = toYVal(pNow);
+        const vPost = toYVal(pPost);
+        const vExp = toYVal(pExp);
+        xs.push(s);
+        yNow.push(vNow);
+        yPost.push(vPost);
+        yExp.push(vExp);
+        minY = Math.min(minY, vNow, vPost, vExp);
+        maxY = Math.max(maxY, vNow, vPost, vExp);
+      }
+
+      const padTop = 24, padRight = 24, padBottom = 38, padLeft = 68;
+      const plotW = w - padLeft - padRight;
+      const plotH = h - padTop - padBottom;
+
+      // Add Y padding
+      const yMargin = Math.max((maxY - minY) * 0.12, state.pnlUnit === "pct" ? 20 : Math.max(50, costTotal * 0.15));
+      const yLow = minY - yMargin * 0.5;
+      const yHigh = maxY + yMargin;
+
+      const mapX = (s) => padLeft + ((s - sMin) / (sMax - sMin)) * plotW;
+      const mapY = (v) => padTop + ((yHigh - v) / (yHigh - yLow)) * plotH;
+      chartACache.geom = { padLeft, padTop, plotW, plotH, sMin, sMax, yLow, yHigh };
+
+      // Background
+      ctx.fillStyle = getCssVar("--canvas-bg");
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle Profit / Loss Tint around zero line
+      const yZero = mapY(0);
+      if (yZero > padTop && yZero < padTop + plotH) {
+        ctx.fillStyle = getCssVar("--profit-soft");
+        ctx.globalAlpha = 0.28;
+        ctx.fillRect(padLeft, padTop, plotW, yZero - padTop);
+        ctx.fillStyle = getCssVar("--loss-soft");
+        ctx.fillRect(padLeft, yZero, plotW, padTop + plotH - yZero);
+        ctx.globalAlpha = 1;
+      }
+
+      // Grid lines (horizontal only for cleaner institutional chart; X ticks without noisy vertical grid)
+      const gridColor = getCssVar("--canvas-grid");
+      const axisColor = getCssVar("--canvas-axis");
+      const textColor = getCssVar("--canvas-text");
+      const cNow = getCssVar("--qs-chart-1") || getCssVar("--accent");
+      const cPost = getCssVar("--qs-chart-3") || getCssVar("--warn-strong");
+      const cExp = getCssVar("--qs-chart-7") || getCssVar("--purple");
+      const cCrosshair = getCssVar("--canvas-crosshair") || axisColor;
+
+      ctx.font = "11px " + getCssVar("--font-mono");
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      const yTicks = 5;
+      for (let i = 0; i <= yTicks; i++) {
+        const val = yLow + ((yHigh - yLow) * i) / yTicks;
+        const py = mapY(val);
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, py);
+        ctx.lineTo(padLeft + plotW, py);
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        const label = state.pnlUnit === "pct"
+          ? `${val >= 0 ? "+" : ""}${Math.round(val)}%`
+          : fmtMoney(val, 0, true);
+        ctx.fillText(label, padLeft - 8, py);
+      }
+
+      // X ticks
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const xTicks = 6;
+      for (let i = 0; i <= xTicks; i++) {
+        const sVal = sMin + ((sMax - sMin) * i) / xTicks;
+        const px = mapX(sVal);
+        ctx.strokeStyle = axisColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(px, padTop + plotH);
+        ctx.lineTo(px, padTop + plotH + 4);
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        const pctDiff = ((sVal - S) / S) * 100;
+        ctx.fillText(`$${sVal.toFixed(sVal < 50 ? 1 : 0)} (${pctDiff >= 0 ? "+" : ""}${pctDiff.toFixed(0)}%)`, px, padTop + plotH + 8);
+      }
+
+      // Zero Axis
+      if (yZero >= padTop && yZero <= padTop + plotH) {
+        ctx.strokeStyle = axisColor;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yZero);
+        ctx.lineTo(padLeft + plotW, yZero);
+        ctx.stroke();
+      }
+
+      // Subtle IV-Crush / Time-Decay Band between Now and Post-Event curves
+      if (Math.abs(iv1 - iv0) > 1e-4 || Math.abs(T1 - T0) > 1e-6) {
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < xs.length; i++) {
+          const px = mapX(xs[i]);
+          const py = Math.max(padTop, Math.min(padTop + plotH, mapY(yNow[i])));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        for (let i = xs.length - 1; i >= 0; i--) {
+          const px = mapX(xs[i]);
+          const py = Math.max(padTop, Math.min(padTop + plotH, mapY(yPost[i])));
+          ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = iv1 <= iv0 ? colorWithAlpha(cPost, 0.11) : colorWithAlpha(getCssVar("--qs-chart-2") || cNow, 0.11);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Reference vertical lines: Spot S0, Strike K, Focus SFocus
+      function drawVRef(sVal, color, label, dash = [4, 4], yOff = 4) {
+        if (sVal < sMin || sVal > sMax) return;
+        const px = mapX(sVal);
+        ctx.save();
+        ctx.strokeStyle = colorWithAlpha(color, 0.72);
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(px, padTop);
+        ctx.lineTo(px, padTop + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = color;
+        ctx.font = "600 10.5px " + getCssVar("--font-mono");
+        ctx.textAlign = px > padLeft + plotW - 76 ? "right" : "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(label, px + (px > padLeft + plotW - 76 ? -5 : 5), padTop + yOff);
+        ctx.restore();
+      }
+
+      drawVRef(S, textColor, `S₀ $${S.toFixed(S < 50 ? 1 : 0)}`, [3, 3], 4);
+      if (Math.abs(K - S) / S > 0.015) {
+        drawVRef(K, cExp, `K $${K.toFixed(K < 50 ? 1 : 0)}`, [3, 3], 18);
+      }
+      if (Math.abs(SFocus - S) / S > 0.005) {
+        drawVRef(SFocus, cPost, `焦点 ${state.focusMovePct >= 0 ? "+" : ""}${state.focusMovePct}%`, [2, 3], 32);
+      }
+
+      // Helper to stroke curve
+      function strokeSeries(arr, color, width, dash = []) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        for (let i = 0; i < xs.length; i++) {
+          const px = mapX(xs[i]);
+          const py = Math.max(padTop, Math.min(padTop + plotH, mapY(arr[i])));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw 3 curves: Expiration (dashed), Current (chart-1), Post-Event IV Crush (chart-3 bold)
+      strokeSeries(yExp, cExp, 2.0, [6, 5]);
+      strokeSeries(yNow, cNow, 2.4, []);
+      strokeSeries(yPost, cPost, 2.8, []);
+
+      // Breakeven marker + label on expiration line
+      if (entry.breakeven >= sMin && entry.breakeven <= sMax && yZero >= padTop && yZero <= padTop + plotH) {
+        const bx = mapX(entry.breakeven);
+        ctx.save();
+        ctx.fillStyle = cExp;
+        ctx.beginPath();
+        ctx.arc(bx, yZero, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = getCssVar("--canvas-bg");
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.font = "600 10px " + getCssVar("--font-mono");
+        ctx.fillStyle = cExp;
+        ctx.textAlign = bx > padLeft + plotW - 76 ? "right" : "left";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(`BE $${entry.breakeven.toFixed(entry.breakeven < 50 ? 1 : 0)}`, bx + (bx > padLeft + plotW - 76 ? -6 : 6), yZero - 5);
+        ctx.restore();
+      }
+
+      // Focus point marker on Post-Event curve
+      if (SFocus >= sMin && SFocus <= sMax) {
+        const fx = mapX(SFocus);
+        const fVal = toYVal(blackScholes(state.optType, SFocus, K, T1, r, iv1).price);
+        const fy = Math.max(padTop, Math.min(padTop + plotH, mapY(fVal)));
+        ctx.fillStyle = cPost;
+        ctx.beginPath();
+        ctx.arc(fx, fy, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = getCssVar("--canvas-bg");
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Interactive Hover Crosshair
+      if (hoverS !== null && hoverS >= sMin && hoverS <= sMax) {
+        const hx = mapX(hoverS);
+        ctx.save();
+        ctx.strokeStyle = cCrosshair;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(hx, padTop);
+        ctx.lineTo(hx, padTop + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        const pNow = blackScholes(state.optType, hoverS, K, T0, r, iv0).price;
+        const pPost = blackScholes(state.optType, hoverS, K, T1, r, iv1).price;
+        const pExp = blackScholes(state.optType, hoverS, K, 0, r, iv1).price;
+
+        [
+          [toYVal(pNow), cNow],
+          [toYVal(pPost), cPost],
+          [toYVal(pExp), cExp]
+        ].forEach(([val, col]) => {
+          const py = Math.max(padTop, Math.min(padTop + plotH, mapY(val)));
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(hx, py, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = getCssVar("--canvas-bg");
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+      }
+    }
+
+    function renderHeatmapA({ S, K, T1, iv0, iv1, r, mult, entry, costTotal }) {
+      const moves = [-15, -10, -6, -3, 0, 3, 6, 10, 15];
+      const baseIvPct = state.IV0;
+      const targetIvPct = state.IV1;
+
+      // Build sorted unique IV rows including IV0 and target IV1
+      const rawIvs = [
+        Math.min(240, Math.round(baseIvPct + 20)),
+        Math.round(baseIvPct),
+        Math.max(5, Math.round(baseIvPct * 0.85)),
+        Math.max(5, Math.round(baseIvPct * 0.70)),
+        Math.max(5, Math.round(baseIvPct * 0.55)),
+        Math.max(5, Math.round(baseIvPct * 0.45)),
+        Math.round(targetIvPct)
+      ];
+      const ivRows = Array.from(new Set(rawIvs)).sort((a, b) => b - a);
+
+      // Find closest move column to state.focusMovePct
+      let closestMove = moves[0];
+      for (const m of moves) {
+        if (Math.abs(m - state.focusMovePct) < Math.abs(closestMove - state.focusMovePct)) closestMove = m;
+      }
+
+      const isDark = state.theme === "dark";
+      const divNeg2 = getCssVar("--qs-div-neg-2") || "#f2495c";
+      const divNeg1 = getCssVar("--qs-div-neg-1") || "#8f3341";
+      const divMid = getCssVar("--qs-div-mid") || "#2a2e38";
+      const divPos1 = getCssVar("--qs-div-pos-1") || "#1d7a58";
+      const divPos2 = getCssVar("--qs-div-pos-2") || "#34d399";
+      const surfaceBase = getCssVar("--qs-surface-1") || (isDark ? "#0f1115" : "#ffffff");
+      // Zero-anchored diverging palette mapped from --qs-div-* tokens, keeping WCAG text legibility
+      const cellBg = (pct) => {
+        const intensity = Math.min(1, Math.abs(pct) / 1.0);
+        const blendCap = isDark ? 0.62 : 0.44;
+        if (pct > 0.005) {
+          const raw = intensity < 0.5
+            ? mixCssColor(divMid, divPos1, intensity * 2)
+            : mixCssColor(divPos1, divPos2, (intensity - 0.5) * 2);
+          return mixCssColor(surfaceBase, raw, 0.24 + intensity * blendCap);
+        }
+        if (pct < -0.005) {
+          const raw = intensity < 0.5
+            ? mixCssColor(divMid, divNeg1, intensity * 2)
+            : mixCssColor(divNeg1, divNeg2, (intensity - 0.5) * 2);
+          return mixCssColor(surfaceBase, raw, 0.24 + intensity * blendCap);
+        }
+        return mixCssColor(surfaceBase, divMid, isDark ? 0.35 : 0.55);
+      };
+
+      let html = `<thead><tr><th>目标 IV \\ 正股变动</th>`;
+      for (const m of moves) {
+        const sNew = S * (1 + m / 100);
+        const colCls = m === closestMove ? "col-focus" : "";
+        html += `<th class="${colCls}">${m > 0 ? "+" : ""}${m}%<span class="hm-sub mono">$${sNew.toFixed(sNew < 50 ? 1 : 0)}</span></th>`;
+      }
+      html += `</tr></thead><tbody>`;
+
+      for (const ivRow of ivRows) {
+        const isTargetRow = ivRow === Math.round(targetIvPct);
+        const isBaseRow = ivRow === Math.round(baseIvPct);
+        const ivDiff = ivRow - Math.round(baseIvPct);
+        const rowBadge = isTargetRow ? " ★IV₁" : (isBaseRow ? " (IV₀)" : "");
+        html += `<tr><th class="${isTargetRow ? "row-focus" : ""} mono">${ivRow}%${rowBadge}<span class="hm-sub">${ivDiff >= 0 ? "+" : ""}${ivDiff}pt</span></th>`;
+
+        for (const m of moves) {
+          const sNew = S * (1 + m / 100);
+          const pNew = blackScholes(state.optType, sNew, K, T1, r, ivRow / 100).price;
+          const pnl = (pNew - entry.price) * mult;
+          const pct = costTotal > 0 ? pnl / costTotal : 0;
+          const isFocus = isTargetRow && m === closestMove;
+          const mainText = state.hmUnit === "pct"
+            ? `${pct >= 0 ? "+" : ""}${(pct * 100).toFixed(0)}%`
+            : fmtMoney(pnl, 0, true);
+          const subText = state.hmUnit === "pct"
+            ? fmtMoney(pnl, 0, true)
+            : `${pct >= 0 ? "+" : ""}${(pct * 100).toFixed(0)}%`;
+          html += `<td class="hm-cell ${isFocus ? "cell-focus" : ""}" tabindex="0" role="button" data-move="${m}" data-iv="${ivRow}" data-s="${sNew.toFixed(2)}" data-p="${pNew.toFixed(2)}" data-pnl="${pnl.toFixed(0)}" data-pct="${(pct * 100).toFixed(1)}" style="background:${cellBg(pct)};" title="正股 ${m >= 0 ? "+" : ""}${m}% ($${sNew.toFixed(2)}) · IV ${ivRow}% → 期权价 $${pNew.toFixed(2)} · 盈亏 ${fmtMoney(pnl, 0, true)} (${(pct * 100).toFixed(1)}%)">${mainText}<span class="hm-sub">${subText}</span></td>`;
+        }
+        html += `</tr>`;
+      }
+      html += `</tbody>`;
+      $("heatmapTable").innerHTML = html;
+
+      // Update default preview bar with focused scenario
+      const focusP = blackScholes(state.optType, S * (1 + state.focusMovePct / 100), K, T1, r, iv1).price;
+      const focusPnl = (focusP - entry.price) * mult;
+      const focusPct = costTotal > 0 ? (focusPnl / costTotal) * 100 : 0;
+      const setPreview = (mVal, sTxt, ivTxt, pTxt, pnlNum, pctTxt) => {
+        const cls = pnlNum >= 0 ? "val-profit" : "val-loss";
+        $("hmPreviewBar").innerHTML =
+          `当前格：正股 <strong>${mVal >= 0 ? "+" : ""}${mVal}%</strong> ($${sTxt}) × 目标 IV <strong>${ivTxt}%</strong> → 理论价 <strong>$${pTxt}/股</strong> · 盈亏 <strong class="${cls}">${fmtMoney(pnlNum, 0, true)} (${Number(pctTxt) >= 0 ? "+" : ""}${pctTxt}%)</strong>`;
+      };
+      setPreview(state.focusMovePct, (S * (1 + state.focusMovePct / 100)).toFixed(2), state.IV1, focusP.toFixed(2), focusPnl, focusPct.toFixed(1));
+
+      // Bind cell hover/focus preview & click/keyboard to sync focus
+      $("heatmapTable").querySelectorAll(".hm-cell").forEach((cell) => {
+        const showCell = () => setPreview(Number(cell.dataset.move), cell.dataset.s, cell.dataset.iv, cell.dataset.p, Number(cell.dataset.pnl), cell.dataset.pct);
+        const selectCell = () => {
+          state.focusMovePct = Number(cell.dataset.move);
+          state.IV1 = Number(cell.dataset.iv);
+          syncInputsFromState();
+          renderModeA();
+        };
+        cell.addEventListener("mouseenter", showCell);
+        cell.addEventListener("focus", showCell);
+        cell.addEventListener("click", selectCell);
+        cell.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectCell();
+          }
+        });
+      });
+    }
+
+    function renderGreeksA(entry, mult, costTotal) {
+      const items = [
+        {
+          chip: "Δ",
+          name: "Delta · 方向敞口",
+          unit: "每股 · 无量纲",
+          val: `${entry.delta >= 0 ? "+" : ""}${entry.delta.toFixed(4)}`,
+          color: entry.delta >= 0 ? "var(--profit)" : "var(--loss)",
+          pct: Math.min(100, Math.abs(entry.delta) * 100),
+          meta: `等效持仓 ${(entry.delta * mult).toFixed(0)} 股正股；股价每动 $1，总仓位约变 ${fmtMoney(entry.delta * mult, 0, true)}`
+        },
+        {
+          chip: "Γ",
+          name: "Gamma · 凸性加速",
+          unit: "每股 / $1 标的",
+          val: entry.gamma.toFixed(4),
+          color: "var(--qs-chart-1)",
+          pct: Math.min(100, entry.gamma * entry.spot * 22),
+          meta: `正股每动 $1，单股 Delta 变化 ${entry.gamma.toFixed(4)}；临近到期 ATM Gamma 剧增`
+        },
+        {
+          chip: "Θ",
+          name: "Theta · 时间衰减",
+          unit: "每股 / 自然日",
+          val: `${fmtMoney(entry.theta, 3, true)}/日`,
+          color: "var(--loss)",
+          pct: Math.min(100, costTotal > 0 ? Math.abs((entry.theta * mult) / costTotal) * 350 : 0),
+          meta: `总仓位每日损耗 ${fmtMoney(entry.theta * mult, 2, true)}（约占当前权利金 ${entry.price > 0 ? ((entry.theta / entry.price) * 100).toFixed(1) : "0.0"}%/日）`
+        },
+        {
+          chip: "ν",
+          name: "Vega · 波动敏感",
+          unit: "每股 / +1% IV",
+          val: `${fmtMoney(entry.vega, 3)}/pt`,
+          color: "var(--qs-chart-3)",
+          pct: Math.min(100, entry.price > 0 ? (entry.vega / entry.price) * 500 : 0),
+          meta: `IV 每变动 1 个百分点，总仓位变动 ${fmtMoney(entry.vega * mult, 2)}（IV 砸 40pt ≈ ${fmtMoney(-entry.vega * 40 * mult, 0)}）`
+        },
+        {
+          chip: "Va",
+          name: "Vanna · 跨维漂移",
+          unit: "∂Δ / +1% IV",
+          val: `${entry.vanna_per_pct >= 0 ? "+" : ""}${entry.vanna_per_pct.toFixed(4)}/pt`,
+          color: "var(--qs-chart-7)",
+          pct: Math.min(100, Math.abs(entry.vanna_per_pct) * 2800),
+          meta: `IV 每降 1% 引起的 Delta 漂移（标准偏导 ${entry.vanna.toFixed(4)}）；高波虚值合约受 IV 塌缩“抽 Delta”明显`
+        },
+        {
+          chip: "Ch",
+          name: "Charm · 过期衰减",
+          unit: "∂Δ / 自然日",
+          val: `${entry.charm >= 0 ? "+" : ""}${entry.charm.toFixed(4)}/日`,
+          color: "var(--qs-chart-2)",
+          pct: Math.min(100, Math.abs(entry.charm) * 1500),
+          meta: `每过 1 天引起的 Delta 衰减；虚值合约临近到期 Delta 加速趋零`
+        }
+      ];
+
+      $("greeksGrid").innerHTML = items.map((it) => `
+        <div class="greek-card">
+          <div class="greek-top">
+            <span class="greek-title-wrap">
+              <span class="greek-chip" style="color:${it.color};">${it.chip}</span>
+              <span>${it.name}</span>
+            </span>
+            <span class="greek-unit">${it.unit}</span>
+          </div>
+          <div class="greek-main mono" style="color:${it.color};">${it.val}</div>
+          <div class="greek-bar-track"><div class="greek-bar-fill" style="width:${Math.max(4, it.pct).toFixed(1)}%; background:${it.color};"></div></div>
+          <div class="greek-meta">${it.meta}</div>
+        </div>
+      `).join("");
+    }
+
+    function drawThetaCountdown(data, hoverIdx = null) {
+      chartThetaCache = data;
+      const canvas = $("canvasTheta");
+      const { ctx, w, h } = setupCanvas(canvas);
+      const { S, K, DTE, iv0, r, mult, entry } = data;
+
+      const points = [];
+      for (let d = DTE; d >= 0; d--) {
+        const res = blackScholes(state.optType, S, K, d / DAYS_PER_YEAR, r, iv0);
+        points.push({
+          dte: d,
+          elapsed: DTE - d,
+          price: res.price,
+          timeVal: res.time_value,
+          intrinsic: res.intrinsic_value,
+          dailyBurn: d > 0 ? Math.abs(res.theta) : 0
+        });
+      }
+      chartThetaCache.points = points;
+
+      // Find day when time value drops below 50%
+      const halfTv = entry.time_value * 0.5;
+      const halfPt = points.find((p) => p.timeVal <= halfTv);
+      $("thetaHalfLife").textContent = entry.time_value > 0.01 && halfPt
+        ? `过 ${halfPt.elapsed} 天（剩 ${halfPt.dte}d）时间价值折半`
+        : "主要为内在价值";
+
+      const padTop = 18, padRight = 16, padBottom = 30, padLeft = 48;
+      const plotW = w - padLeft - padRight;
+      const plotH = h - padTop - padBottom;
+
+      ctx.fillStyle = getCssVar("--canvas-bg");
+      ctx.fillRect(0, 0, w, h);
+
+      const maxPrice = Math.max(entry.price * 1.08, 0.1);
+      const maxBurn = Math.max(...points.map((p) => p.dailyBurn), 0.01);
+
+      const mapX = (idx) => padLeft + (points.length <= 1 ? 0 : (idx / (points.length - 1)) * plotW);
+      const mapY = (val) => padTop + ((maxPrice - val) / maxPrice) * plotH;
+      chartThetaCache.geom = { padLeft, padTop, plotW, plotH };
+
+      // Grid
+      const gridColor = getCssVar("--canvas-grid");
+      const textColor = getCssVar("--canvas-text");
+      ctx.font = "10.5px " + getCssVar("--font-mono");
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i <= 4; i++) {
+        const v = (maxPrice * i) / 4;
+        const py = mapY(v);
+        ctx.strokeStyle = gridColor;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, py);
+        ctx.lineTo(padLeft + plotW, py);
+        ctx.stroke();
+        ctx.fillStyle = textColor;
+        ctx.fillText(`$${v.toFixed(v < 10 ? 2 : 1)}`, padLeft - 6, py);
+      }
+
+      // Daily Theta Burn Bars (scaled to bottom 42% of plot)
+      const cPurple = getCssVar("--qs-chart-7") || getCssVar("--purple");
+      const cWarn = getCssVar("--qs-chart-3") || getCssVar("--warn-strong");
+      const cAccent = getCssVar("--qs-chart-1") || getCssVar("--accent");
+      const cCrosshair = getCssVar("--canvas-crosshair") || textColor;
+
+      const barW = Math.max(3, Math.min(18, (plotW / Math.max(points.length, 1)) * 0.58));
+      points.forEach((pt, idx) => {
+        if (pt.dailyBurn <= 0) return;
+        const bx = mapX(idx) - barW / 2;
+        const bh = (pt.dailyBurn / maxBurn) * (plotH * 0.42);
+        ctx.fillStyle = hoverIdx === idx ? getCssVar("--loss-strong") : cWarn;
+        ctx.globalAlpha = hoverIdx === idx ? 0.92 : 0.46;
+        ctx.fillRect(bx, padTop + plotH - bh, barW, bh);
+      });
+      ctx.globalAlpha = 1;
+
+      // Remaining Option Value Area
+      ctx.beginPath();
+      points.forEach((pt, idx) => {
+        const px = mapX(idx);
+        const py = mapY(pt.price);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.lineTo(mapX(points.length - 1), padTop + plotH);
+      ctx.lineTo(mapX(0), padTop + plotH);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+      grad.addColorStop(0, colorWithAlpha(cPurple, 0.34));
+      grad.addColorStop(1, colorWithAlpha(cPurple, 0.03));
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Stroke Value Curve
+      ctx.strokeStyle = cPurple;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      points.forEach((pt, idx) => {
+        const px = mapX(idx);
+        const py = mapY(pt.price);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      // X-axis DTE labels
+      ctx.fillStyle = textColor;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const labelStep = Math.max(1, Math.ceil(points.length / 7));
+      points.forEach((pt, idx) => {
+        if (idx % labelStep === 0 || idx === points.length - 1) {
+          ctx.fillText(`${pt.dte}d`, mapX(idx), padTop + plotH + 7);
+        }
+      });
+
+      // Highlight elapsed mark
+      const elapsedIdx = Math.min(points.length - 1, Math.max(0, state.elapsed));
+      const ex = mapX(elapsedIdx);
+      const ey = mapY(points[elapsedIdx].price);
+      ctx.fillStyle = cAccent;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = getCssVar("--canvas-bg");
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Hover marker
+      if (hoverIdx !== null && points[hoverIdx]) {
+        const hx = mapX(hoverIdx);
+        const hy = mapY(points[hoverIdx].price);
+        ctx.strokeStyle = cCrosshair;
+        ctx.beginPath();
+        ctx.moveTo(hx, padTop);
+        ctx.lineTo(hx, padTop + plotH);
+        ctx.stroke();
+        ctx.fillStyle = cPurple;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = getCssVar("--canvas-bg");
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+    }
+
+    // ================= Mode B Rendering =================
+    let chartBCache = null;
+
+    function computeModeBMetrics() {
+      const V0 = Math.max(1000, state.portVal);
+      const S0 = Math.max(10, state.spyPrice);
+      const otm = Math.max(0, Math.min(0.4, state.otmPct / 100));
+      const K = S0 * (1 - otm);
+      const DTE = Math.max(1, state.hedgeDTE);
+      const T0 = DTE / DAYS_PER_YEAR;
+      const iv0 = Math.max(0.02, state.hedgeIV / 100);
+      const r = state.rateB / 100;
+      const budgetDollar = V0 * (state.budgetPct / 100);
+
+      const put0 = blackScholes("put", S0, K, T0, r, iv0);
+      const unitContractCost = put0.price * 100;
+
+      const exactContracts = unitContractCost > 0 ? budgetDollar / unitContractCost : 0;
+      let contractsUsed = exactContracts;
+      let underOneWarning = false;
+      if (state.sizingMode === "int") {
+        contractsUsed = Math.floor(exactContracts);
+        if (contractsUsed < 1) {
+          contractsUsed = 0;
+          underOneWarning = true;
+        }
+      }
+
+      const actualSpend = contractsUsed * unitContractCost;
+      const actualSpendPct = actualSpend / V0;
+      const notionalCovered = contractsUsed * 100 * S0;
+      const coverageRatio = notionalCovered / V0; // h = 100*n*S0 / V0
+
+      // Critical drop where hedged expiry value overtakes unhedged (Put payoff == premium spent)
+      // Since Payoff = 100*n*S0*(d - otm) and Cost = 100*n*p0, d* = otm + p0/S0
+      const breakevenDrop = contractsUsed > 0 ? (otm + put0.price / S0) : null;
+      // If coverageRatio > 1, total portfolio value returns to V0 at d_zero = (h*otm + c)/(h - 1)
+      const zeroLossDrop = (contractsUsed > 0 && coverageRatio > 1.0001)
+        ? (coverageRatio * otm + actualSpendPct) / (coverageRatio - 1.0)
+        : null;
+
+      function evalMove(g) {
+        // g is market return, e.g., -0.20 for -20%
+        const S1 = Math.max(0.01, S0 * (1 + g));
+        const unhedged = V0 * (1 + g);
+        const putExpVal = Math.max(K - S1, 0) * 100 * contractsUsed;
+        const hedgedExp = unhedged - actualSpend + putExpVal;
+
+        // Mid-way panic scenario: half DTE left, IV expands by panicIV per 10% drop
+        const dropPos = Math.max(0, -g);
+        const ivPanic = Math.min(2.5, iv0 + (state.panicIV / 100) * (dropPos / 0.10));
+        const putMidPrice = blackScholes("put", S1, K, T0 * 0.5, r, ivPanic).price;
+        const hedgedMid = unhedged - actualSpend + putMidPrice * 100 * contractsUsed;
+
+        return { g, S1, unhedged, hedgedExp, hedgedMid, putExpVal, ivPanic };
+      }
+
+      return {
+        V0, S0, K, otm, DTE, T0, iv0, r, budgetDollar, put0, unitContractCost,
+        exactContracts, contractsUsed, underOneWarning, actualSpend, actualSpendPct,
+        notionalCovered, coverageRatio, breakevenDrop, zeroLossDrop, evalMove
+      };
+    }
+
+    function renderModeB() {
+      const m = computeModeBMetrics();
+      $("lblHedgeStrike").textContent = `(K=$${m.K.toFixed(1)})`;
+
+      // KPI 1: Spend
+      $("kpiBSpend").textContent = fmtMoney(m.actualSpend, 0);
+      $("kpiBSpendPct").textContent = `${(m.actualSpendPct * 100).toFixed(2)}%`;
+      const cntStr = state.sizingMode === "int" ? `${m.contractsUsed} 张` : `${m.exactContracts.toFixed(2)} 张`;
+      $("kpiBUnitPut").textContent = `单张 Put ${fmtMoney(m.unitContractCost, 0)} · 购入 ${cntStr}`;
+
+      // KPI 2: Coverage
+      $("kpiBCover").textContent = `${(m.coverageRatio * 100).toFixed(0)}%`;
+      let coverTag = "未投保";
+      if (m.coverageRatio > 1.05) coverTag = "尾部超额 (Crisis Alpha)";
+      else if (m.coverageRatio >= 0.90) coverTag = "≈ 1:1 全额保护";
+      else if (m.coverageRatio > 0) coverTag = "部分比例保护";
+      $("kpiBCoverTag").textContent = coverTag;
+      $("kpiBCoverDesc").textContent = `名义对冲 ${fmtMoney(m.notionalCovered, 0)} vs 组合 ${fmtMoney(m.V0, 0)}`;
+
+      // KPI 3: Breakeven Drop
+      $("kpiBBreakeven").textContent = m.breakevenDrop !== null ? `-${(m.breakevenDrop * 100).toFixed(2)}%` : "不足 1 张";
+      let zeroTxt = `行权价起赔：-${(m.otm * 100).toFixed(1)}%`;
+      if (m.zeroLossDrop !== null && m.zeroLossDrop <= 0.50) {
+        zeroTxt += ` · 跌超 -${(m.zeroLossDrop * 100).toFixed(1)}% 总净值翻正`;
+      }
+      $("kpiBZeroLine").textContent = zeroTxt;
+
+      // KPI 4: -20% Crash Comparison
+      const c20 = m.evalMove(-0.20);
+      const diff20 = c20.hedgedExp - c20.unhedged;
+      const kpi20 = $("kpiBCrash20");
+      kpi20.textContent = fmtMoney(diff20, 0, true);
+      kpi20.className = "kpi-val mono " + (diff20 >= 0 ? "val-profit" : "val-loss");
+      $("kpiBCrash20Sub").textContent = `净值 ${fmtMoney(c20.hedgedExp, 0)} vs 无保险 ${fmtMoney(c20.unhedged, 0)}`;
+
+      // Insight Box
+      const box = $("insightBoxB");
+      const txt = $("insightTextB");
+      if (m.underOneWarning) {
+        box.className = "insight-box is-crush";
+        txt.innerHTML =
+          `<strong>当前预算不足买入 1 张标准合约：</strong>单张 ${m.DTE} 天 ${(m.otm * 100).toFixed(1)}% OTM Put 需 <span class="mono">${fmtMoney(m.unitContractCost, 0)}</span>，` +
+          `而您的预算为 <span class="mono">${fmtMoney(m.budgetDollar, 0)}</span>。请提高预算占比、加大虚值深度，或切换为「精确比例 (理论)」观察连续规律。`;
+      } else {
+        box.className = "insight-box is-good";
+        const extraNote = (m.coverageRatio > 1.15 && m.zeroLossDrop !== null && m.zeroLossDrop < 0.80)
+          ? `由于短到期虚值 Put 单价低，${(m.actualSpendPct * 100).toFixed(2)}% 预算买到了 <span class="mono">${(m.coverageRatio * 100).toFixed(0)}%</span> 超额名义覆盖；一旦大盘急跌超过 <span class="mono">-${(m.zeroLossDrop * 100).toFixed(1)}%</span>，Put 赔付将完全抵消股票亏损并让总净值逆势翻正（Crisis Alpha）。`
+          : `若大盘横盘或上涨，最大保费损耗锁定为 <span class="mono val-warn">${fmtMoney(m.actualSpend, 0)} (${(m.actualSpendPct * 100).toFixed(2)}%)</span>；一旦急跌超过 <span class="mono">-${(m.breakevenDrop * 100).toFixed(2)}%</span>，保险净值正式反超无保险。`;
+        txt.innerHTML =
+          `<strong>急跌保险诊断：</strong>支付 <span class="mono val-warn">${fmtMoney(m.actualSpend, 0)}</span>（占组合 <span class="mono">${(m.actualSpendPct * 100).toFixed(2)}%</span>）买入 <span class="mono">${cntStr}</span> ${m.DTE}d Put（行权价 <span class="mono">$${m.K.toFixed(1)}</span>）。` +
+          `大盘跌至 <span class="mono">-${(m.otm * 100).toFixed(1)}%</span> 触发赔付，跌破 <span class="mono val-profit">-${(m.breakevenDrop * 100).toFixed(2)}%</span> 正式赚回保费并跑赢裸奔持仓。${extraNote}`;
+      }
+
+      drawHedgeChart(m);
+      renderStressTable(m);
+    }
+
+    function drawHedgeChart(m, hoverG = null) {
+      chartBCache = m;
+      const canvas = $("canvasHedge");
+      const { ctx, w, h } = setupCanvas(canvas);
+
+      const gMin = -0.35; // -35% crash
+      const gMax = 0.10;  // +10% rally
+      const steps = 135;
+
+      const gs = [];
+      const uArr = [];
+      const eArr = [];
+      const midArr = [];
+
+      let minY = Infinity;
+      let maxY = -Infinity;
+      for (let i = 0; i <= steps; i++) {
+        const g = gMin + ((gMax - gMin) * i) / steps;
+        const pt = m.evalMove(g);
+        gs.push(g);
+        uArr.push(pt.unhedged);
+        eArr.push(pt.hedgedExp);
+        midArr.push(pt.hedgedMid);
+        minY = Math.min(minY, pt.unhedged, pt.hedgedExp, pt.hedgedMid);
+        maxY = Math.max(maxY, pt.unhedged, pt.hedgedExp, pt.hedgedMid);
+      }
+
+      const padTop = 24, padRight = 24, padBottom = 38, padLeft = 74;
+      const plotW = w - padLeft - padRight;
+      const plotH = h - padTop - padBottom;
+
+      const yMargin = Math.max((maxY - minY) * 0.10, m.V0 * 0.05);
+      const yLow = Math.max(0, minY - yMargin);
+      const yHigh = maxY + yMargin;
+
+      // X axis: left is +10% rally? No, standard left-to-right is -35% -> +10% (ascending market return)
+      const mapX = (g) => padLeft + ((g - gMin) / (gMax - gMin)) * plotW;
+      const mapY = (v) => padTop + ((yHigh - v) / (yHigh - yLow)) * plotH;
+      chartBCache.geom = { padLeft, padTop, plotW, plotH, gMin, gMax, yLow, yHigh };
+
+      ctx.fillStyle = getCssVar("--canvas-bg");
+      ctx.fillRect(0, 0, w, h);
+
+      // Shaded regions between Hedged Expiry and Unhedged
+      for (let i = 0; i < gs.length - 1; i++) {
+        const x0 = mapX(gs[i]), x1 = mapX(gs[i + 1]);
+        const better = eArr[i] >= uArr[i];
+        ctx.fillStyle = better ? getCssVar("--profit-soft") : getCssVar("--loss-soft");
+        ctx.globalAlpha = better ? 0.55 : 0.35;
+        ctx.beginPath();
+        ctx.moveTo(x0, mapY(eArr[i]));
+        ctx.lineTo(x1, mapY(eArr[i + 1]));
+        ctx.lineTo(x1, mapY(uArr[i + 1]));
+        ctx.lineTo(x0, mapY(uArr[i]));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Grid (horizontal gridlines + clean zero vertical reference)
+      const gridColor = getCssVar("--canvas-grid");
+      const axisColor = getCssVar("--canvas-axis");
+      const textColor = getCssVar("--canvas-text");
+      const cMid = getCssVar("--qs-chart-2") || getCssVar("--accent");
+      const cCrosshair = getCssVar("--canvas-crosshair") || axisColor;
+
+      ctx.font = "11px " + getCssVar("--font-mono");
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i <= 5; i++) {
+        const v = yLow + ((yHigh - yLow) * i) / 5;
+        const py = mapY(v);
+        ctx.strokeStyle = gridColor;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, py);
+        ctx.lineTo(padLeft + plotW, py);
+        ctx.stroke();
+        ctx.fillStyle = textColor;
+        ctx.fillText(`$${(v / 1000).toFixed(0)}k`, padLeft - 8, py);
+      }
+
+      // X ticks every 5% (vertical line only on 0% baseline)
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (let gPct = -35; gPct <= 10; gPct += 5) {
+        const px = mapX(gPct / 100);
+        if (gPct === 0) {
+          ctx.strokeStyle = axisColor;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(px, padTop);
+          ctx.lineTo(px, padTop + plotH);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = axisColor;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(px, padTop + plotH);
+          ctx.lineTo(px, padTop + plotH + 4);
+          ctx.stroke();
+        }
+        ctx.fillStyle = textColor;
+        ctx.fillText(`${gPct > 0 ? "+" : ""}${gPct}%`, px, padTop + plotH + 8);
+      }
+
+      // Initial V0 Horizontal Reference Line
+      const yV0 = mapY(m.V0);
+      if (yV0 >= padTop && yV0 <= padTop + plotH) {
+        ctx.save();
+        ctx.strokeStyle = axisColor;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yV0);
+        ctx.lineTo(padLeft + plotW, yV0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Vertical reference for critical breakeven drop
+      if (m.breakevenDrop !== null && -m.breakevenDrop >= gMin && -m.breakevenDrop <= gMax) {
+        const bx = mapX(-m.breakevenDrop);
+        const by = mapY(m.evalMove(-m.breakevenDrop).hedgedExp);
+        ctx.save();
+        ctx.strokeStyle = getCssVar("--profit");
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(bx, padTop);
+        ctx.lineTo(bx, padTop + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = getCssVar("--profit");
+        ctx.font = "650 10.5px " + getCssVar("--font-mono");
+        ctx.textAlign = bx < padLeft + 135 ? "left" : "right";
+        ctx.textBaseline = "top";
+        ctx.fillText(`真回本临界 -${(m.breakevenDrop * 100).toFixed(2)}%`, bx + (bx < padLeft + 135 ? 6 : -6), padTop + 5);
+        ctx.beginPath();
+        ctx.arc(bx, by, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = getCssVar("--canvas-bg");
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function strokeLine(arr, color, width, dash = []) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        for (let i = 0; i < gs.length; i++) {
+          const px = mapX(gs[i]);
+          const py = Math.max(padTop, Math.min(padTop + plotH, mapY(arr[i])));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      strokeLine(uArr, getCssVar("--loss"), 2.2, [6, 5]);
+      strokeLine(midArr, cMid, 2.2, []);
+      strokeLine(eArr, getCssVar("--profit-strong"), 2.9, []);
+
+      if (hoverG !== null && hoverG >= gMin && hoverG <= gMax) {
+        const hx = mapX(hoverG);
+        const pt = m.evalMove(hoverG);
+        ctx.save();
+        ctx.strokeStyle = cCrosshair;
+        ctx.beginPath();
+        ctx.moveTo(hx, padTop);
+        ctx.lineTo(hx, padTop + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        [
+          [pt.unhedged, getCssVar("--loss")],
+          [pt.hedgedExp, getCssVar("--profit-strong")],
+          [pt.hedgedMid, cMid]
+        ].forEach(([val, col]) => {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(hx, Math.max(padTop, Math.min(padTop + plotH, mapY(val))), 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = getCssVar("--canvas-bg");
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+      }
+    }
+
+    function renderStressTable(m) {
+      const levels = [0.05, 0.0, -0.05, -0.10, -0.15, -0.20, -0.25, -0.30];
+      let html = `<thead><tr>
+        <th>大盘涨跌幅</th>
+        <th>无保险净值</th>
+        <th>买 Put 净值 (到期)</th>
+        <th>买 Put 总收益率</th>
+        <th>相对无保险净增益</th>
+        <th>中途急跌 + IV飙升净值</th>
+      </tr></thead><tbody>`;
+
+      for (const g of levels) {
+        const pt = m.evalMove(g);
+        const diff = pt.hedgedExp - pt.unhedged;
+        const ret = (pt.hedgedExp - m.V0) / m.V0;
+        const beat = diff > 1;
+        html += `<tr class="${beat ? "row-highlight" : ""}">
+          <td class="mono">${g > 0 ? "+" : ""}${(g * 100).toFixed(0)}%</td>
+          <td class="mono">${fmtMoney(pt.unhedged, 0)}</td>
+          <td class="mono" style="font-weight:700;">${fmtMoney(pt.hedgedExp, 0)}</td>
+          <td class="mono ${ret >= 0 ? "val-profit" : "val-loss"}">${fmtPct(ret, 1, true)}</td>
+          <td class="mono ${diff >= 0 ? "val-profit" : "val-loss"}" style="font-weight:700;">${fmtMoney(diff, 0, true)}</td>
+          <td class="mono val-accent">${fmtMoney(pt.hedgedMid, 0)} <span style="font-size:10.5px; color:var(--text-muted);">(IV ${(pt.ivPanic * 100).toFixed(0)}%)</span></td>
+        </tr>`;
+      }
+      html += `</tbody>`;
+      $("stressTable").innerHTML = html;
+    }
+
+    // ================= Canvas Hover Interactions =================
+    function bindCanvasHoverA() {
+      const canvas = $("canvasPnlA");
+      const tt = $("tooltipPnlA");
+
+      function onMove(clientX) {
+        if (!chartACache || !chartACache.geom) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const { padLeft, plotW, sMin, sMax } = chartACache.geom;
+        if (x < padLeft || x > padLeft + plotW) {
+          tt.style.display = "none";
+          drawPnlChartA(chartACache, null);
+          return;
+        }
+        const frac = (x - padLeft) / plotW;
+        const s = sMin + frac * (sMax - sMin);
+        drawPnlChartA(chartACache, s);
+
+        const { S, K, T0, T1, iv0, iv1, r, mult, entry, costTotal } = chartACache;
+        const pNow = blackScholes(state.optType, s, K, T0, r, iv0).price;
+        const pPost = blackScholes(state.optType, s, K, T1, r, iv1).price;
+        const pExp = blackScholes(state.optType, s, K, 0, r, iv1).price;
+        const pctS = ((s - S) / S) * 100;
+
+        const rowStr = (label, color, p) => {
+          const pnl = (p - entry.price) * mult;
+          const pct = costTotal > 0 ? (pnl / costTotal) * 100 : 0;
+          return `<div class="tt-row"><span style="color:${color}; font-weight:700;">${label}</span><span class="mono">${fmtMoney(pnl, 0, true)} (${pct >= 0 ? "+" : ""}${pct.toFixed(0)}%)</span></div>`;
+        };
+
+        tt.innerHTML = `
+          <div class="tt-head"><span>正股 $${s.toFixed(2)}</span><span class="mono">${pctS >= 0 ? "+" : ""}${pctS.toFixed(1)}%</span></div>
+          ${rowStr("当下", "var(--qs-chart-1)", pNow)}
+          ${rowStr("事件后", "var(--qs-chart-3)", pPost)}
+          ${rowStr("到期日", "var(--qs-chart-7)", pExp)}
+          <div class="tt-row" style="margin-top:5px; padding-top:4px; border-top:1px solid var(--border); color:var(--text-secondary);">
+            <span>事件后理论价</span><span class="mono">$${pPost.toFixed(2)} / 股</span>
+          </div>
+        `;
+        tt.style.display = "block";
+        const left = x > rect.width * 0.62 ? x - 215 : x + 14;
+        tt.style.left = Math.max(8, left) + "px";
+        tt.style.top = "14px";
+      }
+
+      canvas.addEventListener("mousemove", (e) => onMove(e.clientX));
+      canvas.addEventListener("touchmove", (e) => { if (e.touches[0]) onMove(e.touches[0].clientX); }, { passive: true });
+      canvas.addEventListener("mouseleave", () => { tt.style.display = "none"; if (chartACache) drawPnlChartA(chartACache, null); });
+    }
+
+    function bindCanvasHoverTheta() {
+      const canvas = $("canvasTheta");
+      const tt = $("tooltipTheta");
+
+      function onMove(clientX) {
+        if (!chartThetaCache || !chartThetaCache.geom) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const { padLeft, plotW } = chartThetaCache.geom;
+        const pts = chartThetaCache.points;
+        if (x < padLeft || x > padLeft + plotW || !pts.length) {
+          tt.style.display = "none";
+          drawThetaCountdown(chartThetaCache, null);
+          return;
+        }
+        const idx = Math.round(((x - padLeft) / plotW) * (pts.length - 1));
+        const clamped = Math.max(0, Math.min(pts.length - 1, idx));
+        const pt = pts[clamped];
+        drawThetaCountdown(chartThetaCache, clamped);
+
+        const mult = chartThetaCache.mult;
+        const lossSoFar = (pt.price - chartThetaCache.entry.price) * mult;
+        tt.innerHTML = `
+          <div class="tt-head"><span>剩余 ${pt.dte} 天</span><span class="mono">已过 ${pt.elapsed} 天</span></div>
+          <div class="tt-row"><span>理论期权价</span><span class="mono">$${pt.price.toFixed(2)}</span></div>
+          <div class="tt-row"><span>剩余时间价值</span><span class="mono val-purple">$${pt.timeVal.toFixed(2)}</span></div>
+          <div class="tt-row"><span>当日烧毁 Theta</span><span class="mono val-warn">-${fmtMoney(pt.dailyBurn * mult, 2)}/天</span></div>
+          <div class="tt-row"><span>累计时间损耗</span><span class="mono val-loss">${fmtMoney(lossSoFar, 0, true)}</span></div>
+        `;
+        tt.style.display = "block";
+        const left = x > rect.width * 0.55 ? x - 205 : x + 12;
+        tt.style.left = Math.max(8, left) + "px";
+        tt.style.top = "10px";
+      }
+
+      canvas.addEventListener("mousemove", (e) => onMove(e.clientX));
+      canvas.addEventListener("mouseleave", () => { tt.style.display = "none"; if (chartThetaCache) drawThetaCountdown(chartThetaCache, null); });
+    }
+
+    function bindCanvasHoverB() {
+      const canvas = $("canvasHedge");
+      const tt = $("tooltipHedge");
+
+      function onMove(clientX) {
+        if (!chartBCache || !chartBCache.geom) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const { padLeft, plotW, gMin, gMax } = chartBCache.geom;
+        if (x < padLeft || x > padLeft + plotW) {
+          tt.style.display = "none";
+          drawHedgeChart(chartBCache, null);
+          return;
+        }
+        const g = gMin + ((x - padLeft) / plotW) * (gMax - gMin);
+        drawHedgeChart(chartBCache, g);
+
+        const pt = chartBCache.evalMove(g);
+        const diff = pt.hedgedExp - pt.unhedged;
+        tt.innerHTML = `
+          <div class="tt-head"><span>大盘变动</span><span class="mono">${g >= 0 ? "+" : ""}${(g * 100).toFixed(1)}%</span></div>
+          <div class="tt-row"><span style="color:var(--loss);">无保险净值</span><span class="mono">${fmtMoney(pt.unhedged, 0)}</span></div>
+          <div class="tt-row"><span style="color:var(--profit-strong); font-weight:700;">买 Put (到期)</span><span class="mono">${fmtMoney(pt.hedgedExp, 0)}</span></div>
+          <div class="tt-row"><span style="color:var(--qs-chart-2);">急跌中途 (IV ${(pt.ivPanic * 100).toFixed(0)}%)</span><span class="mono">${fmtMoney(pt.hedgedMid, 0)}</span></div>
+          <div class="tt-row" style="margin-top:5px; padding-top:4px; border-top:1px solid var(--border);">
+            <span>相对无保险差额</span><span class="mono ${diff >= 0 ? "val-profit" : "val-loss"}">${fmtMoney(diff, 0, true)}</span>
+          </div>
+        `;
+        tt.style.display = "block";
+        const left = x > rect.width * 0.62 ? x - 220 : x + 14;
+        tt.style.left = Math.max(8, left) + "px";
+        tt.style.top = "14px";
+      }
+
+      canvas.addEventListener("mousemove", (e) => onMove(e.clientX));
+      canvas.addEventListener("touchmove", (e) => { if (e.touches[0]) onMove(e.touches[0].clientX); }, { passive: true });
+      canvas.addEventListener("mouseleave", () => { tt.style.display = "none"; if (chartBCache) drawHedgeChart(chartBCache, null); });
+    }
+
+    // ================= UI Wiring & Sync =================
+    function adaptSpotStrikeSliders(forceRecenter = false) {
+      const refPrice = Math.max(2, state.S);
+      const step = refPrice < 60 ? 0.2 : 0.5;
+      const curMin = Number($("rngS").min);
+      const curMax = Number($("rngS").max);
+      if (forceRecenter || state.S < curMin || state.S > curMax || state.K < curMin || state.K > curMax) {
+        const minSK = Math.max(1, Math.floor(Math.min(state.S, state.K) * 0.45));
+        const maxSK = Math.max(minSK + 20, Math.ceil(Math.max(state.S, state.K) * 1.75));
+        $("rngS").min = minSK;
+        $("rngS").max = maxSK;
+        $("rngS").step = step;
+        $("rngK").min = minSK;
+        $("rngK").max = maxSK;
+        $("rngK").step = step;
+      }
+    }
+
+    function syncInputsFromState(recenterSliders = false) {
+      adaptSpotStrikeSliders(recenterSliders);
+      $("rngElapsed").max = state.DTE;
+      $("numElapsed").max = state.DTE;
+      if (state.elapsed > state.DTE) state.elapsed = state.DTE;
+
+      $("numS").value = state.S;
+      $("rngS").value = state.S;
+      $("numK").value = state.K;
+      $("rngK").value = state.K;
+      $("numDTE").value = state.DTE;
+      $("rngDTE").value = state.DTE;
+      $("numElapsed").value = state.elapsed;
+      $("rngElapsed").value = state.elapsed;
+      $("numIV0").value = state.IV0;
+      $("rngIV0").value = Math.min(200, state.IV0);
+      $("numIV1").value = state.IV1;
+      $("rngIV1").value = Math.min(200, state.IV1);
+      $("numFocusMove").value = state.focusMovePct;
+      $("rngFocusMove").value = Math.max(-15, Math.min(15, state.focusMovePct));
+      $("numRateA").value = state.rateA;
+      $("numContracts").value = state.contracts;
+
+      $("btnCall").className = "seg-btn" + (state.optType === "call" ? " active-call" : "");
+      $("btnPut").className = "seg-btn" + (state.optType === "put" ? " active-put" : "");
+
+      // Mode B
+      $("numPortVal").value = state.portVal;
+      $("rngPortVal").value = Math.min(1000000, state.portVal);
+      $("numSpyPrice").value = state.spyPrice;
+      $("rngSpyPrice").value = Math.min(1000, state.spyPrice);
+      $("numBudgetPct").value = state.budgetPct;
+      $("rngBudgetPct").value = Math.min(5, state.budgetPct);
+      $("numOtmPct").value = state.otmPct;
+      $("rngOtmPct").value = Math.min(20, state.otmPct);
+      $("numHedgeDTE").value = state.hedgeDTE;
+      $("rngHedgeDTE").value = state.hedgeDTE;
+      $("numHedgeIV").value = state.hedgeIV;
+      $("rngHedgeIV").value = Math.min(80, state.hedgeIV);
+      $("numPanicIV").value = state.panicIV;
+      $("rngPanicIV").value = Math.min(40, state.panicIV);
+      $("numRateB").value = state.rateB;
+
+      $("btnSizingInt").className = "seg-btn" + (state.sizingMode === "int" ? " active-neutral" : "");
+      $("btnSizingExact").className = "seg-btn" + (state.sizingMode === "exact" ? " active-neutral" : "");
+      updateAllRangeFills();
+    }
+
+    function switchMode(mode) {
+      state.mode = mode;
+      $("tabModeA").classList.toggle("active", mode === "A");
+      $("tabModeB").classList.toggle("active", mode === "B");
+      $("tabModeA").setAttribute("aria-selected", mode === "A");
+      $("tabModeB").setAttribute("aria-selected", mode === "B");
+      $("viewModeA").classList.toggle("hidden", mode !== "A");
+      $("viewModeB").classList.toggle("hidden", mode !== "B");
+      renderActive();
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      state.preset = key;
+      Object.assign(state, p);
+      document.querySelectorAll(".preset-card").forEach((el) => {
+        el.classList.toggle("active", el.dataset.preset === key);
+      });
+      syncInputsFromState(true);
+      switchMode(p.mode);
+    }
+
+    function renderActive() {
+      if (state.mode === "A") renderModeA();
+      else renderModeB();
+    }
+
+    function bindPair(numId, rngId, key, afterFn) {
+      const nEl = $(numId);
+      const rEl = rngId ? $(rngId) : null;
+      nEl.addEventListener("input", () => {
+        const v = parseFloat(nEl.value);
+        if (!Number.isFinite(v)) return;
+        state[key] = v;
+        if (rEl) {
+          rEl.value = Math.max(Number(rEl.min), Math.min(Number(rEl.max), v));
+          updateRangeFill(rEl);
+        }
+        if (afterFn) afterFn();
+        renderActive();
+      });
+      if (rEl) {
+        rEl.addEventListener("input", () => {
+          const v = parseFloat(rEl.value);
+          state[key] = v;
+          nEl.value = v;
+          updateRangeFill(rEl);
+          if (afterFn) afterFn();
+          renderActive();
+        });
+      }
+    }
+
+    function setTheme(theme, opts = {}) {
+      if (theme !== "dark" && theme !== "light") return;
+      state.theme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      $("themeIcon").textContent = theme === "dark" ? "☀️" : "🌙";
+      $("themeLabel").textContent = theme === "dark" ? "亮色" : "暗色";
+      if (!opts.skipStorage) {
+        try {
+          localStorage.setItem("studio-theme", theme);
+          localStorage.setItem("bs_sandbox_theme", theme);
+        } catch (_) {}
+      }
+      if (!opts.skipRender) renderActive();
+    }
+
+    function setMarket(market, opts = {}) {
+      const norm = market === "cn" ? "cn" : "us";
+      state.market = norm;
+      if (norm === "cn") document.documentElement.setAttribute("data-market", "cn");
+      else document.documentElement.removeAttribute("data-market");
+      const btn = $("marketToggle");
+      const lbl = $("marketLabel");
+      if (btn) btn.setAttribute("aria-pressed", norm === "cn" ? "true" : "false");
+      if (lbl) lbl.textContent = norm === "cn" ? "A股红涨" : "美股绿涨";
+      if (!opts.skipStorage) {
+        try { localStorage.setItem("studio-market", norm); } catch (_) {}
+      }
+      if (!opts.skipRender) renderActive();
+    }
+
+    // ================= Boot =================
+    function init() {
+      try {
+        const saved = localStorage.getItem("studio-theme") || localStorage.getItem("bs_sandbox_theme");
+        if (saved === "light" || saved === "dark") state.theme = saved;
+        const savedMkt = localStorage.getItem("studio-market");
+        if (savedMkt === "cn" || savedMkt === "us") state.market = savedMkt;
+      } catch (_) {}
+      setTheme(state.theme, { skipStorage: true, skipRender: true });
+      setMarket(state.market, { skipStorage: true, skipRender: true });
+
+      window.addEventListener("message", (e) => {
+        const d = e && e.data;
+        if (!d || typeof d !== "object") return;
+        if (d.type === "studio-theme" && (d.theme === "light" || d.theme === "dark")) {
+          setTheme(d.theme, { skipStorage: false });
+        } else if (d.type === "studio-market" && (d.market === "cn" || d.market === "us")) {
+          setMarket(d.market, { skipStorage: false });
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "studio-theme" && (e.newValue === "light" || e.newValue === "dark")) {
+          setTheme(e.newValue, { skipStorage: true });
+        } else if (e.key === "studio-market" && (e.newValue === "cn" || e.newValue === "us")) {
+          setMarket(e.newValue, { skipStorage: true });
+        }
+      });
+
+      $("themeToggle").addEventListener("click", () => setTheme(state.theme === "dark" ? "light" : "dark"));
+      $("marketToggle").addEventListener("click", () => setMarket(state.market === "cn" ? "us" : "cn"));
+      $("tabModeA").addEventListener("click", () => switchMode("A"));
+      $("tabModeB").addEventListener("click", () => switchMode("B"));
+
+      document.querySelectorAll(".preset-card").forEach((card) => {
+        card.addEventListener("click", () => applyPreset(card.dataset.preset));
+      });
+
+      // Mode A bindings
+      $("btnCall").addEventListener("click", () => { state.optType = "call"; syncInputsFromState(); renderModeA(); });
+      $("btnPut").addEventListener("click", () => { state.optType = "put"; syncInputsFromState(); renderModeA(); });
+
+      bindPair("numS", "rngS", "S", () => adaptSpotStrikeSliders(false));
+      bindPair("numK", "rngK", "K", () => adaptSpotStrikeSliders(false));
+      bindPair("numDTE", "rngDTE", "DTE", () => {
+        $("rngElapsed").max = state.DTE;
+        $("numElapsed").max = state.DTE;
+        if (state.elapsed > state.DTE) {
+          state.elapsed = state.DTE;
+          $("rngElapsed").value = state.elapsed;
+          $("numElapsed").value = state.elapsed;
+        }
+      });
+      bindPair("numElapsed", "rngElapsed", "elapsed");
+      bindPair("numIV0", "rngIV0", "IV0");
+      bindPair("numIV1", "rngIV1", "IV1");
+      bindPair("numFocusMove", "rngFocusMove", "focusMovePct");
+      bindPair("numRateA", null, "rateA");
+      bindPair("numContracts", null, "contracts");
+
+      document.querySelectorAll("[data-kmult]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mult = parseFloat(btn.dataset.kmult);
+          state.K = Math.round(state.S * mult * 2) / 2;
+          syncInputsFromState();
+          renderModeA();
+        });
+      });
+
+      $("btnHalveIV").addEventListener("click", () => {
+        state.IV1 = Math.max(5, Math.round(state.IV0 * 0.5));
+        syncInputsFromState();
+        renderModeA();
+      });
+      $("btnDropIV30").addEventListener("click", () => {
+        state.IV1 = Math.max(5, Math.round(state.IV0 - 30));
+        syncInputsFromState();
+        renderModeA();
+      });
+      $("btnSpikeIV").addEventListener("click", () => {
+        state.IV1 = Math.min(250, Math.round(state.IV0 + 25));
+        syncInputsFromState();
+        renderModeA();
+      });
+      $("btnResetIV").addEventListener("click", () => {
+        state.IV1 = state.IV0;
+        syncInputsFromState();
+        renderModeA();
+      });
+
+      $("pnlUnitDollar").addEventListener("click", () => {
+        state.pnlUnit = "dollar";
+        $("pnlUnitDollar").classList.add("active");
+        $("pnlUnitPct").classList.remove("active");
+        renderModeA();
+      });
+      $("pnlUnitPct").addEventListener("click", () => {
+        state.pnlUnit = "pct";
+        $("pnlUnitPct").classList.add("active");
+        $("pnlUnitDollar").classList.remove("active");
+        renderModeA();
+      });
+
+      $("hmUnitPct").addEventListener("click", () => {
+        state.hmUnit = "pct";
+        $("hmUnitPct").classList.add("active");
+        $("hmUnitDollar").classList.remove("active");
+        renderModeA();
+      });
+      $("hmUnitDollar").addEventListener("click", () => {
+        state.hmUnit = "dollar";
+        $("hmUnitDollar").classList.add("active");
+        $("hmUnitPct").classList.remove("active");
+        renderModeA();
+      });
+
+      // Mode B bindings
+      bindPair("numPortVal", "rngPortVal", "portVal");
+      bindPair("numSpyPrice", "rngSpyPrice", "spyPrice");
+      bindPair("numBudgetPct", "rngBudgetPct", "budgetPct");
+      bindPair("numOtmPct", "rngOtmPct", "otmPct");
+      bindPair("numHedgeDTE", "rngHedgeDTE", "hedgeDTE");
+      bindPair("numHedgeIV", "rngHedgeIV", "hedgeIV");
+      bindPair("numPanicIV", "rngPanicIV", "panicIV");
+      bindPair("numRateB", null, "rateB");
+
+      document.querySelectorAll("[data-port]").forEach((b) => {
+        b.addEventListener("click", () => { state.portVal = Number(b.dataset.port); syncInputsFromState(); renderModeB(); });
+      });
+      document.querySelectorAll("[data-bpct]").forEach((b) => {
+        b.addEventListener("click", () => { state.budgetPct = Number(b.dataset.bpct); syncInputsFromState(); renderModeB(); });
+      });
+      document.querySelectorAll("[data-otm]").forEach((b) => {
+        b.addEventListener("click", () => { state.otmPct = Number(b.dataset.otm); syncInputsFromState(); renderModeB(); });
+      });
+
+      $("btnOneToOne").addEventListener("click", () => {
+        const S0 = Math.max(10, state.spyPrice);
+        const K = S0 * (1 - state.otmPct / 100);
+        const p0 = blackScholes("put", S0, K, state.hedgeDTE / DAYS_PER_YEAR, state.rateB / 100, state.hedgeIV / 100).price;
+        // 1:1 coverage needs V0 / S0 shares worth of puts -> cost / V0 = p0 / S0
+        state.budgetPct = Math.max(0.1, Number(((p0 / S0) * 100).toFixed(2)));
+        state.sizingMode = "exact";
+        syncInputsFromState();
+        renderModeB();
+      });
+
+      $("btnSizingInt").addEventListener("click", () => { state.sizingMode = "int"; syncInputsFromState(); renderModeB(); });
+      $("btnSizingExact").addEventListener("click", () => { state.sizingMode = "exact"; syncInputsFromState(); renderModeB(); });
+
+      bindCanvasHoverA();
+      bindCanvasHoverTheta();
+      bindCanvasHoverB();
+
+      window.addEventListener("resize", () => renderActive());
+
+      syncInputsFromState(true);
+      renderModeA();
+    }
+
+    init();
+  </script>
+</body>
+</html>

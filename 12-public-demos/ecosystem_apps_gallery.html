@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-market="us">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>完整生态 Web 应用与视频作品展厅 · Quant Terminal &amp; Workbench 全景集成</title>
+<style>
+:root {
+  --qs-canvas:#08090c; --qs-surface-1:#0f1115; --qs-surface-2:#13151b; --qs-surface-3:#181b22; --qs-surface-inset:#050608;
+  --qs-line-1:rgba(255,255,255,.06); --qs-line-2:rgba(255,255,255,.12); --qs-line-3:rgba(255,255,255,.22);
+  --qs-text-1:#eceef2; --qs-text-2:#b4bac5; --qs-text-3:#8a919e;
+  --qs-accent:#8b93ff; --qs-accent-soft:rgba(139,147,255,.14);
+  --qs-bull:#34d399; --qs-bull-soft:rgba(52,211,153,.14); --qs-bull-line:rgba(52,211,153,.35);
+  --qs-bear:#ff6b7a; --qs-bear-soft:rgba(255,107,122,.14);
+  --qs-warn:#f7b955; --qs-warn-soft:rgba(247,185,85,.14); --qs-warn-line:rgba(247,185,85,.35);
+  --qs-info:#5cb8ff; --qs-info-soft:rgba(92,184,255,.14);
+  --qs-grid:rgba(255,255,255,.06);
+  --qs-font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;
+  --qs-font-mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+html[data-theme="light"] {
+  --qs-canvas:#f2f4f7; --qs-surface-1:#ffffff; --qs-surface-2:#f8f9fb; --qs-surface-3:#eef1f6; --qs-surface-inset:#e8ebf0;
+  --qs-line-1:rgba(13,15,20,.07); --qs-line-2:rgba(13,15,20,.13); --qs-line-3:rgba(13,15,20,.22);
+  --qs-text-1:#0d0f14; --qs-text-2:#2b303b; --qs-text-3:#5a6170;
+  --qs-accent:#5560f0; --qs-accent-soft:rgba(85,96,240,.11);
+  --qs-bull:#0f9f6c; --qs-bull-soft:rgba(15,159,108,.11); --qs-bull-line:rgba(15,159,108,.34);
+  --qs-bear:#d8364a; --qs-warn:#c9840f; --qs-warn-soft:rgba(201,132,15,.12); --qs-warn-line:rgba(201,132,15,.35);
+  --qs-info:#2b8be0; --qs-grid:rgba(13,15,20,.07);
+}
+html[data-market="cn"] { --qs-bull:#ff6b7a; --qs-bear:#34d399; }
+html[data-theme="light"][data-market="cn"] { --qs-bull:#d8364a; --qs-bear:#0f9f6c; }
+</style>
+<link rel="stylesheet" href="../design-system/studio_theme.css" />
+<style>
+* { box-sizing:border-box; }
+body { margin:0; background:var(--qs-canvas); color:var(--qs-text-1); font-family:var(--qs-font-sans); }
+.page { max-width:1360px; margin:0 auto; padding:18px 18px 56px; display:flex; flex-direction:column; gap:16px; }
+.topbar {
+  background:var(--qs-surface-1); border:1px solid var(--qs-line-2); border-radius:14px;
+  padding:14px 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+}
+.title-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.title-row h1 { margin:0; font-size:19px; font-weight:700; letter-spacing:-.02em; }
+.demo-pill {
+  padding:3px 10px; border-radius:999px; background:var(--qs-warn-soft); border:1px solid var(--qs-warn-line);
+  color:var(--qs-warn); font:600 11px/1.2 var(--qs-font-mono);
+}
+.sub { font-size:12.5px; color:var(--qs-text-3); margin-top:4px; }
+.ctrl { display:flex; gap:8px; flex-wrap:wrap; }
+.pill {
+  height:30px; padding:0 11px; border-radius:8px; border:1px solid var(--qs-line-2);
+  background:var(--qs-surface-2); color:var(--qs-text-2); font:500 12px/1 var(--qs-font-sans); cursor:pointer;
+  text-decoration:none; display:inline-flex; align-items:center; gap:6px;
+}
+.pill:hover { border-color:var(--qs-accent); color:var(--qs-text-1); }
+.pill.active { background:var(--qs-accent-soft); border-color:var(--qs-accent); color:var(--qs-text-1); font-weight:600; }
+
+.panel { background:var(--qs-surface-1); border:1px solid var(--qs-line-2); border-radius:14px; overflow:hidden; }
+.panel-head { padding:12px 16px; border-bottom:1px solid var(--qs-line-1); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+.panel-head h2 { margin:0; font-size:15.5px; font-weight:650; display:flex; align-items:center; gap:8px; }
+.panel-body { padding:16px; }
+.badge { padding:2px 8px; border-radius:999px; font:700 10.5px/1.2 var(--qs-font-mono); background:var(--qs-accent-soft); color:var(--qs-accent); }
+
+/* Simulated Quant Terminal Window */
+.term-win { border:1px solid var(--qs-line-2); border-radius:12px; overflow:hidden; background:var(--qs-surface-inset); }
+.term-chrome {
+  padding:8px 12px; background:var(--qs-surface-2); border-bottom:1px solid var(--qs-line-1);
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+}
+.dots { display:flex; gap:6px; align-items:center; }
+.dots i { width:10px; height:10px; border-radius:99px; display:inline-block; }
+.seg { display:inline-flex; gap:3px; padding:3px; background:var(--qs-surface-inset); border-radius:8px; border:1px solid var(--qs-line-1); }
+.seg button { height:26px; padding:0 11px; border:0; border-radius:6px; background:transparent; color:var(--qs-text-3); font:600 11.5px/1 var(--qs-font-sans); cursor:pointer; }
+.seg button.active { background:var(--qs-surface-2); color:var(--qs-text-1); }
+.term-body { padding:14px; }
+
+.desk-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px; }
+.mkt-tile {
+  background:var(--qs-surface-1); border:1px solid var(--qs-line-2); border-radius:10px; padding:11px 12px;
+  display:flex; flex-direction:column; gap:6px;
+}
+.mkt-top { display:flex; justify-content:space-between; font:700 13px var(--qs-font-mono); }
+.mkt-px { font:700 18px var(--qs-font-mono); font-variant-numeric:tabular-nums; }
+.up { color:var(--qs-bull); }
+.dn { color:var(--qs-bear); }
+
+.bt-layout { display:grid; grid-template-columns:280px 1fr; gap:14px; align-items:start; }
+@media (max-width:860px) { .bt-layout { grid-template-columns:1fr; } }
+.slider-box { background:var(--qs-surface-1); border:1px solid var(--qs-line-1); border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:10px; }
+.sl-row { display:flex; flex-direction:column; gap:4px; font:500 12px var(--qs-font-mono); }
+.sl-row input { width:100%; accent-color:var(--qs-accent); }
+.bt-canvas-wrap { background:var(--qs-surface-1); border:1px solid var(--qs-line-1); border-radius:10px; padding:10px; }
+.bt-canvas-wrap canvas { display:block; width:100%; }
+
+/* Workbench 4-Layer Interactive Architecture */
+.arch-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; }
+@media (max-width:960px) { .arch-grid { grid-template-columns:repeat(2, 1fr); } }
+.arch-card {
+  text-align:left; background:var(--qs-surface-2); border:1px solid var(--qs-line-2); border-radius:12px;
+  padding:13px 14px; color:var(--qs-text-1); cursor:pointer; display:flex; flex-direction:column; gap:6px; transition:all .14s;
+}
+.arch-card:hover { border-color:var(--qs-accent); transform:translateY(-1px); }
+.arch-card.active { border-color:var(--qs-accent); background:var(--qs-accent-soft); }
+.arch-detail {
+  margin-top:12px; padding:13px 15px; border-radius:11px; background:var(--qs-surface-2);
+  border:1px solid var(--qs-line-2); display:grid; grid-template-columns:1.4fr 1fr; gap:14px;
+}
+@media (max-width:820px) { .arch-detail { grid-template-columns:1fr; } }
+
+/* Video & Media Showcase */
+.media-grid { display:grid; grid-template-columns:1.35fr 1fr; gap:16px; align-items:center; }
+@media (max-width:920px) { .media-grid { grid-template-columns:1fr; } }
+.video-frame {
+  border-radius:12px; overflow:hidden; border:1px solid var(--qs-line-2); background:#000;
+  aspect-ratio:16/9; display:flex; align-items:center; justify-content:center;
+}
+.video-frame video { width:100%; height:100%; display:block; object-fit:contain; }
+
+.code-box {
+  padding:10px 12px; border-radius:9px; background:var(--qs-surface-inset); border:1px solid var(--qs-line-1);
+  font:400 11.5px/1.55 var(--qs-font-mono); color:var(--qs-text-2); overflow-x:auto; white-space:pre;
+}
+
+.matrix { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:10px; }
+.m-card {
+  background:var(--qs-surface-2); border:1px solid var(--qs-line-1); border-radius:10px; padding:11px 13px;
+  text-decoration:none; color:var(--qs-text-1); display:flex; flex-direction:column; gap:4px; transition:border-color .14s;
+}
+.m-card:hover { border-color:var(--qs-accent); }
+.m-card .m-sub { font-size:11.5px; color:var(--qs-text-3); }
+
+table { width:100%; border-collapse:collapse; font-size:12px; font-variant-numeric:tabular-nums; }
+th, td { padding:8px 10px; border-bottom:1px solid var(--qs-line-1); text-align:left; }
+th { color:var(--qs-text-3); font:600 10.5px var(--qs-font-mono); text-transform:uppercase; }
+.foot { font-size:11.5px; color:var(--qs-text-3); padding:10px 14px; border-radius:10px; background:var(--qs-surface-1); border:1px solid var(--qs-line-1); }
+</style>
+</head>
+<body class="qs-root">
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="title-row">
+        <h1>完整生态 Web 应用与视频作品展厅</h1>
+        <span class="demo-pill">● 公开脱敏演示 Demo · 全栈生态全景集成</span>
+      </div>
+      <div class="sub">整合本地全栈应用（Quant Terminal :8780 · Quant Workbench :8765）交互预览、HyperFrames 代码驱动动画 MV 与全站 15 项作品总览</div>
+    </div>
+    <div class="ctrl">
+      <a class="pill" href="paper_bs_demo.html">体验模拟盘 B/S K线 ↗</a>
+      <button class="pill" id="marketBtn" type="button">盘面: 美股绿涨</button>
+      <button class="pill" id="themeBtn" type="button">主题: 暗黑</button>
+    </div>
+  </header>
+
+  <!-- 1. Quant Terminal (:8780) Interactive Simulated Desktop Preview -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2><span>01 · Quant Terminal (<code>:8780</code> · React + Vite + FastAPI)</span><span class="badge">交互桌面模拟预览</span></h2>
+      <span class="sub" style="margin:0">本地全栈多标签金融终端 · 下方内置 3 个真实功能模块交互演示</span>
+    </div>
+    <div class="panel-body">
+      <div class="term-win">
+        <div class="term-chrome">
+          <div class="dots">
+            <i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#22c55e"></i>
+            <span style="margin-left:8px;font:600 11.5px var(--qs-font-mono);color:var(--qs-text-2)">http://127.0.0.1:8780 · Quant Terminal (Sanitized Interactive Preview)</span>
+          </div>
+          <div class="seg" id="termTabs">
+            <button class="active" data-tab="desk" type="button">Market Desk 行情看板</button>
+            <button data-tab="score" type="button">Strategy Scorecard 评分卡</button>
+            <button data-tab="bt" type="button">Quick Backtester 参数快测</button>
+          </div>
+        </div>
+        <div class="term-body" id="termBody"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:12px;">
+        <div class="code-box"># 架构链路（只读隔离本地栈）
+React 19 + Vite UI (:8780) ──► FastAPI Async API ──► DuckDB / Parquet PIT Read-Only Views</div>
+        <div class="code-box"># 本机启动参考（仅绑定 127.0.0.1 回环接口）
+uvicorn backend.main:app --host 127.0.0.1 --port 8780 &amp; npm run dev -- --host 127.0.0.1</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Quant Workbench (:8765) Interactive Architecture Blueprint -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2><span>02 · Quant Workbench (<code>:8765</code> · 本地量化研究平台)</span><span class="badge">四层因果架构蓝图</span></h2>
+      <span class="sub" style="margin:0">点击下方任意架构层查看防前视契约与物理分账设计</span>
+    </div>
+    <div class="panel-body">
+      <div class="arch-grid" id="archGrid"></div>
+      <div class="arch-detail" id="archDetail"></div>
+    </div>
+  </section>
+
+  <!-- 3. HyperFrames Anime Rain MV Preview + Quant Launch Trailer -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2><span>03 · 代码驱动影视作品 · HyperFrames 动画 MV &amp; 20s 量化宣传片</span><span class="badge">100% Canvas + GSAP 渲染</span></h2>
+      <a class="pill" href="../06-launch-trailer/trailer.html" target="_blank" rel="noopener">观看 20s 量化工厂宣传片 ↗</a>
+    </div>
+    <div class="panel-body">
+      <div class="media-grid">
+        <div class="video-frame">
+          <video controls playsinline preload="metadata" src="assets/mv-preview.mp4"></video>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <h3 style="margin:0;font-size:17px;">《雨夜城市》HyperFrames 程序化动画 MV 预览</h3>
+          <p style="margin:0;font-size:13px;color:var(--qs-text-2);line-height:1.65;">
+            完全由 28 行 HTML5 Canvas 程序化绘画 + GSAP 时间轴 + 合成音轨驱动渲染的 720p30 动画短片（<code>mv-preview.mp4</code>）：远近三层视差城市剪影、动态雨丝、积水倒影与水波涟漪全部以纯数学函数随时间 <code>t</code> 实时生成，零素材贴图依赖。
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <span class="badge">1280×720 · 30fps · H.264</span>
+            <span class="badge">10s 无剪辑一镜到底</span>
+            <span class="badge">HTML5 Canvas + GSAP</span>
+            <span class="badge">纯合成配乐</span>
+          </div>
+          <div class="code-box"># 核心程序化渲染管线
+HTML5 Canvas draw(t) + GSAP Timeline ──► Frame-by-Frame Capture ──► FFmpeg H.264 + AAC Mux</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Full 15-Exhibit Public Flagship Index -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2><span>04 · 全站 15 项展品快速直达索引（4 大主题展馆）</span><span class="badge">Zero Private Leaks</span></h2>
+      <a class="pill" href="../index.html">返回主展馆首页 ↗</a>
+    </div>
+    <div class="panel-body">
+      <div class="matrix" id="fullMatrix"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <strong>公开脱敏声明：</strong>Quant Terminal 与 Quant Workbench 的实时本地后端仅在 <code>127.0.0.1</code> 本机运行，公网静态页通过前端确定性模拟引擎忠实还原核心交互体验，绝不暴露任何真实主机、内网通道、账户持仓或 2023+ 封存样本外数据。
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 1. Simulated Quant Terminal Tabs ---------- */
+  var termState = { tab: 'desk', lookback: 20, volTarget: 12, costBps: 10 };
+
+  var WATCHLIST = [
+    { sym:'SPY', name:'S&P 500 ETF', px:589.40, chg:+0.64, spark:[572,576,574,580,583,581,586,589.4] },
+    { sym:'QQQ', name:'Nasdaq 100',  px:512.85, chg:+0.92, spark:[494,499,496,502,506,504,509,512.8] },
+    { sym:'IWM', name:'Russell 2000',px:228.10, chg:-0.38, spark:[231,232,230,229,231,229,229,228.1] },
+    { sym:'TLT', name:'20Y Treasury',px:92.45,  chg:-0.21, spark:[94.2,93.8,94.0,93.1,92.8,93.0,92.6,92.4] },
+    { sym:'GLD', name:'Gold Trust',  px:254.60, chg:+0.48, spark:[244,246,247,249,251,250,253,254.6] },
+    { sym:'VIX', name:'Vol Index',   px:14.20,  chg:-4.15, spark:[17.4,16.8,17.1,16.0,15.5,15.2,14.8,14.2] }
+  ];
+
+  function sparkSvg(vals, up) {
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), sp = (mx - mn) || 1;
+    var pts = vals.map(function (v, i) {
+      var x = (i / (vals.length - 1)) * 140;
+      var y = 26 - ((v - mn) / sp) * 22;
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    var col = up ? 'var(--qs-bull)' : 'var(--qs-bear)';
+    return '<svg viewBox="0 0 140 30" style="width:100%;height:30px;display:block"><polyline fill="none" stroke="' + col + '" stroke-width="1.8" points="' + pts + '"/></svg>';
+  }
+
+  function renderTerminal() {
+    var body = document.getElementById('termBody');
+    if (termState.tab === 'desk') {
+      body.innerHTML = '<div class="desk-grid">' + WATCHLIST.map(function (w) {
+        var up = w.chg >= 0;
+        return '<div class="mkt-tile"><div class="mkt-top"><span>' + w.sym + '</span><span class="' + (up ? 'up' : 'dn') + '">' + (up ? '+' : '') + w.chg.toFixed(2) + '%</span></div>' +
+          '<div style="font-size:11px;color:var(--qs-text-3)">' + w.name + '</div>' +
+          '<div class="mkt-px">' + (w.sym === 'VIX' ? '' : '$') + w.px.toFixed(2) + '</div>' +
+          sparkSvg(w.spark, up) + '</div>';
+      }).join('') + '</div>';
+    } else if (termState.tab === 'score') {
+      var rows = [
+        ['Quality-LowVol Demo', '1.38', '-11.4%', '1.1x', '92%', 'A+'],
+        ['Multi-Asset RP Demo', '1.16', '-9.2%',  '1.8x', '89%', 'A'],
+        ['Defensive Trend Demo','1.04', '-13.8%', '2.4x', '84%', 'A-'],
+        ['Short-Term Reversal', '0.28', '-24.6%', '16.2x','31%', 'D (Friction Cliff)']
+      ];
+      body.innerHTML = '<div style="overflow-x:auto"><table><thead><tr><th>策略族 (Demo)</th><th>10bp 净夏普</th><th>样本 MaxDD</th><th>年换手</th><th>±20% 参数保留</th><th>PIT 评级</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          var good = r[5].charAt(0) === 'A';
+          return '<tr><td><strong>' + r[0] + '</strong></td><td class="' + (good ? 'up' : 'dn') + '" style="font-family:var(--qs-font-mono);font-weight:700">' + r[1] + '</td>' +
+            '<td style="font-family:var(--qs-font-mono)">' + r[2] + '</td><td style="font-family:var(--qs-font-mono)">' + r[3] + '</td>' +
+            '<td style="font-family:var(--qs-font-mono)">' + r[4] + '</td><td><span class="badge" style="color:' + (good ? 'var(--qs-bull)' : 'var(--qs-bear)') + '">' + r[5] + '</span></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    } else {
+      body.innerHTML =
+        '<div class="bt-layout">' +
+          '<div class="slider-box">' +
+            '<div class="sl-row"><span>动量回看窗口 (Lookback): <strong id="lbVal">' + termState.lookback + 'd</strong></span><input type="range" id="slLb" min="5" max="60" value="' + termState.lookback + '" /></div>' +
+            '<div class="sl-row"><span>宏观目标波动率 (Vol Target): <strong id="vtVal">' + termState.volTarget + '%</strong></span><input type="range" id="slVt" min="6" max="22" value="' + termState.volTarget + '" /></div>' +
+            '<div class="sl-row"><span>双边交易摩擦 (Cost bps): <strong id="cbVal">' + termState.costBps + ' bps</strong></span><input type="range" id="slCb" min="0" max="30" value="' + termState.costBps + '" /></div>' +
+            '<div id="btKpi" style="padding-top:8px;border-top:1px solid var(--qs-line-1);font:600 12px/1.6 var(--qs-font-mono)"></div>' +
+          '</div>' +
+          '<div class="bt-canvas-wrap"><canvas id="btCanvas" height="220"></canvas></div>' +
+        '</div>';
+      ['slLb', 'slVt', 'slCb'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', function (e) {
+          if (id === 'slLb') termState.lookback = +e.target.value;
+          if (id === 'slVt') termState.volTarget = +e.target.value;
+          if (id === 'slCb') termState.costBps = +e.target.value;
+          document.getElementById('lbVal').textContent = termState.lookback + 'd';
+          document.getElementById('vtVal').textContent = termState.volTarget + '%';
+          document.getElementById('cbVal').textContent = termState.costBps + ' bps';
+          drawBtChart();
+        });
+      });
+      drawBtChart();
+    }
+  }
+
+  function drawBtChart() {
+    var canvas = document.getElementById('btCanvas');
+    if (!canvas) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = Math.max(280, Math.floor(canvas.parentElement.clientWidth - 20));
+    var H = 220;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    // Deterministic simulated equity curve sensitive to lookback, volTarget, costBps
+    var n = 120, eq = [1.0], bm = [1.0], a = 202608;
+    function r() { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+    var plateauBonus = 1 - Math.abs(termState.lookback - 22) / 55;
+    var scale = termState.volTarget / 12;
+    var turnoverDrag = (termState.costBps / 10000) * (18 / Math.max(6, termState.lookback));
+    var peak = 1, maxDD = 0, rets = [];
+    for (var i = 1; i < n; i++) {
+      var m = (i > 42 && i < 62 ? -0.0045 : 0.0014) + (r() - 0.5) * 0.018;
+      bm.push(bm[i - 1] * (1 + m));
+      var stratR = (m * (i > 45 && i < 62 ? 0.45 : 0.85) + 0.0012 * plateauBonus) * scale - turnoverDrag + (r() - 0.5) * 0.006 * scale;
+      var nv = eq[i - 1] * (1 + stratR);
+      eq.push(nv); rets.push(stratR);
+      if (nv > peak) peak = nv;
+      maxDD = Math.min(maxDD, nv / peak - 1);
+    }
+    var mean = rets.reduce(function (x, y) { return x + y; }, 0) / rets.length;
+    var sd = Math.sqrt(rets.reduce(function (x, y) { return x + (y - mean) * (y - mean); }, 0) / rets.length) || 1e-6;
+    var sr = (mean / sd) * Math.sqrt(252);
+    var totRet = (eq[n - 1] - 1) * 100;
+    document.getElementById('btKpi').innerHTML =
+      '合成净收益: <span class="' + (totRet >= 0 ? 'up' : 'dn') + '">' + (totRet >= 0 ? '+' : '') + totRet.toFixed(1) + '%</span><br>' +
+      '估算年化夏普: <span class="' + (sr >= 0.8 ? 'up' : 'dn') + '">' + sr.toFixed(2) + '</span> · MaxDD: <span class="dn">' + (maxDD * 100).toFixed(1) + '%</span>';
+
+    var all = eq.concat(bm);
+    var mn = Math.min.apply(null, all) * 0.98, mx = Math.max.apply(null, all) * 1.02;
+    var pad = 28, pw = W - pad * 2, ph = H - 36;
+    var xOf = function (k) { return pad + k * pw / (n - 1); };
+    var yOf = function (v) { return 16 + (1 - (v - mn) / (mx - mn)) * ph; };
+
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--qs-grid').trim();
+    for (var g = 0; g <= 3; g++) {
+      var yy = 16 + (g / 3) * ph;
+      ctx.beginPath(); ctx.moveTo(pad, yy); ctx.lineTo(W - pad, yy); ctx.stroke();
+    }
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--qs-text-3').trim();
+    ctx.beginPath(); bm.forEach(function (v, k) { if (k === 0) ctx.moveTo(xOf(k), yOf(v)); else ctx.lineTo(xOf(k), yOf(v)); }); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--qs-accent').trim();
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); eq.forEach(function (v, k) { if (k === 0) ctx.moveTo(xOf(k), yOf(v)); else ctx.lineTo(xOf(k), yOf(v)); }); ctx.stroke();
+  }
+
+  /* ---------- 2. Quant Workbench 4-Layer Architecture ---------- */
+  var ARCH = [
+    { id:'lake', num:'LAYER 1', title:'PIT 多资产数据湖', sub:'DuckDB ASOF JOIN · Parquet',
+      desc:'统一管理美股行情、宏观利率、SEC 申报与公司行动数据，按真实交易所交易日历与 16:00 ET 收盘时间切分，从根源杜绝前视与幸存者偏差。',
+      bullets:['行情与宏观严格取 d-1 close','SEC Form 4/8-K 锁申报日 T+1 (16:00 ET 截断)','13F 季报强制延迟 +46 自然日','2023+ Holdout 物理只读封存'] },
+    { id:'wf', num:'LAYER 2', title:'因果 Walk-Forward 回测内核', sub:'Causal-Close-v1 · Frozen Weight',
+      desc:'把调仓执行、双边滑点、分红再投资与停牌跳空处理全部显式建模，杜绝“停牌清零抹平复牌暴跌”的常见回测幻觉。',
+      bullets:['停牌期间严格保持 frozen_weight 冻结权重','名义价格过滤在未复权原价上执行','分红除息现金流与复权总回报逐日平账','强制扣双边 10bp 摩擦成本后入账'] },
+    { id:'stat', num:'LAYER 3', title:'统计晋升门禁与防过拟合', sub:'DSR · BH-FDR · ±20% Plateau',
+      desc:'把所有因子试错记入独立试验台账，通过 Bailey-LdP DSR、块 Bootstrap 与循环时间平移置换过滤伪 Alpha。',
+      bullets:['选股 DSR 与风控试验台账物理分账','_perturb_after 未来扰动零差异检验','循环时间平移置换 BH-FDR (q=0.1)','所有参数须通过 ±20% 邻域灵敏度高原校验'] },
+    { id:'risk', num:'LAYER 4', title:'三层解耦风控与模拟盘执行', sub:'Macro BIL · Neutral Renorm · Human PR',
+      desc:'宏观控波、个股尾部降权与事件观察三层频率解耦、各司其职；严禁 AI 自动改参或自动上线生产规则。',
+      bullets:['宏观层唯一允许释放现金至 BIL 无风险资产','个股尾部层严格组内预算中性 renorm','新闻事件层仅做 T+1 禁新买/不强卖','所有规则晋升必须人工签批 PR 后生效'] }
+  ];
+  var curArch = 'lake';
+
+  function renderArch() {
+    document.getElementById('archGrid').innerHTML = ARCH.map(function (a) {
+      return '<button type="button" class="arch-card ' + (a.id === curArch ? 'active' : '') + '" data-arch="' + a.id + '">' +
+        '<span style="font:700 10.5px var(--qs-font-mono);color:var(--qs-accent)">' + a.num + '</span>' +
+        '<strong style="font-size:14px">' + a.title + '</strong>' +
+        '<span style="font:500 11px var(--qs-font-mono);color:var(--qs-text-3)">' + a.sub + '</span></button>';
+    }).join('');
+    var sel = ARCH.find(function (a) { return a.id === curArch; }) || ARCH[0];
+    document.getElementById('archDetail').innerHTML =
+      '<div><strong style="font-size:15px">' + sel.num + ' · ' + sel.title + '</strong>' +
+      '<p style="margin:6px 0 0;font-size:13px;color:var(--qs-text-2);line-height:1.6">' + sel.desc + '</p></div>' +
+      '<ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--qs-text-2);line-height:1.7">' +
+      sel.bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>';
+  }
+
+  /* ---------- 3. Full 15-Exhibit Quick Jump Matrix ---------- */
+  var MATRIX = [
+    ['01', '历史大股灾逃生游戏', '../07-crash-survival-game/crash_game.html', '展馆 I · 交互金融'],
+    ['02', '模拟盘收益 vs SPY/QQQ + B/S 点 (Demo)', 'paper_bs_demo.html', '展馆 I · 交互金融'],
+    ['03', '多腿期权乐高画板', '../09-options-lego-builder/options_lego.html', '展馆 I · 交互金融'],
+    ['04', '期权 IV 塌缩与 Put 保险沙盒', '../05-options-iv-sandbox/options_sandbox.html', '展馆 I · 交互金融'],
+    ['05', '组合股灾 X 光机', '../02-portfolio-xray/portfolio_xray.html', '展馆 I · 交互金融'],
+    ['06', 'Quant Research Lake 架构展本', '../11-creative-showcase/quant_lake_showcase.html', '展馆 II · 量化基建'],
+    ['07', 'Backtest PIT Doctor CLI 展页', '../04-workbench-polish/pit_doctor_showcase.html', '展馆 II · 量化基建'],
+    ['08', '量化策略基因博物馆 (Demo)', 'strategy_museum_demo.html', '展馆 II · 量化基建'],
+    ['09', '运营晨报与菜单栏驾驶舱 (Demo)', 'morning_briefing_demo.html', '展馆 II · 量化基建'],
+    ['10', 'Quant Terminal & Workbench 全栈展厅', 'ecosystem_apps_gallery.html', '展馆 II · 量化基建'],
+    ['11', '20 秒极客宣传片 (HTML+MP4)', '../06-launch-trailer/trailer.html', '展馆 III · 工程与影片'],
+    ['12', '多工程数字考古星图 (Demo)', 'project_starmap_demo.html', '展馆 III · 工程与影片'],
+    ['13', 'OpenClaw 3D/2.5D 小镇工厂', '../11-creative-showcase/factory3d_demo.html', '展馆 IV · 原型与彩蛋'],
+    ['14', '指挥台 2D 贴纸界面设计展', '../11-creative-showcase/command_console_exhibition.html', '展馆 IV · 原型与彩蛋'],
+    ['15', '彩蛋 · 自由扫雷', '../11-creative-showcase/minesweeper.html', '展馆 IV · 原型与彩蛋']
+  ];
+  document.getElementById('fullMatrix').innerHTML = MATRIX.map(function (m) {
+    return '<a class="m-card" href="' + m[2] + '" target="_blank" rel="noopener">' +
+      '<div style="display:flex;justify-content:space-between;font:700 11px var(--qs-font-mono);color:var(--qs-accent)"><span>#' + m[0] + '</span><span>' + m[3] + '</span></div>' +
+      '<strong style="font-size:13.5px">' + m[1] + '</strong><span class="m-sub">独立新页打开 ↗</span></a>';
+  }).join('');
+
+  document.getElementById('termTabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-tab]'); if (!b) return;
+    termState.tab = b.dataset.tab;
+    document.querySelectorAll('#termTabs button').forEach(function (x) { x.classList.toggle('active', x === b); });
+    renderTerminal();
+  });
+  document.getElementById('archGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-arch]'); if (!b) return;
+    curArch = b.dataset.arch; renderArch();
+  });
+
+  function applyTheme(t) {
+    var next = t === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('studio-theme', next); } catch (e) {}
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '主题: 暗黑' : '主题: 纸白';
+    if (termState.tab === 'bt') drawBtChart();
+  }
+  function applyMarket(m) {
+    var next = m === 'cn' ? 'cn' : 'us';
+    document.documentElement.setAttribute('data-market', next);
+    try { localStorage.setItem('studio-market', next); } catch (e) {}
+    document.getElementById('marketBtn').textContent = next === 'cn' ? '盘面: A股红涨' : '盘面: 美股绿涨';
+    if (termState.tab === 'bt') drawBtChart();
+  }
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    applyTheme((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark');
+  });
+  document.getElementById('marketBtn').addEventListener('click', function () {
+    applyMarket((document.documentElement.getAttribute('data-market') || 'us') === 'cn' ? 'us' : 'cn');
+  });
+  window.addEventListener('message', function (ev) {
+    if (!ev || !ev.data) return;
+    if (ev.data.type === 'studio-theme') { if (ev.data.theme) applyTheme(ev.data.theme); if (ev.data.market) applyMarket(ev.data.market); }
+    if (ev.data.type === 'studio-market' && ev.data.market) applyMarket(ev.data.market);
+  });
+  window.addEventListener('resize', function () { if (termState.tab === 'bt') drawBtChart(); });
+
+  renderTerminal();
+  renderArch();
+  try {
+    applyTheme(localStorage.getItem('studio-theme') || 'dark');
+    applyMarket(localStorage.getItem('studio-market') || 'us');
+  } catch (e) { applyTheme('dark'); applyMarket('us'); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QUANT FACTORY — Autonomous Multi-Agent Quant Workbench</title>
+<style>
+  :root {
+    --bg: #05070C;
+    --bg-deep: #090E18;
+    --surface: rgba(13, 18, 29, 0.88);
+    --surface-solid: #0D121D;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-bright: rgba(255, 255, 255, 0.18);
+    --ink: #F4F7FB;
+    --ink-2: #9AA8C0;
+    --ink-3: #5A6984;
+    --cyan: #38BDF8;
+    --emerald: #10B981;
+    --emerald-bright: #34D399;
+    --amber: #F59E0B;
+    --violet: #A78BFA;
+    --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #020306;
+    color: var(--ink);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+  }
+
+  #viewport {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #020306;
+  }
+
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--bg);
+    transform-origin: center center;
+    box-shadow: 0 32px 120px rgba(0, 0, 0, 0.85);
+  }
+
+  canvas#bg-canvas {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    display: block;
+    z-index: 1;
+  }
+
+  #world {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: 0 0;
+    z-index: 2;
+    will-change: transform;
+  }
+
+  /* ── BEAT 1: KINETIC OPENING ─────────────────────────────────────────────── */
+  #beat1-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  #b1-eyebrow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 208px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    color: #93C5FD;
+    text-transform: uppercase;
+  }
+
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.9);
+  }
+
+  #b1-title-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 252px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform-origin: 960px 140px;
+  }
+
+  .hero-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    line-height: 0.96;
+    font-family: var(--font-display);
+    font-size: 142px;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+  }
+
+  .hero-line.line-2 {
+    margin-top: 4px;
+  }
+
+  .hero-ch {
+    display: inline-block;
+    transform-origin: 50% 82%;
+    background: linear-gradient(180deg, #FFFFFF 0%, #D9E4F5 58%, #8FA3C2 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    will-change: transform, opacity;
+  }
+
+  .hero-line.line-2 .hero-ch {
+    background: linear-gradient(180deg, #FFFFFF 0%, #BAE6FD 52%, #38BDF8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  #b1-horizon-line {
+    position: absolute;
+    left: 960px;
+    top: 562px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.75), rgba(52, 211, 153, 0.75), transparent);
+    transform: translateX(-50%);
+  }
+
+  #b1-sub {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 804px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.24em;
+    color: rgba(186, 204, 228, 0.88);
+    text-transform: uppercase;
+  }
+
+  /* ── MORPH CONTAINER: TELEMETRY BAR (BEAT 1) -> QUANT TERMINAL (BEAT 2) ── */
+  #terminal-perspective {
+    position: absolute;
+    inset: 0;
+    perspective: 2100px;
+    perspective-origin: 960px 540px;
+    pointer-events: none;
+  }
+
+  #morph-shell {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: hidden;
+    background: linear-gradient(160deg, rgba(16, 22, 35, 0.94) 0%, rgba(9, 13, 22, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow:
+      0 30px 90px rgba(0, 0, 0, 0.72),
+      0 0 0 1px rgba(56, 189, 248, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transform-origin: center center;
+    will-change: transform, width, height, opacity;
+  }
+
+  /* Telemetry bar content inside morph-shell during Beat 1 */
+  #telemetry-content {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    padding: 0 28px;
+  }
+
+  .metric-pod {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 16px 20px;
+  }
+
+  .metric-pod:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.13), transparent);
+  }
+
+  .metric-val {
+    font-family: var(--font-display);
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    color: #F8FAFC;
+  }
+
+  .metric-pod.accent-cyan .metric-val {
+    background: linear-gradient(180deg, #FFFFFF 15%, #7DD3FC 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .metric-pod.accent-emerald .metric-val {
+    background: linear-gradient(180deg, #ECFDF5 10%, #34D399 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .metric-label {
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: #CBD5E1;
+    text-transform: uppercase;
+  }
+
+  .metric-meta {
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: #8294B0;
+  }
+
+  /* ── QUANT TERMINAL INTERIOR (BEAT 2) ──────────────────────────────────── */
+  #terminal-content {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1520px;
+    height: 820px;
+    display: flex;
+    flex-direction: column;
+    transform-origin: 0 0;
+  }
+
+  .term-topbar {
+    height: 56px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.025);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+  }
+
+  .term-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .traffic-dots {
+    display: flex;
+    gap: 8px;
+  }
+  .traffic-dots span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: block;
+  }
+  .td-r { background: #FF5F56; }
+  .td-y { background: #FFBD2E; }
+  .td-g { background: #27C93F; }
+
+  .term-title {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #E2E8F0;
+  }
+
+  .term-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    background: rgba(56, 189, 248, 0.1);
+    color: #7DD3FC;
+  }
+
+  .term-center-meta {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: #7C8CA8;
+  }
+
+  .term-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .zero-leak-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #34D399;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .zero-leak-pill i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34D399;
+    box-shadow: 0 0 8px #34D399;
+  }
+
+  #run-audit-btn {
+    padding: 8px 18px;
+    border-radius: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    background: linear-gradient(135deg, #0EA5E9 0%, #2563EB 100%);
+    color: #FFFFFF;
+    border: 1px solid rgba(186, 230, 253, 0.45);
+    box-shadow: 0 4px 18px rgba(14, 165, 233, 0.35);
+    transform-origin: center center;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #run-audit-btn.verified {
+    background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+    border-color: rgba(167, 243, 208, 0.55);
+    box-shadow: 0 4px 22px rgba(16, 185, 129, 0.45);
+  }
+
+  .term-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 946px 1fr;
+    gap: 22px;
+    padding: 22px;
+    min-height: 0;
+  }
+
+  .term-left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    height: 88px;
+  }
+
+  .kpi-card {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 13px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .kpi-k {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    color: #6B7B96;
+    text-transform: uppercase;
+  }
+
+  .kpi-v {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    color: #F1F5F9;
+  }
+
+  .kpi-v.emerald { color: #34D399; }
+  .kpi-v.cyan { color: #38BDF8; }
+
+  .chart-panel {
+    position: relative;
+    flex: 1;
+    background: rgba(7, 10, 17, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chart-header {
+    height: 44px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .chart-h-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #DCE6F5;
+  }
+
+  .chart-legend {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #8898B5;
+  }
+
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .leg-swatch {
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+  }
+  .leg-swatch.strat { background: #34D399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.7); }
+  .leg-swatch.bench { background: #475569; }
+
+  .chart-canvas-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+  }
+
+  #chart-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .term-log-panel {
+    height: 128px;
+    background: rgba(6, 9, 15, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.72;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .log-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  .log-tag {
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .log-tag.pit { background: rgba(56, 189, 248, 0.14); color: #38BDF8; }
+  .log-tag.fw  { background: rgba(16, 185, 129, 0.14); color: #34D399; }
+  .log-tag.rt  { background: rgba(245, 158, 11, 0.14); color: #FBBF24; }
+  .log-tag.sl  { background: rgba(167, 139, 250, 0.16); color: #C4B5FD; }
+  .log-txt { color: #B8C5DB; }
+  .log-ok  { color: #34D399; margin-left: auto; font-weight: 700; }
+
+  /* Right Panel: 11-Gate Statistical Firewall */
+  .firewall-panel {
+    background: rgba(8, 12, 20, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .fw-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .fw-title {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    color: #E2E8F0;
+  }
+
+  .fw-count {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #34D399;
+  }
+
+  .fw-progress-track {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+  }
+
+  #fw-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38BDF8 0%, #10B981 60%, #34D399 100%);
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.65);
+  }
+
+  .gates-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    gap: 10px;
+  }
+
+  .gate-card {
+    position: relative;
+    border-radius: 10px;
+    padding: 10px 13px;
+    background: rgba(255, 255, 255, 0.024);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    transform-origin: center center;
+  }
+
+  .gate-card.span-2 {
+    grid-column: 1 / span 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+  }
+
+  .gate-card.passed {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(6, 78, 59, 0.18) 100%);
+    border-color: rgba(52, 211, 153, 0.45);
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.14), inset 0 1px 0 rgba(167, 243, 208, 0.15);
+  }
+
+  .gate-card.scanning {
+    background: rgba(56, 189, 248, 0.1);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+
+  .gate-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .gate-name {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #7D8DA8;
+  }
+
+  .gate-card.passed .gate-name {
+    color: #ECFDF5;
+  }
+
+  .gate-card.scanning .gate-name {
+    color: #E0F2FE;
+  }
+
+  .gate-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.25);
+    flex-shrink: 0;
+  }
+
+  .gate-card.passed .gate-check {
+    background: #10B981;
+    border-color: #6EE7B7;
+    color: #03150E;
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.75);
+  }
+
+  .gate-card.scanning .gate-check {
+    border-color: #38BDF8;
+    color: #38BDF8;
+  }
+
+  .gate-desc {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: #6E809E;
+  }
+
+  .gate-card.passed .gate-desc {
+    color: #A7F3D0;
+  }
+
+  #fw-verified-banner {
+    height: 46px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(52, 211, 153, 0.25), rgba(16, 185, 129, 0.18));
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    color: #6EE7B7;
+    box-shadow: 0 0 28px rgba(16, 185, 129, 0.22);
+  }
+
+  /* ── BEAT 3: MULTI-AI SYMPHONY ─────────────────────────────────────────── */
+  #beat3-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  #symphony-canvas {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    display: block;
+  }
+
+  #b3-header {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 66px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .b3-kicker {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    color: #7DD3FC;
+    text-transform: uppercase;
+  }
+
+  .b3-headline {
+    font-family: var(--font-display);
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #F8FAFC;
+  }
+
+  /* Central Verification Core */
+  #sym-core {
+    position: absolute;
+    left: 960px;
+    top: 478px;
+    width: 232px;
+    height: 232px;
+    margin-left: -116px;
+    margin-top: -116px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, rgba(20, 32, 52, 0.96) 0%, rgba(8, 12, 22, 0.98) 72%);
+    border: 1.5px solid rgba(52, 211, 153, 0.45);
+    box-shadow:
+      0 0 60px rgba(16, 185, 129, 0.2),
+      0 20px 60px rgba(0, 0, 0, 0.75),
+      inset 0 0 28px rgba(56, 189, 248, 0.14);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    transform-origin: center center;
+  }
+
+  .core-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: #7DD3FC;
+  }
+
+  .core-title {
+    font-family: var(--font-display);
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+    line-height: 1.05;
+  }
+
+  #core-status-pill {
+    margin-top: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(52, 211, 153, 0.42);
+    color: #34D399;
+  }
+
+  /* 4 Autonomous Agent Cards */
+  .agent-node {
+    position: absolute;
+    width: 392px;
+    height: 158px;
+    margin-left: -196px;
+    margin-top: -79px;
+    border-radius: 18px;
+    padding: 20px 24px;
+    background: linear-gradient(155deg, rgba(16, 23, 38, 0.94) 0%, rgba(9, 13, 23, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform-origin: center center;
+    will-change: transform, opacity;
+  }
+
+  .agent-node::before {
+    content: "";
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 0;
+    height: 2px;
+    border-radius: 2px;
+    opacity: 0.75;
+  }
+
+  .agent-node.c-cyan::before    { background: linear-gradient(90deg, transparent, #38BDF8, transparent); }
+  .agent-node.c-emerald::before { background: linear-gradient(90deg, transparent, #34D399, transparent); }
+  .agent-node.c-amber::before   { background: linear-gradient(90deg, transparent, #F59E0B, transparent); }
+  .agent-node.c-violet::before  { background: linear-gradient(90deg, transparent, #A78BFA, transparent); }
+
+  .agent-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .agent-id {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .agent-orb {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .c-cyan .agent-orb    { background: rgba(56, 189, 248, 0.16); color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.45); }
+  .c-emerald .agent-orb { background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(52, 211, 153, 0.45); }
+  .c-amber .agent-orb   { background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.45); }
+  .c-violet .agent-orb  { background: rgba(167, 139, 250, 0.16); color: #C4B5FD; border: 1px solid rgba(167, 139, 250, 0.45); }
+
+  .agent-role {
+    font-family: var(--font-display);
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #F8FAFC;
+    line-height: 1.1;
+  }
+
+  .agent-name {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    color: #8898B5;
+    text-transform: uppercase;
+  }
+
+  .agent-step-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    color: #94A3B8;
+  }
+
+  .agent-desc {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    color: #A4B3CC;
+    line-height: 1.4;
+  }
+
+  .agent-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #627391;
+  }
+
+  .agent-state {
+    font-weight: 700;
+  }
+
+  /* Bottom 4-Stage Closed-Loop Pipeline Rail */
+  #loop-rail {
+    position: absolute;
+    left: 260px;
+    top: 878px;
+    width: 1400px;
+    height: 82px;
+    border-radius: 18px;
+    background: rgba(11, 16, 27, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .loop-stage {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.02);
+    min-width: 274px;
+    transition: none;
+  }
+
+  .loop-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: #7D8DA8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .loop-txt {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .loop-label {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: #8898B5;
+    letter-spacing: -0.01em;
+  }
+
+  .loop-sub {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: #7E92B2;
+  }
+
+  .loop-arrow {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    color: rgba(148, 163, 184, 0.35);
+    font-weight: 700;
+  }
+
+  /* ── BEAT 4: LOGO LOCKUP ───────────────────────────────────────────────── */
+  #beat4-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  #b4-emblem-wrap {
+    position: relative;
+    width: 156px;
+    height: 156px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 34px;
+  }
+
+  #b4-emblem-glow {
+    position: absolute;
+    inset: -34px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(16, 185, 129, 0.14) 42%, transparent 72%);
+  }
+
+  #b4-wordmark {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 86px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+  }
+
+  .b4-ch {
+    display: inline-block;
+    background: linear-gradient(180deg, #FFFFFF 0%, #E2EAF6 60%, #9EB0CC 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    transform-origin: 50% 80%;
+  }
+
+  #b4-tagline {
+    margin-top: 18px;
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: #C7D5E8;
+  }
+
+  #b4-divider {
+    margin-top: 34px;
+    height: 1px;
+    width: 180px;
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.65), rgba(52, 211, 153, 0.65), transparent);
+  }
+
+  #b4-agents {
+    margin-top: 26px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.26em;
+    color: #9EB2D0;
+    text-transform: uppercase;
+  }
+
+  #b4-metrics {
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.2em;
+    color: #6E82A4;
+    text-transform: uppercase;
+  }
+
+  /* ── CURSOR LAYER ──────────────────────────────────────────────────────── */
+  #cursor-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  #pointer-wrap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 44px;
+    height: 44px;
+    transform-origin: 4px 4px;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
+  }
+
+  #click-ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 56px;
+    height: 56px;
+    margin-left: -28px;
+    margin-top: -28px;
+    border-radius: 50%;
+    border: 2px solid #34D399;
+    box-shadow: 0 0 18px rgba(52, 211, 153, 0.7);
+  }
+
+  /* ── INTERACTIVE PLAYER HUD (HIDDEN IN HEADLESS RENDER MODE) ───────────── */
+  #player-hud {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    border-radius: 16px;
+    background: rgba(11, 16, 26, 0.84);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #E2E8F0;
+    transition: opacity 0.25s ease;
+  }
+
+  body.render-mode #player-hud {
+    display: none !important;
+  }
+
+  .hud-btn {
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #F8FAFC;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hud-btn:hover { background: rgba(255, 255, 255, 0.13); }
+  .hud-btn.primary {
+    background: linear-gradient(135deg, #0EA5E9, #10B981);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #031117;
+  }
+
+  .hud-scrubber-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #hud-scrubber {
+    width: 260px;
+    accent-color: #38BDF8;
+    cursor: pointer;
+  }
+
+  #hud-time {
+    width: 108px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: #94A3B8;
+  }
+
+  .beat-chips {
+    display: flex;
+    gap: 5px;
+  }
+  .beat-chip {
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: #94A3B8;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .beat-chip:hover { color: #FFFFFF; border-color: rgba(56, 189, 248, 0.45); }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <!-- Layer 0: Obsidian ground, grain dither, parallax dot lattice -->
+    <canvas id="bg-canvas" width="1920" height="1080"></canvas>
+
+    <!-- Layer 1: Camera-transformed world -->
+    <div id="world">
+
+      <!-- BEAT 1: KINETIC TITLE -->
+      <div id="beat1-layer">
+        <div id="b1-eyebrow">
+          <span class="live-dot"></span>
+          <span>AUTONOMOUS MULTI-AGENT QUANT ENGINE</span>
+        </div>
+        <div id="b1-title-wrap">
+          <div class="hero-line line-1" id="hero-line-1"></div>
+          <div class="hero-line line-2" id="hero-line-2"></div>
+        </div>
+        <div id="b1-horizon-line"></div>
+        <div id="b1-sub">4 AUTONOMOUS AI AGENTS &nbsp;·&nbsp; CLAUDE × CODEX × ANTIGRAVITY × DOT</div>
+      </div>
+
+      <!-- CARRY 1→2 + BEAT 2: TELEMETRY BAR MORPHING INTO 3D QUANT TERMINAL -->
+      <div id="terminal-perspective">
+        <div id="morph-shell">
+          <!-- Beat 1 Telemetry Pods -->
+          <div id="telemetry-content">
+            <div class="metric-pod accent-cyan" id="pod-0">
+              <div class="metric-val" id="m-markets">12+</div>
+              <div class="metric-label">Global Markets</div>
+              <div class="metric-meta">EQUITIES · MULTI-REGION PIT</div>
+            </div>
+            <div class="metric-pod" id="pod-1">
+              <div class="metric-val" id="m-trials">109+</div>
+              <div class="metric-label">Archived Runs</div>
+              <div class="metric-meta">PRE-REGISTERED RESEARCH LEDGER</div>
+            </div>
+            <div class="metric-pod accent-emerald" id="pod-2">
+              <div class="metric-val" id="m-lookahead">0</div>
+              <div class="metric-label">Lookahead</div>
+              <div class="metric-meta">11-GATE STATISTICAL FIREWALL</div>
+            </div>
+          </div>
+
+          <!-- Beat 2 Quant Terminal Interior -->
+          <div id="terminal-content">
+            <div class="term-topbar">
+              <div class="term-left">
+                <div class="traffic-dots">
+                  <span class="td-r"></span><span class="td-y"></span><span class="td-g"></span>
+                </div>
+                <div class="term-title">QUANT TERMINAL</div>
+                <div class="term-badge">STRICT PIT ENGINE</div>
+              </div>
+              <div class="term-center-meta">12+ GLOBAL MARKETS &nbsp;·&nbsp; 109+ ARCHIVED RUNS &nbsp;·&nbsp; TRACK A</div>
+              <div class="term-right">
+                <div class="zero-leak-pill"><i></i><span>0 LOOKAHEAD</span></div>
+                <div id="run-audit-btn"><span id="run-btn-icon">▶</span><span id="run-btn-label">RUN 11-GATE AUDIT</span></div>
+              </div>
+            </div>
+
+            <div class="term-body">
+              <div class="term-left-col">
+                <div class="kpi-row">
+                  <div class="kpi-card">
+                    <div class="kpi-k">OOS Sharpe (Net 10bp)</div>
+                    <div class="kpi-v emerald" id="kpi-sharpe">0.00</div>
+                  </div>
+                  <div class="kpi-card">
+                    <div class="kpi-k">Annualized Alpha</div>
+                    <div class="kpi-v cyan" id="kpi-alpha">+0.0%</div>
+                  </div>
+                  <div class="kpi-card">
+                    <div class="kpi-k">Max Drawdown</div>
+                    <div class="kpi-v" id="kpi-dd">0.0%</div>
+                  </div>
+                  <div class="kpi-card">
+                    <div class="kpi-k">Firewall Gates</div>
+                    <div class="kpi-v emerald" id="kpi-gates">0 / 11</div>
+                  </div>
+                </div>
+
+                <div class="chart-panel">
+                  <div class="chart-header">
+                    <div class="chart-h-left">
+                      <span>MULTI-MARKET COMPOSITE EQUITY</span>
+                      <span class="term-badge" style="padding:2px 8px;font-size:10px;">10bp FRICTION STRESS</span>
+                    </div>
+                    <div class="chart-legend">
+                      <span class="leg-item"><span class="leg-swatch strat"></span>Quant Strategy (PIT)</span>
+                      <span class="leg-item"><span class="leg-swatch bench"></span>Equal-Weight Baseline</span>
+                    </div>
+                  </div>
+                  <div class="chart-canvas-wrap">
+                    <canvas id="chart-canvas" width="1892" height="848"></canvas>
+                  </div>
+                </div>
+
+                <div class="term-log-panel">
+                  <div class="log-line" id="log-0">
+                    <span class="log-tag pit">PIT-GUARD</span>
+                    <span class="log-txt">Point-in-time lag enforced across 12+ markets · 0 future rows accessed</span>
+                    <span class="log-ok">OK</span>
+                  </div>
+                  <div class="log-line" id="log-1">
+                    <span class="log-tag fw">PERTURB</span>
+                    <span class="log-txt">Future return perturbation check · max signal drift = 0.000000</span>
+                    <span class="log-ok">PASS</span>
+                  </div>
+                  <div class="log-line" id="log-2">
+                    <span class="log-tag rt">FWER / PBO</span>
+                    <span class="log-txt">Null permutation + Westfall-Young + PBO overfit probability verified</span>
+                    <span class="log-ok">PASS</span>
+                  </div>
+                  <div class="log-line" id="log-3">
+                    <span class="log-tag sl">TRACK A</span>
+                    <span class="log-txt">11-Gate Statistical Firewall green · Holdout boundary sealed intact</span>
+                    <span class="log-ok">VERIFIED</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="firewall-panel">
+                <div class="fw-head">
+                  <div class="fw-title">11-GATE STATISTICAL FIREWALL</div>
+                  <div class="fw-count" id="fw-count">0 / 11</div>
+                </div>
+                <div class="fw-progress-track">
+                  <div id="fw-progress-fill"></div>
+                </div>
+                <div class="gates-grid" id="gates-grid"></div>
+                <div id="fw-verified-banner">
+                  <span>◆</span><span>ALL 11 GATES VERIFIED · ZERO LOOKAHEAD</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEAT 3: MULTI-AI SYMPHONY -->
+      <div id="beat3-layer">
+        <canvas id="symphony-canvas" width="1920" height="1080"></canvas>
+
+        <div id="b3-header">
+          <div class="b3-kicker">MULTI-AGENT CLOSED-LOOP ARCHITECTURE</div>
+          <div class="b3-headline">4 Autonomous AI Agents in Adversarial Symphony</div>
+        </div>
+
+        <div id="sym-core">
+          <div class="core-tag">VERIFICATION CORE</div>
+          <div class="core-title">11-GATE<br/>FIREWALL</div>
+          <div id="core-status-pill">PRE-REGISTER</div>
+        </div>
+
+        <!-- 4 Agent Cards -->
+        <div class="agent-node c-cyan" id="agent-0">
+          <div class="agent-head">
+            <div class="agent-id">
+              <div class="agent-orb">R1</div>
+              <div>
+                <div class="agent-role">Research</div>
+                <div class="agent-name">Claude · Hypothesis</div>
+              </div>
+            </div>
+            <div class="agent-step-badge" id="abadge-0">STAGE 01</div>
+          </div>
+          <div class="agent-desc">Formulates causal alpha hypotheses and pre-registers locked test specs before any run.</div>
+          <div class="agent-foot">
+            <span>PRE-REGISTER SPEC</span>
+            <span class="agent-state" id="astate-0" style="color:#38BDF8;">STANDBY</span>
+          </div>
+        </div>
+
+        <div class="agent-node c-emerald" id="agent-1">
+          <div class="agent-head">
+            <div class="agent-id">
+              <div class="agent-orb">C2</div>
+              <div>
+                <div class="agent-role">Compute</div>
+                <div class="agent-name">Dot · Parallel Engine</div>
+              </div>
+            </div>
+            <div class="agent-step-badge" id="abadge-1">STAGE 02</div>
+          </div>
+          <div class="agent-desc">Executes deterministic PIT backtests across 12+ markets with friction &amp; cost stress.</div>
+          <div class="agent-foot">
+            <span>109+ ARCHIVED RUNS</span>
+            <span class="agent-state" id="astate-1" style="color:#34D399;">STANDBY</span>
+          </div>
+        </div>
+
+        <div class="agent-node c-amber" id="agent-2">
+          <div class="agent-head">
+            <div class="agent-id">
+              <div class="agent-orb">A3</div>
+              <div>
+                <div class="agent-role">Red-Team</div>
+                <div class="agent-name">Codex · Adversarial</div>
+              </div>
+            </div>
+            <div class="agent-step-badge" id="abadge-2">STAGE 03</div>
+          </div>
+          <div class="agent-desc">Hunts lookahead bias, survival leakage, parameter fragility, and false discoveries.</div>
+          <div class="agent-foot">
+            <span>ZERO LOOKAHEAD AUDIT</span>
+            <span class="agent-state" id="astate-2" style="color:#FBBF24;">STANDBY</span>
+          </div>
+        </div>
+
+        <div class="agent-node c-violet" id="agent-3">
+          <div class="agent-head">
+            <div class="agent-id">
+              <div class="agent-orb">O4</div>
+              <div>
+                <div class="agent-role">Orchestrator</div>
+                <div class="agent-name">Antigravity · Protocol</div>
+              </div>
+            </div>
+            <div class="agent-step-badge" id="abadge-3">STAGE 04</div>
+          </div>
+          <div class="agent-desc">Enforces 11-gate statistical promotion rules and mints the immutable Verified Seal.</div>
+          <div class="agent-foot">
+            <span>GOVERNANCE &amp; SEAL</span>
+            <span class="agent-state" id="astate-3" style="color:#C4B5FD;">STANDBY</span>
+          </div>
+        </div>
+
+        <!-- Bottom 4-Stage Closed-Loop Pipeline Rail -->
+        <div id="loop-rail">
+          <div class="loop-stage" id="ls-0">
+            <div class="loop-num">01</div>
+            <div class="loop-txt">
+              <div class="loop-label">Pre-register</div>
+              <div class="loop-sub">CLAUDE · LOCKED SPEC</div>
+            </div>
+          </div>
+          <div class="loop-arrow" id="la-0">→</div>
+          <div class="loop-stage" id="ls-1">
+            <div class="loop-num">02</div>
+            <div class="loop-txt">
+              <div class="loop-label">Backtest</div>
+              <div class="loop-sub">DOT · 12+ MARKETS</div>
+            </div>
+          </div>
+          <div class="loop-arrow" id="la-1">→</div>
+          <div class="loop-stage" id="ls-2">
+            <div class="loop-num">03</div>
+            <div class="loop-txt">
+              <div class="loop-label">Red-Team Audit</div>
+              <div class="loop-sub">CODEX · ZERO LEAKAGE</div>
+            </div>
+          </div>
+          <div class="loop-arrow" id="la-2">→</div>
+          <div class="loop-stage" id="ls-3">
+            <div class="loop-num">04</div>
+            <div class="loop-txt">
+              <div class="loop-label">Verified Seal</div>
+              <div class="loop-sub">ANTIGRAVITY · 11/11 PASS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEAT 4: MINIMALIST APPLE/LINEAR LOGO LOCKUP -->
+      <div id="beat4-layer">
+        <div id="b4-emblem-wrap">
+          <div id="b4-emblem-glow"></div>
+          <svg id="b4-emblem-svg" width="144" height="144" viewBox="0 0 144 144" fill="none">
+            <defs>
+              <linearGradient id="g-cyan" x1="16" y1="16" x2="72" y2="72" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#7DD3FC"/>
+                <stop offset="100%" stop-color="#0284C7"/>
+              </linearGradient>
+              <linearGradient id="g-em" x1="128" y1="16" x2="72" y2="72" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#6EE7B7"/>
+                <stop offset="100%" stop-color="#059669"/>
+              </linearGradient>
+              <linearGradient id="g-amb" x1="128" y1="128" x2="72" y2="72" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FCD34D"/>
+                <stop offset="100%" stop-color="#D97706"/>
+              </linearGradient>
+              <linearGradient id="g-vio" x1="16" y1="128" x2="72" y2="72" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#DDD6FE"/>
+                <stop offset="100%" stop-color="#7C3AED"/>
+              </linearGradient>
+              <linearGradient id="g-ring" x1="20" y1="20" x2="124" y2="124" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.65)"/>
+                <stop offset="50%" stop-color="rgba(56,189,248,0.45)"/>
+                <stop offset="100%" stop-color="rgba(52,211,153,0.65)"/>
+              </linearGradient>
+            </defs>
+            <!-- Outer precision octagon frame -->
+            <polygon points="72,6 118,26 138,72 118,118 72,138 26,118 6,72 26,26"
+                     fill="rgba(10,15,26,0.92)" stroke="url(#g-ring)" stroke-width="1.8"/>
+            <!-- 4 symmetrical interlocking facets symbolizing the 4 AI agents fused -->
+            <path id="facet-0" d="M68 20 L20 68 L36 68 L68 36 Z" fill="url(#g-cyan)" opacity="0.95"/>
+            <path id="facet-1" d="M76 20 L124 68 L108 68 L76 36 Z" fill="url(#g-em)" opacity="0.95"/>
+            <path id="facet-2" d="M124 76 L76 124 L76 108 L108 76 Z" fill="url(#g-amb)" opacity="0.95"/>
+            <path id="facet-3" d="M20 76 L68 124 L68 108 L36 76 Z" fill="url(#g-vio)" opacity="0.95"/>
+            <!-- Inner diamond verification seal -->
+            <polygon points="72,44 100,72 72,100 44,72" fill="#070C16" stroke="#E2E8F0" stroke-width="2.2"/>
+            <path d="M61 72 L69 80 L84 63" stroke="#34D399" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div id="b4-wordmark"></div>
+        <div id="b4-tagline">Built for Rigorous Alpha</div>
+        <div id="b4-divider"></div>
+        <div id="b4-agents">CLAUDE &nbsp;×&nbsp; CODEX &nbsp;×&nbsp; ANTIGRAVITY &nbsp;×&nbsp; DOT</div>
+        <div id="b4-metrics">12+ GLOBAL MARKETS &nbsp;·&nbsp; 109+ ARCHIVED RUNS &nbsp;·&nbsp; 11-GATE STATISTICAL FIREWALL</div>
+      </div>
+
+    </div><!-- /#world -->
+
+    <!-- Layer 2: Precision Pointer & Click Ripple -->
+    <div id="cursor-layer">
+      <div id="click-ring"></div>
+      <div id="pointer-wrap">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <path d="M5 3.5L5 28.5L11.4 22.3L16.3 32.5L20.3 30.6L15.4 20.5L24.5 20.2L5 3.5Z"
+                fill="#FFFFFF" stroke="#090D16" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+  </div><!-- /#stage -->
+</div><!-- /#viewport -->
+
+<!-- Interactive Playback HUD -->
+<div id="player-hud">
+  <button class="hud-btn primary" id="btn-play">▶ PLAY</button>
+  <button class="hud-btn" id="btn-replay">↺ REPLAY</button>
+  <div class="hud-scrubber-wrap">
+    <input type="range" id="hud-scrubber" min="0" max="20" step="0.01" value="0" />
+    <span id="hud-time">00.00s / 20.00s</span>
+  </div>
+  <div class="beat-chips">
+    <button class="beat-chip" data-t="2.0">B1 02s</button>
+    <button class="beat-chip" data-t="7.0">B2 07s</button>
+    <button class="beat-chip" data-t="13.0">B3 13s</button>
+    <button class="beat-chip" data-t="18.0">B4 18s</button>
+  </div>
+  <button class="hud-btn" id="btn-audio">🔊 SFX ON</button>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. PURE-TIME MOTION KERNEL (onetake-inspired deterministic f(t) primitives)
+   * ========================================================================= */
+  const W = 1920, H = 1080, DUR = 20.0;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const seg = (t, t0, t1) => (t1 === t0 ? (t >= t1 ? 1 : 0) : clamp((t - t0) / (t1 - t0), 0, 1));
+  const sstep = (e0, e1, x) => { const k = clamp((x - e0) / (e1 - e0), 0, 1); return k * k * (3 - 2 * k); };
+  const ssstep = (e0, e1, x) => { const k = clamp((x - e0) / (e1 - e0), 0, 1); return k * k * k * (k * (k * 6 - 15) + 10); };
+
+  const EXPO = 1 - Math.pow(2, -10);
+  const ease = {
+    linear: u => u,
+    sineInOut: u => -(Math.cos(Math.PI * u) - 1) / 2,
+    cubicOut: u => 1 - Math.pow(1 - u, 3),
+    cubicInOut: u => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2),
+    quartOut: u => 1 - Math.pow(1 - u, 4),
+    quintInOut: u => (u < 0.5 ? 16 * Math.pow(u, 5) : 1 - Math.pow(-2 * u + 2, 5) / 2),
+    expoOut: u => (u <= 0 ? 0 : u >= 1 ? 1 : (1 - Math.pow(2, -10 * u)) / EXPO),
+    expoIn: u => (u <= 0 ? 0 : u >= 1 ? 1 : (Math.pow(2, 10 * u) - 1) / 1023),
+    expoInOut: u => (u < 0.5 ? ease.expoIn(2 * u) / 2 : 1 - ease.expoIn(2 - 2 * u) / 2),
+  };
+
+  function spring(tau, zeta = 0.62, omega = 22) {
+    if (tau <= 0) return 0;
+    if (tau > 3.5) return 1;
+    if (zeta < 1) {
+      const wd = omega * Math.sqrt(1 - zeta * zeta);
+      return 1 - Math.exp(-zeta * omega * tau) * (Math.cos(wd * tau) + (zeta * omega / wd) * Math.sin(wd * tau));
+    }
+    if (zeta === 1) return 1 - Math.exp(-omega * tau) * (1 + omega * tau);
+    const q = omega * Math.sqrt(zeta * zeta - 1), r1 = -zeta * omega + q, r2 = -zeta * omega - q;
+    return 1 - (r2 * Math.exp(r1 * tau) - r1 * Math.exp(r2 * tau)) / (r2 - r1);
+  }
+
+  function ring(tau, decay = 9, omega = 28) {
+    return tau <= 0 || tau > 2.0 ? 0 : Math.exp(-decay * tau) * Math.sin(omega * tau);
+  }
+
+  function rng(seed = 1) {
+    let s = (seed >>> 0) || 1;
+    return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
+  }
+
+  function spline(knots, t) {
+    if (t <= knots[0].t) return [knots[0].x, knots[0].y];
+    const L = knots.length;
+    if (t >= knots[L - 1].t) return [knots[L - 1].x, knots[L - 1].y];
+    let i = 0;
+    while (knots[i + 1].t < t) i++;
+    const k0 = knots[i], k1 = knots[i + 1], h = k1.t - k0.t, u = (t - k0.t) / h;
+    const km = knots[Math.max(0, i - 1)], kp = knots[Math.min(L - 1, i + 2)];
+    const m0x = (k1.x - km.x) / (k1.t - km.t) * h, m0y = (k1.y - km.y) / (k1.t - km.t) * h;
+    const m1x = (kp.x - k0.x) / (kp.t - k0.t) * h, m1y = (kp.y - k0.y) / (kp.t - k0.t) * h;
+    const h00 = 2 * u ** 3 - 3 * u ** 2 + 1, h10 = u ** 3 - 2 * u ** 2 + u;
+    const h01 = -2 * u ** 3 + 3 * u ** 2, h11 = u ** 3 - u ** 2;
+    return [h00 * k0.x + h10 * m0x + h01 * k1.x + h11 * m1x, h00 * k0.y + h10 * m0y + h01 * k1.y + h11 * m1y];
+  }
+
+  function letterDrop(t, t0, i, { stagger = 0.042, zeta = 0.56, omega = 26, dist = 48, squash = 0.006, max = 0.18 } = {}) {
+    const tau = t - t0 - i * stagger;
+    const k = spring(tau, zeta, omega);
+    const dk = (spring(tau, zeta, omega) - spring(tau - 0.012, zeta, omega)) / 0.012;
+    const sq = clamp(Math.abs(dk) * squash, 0, max);
+    return { k, op: clamp(k * 1.8, 0, 1), y: (1 - k) * dist, sx: 1 + sq * 0.55, sy: 1 - sq };
+  }
+
+  function morphRect(t, t0, t1, A, B, curve = ease.expoInOut) {
+    const k = curve(seg(t, t0, t1));
+    const x = lerp(A.x, B.x, k), y = lerp(A.y, B.y, k), w = lerp(A.w, B.w, k), h = lerp(A.h, B.h, k);
+    return { k, x, y, w, h, r: lerp(A.r || 0, B.r || 0, k) };
+  }
+
+  function cameraAt(t, keys) {
+    const pick = k => ({ x: k.x ?? W / 2, y: k.y ?? H / 2, zoom: k.zoom ?? 1, rot: k.rot ?? 0 });
+    if (t <= keys[0].t) return pick(keys[0]);
+    const L = keys.length;
+    if (t >= keys[L - 1].t) return pick(keys[L - 1]);
+    let i = 0;
+    while (keys[i + 1].t < t) i++;
+    const A = pick(keys[i]), B = pick(keys[i + 1]);
+    const k = (keys[i + 1].curve || ease.cubicInOut)(seg(t, keys[i].t, keys[i + 1].t));
+    return {
+      x: lerp(A.x, B.x, k),
+      y: lerp(A.y, B.y, k),
+      zoom: Math.exp(lerp(Math.log(A.zoom), Math.log(B.zoom), k)),
+      rot: lerp(A.rot, B.rot, k)
+    };
+  }
+
+  function shake(t, tHit, { amp = 8, decay = 11, freq = 22, seed = 1 } = {}) {
+    const tau = t - tHit;
+    if (tau <= 0 || tau > 1.2) return { x: 0, y: 0, rot: 0 };
+    const r = rng(seed);
+    const fx = freq * (1 + 0.12 * r()), fy = freq * (1.29 + 0.1 * r()), fr = freq * (0.75 + 0.1 * r());
+    const e = amp * Math.exp(-decay * tau), w = 2 * Math.PI * tau;
+    return { x: e * Math.sin(w * fx), y: 0.7 * e * Math.sin(w * fy), rot: 0.0009 * e * Math.sin(w * fr) };
+  }
+
+  function viewMatrix(cam, depth = 0) {
+    const f = 1 / (1 + Math.max(-0.9, depth));
+    const cx = W / 2 + (cam.x - W / 2) * f;
+    const cy = H / 2 + (cam.y - H / 2) * f;
+    const z = Math.exp(Math.log(cam.zoom) * f);
+    const c = Math.cos(cam.rot * f) * z, s = Math.sin(cam.rot * f) * z;
+    return [c, s, -s, c, W / 2 - (c * cx - s * cy), H / 2 - (s * cx + c * cy)];
+  }
+
+  /* =========================================================================
+   * 2. STORY DATA, DETERMINISTIC CURVES & DOM BUILD
+   * ========================================================================= */
+  const GATES = [
+    { id: '01', name: 'PERTURB',      desc: 'Future Perturbation · 0 Leak', t: 5.26 },
+    { id: '02', name: 'NULL',         desc: 'Null Permutation Shift',       t: 5.52 },
+    { id: '03', name: 'WY',           desc: 'Westfall-Young FWER',          t: 5.78 },
+    { id: '04', name: 'PBO',          desc: 'Prob. Backtest Overfit',       t: 6.04 },
+    { id: '05', name: 'TRACK A',      desc: 'Primary OOS Protocol',         t: 6.30 },
+    { id: '06', name: 'DSR',          desc: 'Deflated Sharpe Gate',         t: 6.56 },
+    { id: '07', name: 'PIT',          desc: 'Point-in-Time Lag Cutoff',     t: 6.82 },
+    { id: '08', name: 'CPCV',         desc: 'Combinatorial Purged CV',      t: 7.14 },
+    { id: '09', name: 'COST 10bp',    desc: 'Slippage & Friction Stress',   t: 7.42 },
+    { id: '10', name: 'REGIME',       desc: 'Cross-Regime Stability',       t: 7.70 },
+    { id: '11', name: 'HOLDOUT LOCK', desc: 'Sealed Out-of-Sample Boundary · Zero Touch', t: 7.98, span2: true },
+  ];
+
+  // Build hero kinetic character spans
+  function buildChars(containerId, text, cls) {
+    const el = document.getElementById(containerId);
+    const spans = [];
+    for (const ch of text) {
+      const s = document.createElement('span');
+      s.className = cls;
+      s.textContent = ch === ' ' ? '\u00A0' : ch;
+      el.appendChild(s);
+      spans.push(s);
+    }
+    return spans;
+  }
+
+  const hero1Spans = buildChars('hero-line-1', 'QUANT', 'hero-ch');
+  const hero2Spans = buildChars('hero-line-2', 'FACTORY', 'hero-ch');
+  const b4Spans = buildChars('b4-wordmark', 'QUANT WORKBENCH', 'b4-ch');
+
+  // Build 11 statistical firewall gate cards
+  const gatesGrid = document.getElementById('gates-grid');
+  const gateEls = GATES.map((g, idx) => {
+    const card = document.createElement('div');
+    card.className = 'gate-card' + (g.span2 ? ' span-2' : '');
+    if (g.span2) {
+      card.innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="gate-name">${g.name}</span>
+          <span class="gate-desc">${g.desc}</span>
+        </div>
+        <div class="gate-check" id="gchk-${idx}">·</div>`;
+    } else {
+      card.innerHTML = `
+        <div class="gate-top">
+          <span class="gate-name">${g.name}</span>
+          <span class="gate-check" id="gchk-${idx}">·</span>
+        </div>
+        <div class="gate-desc">${g.desc}</div>`;
+    }
+    gatesGrid.appendChild(card);
+    return { card, chk: card.querySelector('.gate-check') };
+  });
+
+  // Precompute deterministic multi-regime equity curve (240 points, fixed seed)
+  const CURVE_N = 240;
+  const stratCurve = new Float64Array(CURVE_N);
+  const benchCurve = new Float64Array(CURVE_N);
+  const ddCurve = new Float64Array(CURVE_N);
+  {
+    const rand = rng(20261220);
+    let sv = 1.0, bv = 1.0, peak = 1.0;
+    for (let i = 0; i < CURVE_N; i++) {
+      const u = i / (CURVE_N - 1);
+      // Realistic alpha drift with realistic small pullbacks (never fake straight line)
+      const regimeWave = Math.sin(u * 14.5) * 0.0045 + Math.cos(u * 29.0) * 0.0022;
+      const shock = (u > 0.36 && u < 0.43) ? -0.0075 : (u > 0.71 && u < 0.75) ? -0.0055 : 0;
+      const noise = (rand() - 0.46) * 0.011;
+      sv *= (1 + 0.0044 + regimeWave + shock + noise);
+      if (sv > peak) peak = sv;
+      ddCurve[i] = (sv - peak) / peak;
+
+      const bWave = Math.sin(u * 10.5) * 0.0028 + Math.cos(u * 21.0) * 0.0018;
+      const bShock = (u > 0.35 && u < 0.44) ? -0.0065 : (u > 0.70 && u < 0.76) ? -0.0048 : 0;
+      bv *= (1 + 0.0021 + bWave + bShock + (rand() - 0.485) * 0.0065);
+      stratCurve[i] = sv;
+      benchCurve[i] = bv;
+    }
+    // Normalize cleanly to finish at ~2.48x strategy / ~1.44x benchmark (always inside [0.94, 2.55])
+    const sEnd = stratCurve[CURVE_N - 1], bEnd = benchCurve[CURVE_N - 1];
+    for (let i = 0; i < CURVE_N; i++) {
+      stratCurve[i] = 1.0 + (stratCurve[i] - 1.0) * (1.48 / (sEnd - 1.0));
+      benchCurve[i] = clamp(1.0 + (benchCurve[i] - 1.0) * (0.44 / Math.max(0.08, bEnd - 1.0)), 0.94, 1.62);
+    }
+  }
+
+  // Precompute deterministic 256x256 subtle film grain tile (prevents H.264 banding on dark gradient!)
+  const grainCanvas = document.createElement('canvas');
+  grainCanvas.width = 256;
+  grainCanvas.height = 256;
+  {
+    const gctx = grainCanvas.getContext('2d');
+    const img = gctx.createImageData(256, 256);
+    const r = rng(42077);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = r() > 0.5 ? 255 : 0;
+      img.data[i] = v;
+      img.data[i + 1] = v;
+      img.data[i + 2] = v;
+      img.data[i + 3] = 5; // subtle anti-banding dither (<= 7/255)
+    }
+    gctx.putImageData(img, 0, 0);
+  }
+  const bgCanvas = document.getElementById('bg-canvas');
+  const bgCtx = bgCanvas.getContext('2d');
+  const grainPattern = bgCtx.createPattern(grainCanvas, 'repeat');
+
+  const chartCanvas = document.getElementById('chart-canvas');
+  const chartCtx = chartCanvas.getContext('2d');
+  const symCanvas = document.getElementById('symphony-canvas');
+  const symCtx = symCanvas.getContext('2d');
+
+  /* =========================================================================
+   * 3. CAMERA CHOREOGRAPHY, CURSOR PATH & BEAT CONSTANTS
+   * ========================================================================= */
+  // Keyed operator camera: chases motion, rests truly dead-still in holds!
+  const CAM_KEYS = [
+    { t: 0.00, x: 960, y: 540, zoom: 1.24, rot: 0.000 },
+    { t: 0.45, x: 960, y: 536, zoom: 1.04, rot: 0.000, curve: ease.expoOut },
+    { t: 1.25, x: 960, y: 540, zoom: 1.00, rot: 0.000, curve: ease.cubicOut },
+    { t: 1.95, x: 960, y: 540, zoom: 1.00, rot: 0.000, curve: ease.linear },  // Hold #1 start (dead still)
+    { t: 3.35, x: 960, y: 540, zoom: 1.00, rot: 0.000, curve: ease.linear },  // Hold #1 end
+    { t: 4.30, x: 960, y: 540, zoom: 1.03, rot: -0.005, curve: ease.expoInOut }, // Morph push into Terminal
+    { t: 4.95, x: 1030, y: 492, zoom: 1.09, rot: -0.007, curve: ease.sineInOut }, // Lean toward RUN button click
+    { t: 5.55, x: 955, y: 542, zoom: 1.02, rot: -0.002, curve: ease.cubicInOut }, // Pull back for curve + firewall
+    { t: 6.75, x: 960, y: 540, zoom: 1.01, rot: 0.000, curve: ease.sineInOut }, // Hero framing for 7.0s
+    { t: 8.55, x: 960, y: 540, zoom: 1.01, rot: 0.000, curve: ease.linear },  // Hold #2 start
+    { t: 9.60, x: 960, y: 540, zoom: 1.01, rot: 0.000, curve: ease.linear },  // Hold #2 end
+    { t: 10.55, x: 960, y: 540, zoom: 0.97, rot: 0.000, curve: ease.expoInOut }, // Pull back into Multi-AI Symphony
+    { t: 11.40, x: 938, y: 525, zoom: 0.99, rot: 0.002, curve: ease.sineInOut }, // Follow Claude (TL)
+    { t: 12.40, x: 982, y: 525, zoom: 0.99, rot: -0.002, curve: ease.sineInOut }, // Follow Dot (TR)
+    { t: 13.00, x: 965, y: 544, zoom: 0.99, rot: -0.001, curve: ease.sineInOut }, // Follow Codex (BR) - crisp 13s!
+    { t: 14.30, x: 952, y: 546, zoom: 0.99, rot: 0.001, curve: ease.sineInOut }, // Follow Antigravity (BL)
+    { t: 15.10, x: 960, y: 535, zoom: 1.04, rot: 0.000, curve: ease.cubicInOut }, // Pre-gather charge push
+    { t: 16.15, x: 960, y: 540, zoom: 1.00, rot: 0.000, curve: ease.expoOut },    // Snap & land on Logo Lockup
+    { t: 20.00, x: 960, y: 540, zoom: 1.00, rot: 0.000, curve: ease.linear },     // Dead-still finale hold
+  ];
+
+  // Camera impact shakes synchronized with landings
+  const HITS = [
+    [0.44, 5.5, 13, 11],
+    [0.72, 6.5, 12, 23],
+    [4.28, 7.0, 12, 37],
+    [4.96, 3.5, 16, 49],
+    [7.98, 4.5, 14, 61],
+    [10.52, 6.0, 12, 73],
+    [16.06, 9.5, 11, 89],
+  ];
+
+  function getCam(t) {
+    const c = cameraAt(t, CAM_KEYS);
+    let x = c.x, y = c.y, rot = c.rot;
+    // Subtle operator hand float ONLY during active motion (zero in holds!)
+    const activeEnv =
+      (1 - sstep(1.85, 2.0, t)) * sstep(0.1, 0.4, t) +
+      sstep(3.45, 3.7, t) * (1 - sstep(8.45, 8.65, t)) +
+      sstep(9.65, 9.9, t) * (1 - sstep(16.6, 17.1, t));
+    if (activeEnv > 0.001) {
+      const e = activeEnv * 2.4;
+      x += e * (Math.sin(1.65 * t) + 0.55 * Math.sin(2.85 * t + 1.1)) / c.zoom;
+      y += e * (Math.sin(1.35 * t + 2.0) + 0.45 * Math.sin(3.2 * t)) / c.zoom;
+    }
+    for (const [th, amp, decay, seed] of HITS) {
+      const s = shake(t, th, { amp, decay, seed });
+      x += s.x / c.zoom;
+      y += s.y / c.zoom;
+      rot += s.rot;
+    }
+    return { x, y, zoom: c.zoom, rot };
+  }
+
+  // Precision pointer path (world/screen coordinated for Beat 2 causal click + curve inspection)
+  // Terminal sits at (200, 130, 1520x820); RUN button center is roughly ~(1602, 158)
+  const HAND_KNOTS = [
+    { t: 4.10, x: 1840, y: 860 },
+    { t: 4.52, x: 1685, y: 390 },
+    { t: 4.92, x: 1602, y: 162 }, // Hover RUN 11-GATE AUDIT button
+    { t: 5.14, x: 1602, y: 162 }, // Hold during click press
+    { t: 5.95, x: 1410, y: 415 }, // Sweep across firewall panel
+    { t: 6.90, x: 895,  y: 448 }, // Hover directly near active equity peak at t=7.0s!
+    { t: 7.45, x: 960,  y: 410 }, // Track rising equity curve
+    { t: 8.35, x: 1420, y: 805 }, // Glance down at HOLDOUT LOCK ✓
+    { t: 9.20, x: 1820, y: 950 }, // Glide gracefully off-stage before orbital unfold
+  ];
+  const CLICK_TIME = 4.95;
+
+  // Beat 3 Agent Node Anchor Positions (world coords)
+  const AGENT_POS = [
+    { x: 395,  y: 264, color: '#38BDF8', rgb: '56,189,248' },   // 0: Claude (Research)
+    { x: 1525, y: 264, color: '#34D399', rgb: '52,211,153' },   // 1: Dot (Compute)
+    { x: 1525, y: 694, color: '#F59E0B', rgb: '245,158,11' },   // 2: Codex (Red-Team)
+    { x: 395,  y: 694, color: '#A78BFA', rgb: '167,139,250' },  // 3: Antigravity (Orchestrator)
+  ];
+  const CORE_POS = { x: 960, y: 478 };
+
+  /* =========================================================================
+   * 4. RENDER HELPERS: BACKGROUND LATTICE, EQUITY CHART, SYMPHONY CONDUITS
+   * ========================================================================= */
+  function drawBackground(t, cam) {
+    bgCtx.setTransform(1, 0, 0, 1, 0, 0);
+
+    // Base deep obsidian radial gradient (subtle tint shifts smoothly per act)
+    const b2 = sstep(3.6, 4.5, t) * (1 - sstep(9.6, 10.5, t));
+    const b3 = sstep(9.8, 10.7, t) * (1 - sstep(15.5, 16.3, t));
+    const b4 = sstep(15.7, 16.6, t);
+
+    const grd = bgCtx.createRadialGradient(960, 460, 40, 960, 540, 1280);
+    grd.addColorStop(0, '#0E1728');
+    grd.addColorStop(0.48, '#070B14');
+    grd.addColorStop(1, '#030509');
+    bgCtx.fillStyle = grd;
+    bgCtx.fillRect(0, 0, W, H);
+
+    // Subtle atmospheric accent bloom matching active act
+    const bloom = (cx, cy, r, rgba) => {
+      const g = bgCtx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, rgba);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      bgCtx.fillStyle = g;
+      bgCtx.fillRect(0, 0, W, H);
+    };
+
+    const introBloom = 1 - sstep(3.4, 4.3, t);
+    if (introBloom > 0.01) {
+      bloom(960, 390, 680, `rgba(56, 189, 248, ${(0.11 * introBloom).toFixed(4)})`);
+      bloom(960, 690, 540, `rgba(16, 185, 129, ${(0.07 * introBloom).toFixed(4)})`);
+    }
+    if (b2 > 0.01) {
+      bloom(740, 520, 740, `rgba(16, 185, 129, ${(0.095 * b2).toFixed(4)})`);
+      bloom(1360, 480, 640, `rgba(56, 189, 248, ${(0.08 * b2).toFixed(4)})`);
+    }
+    if (b3 > 0.01) {
+      bloom(960, 478, 620, `rgba(56, 189, 248, ${(0.085 * b3).toFixed(4)})`);
+      bloom(1420, 660, 480, `rgba(245, 158, 11, ${(0.065 * b3).toFixed(4)})`);
+      bloom(480, 660, 480, `rgba(167, 139, 250, ${(0.065 * b3).toFixed(4)})`);
+    }
+    if (b4 > 0.01) {
+      bloom(960, 440, 560, `rgba(56, 189, 248, ${(0.10 * b4).toFixed(4)})`);
+      bloom(960, 520, 420, `rgba(16, 185, 129, ${(0.065 * b4).toFixed(4)})`);
+    }
+
+    // Parallax far dot lattice (depth = 1.15) — makes every camera move & shake palpable
+    const M = viewMatrix(cam, 1.15);
+    bgCtx.save();
+    bgCtx.setTransform(M[0], M[1], M[2], M[3], M[4], M[5]);
+    const scale = Math.hypot(M[0], M[1]);
+    const spacing = 56;
+    const invDet = 1 / (M[0] * M[3] - M[1] * M[2]);
+    const unp = (sx, sy) => {
+      const u = sx - M[4], v = sy - M[5];
+      return [(M[3] * u - M[2] * v) * invDet, (M[0] * v - M[1] * u) * invDet];
+    };
+    const corners = [unp(0, 0), unp(W, 0), unp(0, H), unp(W, H)];
+    const x0 = Math.floor(Math.min(...corners.map(p => p[0])) / spacing) * spacing;
+    const x1 = Math.ceil(Math.max(...corners.map(p => p[0])) / spacing) * spacing;
+    const y0 = Math.floor(Math.min(...corners.map(p => p[1])) / spacing) * spacing;
+    const y1 = Math.ceil(Math.max(...corners.map(p => p[1])) / spacing) * spacing;
+
+    const latticeAlpha = 0.24 * (1 - 0.35 * b4) * sstep(0.0, 0.45, t);
+    bgCtx.fillStyle = `rgba(130, 165, 220, ${latticeAlpha.toFixed(3)})`;
+    const dotR = 1.25 / scale;
+    for (let gx = x0; gx <= x1; gx += spacing) {
+      for (let gy = y0; gy <= y1; gy += spacing) {
+        bgCtx.beginPath();
+        bgCtx.arc(gx, gy, dotR, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+    }
+
+    // Subtle major coordinate hairlines every 4x spacing
+    bgCtx.strokeStyle = `rgba(96, 130, 185, ${(latticeAlpha * 0.26).toFixed(3)})`;
+    bgCtx.lineWidth = 1 / scale;
+    bgCtx.beginPath();
+    for (let gx = Math.floor(x0 / (spacing * 4)) * (spacing * 4); gx <= x1; gx += spacing * 4) {
+      bgCtx.moveTo(gx, y0); bgCtx.lineTo(gx, y1);
+    }
+    for (let gy = Math.floor(y0 / (spacing * 4)) * (spacing * 4); gy <= y1; gy += spacing * 4) {
+      bgCtx.moveTo(x0, gy); bgCtx.lineTo(x1, gy);
+    }
+    bgCtx.stroke();
+    bgCtx.restore();
+
+    // Subtle edge vignette
+    bgCtx.setTransform(1, 0, 0, 1, 0, 0);
+    const vig = bgCtx.createRadialGradient(960, 540, 520, 960, 540, 1180);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(2,4,8,0.62)');
+    bgCtx.fillStyle = vig;
+    bgCtx.fillRect(0, 0, W, H);
+
+    // Fixed film grain anti-banding pass (screen space, constant across frames so holds are byte-identical!)
+    bgCtx.fillStyle = grainPattern;
+    bgCtx.fillRect(0, 0, W, H);
+  }
+
+  function drawEquityChart(t) {
+    const cw = chartCanvas.width, ch = chartCanvas.height;
+    chartCtx.clearRect(0, 0, cw, ch);
+
+    const padL = 68, padR = 112, padT = 44, padB = 64;
+    const pw = cw - padL - padR, ph = ch - padT - padB;
+    const minY = 0.85, maxY = 2.65;
+    const xOf = idx => padL + (idx / (CURVE_N - 1)) * pw;
+    const yOf = val => padT + ph * (1 - (val - minY) / (maxY - minY));
+
+    // Horizontal gridlines & Y labels
+    chartCtx.font = '600 21px "SF Mono", ui-monospace, Menlo, monospace';
+    chartCtx.textAlign = 'left';
+    chartCtx.textBaseline = 'middle';
+    const yTicks = [1.0, 1.4, 1.8, 2.2, 2.6];
+    for (const yv of yTicks) {
+      const py = yOf(yv);
+      chartCtx.strokeStyle = yv === 1.0 ? 'rgba(148,163,184,0.22)' : 'rgba(255,255,255,0.06)';
+      chartCtx.lineWidth = 2;
+      chartCtx.beginPath();
+      chartCtx.moveTo(padL, py);
+      chartCtx.lineTo(padL + pw, py);
+      chartCtx.stroke();
+      chartCtx.fillStyle = '#64748B';
+      chartCtx.fillText(yv.toFixed(2) + '×', padL + pw + 18, py);
+    }
+
+    // X-axis regime labels
+    const xLabels = ['REGIME I', 'REGIME II', 'STRESS TEST', 'OUT-OF-SAMPLE', 'TRACK A'];
+    chartCtx.textAlign = 'center';
+    chartCtx.fillStyle = '#53627B';
+    for (let i = 0; i < xLabels.length; i++) {
+      const px = padL + (i / (xLabels.length - 1)) * pw;
+      chartCtx.fillText(xLabels[i], px, ch - 24);
+    }
+
+    // Progress of curve reveal triggered causally by click at t = 4.95s
+    const prog = ease.cubicOut(seg(t, 5.05, 8.05));
+    const maxIdx = Math.max(0, Math.floor(prog * (CURVE_N - 1)));
+    const frac = prog * (CURVE_N - 1) - maxIdx;
+
+    if (prog <= 0.002) {
+      // Ready prompt before click
+      chartCtx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+      chartCtx.font = '600 26px "SF Mono", ui-monospace, Menlo, monospace';
+      chartCtx.textAlign = 'center';
+      chartCtx.fillText('AWAITING 11-GATE AUDIT EXECUTION...', padL + pw / 2, padT + ph / 2);
+      return;
+    }
+
+    const headX = maxIdx < CURVE_N - 1 ? lerp(xOf(maxIdx), xOf(maxIdx + 1), frac) : xOf(CURVE_N - 1);
+    const headVal = maxIdx < CURVE_N - 1 ? lerp(stratCurve[maxIdx], stratCurve[maxIdx + 1], frac) : stratCurve[CURVE_N - 1];
+    const headY = yOf(headVal);
+
+    // Clip curve drawing cleanly inside plot rectangle
+    chartCtx.save();
+    chartCtx.beginPath();
+    chartCtx.rect(padL, padT, pw, ph);
+    chartCtx.clip();
+
+    // Subtle shaded OOS Track A region on right 28%
+    const oosX = padL + pw * 0.72;
+    chartCtx.fillStyle = 'rgba(16, 185, 129, 0.05)';
+    chartCtx.fillRect(oosX, padT, padL + pw - oosX, ph);
+    chartCtx.strokeStyle = 'rgba(52, 211, 153, 0.22)';
+    chartCtx.setLineDash([8, 8]);
+    chartCtx.lineWidth = 2;
+    chartCtx.beginPath();
+    chartCtx.moveTo(oosX, padT);
+    chartCtx.lineTo(oosX, padT + ph);
+    chartCtx.stroke();
+    chartCtx.setLineDash([]);
+
+    // Drawdown subtle underwater bars along bottom
+    chartCtx.fillStyle = 'rgba(244, 63, 94, 0.17)';
+    const baseDdY = padT + ph;
+    for (let i = 0; i <= maxIdx; i += 2) {
+      const h = Math.min(72, Math.abs(ddCurve[i]) * 780);
+      if (h > 1) chartCtx.fillRect(xOf(i) - 2, baseDdY - h, 4, h);
+    }
+
+    // Benchmark dashed curve
+    chartCtx.save();
+    chartCtx.strokeStyle = 'rgba(100, 116, 139, 0.65)';
+    chartCtx.lineWidth = 3;
+    chartCtx.setLineDash([10, 8]);
+    chartCtx.beginPath();
+    for (let i = 0; i <= maxIdx; i++) {
+      const px = xOf(i), py = yOf(benchCurve[i]);
+      if (i === 0) chartCtx.moveTo(px, py); else chartCtx.lineTo(px, py);
+    }
+    chartCtx.stroke();
+    chartCtx.restore();
+
+    // Strategy glowing area fill
+    const areaGrad = chartCtx.createLinearGradient(0, padT, 0, padT + ph);
+    areaGrad.addColorStop(0, 'rgba(52, 211, 153, 0.28)');
+    areaGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.08)');
+    areaGrad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+    chartCtx.beginPath();
+    chartCtx.moveTo(xOf(0), padT + ph);
+    for (let i = 0; i <= maxIdx; i++) chartCtx.lineTo(xOf(i), yOf(stratCurve[i]));
+    chartCtx.lineTo(headX, headY);
+    chartCtx.lineTo(headX, padT + ph);
+    chartCtx.closePath();
+    chartCtx.fillStyle = areaGrad;
+    chartCtx.fill();
+
+    // Strategy stroke with crisp emerald-cyan gradient
+    const lineGrad = chartCtx.createLinearGradient(padL, 0, padL + pw, 0);
+    lineGrad.addColorStop(0, '#38BDF8');
+    lineGrad.addColorStop(0.45, '#10B981');
+    lineGrad.addColorStop(1, '#34D399');
+
+    // Outer soft glow pass
+    chartCtx.save();
+    chartCtx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+    chartCtx.lineWidth = 11;
+    chartCtx.lineJoin = 'round';
+    chartCtx.lineCap = 'round';
+    chartCtx.beginPath();
+    for (let i = 0; i <= maxIdx; i++) {
+      const px = xOf(i), py = yOf(stratCurve[i]);
+      if (i === 0) chartCtx.moveTo(px, py); else chartCtx.lineTo(px, py);
+    }
+    chartCtx.lineTo(headX, headY);
+    chartCtx.stroke();
+
+    // Main crisp stroke
+    chartCtx.strokeStyle = lineGrad;
+    chartCtx.lineWidth = 5;
+    chartCtx.stroke();
+    chartCtx.restore();
+    chartCtx.restore(); // release plot clip
+
+    // Live vertical scan hairline + glowing head beacon
+    chartCtx.strokeStyle = 'rgba(52, 211, 153, 0.36)';
+    chartCtx.lineWidth = 2;
+    chartCtx.beginPath();
+    chartCtx.moveTo(headX, padT);
+    chartCtx.lineTo(headX, padT + ph);
+    chartCtx.stroke();
+
+    // Outer beacon pulse ring
+    chartCtx.beginPath();
+    chartCtx.arc(headX, headY, 17, 0, Math.PI * 2);
+    chartCtx.fillStyle = 'rgba(52, 211, 153, 0.24)';
+    chartCtx.fill();
+
+    chartCtx.beginPath();
+    chartCtx.arc(headX, headY, 8, 0, Math.PI * 2);
+    chartCtx.fillStyle = '#ECFDF5';
+    chartCtx.strokeStyle = '#10B981';
+    chartCtx.lineWidth = 4;
+    chartCtx.fill();
+    chartCtx.stroke();
+
+    // Floating telemetry callout tag attached to live head
+    const tagText = `NAV ${headVal.toFixed(2)}× · +${((headVal - 1) * 100).toFixed(1)}%`;
+    chartCtx.font = '700 22px "SF Mono", ui-monospace, Menlo, monospace';
+    const tw = chartCtx.measureText(tagText).width + 32;
+    const tx = clamp(headX - tw - 22, padL + 12, padL + pw - tw - 12);
+    const ty = clamp(headY - 58, padT + 10, padT + ph - 54);
+    chartCtx.fillStyle = 'rgba(10, 17, 29, 0.92)';
+    chartCtx.strokeStyle = 'rgba(52, 211, 153, 0.6)';
+    chartCtx.lineWidth = 2;
+    roundRectPath(chartCtx, tx, ty, tw, 44, 10);
+    chartCtx.fill();
+    chartCtx.stroke();
+    chartCtx.fillStyle = '#6EE7B7';
+    chartCtx.textAlign = 'left';
+    chartCtx.textBaseline = 'middle';
+    chartCtx.fillText(tagText, tx + 16, ty + 22);
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // Quadratic Bezier point & helper for Beat 3 luminous conduits
+  function quadPt(p0, pc, p1, u) {
+    const m = 1 - u;
+    return {
+      x: m * m * p0.x + 2 * m * u * pc.x + u * u * p1.x,
+      y: m * m * p0.y + 2 * m * u * pc.y + u * u * p1.y
+    };
+  }
+
+  function drawSymphonyCanvas(t, bloomK, gatherK, stageIdx, stageFrac) {
+    symCtx.clearRect(0, 0, W, H);
+    const vis = bloomK * (1 - gatherK * 0.92);
+    if (vis <= 0.005) return;
+
+    const cx = CORE_POS.x, cy = CORE_POS.y;
+
+    // Subtle concentric telemetry orbit rings around Core
+    symCtx.save();
+    for (const [r, alpha, dash] of [[168, 0.24, [6, 10]], [245, 0.14, [3, 12]], [390, 0.09, []]]) {
+      symCtx.strokeStyle = `rgba(125, 211, 252, ${(alpha * vis).toFixed(4)})`;
+      symCtx.lineWidth = 1.4;
+      symCtx.setLineDash(dash);
+      symCtx.beginPath();
+      symCtx.arc(cx, cy, r * lerp(0.55, 1, bloomK) * lerp(1, 0.2, gatherK), 0, Math.PI * 2);
+      symCtx.stroke();
+    }
+    symCtx.setLineDash([]);
+
+    // Rotating precision arc ticks on Core perimeter
+    const spinAngle = (t - 10.0) * 0.55 + gatherK * 4.2;
+    const coreRingR = 136 * lerp(0.7, 1, bloomK) * lerp(1, 0.35, gatherK);
+    symCtx.strokeStyle = `rgba(52, 211, 153, ${(0.55 * vis).toFixed(4)})`;
+    symCtx.lineWidth = 2.5;
+    for (let k = 0; k < 4; k++) {
+      const a0 = spinAngle + k * (Math.PI / 2) + 0.15;
+      symCtx.beginPath();
+      symCtx.arc(cx, cy, coreRingR, a0, a0 + 0.85);
+      symCtx.stroke();
+    }
+
+    // Outer closed-loop conduits connecting Agent i -> Agent (i+1)%4 AND Agent i <-> Core
+    const edgeAnchors = [
+      // Top-left (0) -> Top-right (1): top horizontal arc
+      { from: { x: 591, y: 256 }, ctrl: { x: 960, y: 185 }, to: { x: 1329, y: 256 }, color: '#38BDF8', rgb: '56,189,248' },
+      // Top-right (1) -> Bottom-right (2): right vertical arc
+      { from: { x: 1525, y: 343 }, ctrl: { x: 1625, y: 478 }, to: { x: 1525, y: 615 }, color: '#34D399', rgb: '52,211,153' },
+      // Bottom-right (2) -> Bottom-left (3): bottom horizontal arc
+      { from: { x: 1329, y: 702 }, ctrl: { x: 960, y: 774 }, to: { x: 591, y: 702 }, color: '#F59E0B', rgb: '245,158,11' },
+      // Bottom-left (3) -> Top-left (0): left vertical arc
+      { from: { x: 395, y: 615 }, ctrl: { x: 295, y: 478 }, to: { x: 395, y: 343 }, color: '#A78BFA', rgb: '167,139,250' },
+    ];
+
+    const spokeAnchors = [
+      { from: { x: 585, y: 318 }, ctrl: { x: 750, y: 380 }, to: { x: cx - 92, y: cy - 64 }, rgb: '56,189,248' },
+      { from: { x: 1335, y: 318 }, ctrl: { x: 1170, y: 380 }, to: { x: cx + 92, y: cy - 64 }, rgb: '52,211,153' },
+      { from: { x: 1335, y: 638 }, ctrl: { x: 1170, y: 576 }, to: { x: cx + 92, y: cy + 64 }, rgb: '245,158,11' },
+      { from: { x: 585, y: 638 }, ctrl: { x: 750, y: 576 }, to: { x: cx - 92, y: cy + 64 }, rgb: '167,139,250' },
+    ];
+
+    // Draw spokes (Agent <-> Verification Core)
+    for (let i = 0; i < 4; i++) {
+      const sp = spokeAnchors[i];
+      const isLit = i <= stageIdx;
+      const isActive = i === stageIdx;
+      const alpha = (isLit ? 0.55 : 0.16) * vis;
+      symCtx.strokeStyle = `rgba(${sp.rgb}, ${alpha.toFixed(4)})`;
+      symCtx.lineWidth = isActive ? 3.2 : 2.0;
+      symCtx.beginPath();
+      symCtx.moveTo(sp.from.x, sp.from.y);
+      symCtx.quadraticCurveTo(sp.ctrl.x, sp.ctrl.y, sp.to.x, sp.to.y);
+      symCtx.stroke();
+
+      // Traveling energy packet along active spoke into Core
+      if (bloomK > 0.85 && gatherK < 0.25 && (isActive || t > 14.85)) {
+        const pu = t > 14.85 ? ((t - 14.85) * 1.9 + i * 0.25) % 1 : clamp(stageFrac * 1.25, 0, 1);
+        drawEnergyPacket(symCtx, sp.from, sp.ctrl, sp.to, pu, sp.rgb, vis);
+      }
+    }
+
+    // Draw closed-loop perimeter beams (Agent i -> Agent i+1)
+    for (let i = 0; i < 4; i++) {
+      const e = edgeAnchors[i];
+      const isPassed = i < stageIdx || (stageIdx === 3 && stageFrac > 0.35);
+      const isCurrent = i === stageIdx;
+      const baseAlpha = (isPassed ? 0.62 : isCurrent ? 0.45 : 0.14) * vis;
+
+      // Soft outer glow for lit edges
+      if (isPassed || isCurrent) {
+        symCtx.strokeStyle = `rgba(${e.rgb}, ${(baseAlpha * 0.32).toFixed(4)})`;
+        symCtx.lineWidth = 10;
+        symCtx.beginPath();
+        symCtx.moveTo(e.from.x, e.from.y);
+        symCtx.quadraticCurveTo(e.ctrl.x, e.ctrl.y, e.to.x, e.to.y);
+        symCtx.stroke();
+      }
+
+      symCtx.strokeStyle = `rgba(${e.rgb}, ${baseAlpha.toFixed(4)})`;
+      symCtx.lineWidth = isCurrent ? 3.0 : 2.2;
+      symCtx.beginPath();
+      symCtx.moveTo(e.from.x, e.from.y);
+      symCtx.quadraticCurveTo(e.ctrl.x, e.ctrl.y, e.to.x, e.to.y);
+      symCtx.stroke();
+
+      // Traveling packet along active loop conduit
+      if (bloomK > 0.85 && gatherK < 0.25 && (isCurrent || t > 14.85)) {
+        const pu = t > 14.85 ? ((t - 14.85) * 1.65) % 1 : clamp((stageFrac - 0.12) / 0.88, 0, 1);
+        if (pu > 0) drawEnergyPacket(symCtx, e.from, e.ctrl, e.to, pu, e.rgb, vis);
+      }
+    }
+
+    // During gather (15.55 -> 16.25), draw 4 luminous convergence trails spiraling into the emblem
+    if (gatherK > 0.01 && gatherK < 0.99) {
+      const trailAlpha = Math.sin(gatherK * Math.PI) * 0.85;
+      for (let i = 0; i < 4; i++) {
+        const a = AGENT_POS[i];
+        const target = { x: 960, y: 398 };
+        const angleOff = (i - 1.5) * 110;
+        const ctrl = { x: (a.x + target.x) / 2 + angleOff, y: (a.y + target.y) / 2 - 90 };
+        symCtx.strokeStyle = `rgba(${a.rgb}, ${trailAlpha.toFixed(4)})`;
+        symCtx.lineWidth = 4;
+        symCtx.beginPath();
+        symCtx.moveTo(a.x, a.y);
+        symCtx.quadraticCurveTo(ctrl.x, ctrl.y, target.x, target.y);
+        symCtx.stroke();
+      }
+    }
+
+    symCtx.restore();
+  }
+
+  function drawEnergyPacket(ctx, p0, pc, p1, u, rgb, alphaMul) {
+    // Draw glowing comet tail (10 trailing samples)
+    for (let s = 10; s >= 0; s--) {
+      const su = clamp(u - s * 0.016, 0, 1);
+      const pt = quadPt(p0, pc, p1, su);
+      const k = 1 - s / 10;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, lerp(2, 7.5, k), 0, Math.PI * 2);
+      ctx.fillStyle = s === 0 ? `rgba(255,255,255,${(0.95 * alphaMul).toFixed(3)})` : `rgba(${rgb}, ${(k * 0.52 * alphaMul).toFixed(3)})`;
+      ctx.fill();
+    }
+    const head = quadPt(p0, pc, p1, u);
+    const glow = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, 28);
+    glow.addColorStop(0, `rgba(${rgb}, ${(0.72 * alphaMul).toFixed(3)})`);
+    glow.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(head.x, head.y, 28, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  /* =========================================================================
+   * 5. MASTER PURE TIME FUNCTION: window.__setTime(t)
+   * ========================================================================= */
+  const worldEl = document.getElementById('world');
+  const b1Layer = document.getElementById('beat1-layer');
+  const b1Eyebrow = document.getElementById('b1-eyebrow');
+  const b1TitleWrap = document.getElementById('b1-title-wrap');
+  const b1Horizon = document.getElementById('b1-horizon-line');
+  const b1Sub = document.getElementById('b1-sub');
+
+  const termPersp = document.getElementById('terminal-perspective');
+  const morphShell = document.getElementById('morph-shell');
+  const telemetryContent = document.getElementById('telemetry-content');
+  const terminalContent = document.getElementById('terminal-content');
+  const podEls = [0, 1, 2].map(i => document.getElementById('pod-' + i));
+  const mMarkets = document.getElementById('m-markets');
+  const mTrials = document.getElementById('m-trials');
+  const mLookahead = document.getElementById('m-lookahead');
+
+  const runAuditBtn = document.getElementById('run-audit-btn');
+  const runBtnIcon = document.getElementById('run-btn-icon');
+  const runBtnLabel = document.getElementById('run-btn-label');
+  const kpiSharpe = document.getElementById('kpi-sharpe');
+  const kpiAlpha = document.getElementById('kpi-alpha');
+  const kpiDd = document.getElementById('kpi-dd');
+  const kpiGates = document.getElementById('kpi-gates');
+  const fwCount = document.getElementById('fw-count');
+  const fwProgressFill = document.getElementById('fw-progress-fill');
+  const fwBanner = document.getElementById('fw-verified-banner');
+  const logEls = [0, 1, 2, 3].map(i => document.getElementById('log-' + i));
+
+  const b3Layer = document.getElementById('beat3-layer');
+  const b3Header = document.getElementById('b3-header');
+  const symCore = document.getElementById('sym-core');
+  const coreStatusPill = document.getElementById('core-status-pill');
+  const agentEls = [0, 1, 2, 3].map(i => document.getElementById('agent-' + i));
+  const agentStateEls = [0, 1, 2, 3].map(i => document.getElementById('astate-' + i));
+  const agentBadgeEls = [0, 1, 2, 3].map(i => document.getElementById('abadge-' + i));
+  const loopRail = document.getElementById('loop-rail');
+  const loopStageEls = [0, 1, 2, 3].map(i => document.getElementById('ls-' + i));
+  const loopArrowEls = [0, 1, 2].map(i => document.getElementById('la-' + i));
+
+  const b4Layer = document.getElementById('beat4-layer');
+  const b4EmblemWrap = document.getElementById('b4-emblem-wrap');
+  const b4EmblemSvg = document.getElementById('b4-emblem-svg');
+  const b4EmblemGlow = document.getElementById('b4-emblem-glow');
+  const b4Tagline = document.getElementById('b4-tagline');
+  const b4Divider = document.getElementById('b4-divider');
+  const b4Agents = document.getElementById('b4-agents');
+  const b4Metrics = document.getElementById('b4-metrics');
+
+  const pointerWrap = document.getElementById('pointer-wrap');
+  const clickRing = document.getElementById('click-ring');
+
+  const TELEMETRY_RECT = { x: 330, y: 598, w: 1260, h: 164, r: 22 };
+  const TERMINAL_RECT  = { x: 200, y: 130, w: 1520, h: 820, r: 18 };
+  const CORE_RECT      = { x: 844, y: 362, w: 232,  h: 232, r: 116 };
+
+  function renderFrame(rawT) {
+    const t = clamp(Number(rawT) || 0, 0, DUR);
+    const cam = getCam(t);
+
+    // 1. Background + Parallax Lattice
+    drawBackground(t, cam);
+
+    // 2. Apply Camera View Matrix to #world
+    const V = viewMatrix(cam, 0);
+    worldEl.style.transform = `matrix(${V[0].toFixed(6)},${V[1].toFixed(6)},${V[2].toFixed(6)},${V[3].toFixed(6)},${V[4].toFixed(3)},${V[5].toFixed(3)})`;
+
+    /* ── BEAT 1: KINETIC OPENING (0.00s -> 4.10s) ─────────────────────────── */
+    const b1Out = ease.expoInOut(seg(t, 3.45, 4.05));
+    const b1Op = 1 - b1Out;
+    if (b1Op <= 0.002) {
+      b1Layer.style.display = 'none';
+    } else {
+      b1Layer.style.display = 'block';
+      b1Layer.style.opacity = b1Op.toFixed(4);
+
+      // Eyebrow rises smoothly at 0.14s
+      const eyK = spring(t - 0.14, 0.72, 20);
+      b1Eyebrow.style.opacity = clamp(eyK * 1.5, 0, 1).toFixed(4);
+      b1Eyebrow.style.transform = `translate3d(0, ${((1 - eyK) * 18 - b1Out * 50).toFixed(2)}px, 0)`;
+
+      // Hero headline lifts gracefully when Telemetry Bar springs in at 1.12s
+      const titleLift = ease.cubicOut(seg(t, 1.08, 1.55)) * -32;
+      const titleScale = lerp(1, 0.94, ease.cubicOut(seg(t, 1.08, 1.55))) * lerp(1, 1.14, b1Out);
+      b1TitleWrap.style.transform = `translate3d(0, ${(titleLift - b1Out * 85).toFixed(2)}px, 0) scale(${titleScale.toFixed(4)})`;
+
+      for (let i = 0; i < hero1Spans.length; i++) {
+        const m = letterDrop(t, 0.36, i, { stagger: 0.042, zeta: 0.56, omega: 27, dist: 58 });
+        hero1Spans[i].style.opacity = m.op.toFixed(4);
+        hero1Spans[i].style.transform = `translate3d(0, ${m.y.toFixed(2)}px, 0) scale(${m.sx.toFixed(4)}, ${m.sy.toFixed(4)})`;
+      }
+      for (let i = 0; i < hero2Spans.length; i++) {
+        const m = letterDrop(t, 0.64, i, { stagger: 0.036, zeta: 0.56, omega: 27, dist: 58 });
+        hero2Spans[i].style.opacity = m.op.toFixed(4);
+        hero2Spans[i].style.transform = `translate3d(0, ${m.y.toFixed(2)}px, 0) scale(${m.sx.toFixed(4)}, ${m.sy.toFixed(4)})`;
+      }
+
+      // Horizon hairline sweep
+      const hK = ease.expoOut(seg(t, 0.08, 0.72));
+      b1Horizon.style.width = `${(hK * 980).toFixed(1)}px`;
+      b1Horizon.style.opacity = (clamp(hK * 1.4, 0, 1) * (1 - b1Out)).toFixed(4);
+
+      // Subtle agent colophon below Telemetry Bar
+      const subK = spring(t - 1.78, 0.75, 18);
+      b1Sub.style.opacity = (clamp(subK * 1.3, 0, 1) * (1 - b1Out)).toFixed(4);
+      b1Sub.style.transform = `translate3d(0, ${((1 - subK) * 14 + b1Out * 45).toFixed(2)}px, 0)`;
+    }
+
+    /* ── CARRY 1->2 & BEAT 2: TELEMETRY BAR MORPHING INTO 3D QUANT TERMINAL ── */
+    const barAppear = spring(t - 1.12, 0.66, 20);
+    const morph12 = morphRect(t, 3.48, 4.32, TELEMETRY_RECT, TERMINAL_RECT, ease.expoInOut);
+    const fold23 = morphRect(t, 9.65, 10.52, TERMINAL_RECT, CORE_RECT, ease.expoInOut);
+
+    // Hide morph shell before 1.10s or after it has fully folded into Beat 3 Core (10.56s)
+    const shellFadeOut = 1 - sstep(10.22, 10.56, t);
+    const shellOp = clamp(barAppear * 1.8, 0, 1) * shellFadeOut;
+
+    if (shellOp <= 0.002) {
+      termPersp.style.display = 'none';
+    } else {
+      termPersp.style.display = 'block';
+      const inFold = t >= 9.65;
+      const rect = inFold ? fold23 : morph12;
+
+      // 3D studio perspective rotation during Beat 2 (0° in Beat 1, tilts cleanly in Beat 2, returns 0° into Core)
+      const tiltIn = ease.expoInOut(seg(t, 3.55, 4.35));
+      const tiltOut = 1 - ease.expoInOut(seg(t, 9.65, 10.25));
+      const tiltEnv = tiltIn * tiltOut;
+      const sway = Math.sin(clamp((t - 4.35) / 5.2, 0, 1) * Math.PI) * 1.4;
+      const rotY = (-4.8 + sway) * tiltEnv + Math.sin(morph12.k * Math.PI) * -10.5;
+      const rotX = (3.4) * tiltEnv + Math.sin(morph12.k * Math.PI) * 7.5;
+      const popDy = (1 - barAppear) * 44;
+
+      morphShell.style.opacity = shellOp.toFixed(4);
+      morphShell.style.width = `${rect.w.toFixed(2)}px`;
+      morphShell.style.height = `${rect.h.toFixed(2)}px`;
+      morphShell.style.borderRadius = `${rect.r.toFixed(2)}px`;
+      morphShell.style.transform = `translate3d(${rect.x.toFixed(2)}px, ${(rect.y + popDy).toFixed(2)}px, 0) rotateX(${rotX.toFixed(3)}deg) rotateY(${rotY.toFixed(3)}deg)`;
+
+      // Telemetry pods inside shell (Beat 1 -> crossfades seamlessly during morph12)
+      const telOp = 1 - sstep(3.52, 3.92, t);
+      if (telOp <= 0.002) {
+        telemetryContent.style.display = 'none';
+      } else {
+        telemetryContent.style.display = 'grid';
+        telemetryContent.style.opacity = telOp.toFixed(4);
+        const podStarts = [1.20, 1.38, 1.56];
+        for (let i = 0; i < 3; i++) {
+          const pk = spring(t - podStarts[i], 0.62, 24);
+          podEls[i].style.opacity = clamp(pk * 1.7, 0, 1).toFixed(4);
+          podEls[i].style.transform = `translate3d(0, ${((1 - pk) * 24).toFixed(2)}px, 0) scale(${lerp(0.92, 1, clamp(pk, 0, 1.08)).toFixed(4)})`;
+        }
+        // Odometer counter roll-ups (settle crisp before t = 1.95s so frame_02s.png shows exact final numbers!)
+        const c1 = Math.round(ease.cubicOut(seg(t, 1.22, 1.72)) * 12);
+        const c2 = Math.round(ease.cubicOut(seg(t, 1.40, 1.88)) * 109);
+        mMarkets.textContent = `${c1}+`;
+        mTrials.textContent = `${c2}+`;
+        mLookahead.textContent = '0';
+      }
+
+      // Quant Terminal interior (crossfades in as shell expands, scales cleanly as shell folds into Core)
+      const termOp = sstep(3.82, 4.24, t) * (1 - sstep(9.88, 10.30, t));
+      if (termOp <= 0.002) {
+        terminalContent.style.display = 'none';
+      } else {
+        terminalContent.style.display = 'flex';
+        terminalContent.style.opacity = termOp.toFixed(4);
+        const sx = rect.w / TERMINAL_RECT.w;
+        const sy = rect.h / TERMINAL_RECT.h;
+        terminalContent.style.transform = `scale(${sx.toFixed(5)}, ${sy.toFixed(5)})`;
+
+        // Causal click reaction on RUN 11-GATE AUDIT button at t = 4.95s
+        const btnPress = t >= CLICK_TIME ? ring(t - CLICK_TIME, 12, 32) * 0.14 : 0;
+        runAuditBtn.style.transform = `scale(${(1 - btnPress).toFixed(4)})`;
+
+        const allDone = t >= 8.05;
+        if (allDone) {
+          runAuditBtn.classList.add('verified');
+          runBtnIcon.textContent = '✓';
+          runBtnLabel.textContent = '11/11 VERIFIED';
+        } else if (t >= CLICK_TIME) {
+          runAuditBtn.classList.remove('verified');
+          runBtnIcon.textContent = '●';
+          runBtnLabel.textContent = 'AUDITING LIVE...';
+        } else {
+          runAuditBtn.classList.remove('verified');
+          runBtnIcon.textContent = '▶';
+          runBtnLabel.textContent = 'RUN 11-GATE AUDIT';
+        }
+
+        // KPI animated telemetry driven causally by backtest progress
+        const prog = ease.cubicOut(seg(t, 5.05, 8.05));
+        kpiSharpe.textContent = (prog * 2.14).toFixed(2);
+        kpiAlpha.textContent = `+${(prog * 18.4).toFixed(1)}%`;
+        kpiDd.textContent = prog > 0.05 ? `-${(Math.min(1, prog * 1.15) * 6.8).toFixed(1)}%` : '0.0%';
+
+        // Update 11-Gate Statistical Firewall cards
+        let passedCount = 0;
+        let scanningAssigned = false;
+        for (let i = 0; i < GATES.length; i++) {
+          const g = GATES[i];
+          const el = gateEls[i];
+          const isPassed = t >= g.t;
+          if (isPassed) {
+            passedCount++;
+            el.card.classList.add('passed');
+            el.card.classList.remove('scanning');
+            el.chk.textContent = '✓';
+            const popK = spring(t - g.t, 0.52, 30);
+            const s = 1 + (1 - Math.min(1.05, popK)) * -0.06 + ring(t - g.t, 12, 26) * 0.05;
+            el.card.style.transform = `scale(${s.toFixed(4)})`;
+          } else if (t >= CLICK_TIME && !scanningAssigned) {
+            scanningAssigned = true;
+            el.card.classList.remove('passed');
+            el.card.classList.add('scanning');
+            el.chk.textContent = '◌';
+            el.card.style.transform = 'scale(1)';
+          } else {
+            el.card.classList.remove('passed', 'scanning');
+            el.chk.textContent = '·';
+            el.card.style.transform = 'scale(1)';
+          }
+        }
+
+        kpiGates.textContent = `${passedCount} / 11`;
+        fwCount.textContent = `${passedCount} / 11`;
+        fwProgressFill.style.width = `${((passedCount / 11) * 100).toFixed(2)}%`;
+
+        const banK = spring(t - 8.02, 0.62, 22);
+        fwBanner.style.opacity = clamp(banK * 1.5, 0, 1).toFixed(4);
+        fwBanner.style.transform = `translate3d(0, ${((1 - banK) * 14).toFixed(2)}px, 0) scale(${lerp(0.95, 1, clamp(banK, 0, 1)).toFixed(4)})`;
+
+        // Console audit logs appear causally
+        const logTimes = [5.08, 5.42, 6.18, 7.98];
+        for (let i = 0; i < 4; i++) {
+          const lk = ease.cubicOut(seg(t, logTimes[i], logTimes[i] + 0.28));
+          logEls[i].style.opacity = lk.toFixed(4);
+          logEls[i].style.transform = `translate3d(${((1 - lk) * -14).toFixed(2)}px, 0, 0)`;
+        }
+
+        // Draw live multi-regime equity curve
+        drawEquityChart(t);
+      }
+    }
+
+    /* ── BEAT 3: MULTI-AI SYMPHONY (9.95s -> 16.30s) ──────────────────────── */
+    const b3Vis = sstep(9.95, 10.45, t) * (1 - sstep(16.05, 16.32, t));
+    if (b3Vis <= 0.002) {
+      b3Layer.style.display = 'none';
+    } else {
+      b3Layer.style.display = 'block';
+      const bloomK = ease.expoOut(seg(t, 10.05, 10.85));
+      const gatherK = ease.expoInOut(seg(t, 15.52, 16.18));
+
+      // Determine active pipeline stage (0..3) across 10.75s -> 15.10s
+      // Stage 0: Pre-register (10.75 - 11.80)
+      // Stage 1: Backtest (11.80 - 12.85)
+      // Stage 2: Red-Team Audit (12.85 - 13.90) -> ACTIVE at t=13.0s!
+      // Stage 3: Verified Seal (13.90 - 15.55)
+      let stageIdx = -1, stageFrac = 0;
+      const stStarts = [10.75, 11.80, 12.85, 13.90, 15.10];
+      for (let i = 0; i < 4; i++) {
+        if (t >= stStarts[i]) {
+          stageIdx = i;
+          stageFrac = seg(t, stStarts[i], stStarts[i + 1]);
+        }
+      }
+
+      // Draw luminous conduits & traveling energy packets
+      drawSymphonyCanvas(t, bloomK, gatherK, stageIdx, stageFrac);
+
+      // Header fades in after unfold, exits cleanly before gather
+      const hOp = sstep(10.35, 10.85, t) * (1 - sstep(15.35, 15.72, t));
+      b3Header.style.opacity = hOp.toFixed(4);
+      b3Header.style.transform = `translate3d(0, ${((1 - sstep(10.35, 10.85, t)) * -20 - sstep(15.35, 15.72, t) * 26).toFixed(2)}px, 0)`;
+
+      // Central Verification Core (appears smoothly right as Terminal completes fold at 10.15-10.52)
+      const coreIn = sstep(10.08, 10.50, t);
+      const coreOut = 1 - sstep(15.75, 16.14, t);
+      const coreScale = lerp(0.86, 1.0, coreIn) * lerp(1.0, 0.36, gatherK) + (stageIdx >= 0 ? Math.sin(stageFrac * Math.PI) * 0.025 : 0);
+      symCore.style.opacity = (coreIn * coreOut).toFixed(4);
+      symCore.style.transform = `translate3d(0, ${(gatherK * -80).toFixed(2)}px, 0) scale(${coreScale.toFixed(4)})`;
+
+      const coreLabels = ['SYNCING...', 'PRE-REGISTER', 'BACKTESTING', 'RED-TEAM AUDIT', 'VERIFIED SEAL ✓'];
+      coreStatusPill.textContent = coreLabels[stageIdx + 1];
+      if (stageIdx === 2) {
+        coreStatusPill.style.color = '#FBBF24';
+        coreStatusPill.style.borderColor = 'rgba(245, 158, 11, 0.55)';
+        coreStatusPill.style.background = 'rgba(245, 158, 11, 0.16)';
+      } else if (stageIdx === 3) {
+        coreStatusPill.style.color = '#34D399';
+        coreStatusPill.style.borderColor = 'rgba(52, 211, 153, 0.65)';
+        coreStatusPill.style.background = 'rgba(16, 185, 129, 0.22)';
+      } else {
+        coreStatusPill.style.color = '#7DD3FC';
+        coreStatusPill.style.borderColor = 'rgba(56, 189, 248, 0.45)';
+        coreStatusPill.style.background = 'rgba(56, 189, 248, 0.14)';
+      }
+
+      // 4 Autonomous AI Agent Cards: bloom outward from Core, hold & pulse per stage, spiral inward on gather!
+      const stateLabels = [
+        ['STANDBY', 'LOCKING SPEC ●', 'SPEC LOCKED ✓'],
+        ['STANDBY', 'RUNNING 12 MKTS ●', '109+ ARCHIVED ✓'],
+        ['STANDBY', 'AUDITING LEAKS ●', '0 LEAKS FOUND ✓'],
+        ['STANDBY', 'MINTING SEAL ●', 'SEAL VERIFIED ✓'],
+      ];
+      for (let i = 0; i < 4; i++) {
+        const target = AGENT_POS[i];
+        const bk = spring(t - (10.08 + i * 0.07), 0.66, 17);
+        const gk = ease.expoInOut(seg(t, 15.50 + i * 0.04, 16.10 + i * 0.03));
+
+        // Position: starts at Core (960, 478) -> blooms to corner -> spirals into Emblem center (960, 398)
+        let px = lerp(CORE_POS.x, target.x, bk);
+        let py = lerp(CORE_POS.y, target.y, bk);
+        let scale = lerp(0.28, 1.0, clamp(bk, 0, 1.04));
+        let rot = 0;
+
+        if (gk > 0) {
+          const arcLift = Math.sin(gk * Math.PI) * 95;
+          const swirlSign = (i === 0 || i === 2) ? -1 : 1;
+          px = lerp(px, 960, gk) + Math.sin(gk * Math.PI) * swirlSign * 75;
+          py = lerp(py, 398, gk) - arcLift;
+          scale *= lerp(1.0, 0.16, gk);
+          rot = Math.sin(gk * Math.PI) * swirlSign * 14;
+        }
+
+        const isCurrent = i === stageIdx;
+        const isDone = i < stageIdx || (stageIdx === 3 && t > 14.65);
+        const activeLift = isCurrent && gk === 0 ? 1.03 : 1.0;
+
+        const el = agentEls[i];
+        const op = clamp(bk * 2.2, 0, 1) * (1 - sstep(0.75, 1.0, gk));
+        el.style.opacity = op.toFixed(4);
+        el.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${(scale * activeLift).toFixed(4)})`;
+
+        if (isCurrent) {
+          el.style.borderColor = `rgba(${target.rgb}, 0.72)`;
+          el.style.boxShadow = `0 22px 65px rgba(0,0,0,0.65), 0 0 38px rgba(${target.rgb}, 0.28), inset 0 1px 0 rgba(255,255,255,0.24)`;
+          agentStateEls[i].textContent = stateLabels[i][1];
+          agentBadgeEls[i].style.color = target.color;
+          agentBadgeEls[i].style.borderColor = `rgba(${target.rgb}, 0.55)`;
+        } else if (isDone) {
+          el.style.borderColor = `rgba(${target.rgb}, 0.34)`;
+          el.style.boxShadow = `0 22px 60px rgba(0,0,0,0.6), 0 0 16px rgba(${target.rgb}, 0.12), inset 0 1px 0 rgba(255,255,255,0.16)`;
+          agentStateEls[i].textContent = stateLabels[i][2];
+          agentBadgeEls[i].style.color = '#34D399';
+          agentBadgeEls[i].style.borderColor = 'rgba(52, 211, 153, 0.4)';
+        } else {
+          el.style.borderColor = 'rgba(255, 255, 255, 0.11)';
+          el.style.boxShadow = '0 22px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.14)';
+          agentStateEls[i].textContent = stateLabels[i][0];
+          agentBadgeEls[i].style.color = '#94A3B8';
+          agentBadgeEls[i].style.borderColor = 'rgba(255, 255, 255, 0.11)';
+        }
+      }
+
+      // Bottom 4-Stage Closed-Loop Pipeline Rail
+      const railIn = spring(t - 10.42, 0.68, 19);
+      const railOut = ease.cubicInOut(seg(t, 15.32, 15.72));
+      loopRail.style.opacity = (clamp(railIn * 1.6, 0, 1) * (1 - railOut)).toFixed(4);
+      loopRail.style.transform = `translate3d(0, ${((1 - railIn) * 34 + railOut * 38).toFixed(2)}px, 0)`;
+
+      const railColors = ['56,189,248', '52,211,153', '245,158,11', '167,139,250'];
+      const railHex = ['#38BDF8', '#34D399', '#FBBF24', '#C4B5FD'];
+      for (let i = 0; i < 4; i++) {
+        const st = loopStageEls[i];
+        const num = st.querySelector('.loop-num');
+        const lbl = st.querySelector('.loop-label');
+        const isCurrent = i === stageIdx;
+        const isDone = i < stageIdx || (stageIdx === 3 && t > 14.65);
+
+        if (isCurrent) {
+          st.style.background = `rgba(${railColors[i]}, 0.14)`;
+          st.style.borderColor = `rgba(${railColors[i]}, 0.58)`;
+          st.style.boxShadow = `0 0 24px rgba(${railColors[i]}, 0.2)`;
+          num.style.background = railHex[i];
+          num.style.color = '#060911';
+          num.textContent = `0${i + 1}`;
+          lbl.style.color = '#FFFFFF';
+        } else if (isDone) {
+          st.style.background = 'rgba(16, 185, 129, 0.08)';
+          st.style.borderColor = 'rgba(52, 211, 153, 0.36)';
+          st.style.boxShadow = 'none';
+          num.style.background = 'rgba(16, 185, 129, 0.25)';
+          num.style.color = '#34D399';
+          num.textContent = '✓';
+          lbl.style.color = '#D1FAE5';
+        } else {
+          st.style.background = 'rgba(255, 255, 255, 0.02)';
+          st.style.borderColor = 'rgba(255, 255, 255, 0.06)';
+          st.style.boxShadow = 'none';
+          num.style.background = 'rgba(255, 255, 255, 0.06)';
+          num.style.color = '#7D8DA8';
+          num.textContent = `0${i + 1}`;
+          lbl.style.color = '#7D8DA8';
+        }
+        if (i < 3) {
+          loopArrowEls[i].style.color = i < stageIdx ? '#34D399' : i === stageIdx ? railHex[i] : 'rgba(148,163,184,0.28)';
+        }
+      }
+    }
+
+    /* ── BEAT 4: LOGO LOCKUP (15.95s -> 20.00s, DEAD-STILL AFTER 17.4s) ───── */
+    if (t < 15.92) {
+      b4Layer.style.display = 'none';
+    } else {
+      b4Layer.style.display = 'flex';
+      const emK = spring(t - 15.98, 0.60, 22);
+      const emRot = (1 - ease.expoOut(seg(t, 15.98, 16.55))) * -90;
+      const emScale = lerp(0.35, 1.0, emK);
+      b4EmblemWrap.style.opacity = clamp(emK * 2.0, 0, 1).toFixed(4);
+      b4EmblemSvg.style.transform = `scale(${emScale.toFixed(4)}) rotate(${emRot.toFixed(2)}deg)`;
+      b4EmblemGlow.style.opacity = clamp(emK, 0, 1).toFixed(4);
+
+      for (let i = 0; i < b4Spans.length; i++) {
+        const m = letterDrop(t, 16.12, i, { stagger: 0.022, zeta: 0.64, omega: 24, dist: 34, squash: 0.004 });
+        b4Spans[i].style.opacity = m.op.toFixed(4);
+        b4Spans[i].style.transform = `translate3d(0, ${m.y.toFixed(2)}px, 0) scale(${m.sx.toFixed(4)}, ${m.sy.toFixed(4)})`;
+      }
+
+      const tagK = spring(t - 16.50, 0.72, 18);
+      b4Tagline.style.opacity = clamp(tagK * 1.5, 0, 1).toFixed(4);
+      b4Tagline.style.transform = `translate3d(0, ${((1 - tagK) * 18).toFixed(2)}px, 0)`;
+
+      const divK = ease.expoOut(seg(t, 16.72, 17.15));
+      b4Divider.style.transform = `scaleX(${divK.toFixed(4)})`;
+      b4Divider.style.opacity = divK.toFixed(4);
+
+      const agK = ease.cubicOut(seg(t, 16.82, 17.25));
+      b4Agents.style.opacity = agK.toFixed(4);
+      b4Agents.style.transform = `translate3d(0, ${((1 - agK) * 10).toFixed(2)}px, 0)`;
+
+      const metK = ease.cubicOut(seg(t, 16.95, 17.35));
+      b4Metrics.style.opacity = metK.toFixed(4);
+      b4Metrics.style.transform = `translate3d(0, ${((1 - metK) * 8).toFixed(2)}px, 0)`;
+    }
+
+    /* ── PRECISION CURSOR LAYER (BEAT 2 CAUSAL HAND) ──────────────────────── */
+    const curIn = sstep(4.20, 4.42, t);
+    const curOut = 1 - sstep(8.75, 9.15, t);
+    const curOp = curIn * curOut;
+    if (curOp <= 0.005) {
+      pointerWrap.style.display = 'none';
+      clickRing.style.display = 'none';
+    } else {
+      pointerWrap.style.display = 'block';
+      const [hx, hy] = spline(HAND_KNOTS, t);
+      // Project world hand point through active camera matrix so cursor tracks terminal 1:1
+      const sx = V[0] * hx + V[2] * hy + V[4];
+      const sy = V[1] * hx + V[3] * hy + V[5];
+      const clickAge = t - CLICK_TIME;
+      const pressScale = (clickAge >= 0 && clickAge < 0.14) ? 0.82 : 1.0;
+
+      pointerWrap.style.opacity = curOp.toFixed(4);
+      pointerWrap.style.transform = `translate3d(${(sx - 5).toFixed(2)}px, ${(sy - 4).toFixed(2)}px, 0) scale(${pressScale.toFixed(3)})`;
+
+      if (clickAge >= 0 && clickAge < 0.55) {
+        const rk = ease.expoOut(clickAge / 0.55);
+        clickRing.style.display = 'block';
+        clickRing.style.opacity = (1 - rk).toFixed(4);
+        clickRing.style.transform = `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0) scale(${lerp(0.35, 2.2, rk).toFixed(3)})`;
+      } else {
+        clickRing.style.display = 'none';
+      }
+    }
+  }
+
+  // Expose pure deterministic render contract (supports both __setTime and onetake __seek)
+  window.__meta = { dur: DUR, fps: 30 };
+  window.__setTime = (t) => {
+    renderFrame(t);
+    return true;
+  };
+  window.__seek = async (t) => {
+    renderFrame(t);
+    return true;
+  };
+  // Approximate max screen travel for adaptive shutter blur in render_mp4.py
+  window.__motion = (t0, t1) => {
+    const c0 = getCam(t0), c1 = getCam(t1);
+    const camMove = Math.hypot((c1.x - c0.x) * c0.zoom, (c1.y - c0.y) * c0.zoom) + Math.abs(Math.log(c1.zoom / c0.zoom)) * 960;
+    const isMorph = (t0 >= 3.45 && t1 <= 4.38) || (t0 >= 9.62 && t1 <= 10.60) || (t0 >= 15.48 && t1 <= 16.25);
+    return Math.max(camMove, isMorph ? 85 : 0);
+  };
+  window.__ready = (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    renderFrame(0);
+    return true;
+  });
+
+  /* =========================================================================
+   * 6. WEB AUDIO API SHARED-ROOM SYNTHESIS ENGINE (ZERO EXTERNAL ASSETS)
+   * ========================================================================= */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.reverb = null;
+      this.noiseBuf = null;
+      this.enabled = true;
+      this.fired = new Set();
+      this.events = [
+        { t: 0.04, kind: 'air',   dur: 0.65, f0: 180, f1: 1400, gain: 0.22, pan: 0.0, send: 0.55 },
+        { t: 0.42, kind: 'sub',   f: 62, dur: 0.55, gain: 0.34, pan: -0.1, send: 0.25 },
+        { t: 0.70, kind: 'sub',   f: 54, dur: 0.65, gain: 0.38, pan: 0.1,  send: 0.30 },
+        { t: 1.22, kind: 'glass', f: 523.25, dur: 0.65, gain: 0.14, pan: -0.45, send: 0.45 },
+        { t: 1.40, kind: 'glass', f: 659.25, dur: 0.65, gain: 0.14, pan: 0.0,   send: 0.45 },
+        { t: 1.58, kind: 'glass', f: 783.99, dur: 0.85, gain: 0.16, pan: 0.45,  send: 0.52 },
+        { t: 3.55, kind: 'air',   dur: 0.75, f0: 210, f1: 2400, gain: 0.34, pan: -0.35, send: 0.55 },
+        { t: 4.28, kind: 'sub',   f: 58, dur: 0.60, gain: 0.36, pan: 0.0, send: 0.28 },
+        { t: 4.95, kind: 'wood',  f: 240, dur: 0.08, gain: 0.34, pan: 0.45, send: 0.16 },
+        { t: 5.01, kind: 'wood',  f: 185, dur: 0.07, gain: 0.24, pan: 0.45, send: 0.14 },
+        { t: 5.26, kind: 'glass', f: 587.33, dur: 0.45, gain: 0.12, pan: 0.35, send: 0.38 },
+        { t: 5.78, kind: 'glass', f: 659.25, dur: 0.45, gain: 0.12, pan: 0.38, send: 0.38 },
+        { t: 6.30, kind: 'glass', f: 783.99, dur: 0.50, gain: 0.14, pan: 0.42, send: 0.42 },
+        { t: 6.82, kind: 'wood',  f: 310, dur: 0.06, gain: 0.16, pan: 0.40, send: 0.15 },
+        { t: 7.42, kind: 'glass', f: 880.00, dur: 0.50, gain: 0.14, pan: 0.42, send: 0.42 },
+        { t: 7.98, kind: 'sub',   f: 64, dur: 0.70, gain: 0.30, pan: 0.25, send: 0.35 },
+        { t: 8.00, kind: 'glass', f: 1046.5, dur: 0.95, gain: 0.16, pan: 0.35, send: 0.55 },
+        { t: 9.72, kind: 'air',   dur: 0.80, f0: 2100, f1: 260, gain: 0.32, pan: 0.0, send: 0.58 },
+        { t: 10.50, kind: 'sub',  f: 55, dur: 0.65, gain: 0.32, pan: 0.0, send: 0.32 },
+        { t: 10.78, kind: 'glass', f: 587.33, dur: 0.65, gain: 0.14, pan: -0.5, send: 0.48 },
+        { t: 11.82, kind: 'glass', f: 659.25, dur: 0.65, gain: 0.14, pan: 0.5,  send: 0.48 },
+        { t: 12.86, kind: 'glass', f: 783.99, dur: 0.70, gain: 0.15, pan: 0.5,  send: 0.48 },
+        { t: 13.92, kind: 'glass', f: 987.77, dur: 0.80, gain: 0.16, pan: -0.5, send: 0.52 },
+        { t: 15.20, kind: 'air',   dur: 0.85, f0: 240, f1: 2800, gain: 0.34, pan: 0.0, send: 0.60 },
+        { t: 16.05, kind: 'sub',   f: 48, dur: 1.35, gain: 0.46, pan: 0.0, send: 0.42 },
+        { t: 16.08, kind: 'glass', f: 523.25, dur: 1.50, gain: 0.14, pan: 0.0, send: 0.60 },
+      ];
+    }
+
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      const sr = this.ctx.sampleRate;
+
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.82;
+      this.master.connect(this.ctx.destination);
+
+      // Shared room convolution IR (1.1s T60 stereo)
+      const irLen = Math.floor(sr * 1.2);
+      const ir = this.ctx.createBuffer(2, irLen, sr);
+      const r = rng(9911);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        let lp = 0;
+        for (let i = 0; i < irLen; i++) {
+          const tt = i / sr;
+          const raw = (r() * 2 - 1) * Math.exp(-6.2 * tt);
+          lp = lp * 0.78 + raw * 0.22;
+          d[i] = tt < 0.012 ? 0 : lp * 0.65;
+        }
+      }
+      this.reverb = this.ctx.createConvolver();
+      this.reverb.buffer = ir;
+      const revGain = this.ctx.createGain();
+      revGain.gain.value = 0.75;
+      this.reverb.connect(revGain);
+      revGain.connect(this.master);
+
+      // Reusable 1.5s white noise buffer
+      this.noiseBuf = this.ctx.createBuffer(1, Math.floor(sr * 1.5), sr);
+      const nd = this.noiseBuf.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = r() * 2 - 1;
+    }
+
+    reset(t = 0) {
+      this.fired.clear();
+      this.events.forEach((ev, idx) => { if (ev.t < t - 0.03) this.fired.add(idx); });
+    }
+
+    tick(t) {
+      if (!this.enabled || !this.ctx) return;
+      for (let i = 0; i < this.events.length; i++) {
+        if (!this.fired.has(i) && t >= this.events[i].t) {
+          this.fired.add(i);
+          this.trigger(this.events[i]);
+        }
+      }
+    }
+
+    route(node, gainVal, panVal, sendVal) {
+      const g = this.ctx.createGain();
+      g.gain.value = gainVal;
+      const p = this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null;
+      if (p) {
+        p.pan.value = clamp(panVal || 0, -0.8, 0.8);
+        node.connect(g); g.connect(p);
+        p.connect(this.master);
+        const sg = this.ctx.createGain();
+        sg.gain.value = sendVal || 0.25;
+        p.connect(sg); sg.connect(this.reverb);
+      } else {
+        node.connect(g); g.connect(this.master);
+      }
+    }
+
+    trigger(ev) {
+      const now = this.ctx.currentTime;
+      if (ev.kind === 'air') {
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.value = 1.6;
+        bp.frequency.setValueAtTime(ev.f0, now);
+        bp.frequency.exponentialRampToValueAtTime(ev.f1, now + ev.dur);
+        const env = this.ctx.createGain();
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(1.0, now + ev.dur * 0.42);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + ev.dur);
+        src.connect(bp); bp.connect(env);
+        this.route(env, ev.gain, ev.pan, ev.send);
+        src.start(now); src.stop(now + ev.dur + 0.05);
+      } else if (ev.kind === 'sub') {
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(ev.f * 2.4, now);
+        osc.frequency.exponentialRampToValueAtTime(ev.f, now + 0.085);
+        const env = this.ctx.createGain();
+        env.gain.setValueAtTime(0.001, now);
+        env.gain.linearRampToValueAtTime(1.0, now + 0.008);
+        env.gain.exponentialRampToValueAtTime(0.0008, now + ev.dur);
+        osc.connect(env);
+        this.route(env, ev.gain, ev.pan, ev.send);
+        osc.start(now); osc.stop(now + ev.dur + 0.05);
+      } else if (ev.kind === 'wood') {
+        const osc = this.ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(ev.f * 1.4, now);
+        osc.frequency.exponentialRampToValueAtTime(ev.f * 0.7, now + ev.dur);
+        const env = this.ctx.createGain();
+        env.gain.setValueAtTime(1.0, now);
+        env.gain.exponentialRampToValueAtTime(0.001, now + ev.dur);
+        osc.connect(env);
+        this.route(env, ev.gain, ev.pan, ev.send);
+        osc.start(now); osc.stop(now + ev.dur + 0.03);
+      } else if (ev.kind === 'glass') {
+        const partials = [[1, 1.0, 1.0], [2.76, 0.32, 0.45], [5.4, 0.14, 0.25]];
+        for (const [mul, amp, dMul] of partials) {
+          const osc = this.ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(ev.f * mul, now);
+          const env = this.ctx.createGain();
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(amp, now + 0.005);
+          env.gain.exponentialRampToValueAtTime(0.0005, now + ev.dur * dMul);
+          osc.connect(env);
+          this.route(env, ev.gain * 0.65, ev.pan, ev.send);
+          osc.start(now); osc.stop(now + ev.dur * dMul + 0.04);
+        }
+      }
+    }
+  }
+
+  /* =========================================================================
+   * 7. RESPONSIVE VIEWPORT FIT + INTERACTIVE PLAYER CONTROLLER
+   * ========================================================================= */
+  const stageEl = document.getElementById('stage');
+  const params = new URLSearchParams(location.search);
+  const isRenderMode = params.has('render') || navigator.webdriver === true;
+  if (isRenderMode) document.body.classList.add('render-mode');
+
+  function fitStage() {
+    if (isRenderMode && window.innerWidth === W && window.innerHeight === H) {
+      stageEl.style.transform = 'none';
+      return;
+    }
+    const scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+    stageEl.style.transform = `scale(${scale.toFixed(6)})`;
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  const sfx = new SoundEngine();
+  const btnPlay = document.getElementById('btn-play');
+  const btnReplay = document.getElementById('btn-replay');
+  const btnAudio = document.getElementById('btn-audio');
+  const scrubber = document.getElementById('hud-scrubber');
+  const timeLabel = document.getElementById('hud-time');
+
+  let curT = 0;
+  let playing = false;
+  let lastWall = 0;
+
+  function syncHud(t) {
+    scrubber.value = t.toFixed(2);
+    timeLabel.textContent = `${t.toFixed(2).padStart(5, '0')}s / ${DUR.toFixed(2)}s`;
+    btnPlay.textContent = playing ? '❚❚ PAUSE' : '▶ PLAY';
+  }
+
+  function stepLoop(now) {
+    if (!playing) return;
+    const dt = lastWall ? Math.min(0.05, (now - lastWall) / 1000) : 0;
+    lastWall = now;
+    curT += dt;
+    if (curT >= DUR) {
+      curT = DUR;
+      playing = false;
+      renderFrame(curT);
+      syncHud(curT);
+      return;
+    }
+    renderFrame(curT);
+    sfx.tick(curT);
+    syncHud(curT);
+    requestAnimationFrame(stepLoop);
+  }
+
+  function startPlay(fromStart = false) {
+    sfx.init();
+    if (fromStart || curT >= DUR - 0.05) curT = 0;
+    sfx.reset(curT);
+    playing = true;
+    lastWall = 0;
+    syncHud(curT);
+    requestAnimationFrame(stepLoop);
+  }
+
+  function pausePlay() {
+    playing = false;
+    syncHud(curT);
+  }
+
+  btnPlay.addEventListener('click', () => playing ? pausePlay() : startPlay(false));
+  btnReplay.addEventListener('click', () => startPlay(true));
+  btnAudio.addEventListener('click', () => {
+    sfx.enabled = !sfx.enabled;
+    btnAudio.textContent = sfx.enabled ? '🔊 SFX ON' : '🔇 MUTED';
+  });
+
+  scrubber.addEventListener('input', () => {
+    playing = false;
+    curT = parseFloat(scrubber.value);
+    sfx.reset(curT);
+    renderFrame(curT);
+    syncHud(curT);
+  });
+
+  document.querySelectorAll('.beat-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      playing = false;
+      curT = parseFloat(btn.dataset.t);
+      sfx.reset(curT);
+      renderFrame(curT);
+      syncHud(curT);
+    });
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') { e.preventDefault(); playing ? pausePlay() : startPlay(false); }
+    else if (e.key === 'r' || e.key === 'R') startPlay(true);
+    else if (e.code === 'ArrowRight') { playing = false; curT = clamp(curT + 1 / 30, 0, DUR); renderFrame(curT); syncHud(curT); }
+    else if (e.code === 'ArrowLeft')  { playing = false; curT = clamp(curT - 1 / 30, 0, DUR); renderFrame(curT); syncHud(curT); }
+  });
+
+  // Initial URL handling: ?t=7.0 pins frame; otherwise render t=0 (or autoplay if ?play)
+  if (params.has('t')) {
+    curT = clamp(parseFloat(params.get('t')) || 0, 0, DUR);
+    renderFrame(curT);
+    syncHud(curT);
+  } else if (!isRenderMode) {
+    renderFrame(0);
+    syncHud(0);
+    if (params.has('play')) {
+      playing = true;
+      requestAnimationFrame(stepLoop);
+    }
+  } else {
+    renderFrame(0);
+  }
+})();
+</script>
+</body>
+</html>

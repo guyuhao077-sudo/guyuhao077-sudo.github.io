@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-market="us">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>多工程数字考古星图 &amp; 磁盘瘦身模拟器 · 公网脱敏演示 Demo</title>
+<style>
+:root {
+  --qs-canvas:#08090c; --qs-surface-1:#0f1115; --qs-surface-2:#13151b; --qs-surface-3:#181b22; --qs-surface-inset:#050608;
+  --qs-line-1:rgba(255,255,255,.06); --qs-line-2:rgba(255,255,255,.12); --qs-line-3:rgba(255,255,255,.22);
+  --qs-text-1:#eceef2; --qs-text-2:#b4bac5; --qs-text-3:#8a919e;
+  --qs-accent:#8b93ff; --qs-accent-soft:rgba(139,147,255,.14);
+  --qs-bull:#34d399; --qs-bull-soft:rgba(52,211,153,.14); --qs-bull-line:rgba(52,211,153,.35);
+  --qs-bear:#ff6b7a; --qs-warn:#f7b955; --qs-warn-soft:rgba(247,185,85,.14); --qs-warn-line:rgba(247,185,85,.35);
+  --qs-info:#5cb8ff; --qs-tooltip-bg:rgba(8,9,12,.95);
+  --qs-font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;
+  --qs-font-mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+html[data-theme="light"] {
+  --qs-canvas:#f2f4f7; --qs-surface-1:#ffffff; --qs-surface-2:#f8f9fb; --qs-surface-3:#eef1f6; --qs-surface-inset:#e8ebf0;
+  --qs-line-1:rgba(13,15,20,.07); --qs-line-2:rgba(13,15,20,.13); --qs-line-3:rgba(13,15,20,.22);
+  --qs-text-1:#0d0f14; --qs-text-2:#2b303b; --qs-text-3:#5a6170;
+  --qs-accent:#5560f0; --qs-accent-soft:rgba(85,96,240,.11);
+  --qs-bull:#0f9f6c; --qs-bull-soft:rgba(15,159,108,.11); --qs-bull-line:rgba(15,159,108,.34);
+  --qs-bear:#d8364a; --qs-warn:#c9840f; --qs-warn-soft:rgba(201,132,15,.12); --qs-warn-line:rgba(201,132,15,.35);
+  --qs-info:#2b8be0; --qs-tooltip-bg:rgba(255,255,255,.97);
+}
+html[data-market="cn"] { --qs-bull:#ff6b7a; --qs-bear:#34d399; }
+html[data-theme="light"][data-market="cn"] { --qs-bull:#d8364a; --qs-bear:#0f9f6c; }
+</style>
+<link rel="stylesheet" href="../design-system/studio_theme.css" />
+<style>
+* { box-sizing:border-box; }
+body { margin:0; background:var(--qs-canvas); color:var(--qs-text-1); font-family:var(--qs-font-sans); }
+.page { max-width:1380px; margin:0 auto; padding:18px 18px 56px; display:flex; flex-direction:column; gap:14px; }
+.topbar {
+  background:var(--qs-surface-1); border:1px solid var(--qs-line-2); border-radius:14px;
+  padding:14px 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+}
+.title-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.title-row h1 { margin:0; font-size:19px; font-weight:700; letter-spacing:-.02em; }
+.demo-pill {
+  padding:3px 10px; border-radius:999px; background:var(--qs-warn-soft); border:1px solid var(--qs-warn-line);
+  color:var(--qs-warn); font:600 11px/1.2 var(--qs-font-mono);
+}
+.sub { font-size:12.5px; color:var(--qs-text-3); margin-top:4px; }
+.ctrl { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.pill {
+  height:30px; padding:0 11px; border-radius:8px; border:1px solid var(--qs-line-2);
+  background:var(--qs-surface-2); color:var(--qs-text-2); font:500 12px/1 var(--qs-font-sans); cursor:pointer;
+}
+.pill:hover { border-color:var(--qs-accent); color:var(--qs-text-1); }
+.pill.active { background:var(--qs-accent-soft); border-color:var(--qs-accent); color:var(--qs-text-1); font-weight:600; }
+.search { height:30px; padding:0 11px; border-radius:8px; border:1px solid var(--qs-line-2); background:var(--qs-surface-inset); color:var(--qs-text-1); font-size:12px; width:200px; }
+
+.filter-bar {
+  background:var(--qs-surface-1); border:1px solid var(--qs-line-1); border-radius:12px;
+  padding:10px 14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;
+}
+.chips { display:flex; gap:6px; flex-wrap:wrap; }
+
+.workspace { display:grid; grid-template-columns:1.55fr 1fr; gap:14px; align-items:start; }
+@media (max-width:1040px) { .workspace { grid-template-columns:1fr; } }
+
+.panel { background:var(--qs-surface-1); border:1px solid var(--qs-line-2); border-radius:14px; overflow:hidden; }
+.panel-head { padding:11px 15px; border-bottom:1px solid var(--qs-line-1); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+.panel-head h2 { margin:0; font-size:14.5px; font-weight:650; }
+.panel-body { padding:14px 15px; }
+
+.star-wrap { position:relative; background:var(--qs-surface-inset); border-radius:10px; border:1px solid var(--qs-line-1); overflow:hidden; }
+.star-wrap canvas { display:block; width:100%; cursor:grab; }
+.star-wrap canvas:active { cursor:grabbing; }
+.star-hud {
+  position:absolute; left:10px; bottom:10px; display:flex; gap:6px;
+}
+.star-tip {
+  position:absolute; display:none; pointer-events:none; z-index:10;
+  background:var(--qs-tooltip-bg); border:1px solid var(--qs-line-3); border-radius:9px;
+  padding:8px 11px; font:400 11.5px/1.45 var(--qs-font-mono); box-shadow:0 10px 26px rgba(0,0,0,.45);
+}
+
+.insp-block { display:flex; flex-direction:column; gap:12px; }
+.kv-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
+.kv { background:var(--qs-surface-2); border:1px solid var(--qs-line-1); border-radius:9px; padding:9px 11px; }
+.kv .k { font:500 10px/1.2 var(--qs-font-mono); color:var(--qs-text-3); text-transform:uppercase; }
+.kv .v { font:700 14px/1.3 var(--qs-font-mono); margin-top:3px; font-variant-numeric:tabular-nums; }
+
+.bar-row { display:flex; flex-direction:column; gap:6px; }
+.bar-item { display:flex; align-items:center; gap:8px; font:500 11.5px/1 var(--qs-font-mono); }
+.bar-track { flex:1; height:7px; border-radius:99px; background:var(--qs-surface-inset); overflow:hidden; }
+.bar-fill { height:100%; border-radius:99px; }
+
+.diet-list { display:flex; flex-direction:column; gap:7px; }
+.diet-item {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:8px 10px; border-radius:8px; border:1px solid var(--qs-line-1); background:var(--qs-surface-2);
+  font-size:12px; cursor:pointer;
+}
+.diet-item label { display:flex; align-items:center; gap:8px; cursor:pointer; flex:1; }
+.diet-item input { accent-color:var(--qs-accent); }
+.cmd-pre {
+  margin:0; padding:11px 12px; border-radius:9px; background:var(--qs-surface-inset);
+  border:1px solid var(--qs-line-2); font:400 11px/1.55 var(--qs-font-mono);
+  color:var(--qs-text-2); white-space:pre-wrap; word-break:break-all; max-height:190px; overflow:auto;
+}
+.safe-pill {
+  padding:3px 8px; border-radius:999px; background:var(--qs-bull-soft); color:var(--qs-bull);
+  border:1px solid var(--qs-bull-line); font:700 10.5px/1.2 var(--qs-font-mono);
+}
+.foot { font-size:11.5px; color:var(--qs-text-3); padding:10px 14px; border-radius:10px; background:var(--qs-surface-1); border:1px solid var(--qs-line-1); }
+</style>
+</head>
+<body class="qs-root">
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="title-row">
+        <h1>多工程数字考古星图 &amp; 磁盘瘦身模拟器</h1>
+        <span class="demo-pill">● 公开脱敏演示 Demo · 合成示例数据</span>
+      </div>
+      <div class="sub">24 个脱敏合成工程 × 5 大技术星座 · 支持滚轮缩放、拖拽平移、依赖连线高亮与只读安全磁盘瘦身清单（零危险删除命令）</div>
+    </div>
+    <div class="ctrl">
+      <input type="search" class="search" id="searchIn" placeholder="搜索项目、技术栈…" />
+      <button class="pill" id="marketBtn" type="button">盘面: 美股绿涨</button>
+      <button class="pill" id="themeBtn" type="button">主题: 暗黑</button>
+    </div>
+  </header>
+
+  <div class="filter-bar">
+    <div class="chips" id="clusterChips"></div>
+    <span class="sub" style="margin:0" id="mapStats">24 个合成工程 · 总虚拟体积 14.8 GB</span>
+  </div>
+
+  <section class="workspace">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>工程星座拓扑画布（星径 = 体积 · 光晕 = 近期活跃度 · 滚轮缩放 / 拖拽平移）</h2>
+        <button type="button" class="pill" id="resetViewBtn">重置视角</button>
+      </div>
+      <div class="panel-body">
+        <div class="star-wrap">
+          <canvas id="starCanvas" height="520"></canvas>
+          <div class="star-hud">
+            <button type="button" class="pill" id="zoomInBtn">＋ 放大</button>
+            <button type="button" class="pill" id="zoomOutBtn">－ 缩小</button>
+          </div>
+          <div class="star-tip" id="starTip"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>节点考古详情（Project Inspector）</h2>
+          <span class="sub" style="margin:0">点击左侧星点切换</span>
+        </div>
+        <div class="panel-body" id="inspectorBox"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>安全磁盘瘦身模拟器（Diet Planner）</h2>
+          <span class="safe-pill">READ-ONLY · ZERO RM -RF</span>
+        </div>
+        <div class="panel-body" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span style="font-size:12.5px;color:var(--qs-text-2)">勾选可重建缓存目录估算释放空间：</span>
+            <strong style="font:700 18px var(--qs-font-mono);color:var(--qs-bull)" id="reclaimTotal">0.00 GB</strong>
+          </div>
+          <div class="diet-list" id="dietList"></div>
+          <div>
+            <div style="font-size:11.5px;color:var(--qs-text-3);margin-bottom:5px;">生成的安全只读巡检 + 注释版移入废纸篓核对清单：</div>
+            <pre class="cmd-pre" id="dietCmd"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <strong>公开脱敏声明：</strong>星图中的 24 个项目名称、虚拟路径（<code>~/demo-workspace/...</code>）、体积与依赖连线均为脱敏合成演示拓扑，不暴露任何真实主机路径或私有仓库信息；瘦身模拟器仅生成只读 <code>du -sh</code> 命令与带 <code>#</code> 注释的废纸篓复核建议，绝不输出任何自动破坏性删除指令。
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var CLUSTERS = [
+    { id: 'quant',    name: 'Quant Research Core',    color: '#8b93ff', cx: -210, cy: -115 },
+    { id: 'labs',     name: 'Interactive Finance Lab',color: '#34d399', cx:  215, cy: -115 },
+    { id: 'agents',   name: 'Multi-Agent Ops',        color: '#f7b955', cx: -215, cy:  130 },
+    { id: 'creative', name: 'Creative & Motion Lab',  color: '#ff8fc7', cx:  220, cy:  125 },
+    { id: 'archive',  name: 'Tooling & Archives',     color: '#5cb8ff', cx:    0, cy:    8 }
+  ];
+
+  var PROJECTS = [
+    // Quant Core (5)
+    { id:'pit-lake',   name:'pit-data-lake-demo',     cl:'quant',    mb:2480, act:'Hot',     stack:'DuckDB · Parquet',    path:'~/demo-workspace/quant/pit-data-lake',      cache:{ venv:780, cache:540, node:0 },   deps:['wf-engine','pit-doctor'] },
+    { id:'wf-engine',  name:'walkforward-engine',     cl:'quant',    mb:1320, act:'Hot',     stack:'Python · Polars',     path:'~/demo-workspace/quant/walkforward-engine', cache:{ venv:620, cache:210, node:0 },   deps:['dsr-ledger','risk-overlay'] },
+    { id:'pit-doctor', name:'backtest-pit-doctor',    cl:'quant',    mb:48,   act:'Hot',     stack:'Python Stdlib CLI',   path:'~/demo-workspace/quant/pit-doctor',         cache:{ venv:0,   cache:12,  node:0 },   deps:['wf-engine'] },
+    { id:'dsr-ledger', name:'dsr-stat-gate-lib',      cl:'quant',    mb:310,  act:'Warm',    stack:'SciPy · Statsmodels', path:'~/demo-workspace/quant/dsr-stat-gate',      cache:{ venv:210, cache:38,  node:0 },   deps:['risk-overlay'] },
+    { id:'risk-overlay',name:'risk-overlay-3layer',   cl:'quant',    mb:490,  act:'Hot',     stack:'NumPy · YAML Config', path:'~/demo-workspace/quant/risk-overlay',       cache:{ venv:280, cache:65,  node:0 },   deps:['paper-demo'] },
+
+    // Interactive Finance Labs (5)
+    { id:'crash-game', name:'crash-survival-game',    cl:'labs',     mb:82,   act:'Hot',     stack:'Vanilla HTML5 Canvas',path:'~/demo-workspace/labs/crash-survival',      cache:{ venv:0,   cache:6,   node:0 },   deps:['design-kit'] },
+    { id:'opts-lego',  name:'options-lego-studio',    cl:'labs',     mb:64,   act:'Hot',     stack:'BSM · 2D Contour',    path:'~/demo-workspace/labs/options-lego',        cache:{ venv:0,   cache:5,   node:0 },   deps:['opts-iv','design-kit'] },
+    { id:'opts-iv',    name:'options-iv-sandbox',     cl:'labs',     mb:58,   act:'Warm',    stack:'Greeks · Canvas',     path:'~/demo-workspace/labs/options-iv-sandbox',  cache:{ venv:0,   cache:4,   node:0 },   deps:['design-kit'] },
+    { id:'xray-app',   name:'portfolio-crash-xray',   cl:'labs',     mb:76,   act:'Warm',    stack:'Correlation Heatmap', path:'~/demo-workspace/labs/portfolio-xray',      cache:{ venv:0,   cache:6,   node:0 },   deps:['pit-lake'] },
+    { id:'paper-demo', name:'paper-bs-kline-viewer',  cl:'labs',     mb:95,   act:'Hot',     stack:'OHLCV · B/S Replay',  path:'~/demo-workspace/labs/paper-bs-viewer',     cache:{ venv:0,   cache:8,   node:0 },   deps:['design-kit'] },
+
+    // Multi-Agent Ops (5)
+    { id:'ops-cockpit',name:'morning-briefing-ui',    cl:'agents',   mb:140,  act:'Hot',     stack:'3-State Health UI',   path:'~/demo-workspace/ops/morning-briefing',     cache:{ venv:42,  cache:18,  node:0 },   deps:['sentinel-bar'] },
+    { id:'sentinel-bar',name:'menubar-sentinel-app',  cl:'agents',   mb:215,  act:'Warm',    stack:'Swift · MenuBar',     path:'~/demo-workspace/ops/menubar-sentinel',     cache:{ venv:0,   cache:145, node:0 },   deps:['task-board'] },
+    { id:'task-board', name:'agent-teamboard-cli',    cl:'agents',   mb:118,  act:'Hot',     stack:'SQLite · CLI',        path:'~/demo-workspace/ops/agent-teamboard',      cache:{ venv:35,  cache:14,  node:0 },   deps:['approval-gate'] },
+    { id:'approval-gate',name:'human-signoff-gate',   cl:'agents',   mb:165,  act:'Warm',    stack:'Python · Lockfile',   path:'~/demo-workspace/ops/human-signoff-gate',   cache:{ venv:75,  cache:20,  node:0 },   deps:['wf-engine'] },
+    { id:'quant-term', name:'quant-terminal-web',     cl:'agents',   mb:1840, act:'Hot',     stack:'React · Vite · FastAPI',path:'~/demo-workspace/ops/quant-terminal',     cache:{ venv:420, cache:180, node:890 }, deps:['pit-lake','paper-demo'] },
+
+    // Creative & Motion Lab (5)
+    { id:'trailer-20s',name:'launch-trailer-motion',  cl:'creative', mb:680,  act:'Hot',     stack:'HTML Canvas · FFmpeg',path:'~/demo-workspace/creative/launch-trailer',  cache:{ venv:0,   cache:420, node:110 }, deps:['mv-rain'] },
+    { id:'mv-rain',    name:'hyperframes-anime-mv',   cl:'creative', mb:1120, act:'Warm',    stack:'GSAP · Canvas · MP4', path:'~/demo-workspace/creative/hyperframes-mv',  cache:{ venv:0,   cache:520, node:360 }, deps:[] },
+    { id:'factory-3d', name:'openclaw-town-factory',  cl:'creative', mb:410,  act:'Warm',    stack:'2.5D Canvas · WebGL', path:'~/demo-workspace/creative/town-factory',    cache:{ venv:0,   cache:68,  node:220 }, deps:['sprite-kit'] },
+    { id:'sprite-kit', name:'motion-sprite-pipeline', cl:'creative', mb:290,  act:'Warm',    stack:'WebP Atlas · Canvas', path:'~/demo-workspace/creative/sprite-pipeline', cache:{ venv:0,   cache:35,  node:0 },   deps:['console-2d'] },
+    { id:'console-2d', name:'sticker-console-ui',     cl:'creative', mb:195,  act:'Dormant', stack:'2D Sticker Prototypes',path:'~/demo-workspace/creative/sticker-console', cache:{ venv:0,   cache:22,  node:95 },  deps:['design-kit'] },
+
+    // Tooling & Archives (4)
+    { id:'design-kit', name:'studio-design-system',   cl:'archive',  mb:24,   act:'Hot',     stack:'CSS Tokens · Dark/Light',path:'~/demo-workspace/shared/design-system',  cache:{ venv:0,   cache:2,   node:0 },   deps:[] },
+    { id:'pages-build',name:'public-pages-exporter',  cl:'archive',  mb:96,   act:'Hot',     stack:'Python · Privacy Gate',path:'~/demo-workspace/shared/pages-exporter',  cache:{ venv:0,   cache:15,  node:0 },   deps:['design-kit','crash-game','opts-lego'] },
+    { id:'proto-v1',   name:'legacy-dashboard-v1',    cl:'archive',  mb:2150, act:'Archive', stack:'Old Webpack Bundle',  path:'~/demo-workspace/archive/legacy-dash-v1',   cache:{ venv:0,   cache:410, node:1420 },deps:[] },
+    { id:'media-tmp',  name:'render-scratch-archive', cl:'archive',  mb:2380, act:'Archive', stack:'Temp PNG Frames',     path:'~/demo-workspace/archive/render-scratch',   cache:{ venv:0,   cache:2120,node:0 },   deps:['trailer-20s'] }
+  ];
+
+  // Deterministic constellation positions around cluster centers
+  var clusterMap = {};
+  CLUSTERS.forEach(function (c) { clusterMap[c.id] = c; });
+  var clCounts = {};
+  PROJECTS.forEach(function (p) {
+    var cl = clusterMap[p.cl];
+    var idx = clCounts[p.cl] || 0;
+    clCounts[p.cl] = idx + 1;
+    var angle = (idx / 5) * Math.PI * 2 + (cl.id.length * 0.6);
+    var dist = cl.id === 'archive' ? (idx === 0 ? 18 : 66 + idx * 14) : (64 + (idx % 2) * 34);
+    p.x = cl.cx + Math.cos(angle) * dist;
+    p.y = cl.cy + Math.sin(angle) * dist * 0.82;
+    p.r = Math.max(8, Math.min(24, 5 + Math.sqrt(p.mb) * 0.34));
+    p.color = cl.color;
+  });
+
+  var DIET_BUCKETS = [
+    { id:'node',  label:'node_modules/ (旧原型与前端依赖缓存)',  mb: 3095, pat: '~/demo-workspace/**/node_modules', checked: true },
+    { id:'tmp',   label:'render-scratch/ (历史视频渲染临时帧)',   mb: 2120, pat: '~/demo-workspace/archive/render-scratch', checked: true },
+    { id:'venv',  label:'.venv/ (可由 lockfile 重建的虚拟环境)', mb: 2462, pat: '~/demo-workspace/**/.venv', checked: false },
+    { id:'cache', label:'__pycache__ & .vite-cache/ (编译缓存)', mb: 2110, pat: '~/demo-workspace/**/.vite-cache', checked: true }
+  ];
+
+  var state = { cluster:'ALL', query:'', selectedId:'quant-term', hoverId:null, zoom:1.0, panX:0, panY:0, dragging:false, lastX:0, lastY:0 };
+
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888'; }
+
+  function visibleProjects() {
+    var q = state.query.trim().toLowerCase();
+    return PROJECTS.filter(function (p) {
+      if (state.cluster !== 'ALL' && p.cl !== state.cluster) return false;
+      if (q && (p.name + ' ' + p.stack + ' ' + p.path).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+
+  function renderClusterChips() {
+    var box = document.getElementById('clusterChips');
+    box.innerHTML = '<button type="button" class="pill ' + (state.cluster === 'ALL' ? 'active' : '') + '" data-cl="ALL">全部星座 (24)</button>' +
+      CLUSTERS.map(function (c) {
+        return '<button type="button" class="pill ' + (state.cluster === c.id ? 'active' : '') + '" data-cl="' + c.id + '">' +
+          '<span style="display:inline-block;width:8px;height:8px;border-radius:99px;background:' + c.color + ';margin-right:6px;"></span>' + c.name + '</button>';
+      }).join('');
+  }
+
+  function renderInspector() {
+    var p = PROJECTS.find(function (x) { return x.id === state.selectedId; }) || PROJECTS[0];
+    var cl = clusterMap[p.cl];
+    var srcMb = Math.max(12, p.mb - p.cache.venv - p.cache.cache - p.cache.node);
+    var bars = [
+      ['核心源码与文档', srcMb, '#34d399'],
+      ['node_modules 依赖', p.cache.node, '#f7b955'],
+      ['Python .venv 环境', p.cache.venv, '#8b93ff'],
+      ['构建与媒体缓存', p.cache.cache, '#ff6b7a']
+    ].filter(function (b) { return b[1] > 0; });
+
+    document.getElementById('inspectorBox').innerHTML =
+      '<div class="insp-block">' +
+        '<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<strong style="font:700 16px var(--qs-font-mono)">' + p.name + '</strong>' +
+          '<span class="demo-pill" style="background:' + cl.color + '22;border-color:' + cl.color + '66;color:' + cl.color + '">' + p.act + '</span>' +
+        '</div><div class="sub" style="font-family:var(--qs-font-mono)">' + p.path + '</div></div>' +
+        '<div class="kv-grid">' +
+          '<div class="kv"><div class="k">虚拟占用体积</div><div class="v">' + (p.mb >= 1024 ? (p.mb / 1024).toFixed(2) + ' GB' : p.mb + ' MB') + '</div></div>' +
+          '<div class="kv"><div class="k">所属技术星座</div><div class="v" style="color:' + cl.color + ';font-size:12.5px">' + cl.name + '</div></div>' +
+          '<div class="kv"><div class="k">主要技术栈</div><div class="v" style="font-size:12.5px">' + p.stack + '</div></div>' +
+          '<div class="kv"><div class="k">关联下游/依赖</div><div class="v" style="font-size:12.5px">' + (p.deps.length ? p.deps.join(', ') : '独立末端节点') + '</div></div>' +
+        '</div>' +
+        '<div class="bar-row">' + bars.map(function (b) {
+          var pct = Math.max(4, Math.round(b[1] / p.mb * 100));
+          return '<div class="bar-item"><span style="width:118px;color:var(--qs-text-3)">' + b[0] + '</span>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + b[2] + '"></div></div>' +
+            '<span style="width:58px;text-align:right">' + b[1] + ' MB</span></div>';
+        }).join('') + '</div>' +
+      '</div>';
+  }
+
+  function renderDiet() {
+    var list = document.getElementById('dietList');
+    list.innerHTML = DIET_BUCKETS.map(function (d) {
+      return '<div class="diet-item"><label><input type="checkbox" data-diet="' + d.id + '" ' + (d.checked ? 'checked' : '') + ' />' +
+        '<span>' + d.label + '</span></label><strong style="font-family:var(--qs-font-mono);color:var(--qs-warn)">' + (d.mb / 1024).toFixed(2) + ' GB</strong></div>';
+    }).join('');
+    var picked = DIET_BUCKETS.filter(function (d) { return d.checked; });
+    var sumMb = picked.reduce(function (a, b) { return a + b.mb; }, 0);
+    document.getElementById('reclaimTotal').textContent = (sumMb / 1024).toFixed(2) + ' GB';
+
+    var lines = [
+      '# Step 1: 100% 只读体积巡检（安全执行，不改动任何文件）',
+      'du -sh ~/demo-workspace/* | sort -hr | head -n 20',
+      '',
+      '# Step 2: 人工复核后逐项移入废纸篓（默认注释，禁止无审核自动删除）'
+    ];
+    if (!picked.length) {
+      lines.push('# （请勾选上方至少一项缓存类别以生成核对清单）');
+    } else {
+      picked.forEach(function (d) {
+        lines.push('# [估算可回收 ' + (d.mb / 1024).toFixed(2) + ' GB] ' + d.label);
+        lines.push('# trash ' + d.pat + '   # 移入系统废纸篓，随时可还原');
+      });
+    }
+    document.getElementById('dietCmd').textContent = lines.join('\n');
+  }
+
+  /* ===================== DPR Star Map Renderer ===================== */
+  var screenNodes = [];
+  function drawMap() {
+    var canvas = document.getElementById('starCanvas');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = Math.max(320, Math.floor(canvas.parentElement.clientWidth));
+    var H = 520;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    var toScreen = function (wx, wy) {
+      return { x: W / 2 + (wx + state.panX) * state.zoom, y: H / 2 + (wy + state.panY) * state.zoom };
+    };
+
+    // Background faint stars & concentric orbit rings
+    ctx.save();
+    var c0 = toScreen(0, 0);
+    [110, 225, 340].forEach(function (rad) {
+      ctx.beginPath(); ctx.arc(c0.x, c0.y, rad * state.zoom, 0, Math.PI * 2);
+      ctx.strokeStyle = cssVar('--qs-line-1'); ctx.setLineDash([4, 6]); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Cluster halos & labels
+    CLUSTERS.forEach(function (c) {
+      if (state.cluster !== 'ALL' && state.cluster !== c.id) return;
+      var sc = toScreen(c.cx, c.cy);
+      var grad = ctx.createRadialGradient(sc.x, sc.y, 6, sc.x, sc.y, 125 * state.zoom);
+      grad.addColorStop(0, c.color + '24');
+      grad.addColorStop(1, c.color + '00');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(sc.x, sc.y, 125 * state.zoom, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = c.color;
+      ctx.font = '700 11px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(c.name.toUpperCase(), sc.x, sc.y - 98 * state.zoom);
+    });
+
+    var vis = visibleProjects();
+    var visSet = {};
+    vis.forEach(function (p) { visSet[p.id] = p; });
+    var totalGb = (vis.reduce(function (a, b) { return a + b.mb; }, 0) / 1024).toFixed(2);
+    document.getElementById('mapStats').textContent = '显示 ' + vis.length + ' / 24 个合成工程 · 合计 ' + totalGb + ' GB';
+
+    // Dependency edges
+    var activeId = state.hoverId || state.selectedId;
+    vis.forEach(function (p) {
+      var a = toScreen(p.x, p.y);
+      p.deps.forEach(function (did) {
+        var tgt = visSet[did];
+        if (!tgt) return;
+        var b = toScreen(tgt.x, tgt.y);
+        var hot = p.id === activeId || tgt.id === activeId;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = hot ? cssVar('--qs-accent') : cssVar('--qs-line-2');
+        ctx.lineWidth = hot ? 1.8 : 1;
+        ctx.stroke();
+      });
+    });
+
+    // Star nodes
+    screenNodes = [];
+    vis.forEach(function (p) {
+      var sc = toScreen(p.x, p.y);
+      var rr = p.r * Math.max(0.75, Math.min(1.4, state.zoom));
+      var isSel = p.id === state.selectedId;
+      var isHov = p.id === state.hoverId;
+      screenNodes.push({ p: p, x: sc.x, y: sc.y, r: rr });
+
+      // Activity corona
+      if (p.act === 'Hot') {
+        ctx.beginPath(); ctx.arc(sc.x, sc.y, rr + 6, 0, Math.PI * 2);
+        ctx.strokeStyle = p.color + '88'; ctx.lineWidth = 1.4; ctx.stroke();
+      } else if (p.act === 'Archive') {
+        ctx.save(); ctx.setLineDash([2, 3]);
+        ctx.beginPath(); ctx.arc(sc.x, sc.y, rr + 5, 0, Math.PI * 2);
+        ctx.strokeStyle = cssVar('--qs-warn'); ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.restore();
+      }
+
+      if (isSel || isHov) {
+        ctx.beginPath(); ctx.arc(sc.x, sc.y, rr + 10, 0, Math.PI * 2);
+        ctx.fillStyle = p.color + '30'; ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(sc.x, sc.y, rr, 0, Math.PI * 2);
+      ctx.fillStyle = p.color; ctx.fill();
+      ctx.lineWidth = isSel ? 2.5 : 1.2;
+      ctx.strokeStyle = isSel ? '#ffffff' : '#050608'; ctx.stroke();
+
+      ctx.fillStyle = cssVar('--qs-text-1');
+      ctx.font = (isSel ? '700 ' : '500 ') + '10.5px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.name, sc.x, sc.y + rr + 14);
+    });
+  }
+
+  function bindCanvas() {
+    var canvas = document.getElementById('starCanvas');
+    var tip = document.getElementById('starTip');
+    function hit(ev) {
+      var rect = canvas.getBoundingClientRect();
+      var mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+      for (var i = screenNodes.length - 1; i >= 0; i--) {
+        var n = screenNodes[i];
+        if (Math.hypot(n.x - mx, n.y - my) <= n.r + 6) return { n: n, mx: mx, my: my, rect: rect };
+      }
+      return { n: null, mx: mx, my: my, rect: rect };
+    }
+    canvas.addEventListener('mousedown', function (ev) { state.dragging = true; state.lastX = ev.clientX; state.lastY = ev.clientY; });
+    window.addEventListener('mouseup', function () { state.dragging = false; });
+    canvas.addEventListener('mousemove', function (ev) {
+      if (state.dragging) {
+        state.panX += (ev.clientX - state.lastX) / state.zoom;
+        state.panY += (ev.clientY - state.lastY) / state.zoom;
+        state.lastX = ev.clientX; state.lastY = ev.clientY;
+        drawMap(); return;
+      }
+      var h = hit(ev);
+      if (!h.n) {
+        if (state.hoverId) { state.hoverId = null; drawMap(); }
+        tip.style.display = 'none'; return;
+      }
+      var p = h.n.p;
+      state.hoverId = p.id; drawMap();
+      tip.innerHTML = '<strong>' + p.name + '</strong> (' + p.act + ')<br>' +
+        p.stack + ' · <strong>' + (p.mb >= 1024 ? (p.mb / 1024).toFixed(2) + ' GB' : p.mb + ' MB') + '</strong><br>' +
+        '<span style="color:var(--qs-text-3)">点击锁定右侧考古详情</span>';
+      tip.style.display = 'block';
+      tip.style.left = Math.min(h.rect.width - 230, Math.max(10, h.mx + 14)) + 'px';
+      tip.style.top = Math.max(10, h.my - 22) + 'px';
+    });
+    canvas.addEventListener('mouseleave', function () { state.hoverId = null; tip.style.display = 'none'; drawMap(); });
+    canvas.addEventListener('click', function (ev) {
+      var h = hit(ev);
+      if (h.n) { state.selectedId = h.n.p.id; renderInspector(); drawMap(); }
+    });
+    canvas.addEventListener('wheel', function (ev) {
+      ev.preventDefault();
+      state.zoom = Math.max(0.55, Math.min(2.2, state.zoom * (ev.deltaY < 0 ? 1.1 : 0.91)));
+      drawMap();
+    }, { passive: false });
+  }
+
+  document.getElementById('clusterChips').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-cl]'); if (!b) return;
+    state.cluster = b.dataset.cl; renderClusterChips(); drawMap();
+  });
+  document.getElementById('searchIn').addEventListener('input', function (e) { state.query = e.target.value; drawMap(); });
+  document.getElementById('zoomInBtn').addEventListener('click', function () { state.zoom = Math.min(2.2, state.zoom * 1.18); drawMap(); });
+  document.getElementById('zoomOutBtn').addEventListener('click', function () { state.zoom = Math.max(0.55, state.zoom * 0.85); drawMap(); });
+  document.getElementById('resetViewBtn').addEventListener('click', function () { state.zoom = 1.0; state.panX = 0; state.panY = 0; drawMap(); });
+  document.getElementById('dietList').addEventListener('change', function (e) {
+    var inp = e.target.closest('input[data-diet]'); if (!inp) return;
+    var item = DIET_BUCKETS.find(function (d) { return d.id === inp.dataset.diet; });
+    if (item) { item.checked = inp.checked; renderDiet(); }
+  });
+
+  function applyTheme(t) {
+    var next = t === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('studio-theme', next); } catch (e) {}
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '主题: 暗黑' : '主题: 纸白';
+    drawMap();
+  }
+  function applyMarket(m) {
+    var next = m === 'cn' ? 'cn' : 'us';
+    document.documentElement.setAttribute('data-market', next);
+    try { localStorage.setItem('studio-market', next); } catch (e) {}
+    document.getElementById('marketBtn').textContent = next === 'cn' ? '盘面: A股红涨' : '盘面: 美股绿涨';
+    drawMap();
+  }
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    applyTheme((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark');
+  });
+  document.getElementById('marketBtn').addEventListener('click', function () {
+    applyMarket((document.documentElement.getAttribute('data-market') || 'us') === 'cn' ? 'us' : 'cn');
+  });
+  window.addEventListener('message', function (ev) {
+    if (!ev || !ev.data) return;
+    if (ev.data.type === 'studio-theme') { if (ev.data.theme) applyTheme(ev.data.theme); if (ev.data.market) applyMarket(ev.data.market); }
+    if (ev.data.type === 'studio-market' && ev.data.market) applyMarket(ev.data.market);
+  });
+  window.addEventListener('resize', drawMap);
+
+  renderClusterChips();
+  renderInspector();
+  renderDiet();
+  bindCanvas();
+  try {
+    applyTheme(localStorage.getItem('studio-theme') || 'dark');
+    applyMarket(localStorage.getItem('studio-market') || 'us');
+  } catch (e) { applyTheme('dark'); applyMarket('us'); }
+})();
+</script>
+</body>
+</html>

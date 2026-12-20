@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-market="us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Command Console Exhibition · 指挥台 2D 贴纸风与五屏原型展馆</title>
+  <style>
+    :root {
+      --qs-canvas: #08090c;
+      --qs-bg: #0b0c10;
+      --qs-surface-1: #0f1115;
+      --qs-surface-2: #13151b;
+      --qs-surface-3: #181b22;
+      --qs-surface-inset: #050608;
+      --qs-line-1: rgba(255,255,255,0.06);
+      --qs-line-2: rgba(255,255,255,0.1);
+      --qs-line-3: rgba(255,255,255,0.16);
+      --qs-text-1: #eceef2;
+      --qs-text-2: #b4bac5;
+      --qs-text-3: #8a919e;
+      --qs-accent: #8b93ff;
+      --qs-accent-strong: #6e78ff;
+      --qs-accent-soft: rgba(139,147,255,0.12);
+      --qs-bull: #34d399;
+      --qs-warn: #f7b955;
+      --qs-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+      --qs-font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+    [data-theme="light"] {
+      --qs-canvas: #f2f4f7;
+      --qs-bg: #f8f9fb;
+      --qs-surface-1: #ffffff;
+      --qs-surface-2: #ffffff;
+      --qs-surface-3: #f2f4f7;
+      --qs-surface-inset: #e8ebf0;
+      --qs-line-1: rgba(13,15,20,0.07);
+      --qs-line-2: rgba(13,15,20,0.12);
+      --qs-line-3: rgba(13,15,20,0.18);
+      --qs-text-1: #0d0f14;
+      --qs-text-2: #2b303b;
+      --qs-text-3: #5a6170;
+      --qs-accent: #5560f0;
+      --qs-accent-strong: #5560f0;
+      --qs-accent-soft: rgba(85,96,240,0.1);
+    }
+  </style>
+  <link rel="stylesheet" href="../design-system/studio_theme.css">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        var t = localStorage.getItem('studio-theme');
+        if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+        var m = localStorage.getItem('studio-market');
+        if (m === 'cn' || m === 'us') root.setAttribute('data-market', m);
+      } catch (e) {}
+      window.addEventListener('message', function (e) {
+        var d = e.data || {};
+        if (d.type === 'studio-theme') {
+          if (d.theme === 'light' || d.theme === 'dark') root.setAttribute('data-theme', d.theme);
+          if (d.market === 'cn' || d.market === 'us') root.setAttribute('data-market', d.market);
+        } else if (d.type === 'studio-market' && (d.market === 'cn' || d.market === 'us')) {
+          root.setAttribute('data-market', d.market);
+        }
+      });
+    })();
+  </script>
+  <style>
+    .ex-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+      display: grid;
+      gap: 18px;
+    }
+    .ex-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px 22px;
+    }
+    .ex-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .ex-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+    .ex-tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ex-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--qs-r-md, 10px);
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-2);
+      font: 600 13px / 1 var(--qs-font-sans);
+      cursor: pointer;
+      transition: all 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .ex-tab:hover {
+      border-color: var(--qs-line-3);
+      color: var(--qs-text-1);
+    }
+    .ex-tab.is-active {
+      background: var(--qs-accent-strong);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 18px -6px rgba(110, 120, 255, 0.55);
+    }
+    .ex-tab__num {
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      opacity: 0.78;
+    }
+    .ex-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .ex-main {
+        grid-template-columns: 1fr;
+      }
+    }
+    .ex-stage-card {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+    .ex-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--qs-line-1);
+    }
+    .ex-subpills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .ex-pill {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-inset);
+      color: var(--qs-text-2);
+      font: 500 12px / 1 var(--qs-font-sans);
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .ex-pill:hover {
+      color: var(--qs-text-1);
+      border-color: var(--qs-line-3);
+    }
+    .ex-pill.is-active {
+      background: var(--qs-accent-soft);
+      border-color: var(--qs-accent);
+      color: var(--qs-accent);
+      font-weight: 600;
+    }
+    .ex-viewport {
+      position: relative;
+      min-height: 540px;
+      border-radius: 16px;
+      background:
+        radial-gradient(600px 300px at 50% 0%, var(--qs-accent-soft), transparent 70%),
+        var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      overflow: hidden;
+    }
+    .device-shell {
+      position: relative;
+      border-radius: 26px;
+      padding: 10px;
+      background: #141722;
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 28px 60px -18px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0,0,0,0.5);
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .device-shell--phone {
+      border-radius: 44px;
+      padding: 11px;
+    }
+    .device-inner {
+      overflow: hidden;
+      border-radius: 18px;
+      background: #fff;
+      position: relative;
+    }
+    .device-shell--phone .device-inner {
+      border-radius: 34px;
+    }
+    .device-inner iframe {
+      display: block;
+      border: 0;
+      transform-origin: 0 0;
+    }
+    .trio-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 18px;
+      width: 100%;
+    }
+    .trio-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .trio-label {
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      color: var(--qs-text-3);
+      letter-spacing: 0.04em;
+    }
+    .ex-side {
+      display: grid;
+      gap: 14px;
+    }
+    .ex-note {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+    .ex-note h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 640;
+      color: var(--qs-text-1);
+    }
+    .ex-note p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--qs-text-2);
+    }
+    .ex-specs {
+      display: grid;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--qs-line-1);
+    }
+    .ex-spec-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+    }
+    .ex-spec-row span:first-child {
+      color: var(--qs-text-3);
+    }
+    .ex-spec-row span:last-child {
+      color: var(--qs-text-1);
+      font-family: var(--qs-font-mono);
+      text-align: right;
+    }
+    .ex-highlights {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--qs-text-2);
+      line-height: 1.5;
+    }
+    .ex-nav-arrows {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body class="qs-root qs-atmosphere">
+  <div class="ex-wrap">
+    <header class="qs-card ex-header">
+      <div>
+        <div class="ex-badges">
+          <span class="qs-badge qs-badge--accent">COMMAND CONSOLE · PROTOTYPES</span>
+          <span class="qs-badge qs-badge--bull">ZERO-CDN · PURE HTML/SVG</span>
+          <span class="qs-badge">3 PROTOTYPES · 10 VIEWS</span>
+        </div>
+        <h1 class="qs-h1">指挥台 PWA · 2D 贴纸风与五屏交互原型展馆</h1>
+        <p class="qs-body" style="margin:6px 0 0;">
+          集中展示多 AI 工程指挥台的 3 组零依赖交互原型：2D 贴纸风等距流水线、首屏三套视觉语言方案（粉彩玻璃 / 暗夜星云 / 暖黄手绘），以及完整五屏任务与 Face ID 签批流程。
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button id="themeBtn" class="qs-btn" type="button" title="切换深浅主题">🌓 切换主题</button>
+        <a id="openRawLink" class="qs-btn qs-btn--primary" href="console-prototypes/scene-2d.html#factory" target="_blank" rel="noopener">新标签页打开当前原件 ↗</a>
+      </div>
+    </header>
+
+    <nav class="qs-card ex-tabs" aria-label="原型目录">
+      <div class="ex-tab-row" role="tablist">
+        <button class="ex-tab is-active" type="button" data-proto="scene2d" role="tab" aria-selected="true">
+          <span class="ex-tab__num">01</span>2D 贴纸风场景
+        </button>
+        <button class="ex-tab" type="button" data-proto="homev2" role="tab" aria-selected="false">
+          <span class="ex-tab__num">02</span>首屏三种视觉方向
+        </button>
+        <button class="ex-tab" type="button" data-proto="screens" role="tab" aria-selected="false">
+          <span class="ex-tab__num">03</span>完整五屏交互流
+        </button>
+      </div>
+      <div class="ex-nav-arrows">
+        <span class="qs-micro">SHORTCUT</span>
+        <span class="qs-kbd">←</span>
+        <span class="qs-kbd">→</span>
+        <button id="prevSubBtn" class="qs-btn qs-btn--sm" type="button">上一视图</button>
+        <button id="nextSubBtn" class="qs-btn qs-btn--sm" type="button">下一视图</button>
+      </div>
+    </nav>
+
+    <div class="ex-main">
+      <section class="qs-card ex-stage-card">
+        <div class="ex-subbar">
+          <div id="subPills" class="ex-subpills"></div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="viewMeta" class="qs-micro">600 × 600 · STICKER CANVAS</span>
+          </div>
+        </div>
+        <div id="viewport" class="ex-viewport"></div>
+      </section>
+
+      <aside class="ex-side">
+        <section class="qs-card ex-note">
+          <span id="noteBadge" class="qs-micro">PROTOTYPE 01 · STICKER 2D</span>
+          <h3 id="noteTitle">2D 贴纸风 · 车间与任务流水线</h3>
+          <p id="noteDesc"></p>
+          <ul id="noteHighlights" class="ex-highlights"></ul>
+          <div id="noteSpecs" class="ex-specs"></div>
+        </section>
+
+        <section class="qs-card ex-note">
+          <span class="qs-micro">PRIVACY &amp; PORTABILITY</span>
+          <h3>零外链 · 完全脱敏展品</h3>
+          <p>
+            三套原型均已断开外部路径与私有网关依赖，全部图标为内联 SVG、角色立绘来自本目录脱敏 AI Q 版贴纸资产，可直接离线浏览或部署至 GitHub Pages。
+          </p>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PROTOS = {
+        scene2d: {
+          badge: 'PROTOTYPE 01 · STICKER 2D',
+          title: '2D 贴纸风 · 车间与单任务轨迹',
+          desc: '以柔和粉紫点阵背景与高反差白描边贴纸质感呈现多 AI 流水线状态。角色状态（施工中 / 待命 / 未接入 / 质检 / 等待签批）一屏直读，无需看懂复杂终端日志。',
+          highlights: [
+            '车间全景 (#factory)：展示来料箱、Claude Code / Codex 施工位、质检龙门与 Face ID 签批闸门。',
+            '单任务轨迹 (#task)：5 步节点化进度条，结合气泡汇报与测试 12/12 绿标，一键跳转签批。',
+            '全部 Q 版角色通过本地 WebP 贴纸渲染，传送带与图标使用纯 SVG 矢量绘制。'
+          ],
+          file: 'console-prototypes/scene-2d.html',
+          width: 600,
+          height: 600,
+          phone: false,
+          msgType: 'console-scene',
+          msgKey: 'scene',
+          subViews: [
+            { id: 'factory', label: '车间全景 · Factory', hash: '#factory', meta: '600 × 600 · 车间全景视图' },
+            { id: 'task', label: '任务流水线 · Task', hash: '#task', meta: '600 × 600 · 5 步签批轨迹' }
+          ]
+        },
+        homev2: {
+          badge: 'PROTOTYPE 02 · VISUAL EXPLORATION',
+          title: '首屏三种视觉方向（A / B / C）',
+          desc: '同一份 430×932 移动端信息架构，验证三种差异化视觉皮肤的对比度、情绪温度与夜间可读性，支持单屏细看与三方案并排同框对比。',
+          highlights: [
+            '方向 A（日间粉彩玻璃）：柔和渐变天空 + 磨砂玻璃底部抽屉，轻盈友好。',
+            '方向 B（暗夜星云玻璃）：深空蓝紫光晕 + 琥珀高亮预警，适合深夜监控。',
+            '方向 C（暖黄漫画贴纸）：粗墨线描边 + 实色硬阴影 + 复古网格底，辨识度极强。'
+          ],
+          file: 'console-prototypes/home-v2.html',
+          width: 430,
+          height: 932,
+          phone: true,
+          msgType: 'console-variant',
+          msgKey: 'variant',
+          subViews: [
+            { id: 'A', label: '方向 A · 日间粉彩', hash: '#A', meta: '430 × 932 · Pastel Glass' },
+            { id: 'B', label: '方向 B · 暗夜星云', hash: '#B', meta: '430 × 932 · Midnight Nebula' },
+            { id: 'C', label: '方向 C · 暖黄贴纸', hash: '#C', meta: '430 × 932 · Pop Sticker' },
+            { id: 'TRIO', label: '三方向并排对比', hash: '#A', meta: '3 × 430×932 · Side-by-Side Trio' }
+          ]
+        },
+        screens: {
+          badge: 'PROTOTYPE 03 · 5-SCREEN FLOW',
+          title: '完整五屏交互流（S1 → S5）',
+          desc: '以纯 HTML + 内联 SVG 吉祥物构建完整移动端产品闭环：从全局待办总览，到群聊/任务协作、Diff 代码审阅、Face ID 签批，以及底部半屏快速派单。',
+          highlights: [
+            'S1 指挥台总览：顶部实时状态条 + 琥珀色待签批卡片 + 对话列表。',
+            'S2 协作流 & S3 审阅签批：保留原始代码 Diff 增删高亮与独立跨厂商审阅意见。',
+            'S4 车间状态 & S5 快速派单：全局急停按钮、今日预算进度条与「只读 / 动手」开关。'
+          ],
+          file: 'console-prototypes/screens.html',
+          width: 430,
+          height: 932,
+          phone: true,
+          msgType: 'console-screen',
+          msgKey: 'screen',
+          subViews: [
+            { id: 's1', label: 'S1 · 指挥台总览', hash: '#s1', meta: '430 × 932 · Home Hub' },
+            { id: 's2', label: 'S2 · 任务协作流', hash: '#s2', meta: '430 × 932 · Task Thread' },
+            { id: 's3', label: 'S3 · Face ID 签批', hash: '#s3', meta: '430 × 932 · Code Review & Sign' },
+            { id: 's4', label: 'S4 · 车间流水线', hash: '#s4', meta: '430 × 932 · Factory Floor' },
+            { id: 's5', label: 'S5 · 快速派单', hash: '#s5', meta: '430 × 932 · Quick Dispatch' }
+          ]
+        }
+      };
+
+      let curProto = 'scene2d';
+      let curSubIdx = 0;
+
+      const viewport = document.getElementById('viewport');
+      const subPills = document.getElementById('subPills');
+      const viewMeta = document.getElementById('viewMeta');
+      const openRawLink = document.getElementById('openRawLink');
+      const noteBadge = document.getElementById('noteBadge');
+      const noteTitle = document.getElementById('noteTitle');
+      const noteDesc = document.getElementById('noteDesc');
+      const noteHighlights = document.getElementById('noteHighlights');
+      const noteSpecs = document.getElementById('noteSpecs');
+
+      function computeScale(proto, isTrio) {
+        const availW = Math.max(280, viewport.clientWidth - 48);
+        if (isTrio) {
+          const perW = Math.min(260, (availW - 44) / 3);
+          return Math.max(0.42, Math.min(0.62, perW / proto.width));
+        }
+        const maxH = proto.phone ? 640 : 560;
+        const sW = (availW - 28) / proto.width;
+        const sH = maxH / proto.height;
+        return Math.max(0.45, Math.min(1, sW, sH));
+      }
+
+      function buildFrame(proto, hash, scale) {
+        const shell = document.createElement('div');
+        shell.className = 'device-shell' + (proto.phone ? ' device-shell--phone' : '');
+        const inner = document.createElement('div');
+        inner.className = 'device-inner';
+        const w = Math.round(proto.width * scale);
+        const h = Math.round(proto.height * scale);
+        inner.style.width = w + 'px';
+        inner.style.height = h + 'px';
+
+        const iframe = document.createElement('iframe');
+        iframe.src = proto.file + hash;
+        iframe.title = proto.title + ' ' + hash;
+        iframe.width = String(proto.width);
+        iframe.height = String(proto.height);
+        iframe.style.width = proto.width + 'px';
+        iframe.style.height = proto.height + 'px';
+        iframe.style.transform = 'scale(' + scale.toFixed(4) + ')';
+        inner.appendChild(iframe);
+        shell.appendChild(inner);
+        return { shell, iframe };
+      }
+
+      function renderStage(rebuildIframe) {
+        const proto = PROTOS[curProto];
+        const sub = proto.subViews[curSubIdx] || proto.subViews[0];
+        const isTrio = curProto === 'homev2' && sub.id === 'TRIO';
+
+        // Tabs
+        document.querySelectorAll('.ex-tab').forEach(btn => {
+          const active = btn.dataset.proto === curProto;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+
+        // Sub pills
+        subPills.innerHTML = '';
+        proto.subViews.forEach((sv, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ex-pill' + (idx === curSubIdx ? ' is-active' : '');
+          btn.textContent = sv.label;
+          btn.addEventListener('click', () => {
+            const wasTrio = curProto === 'homev2' && proto.subViews[curSubIdx].id === 'TRIO';
+            const willTrio = curProto === 'homev2' && sv.id === 'TRIO';
+            curSubIdx = idx;
+            renderStage(wasTrio || willTrio);
+          });
+          subPills.appendChild(btn);
+        });
+
+        viewMeta.textContent = sub.meta;
+        openRawLink.href = proto.file + sub.hash;
+
+        // Notes
+        noteBadge.textContent = proto.badge;
+        noteTitle.textContent = proto.title;
+        noteDesc.textContent = proto.desc;
+        noteHighlights.innerHTML = proto.highlights.map(item => '<li>' + item + '</li>').join('');
+        noteSpecs.innerHTML = [
+          ['源原型文件', proto.file.replace('console-prototypes/', '')],
+          ['画布逻辑尺寸', proto.width + ' × ' + proto.height + ' px'],
+          ['当前视图', sub.label],
+          ['外链依赖', '0 External CDNs']
+        ].map(([k, v]) => '<div class="ex-spec-row"><span>' + k + '</span><span>' + v + '</span></div>').join('');
+
+        // Viewport rendering
+        const existingIframe = viewport.querySelector('iframe[data-single="1"]');
+        if (!rebuildIframe && !isTrio && existingIframe && existingIframe.dataset.proto === curProto) {
+          const payload = { type: proto.msgType };
+          payload[proto.msgKey] = sub.id;
+          try { existingIframe.contentWindow.postMessage(payload, '*'); } catch (e) {}
+          return;
+        }
+
+        viewport.innerHTML = '';
+        const scale = computeScale(proto, isTrio);
+        if (isTrio) {
+          const grid = document.createElement('div');
+          grid.className = 'trio-grid';
+          [
+            { hash: '#A', cap: 'DIRECTION A · PASTEL GLASS' },
+            { hash: '#B', cap: 'DIRECTION B · MIDNIGHT NEBULA' },
+            { hash: '#C', cap: 'DIRECTION C · POP STICKER' }
+          ].forEach(item => {
+            const wrap = document.createElement('div');
+            wrap.className = 'trio-item';
+            const { shell } = buildFrame(proto, item.hash, scale);
+            const cap = document.createElement('div');
+            cap.className = 'trio-label';
+            cap.textContent = item.cap;
+            wrap.appendChild(shell);
+            wrap.appendChild(cap);
+            grid.appendChild(wrap);
+          });
+          viewport.appendChild(grid);
+        } else {
+          const { shell, iframe } = buildFrame(proto, sub.hash, scale);
+          iframe.dataset.single = '1';
+          iframe.dataset.proto = curProto;
+          viewport.appendChild(shell);
+        }
+      }
+
+      document.querySelectorAll('.ex-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          curProto = btn.dataset.proto;
+          curSubIdx = 0;
+          renderStage(true);
+        });
+      });
+
+      function stepSub(delta) {
+        const list = PROTOS[curProto].subViews;
+        const wasTrio = curProto === 'homev2' && list[curSubIdx].id === 'TRIO';
+        curSubIdx = (curSubIdx + delta + list.length) % list.length;
+        const willTrio = curProto === 'homev2' && list[curSubIdx].id === 'TRIO';
+        renderStage(wasTrio || willTrio);
+      }
+
+      document.getElementById('prevSubBtn').addEventListener('click', () => stepSub(-1));
+      document.getElementById('nextSubBtn').addEventListener('click', () => stepSub(1));
+
+      window.addEventListener('keydown', e => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.key === 'ArrowLeft') stepSub(-1);
+        if (e.key === 'ArrowRight') stepSub(1);
+      });
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('studio-theme', next); } catch (e) {}
+      });
+
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => renderStage(true), 120);
+      });
+
+      renderStage(true);
+    })();
+  </script>
+</body>
+</html>

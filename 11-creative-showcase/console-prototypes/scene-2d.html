@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=600,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>指挥台 PWA · 2D 贴纸风场景预览（脱敏展品）</title>
+<style>
+:root{--ink:#1F1B3D;--mut:rgba(31,27,61,.66);--belt:#5F5A8C;--acc:#5B55D9;--amb:#F59E0B;--run:#22C55E}
+*{box-sizing:border-box}
+html,body{margin:0;width:600px;height:600px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-size:12px;line-height:1.25}
+.scene{display:none;position:relative;width:600px;height:600px;overflow:hidden;background:radial-gradient(rgba(91,85,217,.16) 1.3px,transparent 1.4px) 0 0/20px 20px,linear-gradient(160deg,#FFEDE0 0%,#F3E8FF 45%,#DFEBFF 100%)}
+.scene.on{display:block}
+.abs{position:absolute}
+svg.belt{position:absolute;left:0;top:0;filter:drop-shadow(0 6px 7px rgba(50,40,110,.22))}
+.pc{position:absolute;border:3px solid #fff;box-shadow:0 6px 10px rgba(50,40,110,.20)}
+.pad{position:absolute;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 5px 8px rgba(50,40,110,.16)}
+.ch{position:absolute;display:block;filter:drop-shadow(0 6px 5px rgba(31,27,61,.24))}
+.ch.off{filter:grayscale(1) opacity(.42)}
+.chip{position:absolute;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border-radius:999px;background:#fff;padding:3px 9px;font-size:11.5px;font-weight:700;box-shadow:0 3px 7px rgba(50,40,110,.18);transform:translateX(-50%)}
+.chip.mu{color:var(--mut);font-weight:600}
+.chip.amb{background:#FFE7AE;color:#7A4A05}
+.nm{position:absolute;transform:translateX(-50%);font-size:11px;font-weight:650;color:var(--mut);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}.dot.g{background:var(--run);box-shadow:0 0 0 3px rgba(34,197,94,.22)}.dot.n{background:#B4B2C8}.dot.a{background:var(--amb);box-shadow:0 0 0 3px rgba(245,158,11,.25)}
+.crate{position:absolute;width:26px;height:23px;border-radius:7px;background:#F3C873;border:2.5px solid #fff;box-shadow:0 4px 6px rgba(40,30,90,.25);overflow:hidden;transform:translate(-50%,-50%)}
+.crate i{position:absolute;left:0;right:0;top:0;height:7px}
+.crate.wait{box-shadow:0 0 0 4px rgba(245,158,11,.35),0 0 18px 5px rgba(245,158,11,.6)}
+.mc{position:absolute;width:38px;height:48px;border-radius:10px;background:#F1EEFC;border:3px solid #fff;box-shadow:0 6px 9px rgba(50,40,110,.20)}
+.mc b{position:absolute;left:5px;right:5px;top:6px;height:17px;border-radius:5px;background:#3B3766}
+.mc.on b{background:#7BE7AE;box-shadow:0 0 10px rgba(74,222,128,.7)}
+.mc u{position:absolute;left:8px;right:8px;bottom:8px;height:5px;border-radius:3px;background:#D5D0EE}
+.lamp{position:absolute;width:14px;height:14px;border-radius:50%;border:2.5px solid #fff;background:#56527A;transform:translate(-50%,-50%)}
+.lamp.g{background:#34D377;box-shadow:0 0 0 3px rgba(34,197,94,.25),0 0 12px 4px rgba(34,197,94,.7)}
+.lamp.w{background:#F4F2FF;box-shadow:0 0 6px 1px rgba(255,255,255,.8)}
+.lamp.b{background:#6CB6FF;box-shadow:0 0 0 3px rgba(96,165,250,.25),0 0 12px 4px rgba(96,165,250,.7)}
+.lamp.a{width:18px;height:18px;background:#FBBF24;box-shadow:0 0 0 4px rgba(251,191,36,.3),0 0 18px 6px rgba(251,191,36,.8)}
+.bub{position:absolute;background:#fff;border-radius:14px;padding:6px 10px;font-size:12px;font-weight:600;box-shadow:0 5px 10px rgba(50,40,110,.18);white-space:nowrap}
+.bub:after{content:"";position:absolute;bottom:-6px;width:14px;height:14px;background:#fff;transform:rotate(45deg);border-radius:3px}
+.bub.l:after{left:18px}.bub.r:after{right:18px}
+.stn{position:absolute;width:60px;height:60px;border-radius:50%;border:3.5px solid #fff;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);box-shadow:0 6px 10px rgba(50,40,110,.22)}
+.ok{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:#22C55E;border:2.5px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center}
+i[data-i]{display:inline-flex}
+</style>
+</head>
+<body>
+
+<section class="scene" id="factory">
+<svg class="belt" width="600" height="600" viewBox="0 0 600 600" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path id="bp" d="M46 168H500Q548 168 548 216V300Q548 348 500 348H104Q56 348 56 396V470Q56 518 104 518H566" stroke="#fff" stroke-width="44"/>
+<path d="M46 168H500Q548 168 548 216V300Q548 348 500 348H104Q56 348 56 396V470Q56 518 104 518H566" stroke="#5F5A8C" stroke-width="34"/>
+<path d="M46 168H500Q548 168 548 216V300Q548 348 500 348H104Q56 348 56 396V470Q56 518 104 518H566" stroke="rgba(255,255,255,.26)" stroke-width="34" stroke-dasharray="3 13" stroke-linecap="butt"/>
+</svg>
+
+<div class="pc" style="left:10px;top:112px;width:68px;height:82px;border-radius:34px 34px 14px 14px;background:#8EC5F7"><div class="abs" style="left:10px;right:10px;bottom:0;height:46px;border-radius:20px 20px 0 0;background:#2B2752"></div></div>
+<div class="crate" style="left:96px;top:168px"><i style="background:#6C8CFF"></i></div>
+<div class="chip mu" style="left:78px;top:206px">来料 · 待认领 1</div>
+
+<div class="pad" style="left:116px;top:136px;width:104px;background:#FFD9C2"></div>
+<div class="mc on" style="left:196px;top:96px"><b></b><u></u></div><div class="lamp g" style="left:215px;top:88px"></div>
+<img class="ch" data-sp="claude-code/work" alt="Claude Code" style="left:122px;top:44px;height:108px">
+<div class="chip" style="left:168px;top:20px"><span class="dot g"></span>Claude Code · 施工中</div>
+<div class="crate" style="left:176px;top:168px"><i style="background:#6C8CFF"></i></div>
+
+<div class="pad" style="left:250px;top:136px;width:104px;background:#DDE4FF"></div>
+<div class="mc on" style="left:330px;top:96px"><b></b><u></u></div><div class="lamp g" style="left:349px;top:88px"></div>
+<img class="ch" data-sp="codex/work" alt="Codex" style="left:254px;top:44px;height:108px">
+<div class="chip" style="left:302px;top:20px"><span class="dot g"></span>Codex · 施工中</div>
+<div class="crate" style="left:312px;top:168px"><i style="background:#3CC58F"></i></div>
+
+<div class="pad" style="left:384px;top:136px;width:104px;background:#E4E2EC"></div>
+<div class="mc" style="left:462px;top:96px;opacity:.6"><b></b><u></u></div><div class="lamp" style="left:481px;top:88px;opacity:.7"></div>
+<img class="ch off" data-sp="antigravity/idle" alt="Antigravity" style="left:396px;top:44px;height:108px">
+<div class="chip mu" style="left:436px;top:20px">Antigravity · 未接入</div>
+
+<div class="pad" style="left:384px;top:316px;width:104px;background:#CFCDE0"></div>
+<div class="mc" style="left:462px;top:276px;background:#D9D6EA"><b></b><u></u></div><div class="lamp" style="left:481px;top:268px"></div>
+<div class="abs" style="left:398px;top:244px;color:#8E8AAE;filter:drop-shadow(0 4px 4px rgba(31,27,61,.18))"><i data-i="cloud" data-s="64"></i></div>
+<div class="chip mu" style="left:436px;top:212px">OpenClaw · 云端已关</div>
+
+<div class="pad" style="left:250px;top:316px;width:104px;background:#FFF0D2"></div>
+<div class="mc" style="left:330px;top:276px"><b></b><u></u></div><div class="lamp w" style="left:349px;top:268px"></div>
+<img class="ch" data-sp="muse/idle" alt="Muse" style="left:262px;top:224px;height:108px">
+<div class="chip mu" style="left:298px;top:200px"><span class="dot n"></span>Muse · 待命</div>
+
+<div class="abs" style="left:116px;top:292px;width:76px;height:78px;border:10px solid #9CCBFA;border-bottom:0;border-radius:38px 38px 0 0;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 5px 6px rgba(50,40,110,.22));outline:0"></div>
+<div class="lamp b" style="left:154px;top:290px"></div>
+<div class="crate" style="left:154px;top:348px"><i style="background:#F59E0B"></i></div>
+<div class="chip" style="left:154px;top:378px"><span class="dot" style="background:#60A5FA"></span>质检 · Codex 在审</div>
+
+<div class="abs" style="left:262px;top:440px;width:92px;height:100px;border:12px solid #FFF6E3;border-bottom:0;border-radius:30px 30px 0 0;background:linear-gradient(115deg,rgba(170,214,255,.55) 0 38%,rgba(255,255,255,.75) 38% 46%,rgba(170,214,255,.45) 46% 100%);filter:drop-shadow(0 6px 7px rgba(50,40,110,.24))"></div>
+<div class="lamp a" style="left:308px;top:438px"></div>
+<div class="crate wait" style="left:232px;top:518px"><i style="background:#F59E0B"></i></div>
+<div class="chip amb" style="left:308px;top:404px"><i data-i="faceid" data-s="14"></i>签批闸门 · 等你 1</div>
+
+<div class="pc" style="left:446px;top:452px;width:100px;height:90px;border-radius:14px;background:#FFF6E3"><div class="abs" style="left:8px;right:8px;top:40px;height:5px;border-radius:3px;background:#E8D9B5"></div></div>
+<div class="crate" style="left:476px;top:478px"><i style="background:#6C8CFF"></i></div><div class="crate" style="left:514px;top:478px"><i style="background:#3CC58F"></i></div><div class="crate" style="left:494px;top:522px"><i style="background:#F472B6"></i></div>
+<div class="lamp g" style="left:546px;top:452px"></div>
+<div class="chip" style="left:496px;top:420px"><span class="dot g"></span>今日已合入 3</div>
+</section>
+
+<section class="scene" id="task">
+<svg class="belt" width="600" height="600" viewBox="0 0 600 600" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M70 232H470Q536 232 536 298V352Q536 418 470 418H70" stroke="#fff" stroke-width="30"/>
+<path d="M70 232H470Q536 232 536 298V352Q536 418 470 418H70" stroke="#CFCBE6" stroke-width="20"/>
+<path d="M70 232H470Q536 232 536 298V352Q536 418 470 418H70" stroke="#5B55D9" stroke-width="20" stroke-dasharray="872 3000"/>
+</svg>
+
+<div class="pc" style="left:20px;top:20px;border-radius:20px;background:#fff;padding:10px 14px"><div style="font-size:17px;font-weight:750;letter-spacing:-.2px">修复导出时区</div><div style="font-size:12px;color:var(--mut);margin-top:2px">quant-tools · 第 4 步，共 5 步 · 已花 $0.31</div></div>
+
+<div class="stn" style="left:150px;top:232px;background:#FFD9C2;color:#B4551E"><i data-i="pencil" data-s="26"></i><span class="ok"><i data-i="check" data-s="13"></i></span></div>
+<img class="ch" data-sp="claude-code/cheer" alt="Claude Code cheer" style="left:44px;top:86px;height:124px">
+<div class="bub l" style="left:118px;top:92px">改了 3 处，旧字段保留</div>
+<div class="nm" style="left:150px;top:270px">写 · Claude Code</div>
+
+<div class="stn" style="left:350px;top:232px;background:#D9F5E5;color:#147A45"><i data-i="flask" data-s="26"></i><span class="ok"><i data-i="check" data-s="13"></i></span></div>
+<div class="chip" style="left:350px;top:176px"><span class="dot g"></span>测试 12/12 通过</div>
+<div class="nm" style="left:350px;top:270px">测 · 自动</div>
+
+<div class="stn" style="left:440px;top:418px;background:#DDE4FF;color:#3F4BB8"><i data-i="scan" data-s="26"></i><span class="ok"><i data-i="check" data-s="13"></i></span></div>
+<img class="ch" data-sp="codex/cheer" alt="Codex cheer" style="left:466px;top:274px;height:124px">
+<div class="bub r" style="left:306px;top:300px">审阅通过，1 条建议</div>
+<div class="nm" style="left:440px;top:456px">审 · Codex</div>
+
+<div class="stn" style="left:250px;top:418px;width:72px;height:72px;background:#FFE7AE;color:#8A4B00;box-shadow:0 0 0 6px rgba(245,158,11,.28),0 0 26px 8px rgba(245,158,11,.55)"><i data-i="faceid" data-s="32"></i></div>
+<div class="crate wait" style="left:300px;top:418px"><i style="background:#F59E0B"></i></div>
+<div class="chip amb" style="left:250px;top:360px">等你签批</div>
+<div class="nm" style="left:250px;top:464px;color:#8A4B00;font-weight:750">签 · 你</div>
+
+<div class="stn" style="left:86px;top:418px;background:#ECEAF5;color:#9A97B5;border-style:dashed;border-color:#C9C5E0;box-shadow:none"><i data-i="box" data-s="26"></i></div>
+<div class="nm" style="left:86px;top:456px">合入 · 未到</div>
+
+<div class="pc" style="left:20px;right:20px;bottom:20px;border-radius:20px;background:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+<div><div style="font-size:13px;font-weight:700">3 文件 · +48 −6</div><div style="font-size:12px;color:var(--mut);margin-top:2px">export.py、test_export.py、README.md</div></div>
+<div style="display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--acc);color:#fff;font-size:14px;font-weight:700;padding:9px 16px"><i data-i="faceid" data-s="17"></i>去签批</div>
+</div>
+</section>
+
+<script>
+const SP='../assets/sprites/';
+document.querySelectorAll('[data-sp]').forEach(e=>{e.src=SP+e.dataset.sp+'.webp'});
+const I={faceid:'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5V11M15 9.5V11M12 9.5V13h-1M9 15.5c1.8 1.4 4.2 1.4 6 0',cloud:'M7 18.5a4.2 4.2 0 0 1-.6-8.36A5.6 5.6 0 0 1 17.2 9a4.75 4.75 0 0 1 .3 9.5zM9.5 13.5h3l-3 3h3',pencil:'M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19zM14.5 6.5l3 3',check:'M5 12.5l4.5 4.5L19 7.5',flask:'M9 3.5h6M10 3.5v5.5L5 18a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3.5M7.5 15h9',scan:'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10',box:'M12 3.5l8 4.2v8.6l-8 4.2-8-4.2V7.7zM4 7.7l8 4.2 8-4.2M12 11.9v8.6'};
+document.querySelectorAll('[data-i]').forEach(e=>{const s=+e.dataset.s||22;e.innerHTML=`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${s>40?1.6:s<16?2.6:2}" stroke-linecap="round" stroke-linejoin="round"><path d="${I[e.dataset.i]}"/></svg>`});
+function applyScene(id){
+  const target=document.getElementById(id)||document.getElementById('factory');
+  document.querySelectorAll('.scene').forEach(el=>el.classList.remove('on'));
+  target.classList.add('on');
+}
+applyScene((location.hash||'#factory').slice(1));
+window.addEventListener('hashchange',()=>applyScene((location.hash||'#factory').slice(1)));
+window.addEventListener('message',e=>{
+  const d=e.data||{};
+  if(d.type==='console-scene'&&typeof d.scene==='string')applyScene(d.scene);
+});
+</script>
+</body>
+</html>

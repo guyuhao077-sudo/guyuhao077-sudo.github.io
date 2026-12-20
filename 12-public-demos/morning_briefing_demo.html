@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-market="us">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>量化运营晨报驾驶舱 &amp; macOS 菜单栏预览 · 公网脱敏演示 Demo</title>
+<style>
+:root {
+  --qs-canvas:#08090c; --qs-surface-1:#0f1115; --qs-surface-2:#13151b; --qs-surface-3:#181b22; --qs-surface-inset:#050608;
+  --qs-line-1:rgba(255,255,255,.06); --qs-line-2:rgba(255,255,255,.12); --qs-line-3:rgba(255,255,255,.2);
+  --qs-text-1:#eceef2; --qs-text-2:#b4bac5; --qs-text-3:#8a919e;
+  --qs-accent:#8b93ff; --qs-accent-soft:rgba(139,147,255,.14);
+  --qs-bull:#34d399; --qs-bull-soft:rgba(52,211,153,.14); --qs-bull-line:rgba(52,211,153,.35);
+  --qs-bear:#ff6b7a; --qs-bear-soft:rgba(255,107,122,.14); --qs-bear-line:rgba(255,107,122,.35);
+  --qs-warn:#f7b955; --qs-warn-soft:rgba(247,185,85,.14); --qs-warn-line:rgba(247,185,85,.35);
+  --qs-info:#5cb8ff; --qs-info-soft:rgba(92,184,255,.14);
+  --qs-font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;
+  --qs-font-mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+html[data-theme="light"] {
+  --qs-canvas:#f2f4f7; --qs-surface-1:#ffffff; --qs-surface-2:#f8f9fb; --qs-surface-3:#eef1f6; --qs-surface-inset:#e8ebf0;
+  --qs-line-1:rgba(13,15,20,.07); --qs-line-2:rgba(13,15,20,.13); --qs-line-3:rgba(13,15,20,.22);
+  --qs-text-1:#0d0f14; --qs-text-2:#2b303b; --qs-text-3:#5a6170;
+  --qs-accent:#5560f0; --qs-accent-soft:rgba(85,96,240,.11);
+  --qs-bull:#0f9f6c; --qs-bull-soft:rgba(15,159,108,.11); --qs-bull-line:rgba(15,159,108,.34);
+  --qs-bear:#d8364a; --qs-bear-soft:rgba(216,54,74,.11); --qs-bear-line:rgba(216,54,74,.34);
+  --qs-warn:#c9840f; --qs-warn-soft:rgba(201,132,15,.12); --qs-warn-line:rgba(201,132,15,.35);
+  --qs-info:#2b8be0;
+}
+html[data-market="cn"] { --qs-bull:#ff6b7a; --qs-bear:#34d399; }
+html[data-theme="light"][data-market="cn"] { --qs-bull:#d8364a; --qs-bear:#0f9f6c; }
+</style>
+<link rel="stylesheet" href="../design-system/studio_theme.css" />
+<style>
+* { box-sizing:border-box; }
+body { margin:0; background:var(--qs-canvas); color:var(--qs-text-1); font-family:var(--qs-font-sans); }
+.page { max-width:1320px; margin:0 auto; padding:18px 18px 56px; display:flex; flex-direction:column; gap:14px; }
+.topbar {
+  background:var(--qs-surface-1); border:1px solid var(--qs-line-2); border-radius:14px;
+  padding:14px 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+}
+.title-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.title-row h1 { margin:0; font-size:19px; font-weight:700; letter-spacing:-.02em; }
+.demo-pill {
+  padding:3px 10px; border-radius:999px; background:var(--qs-warn-soft); border:1px solid var(--qs-warn-line);
+  color:var(--qs-warn); font:600 11px/1.2 var(--qs-font-mono);
+}
+.sub { font-size:12.5px; color:var(--qs-text-3); margin-top:4px; }
+.ctrl { display:flex; gap:8px; flex-wrap:wrap; }
+.pill {
+  height:30px; padding:0 11px; border-radius:8px; border:1px solid var(--qs-line-2);
+  background:var(--qs-surface-2); color:var(--qs-text-2); font:500 12px/1 var(--qs-font-sans); cursor:pointer;
+}
+.pill:hover { border-color:var(--qs-accent); color:var(--qs-text-1); }
+
+/* 3-State Simulator Switcher */
+.sim-bar {
+  background:var(--qs-surface-1); border:1px solid var(--qs-line-2); border-radius:14px;
+  padding:12px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+}
+.sim-btns { display:flex; gap:8px; flex-wrap:wrap; }
+.state-btn {
+  padding:8px 14px; border-radius:10px; border:1px solid var(--qs-line-2); background:var(--qs-surface-2);
+  color:var(--qs-text-2); font:600 12.5px/1.2 var(--qs-font-sans); cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+}
+.state-btn .dot { width:10px; height:10px; border-radius:99px; display:inline-block; }
+.state-btn[data-mode="green"].active { background:rgba(34,197,94,.16); border-color:#22c55e; color:#22c55e; }
+.state-btn[data-mode="yellow"].active { background:rgba(245,158,11,.18); border-color:#f59e0b; color:#f59e0b; }
+.state-btn[data-mode="red"].active { background:rgba(239,68,68,.18); border-color:#ef4444; color:#ef4444; }
+
+/* Simulated macOS Menu Bar + Popover */
+.mac-shell {
+  background:var(--qs-surface-1); border:1px solid var(--qs-line-2); border-radius:14px; overflow:hidden;
+}
+.mac-bar {
+  height:36px; padding:0 14px; background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+  border-bottom:1px solid var(--qs-line-1); display:flex; align-items:center; justify-content:space-between;
+  font:500 12px/1 var(--qs-font-sans);
+}
+.mac-left, .mac-right { display:flex; align-items:center; gap:14px; }
+.mac-pill {
+  padding:4px 10px; border-radius:6px; border:1px solid var(--qs-line-2); background:var(--qs-surface-2);
+  font:600 11.5px/1 var(--qs-font-mono); cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+}
+.mac-stage {
+  padding:18px; display:grid; grid-template-columns:1.4fr 330px; gap:16px; align-items:start;
+}
+@media (max-width:960px) { .mac-stage { grid-template-columns:1fr; } }
+
+.verdict-banner {
+  border-radius:12px; padding:16px 18px; border:1px solid var(--qs-line-2); border-left-width:4px;
+  background:var(--qs-surface-2); display:flex; flex-direction:column; gap:8px;
+}
+.verdict-banner.green { border-left-color:#22c55e; }
+.verdict-banner.yellow { border-left-color:#f59e0b; }
+.verdict-banner.red { border-left-color:#ef4444; background:rgba(239,68,68,.08); }
+.verdict-kicker { font:700 11px/1 var(--qs-font-mono); letter-spacing:.08em; text-transform:uppercase; }
+.verdict-title { font-size:18px; font-weight:700; margin:0; }
+.verdict-desc { font-size:13px; color:var(--qs-text-2); line-height:1.6; margin:0; }
+
+.popover {
+  background:var(--qs-surface-2); border:1px solid var(--qs-line-3); border-radius:13px;
+  padding:13px 14px; box-shadow:0 16px 40px rgba(0,0,0,.35); display:flex; flex-direction:column; gap:10px;
+}
+.pop-head { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--qs-line-1); padding-bottom:8px; }
+.pop-row { display:flex; justify-content:space-between; align-items:center; font:500 12px/1.4 var(--qs-font-mono); }
+.pop-badge { padding:2px 7px; border-radius:6px; font:700 10.5px/1.2 var(--qs-font-mono); }
+
+.grid-3 { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
+@media (max-width:920px) { .grid-3 { grid-template-columns:1fr; } }
+.card { background:var(--qs-surface-1); border:1px solid var(--qs-line-2); border-radius:14px; padding:15px 16px; display:flex; flex-direction:column; gap:8px; }
+.card h3 { margin:0; font-size:14.5px; display:flex; justify-content:space-between; align-items:center; }
+.card p { margin:0; font-size:12.5px; color:var(--qs-text-2); line-height:1.55; }
+.metric-big { font:700 22px/1.2 var(--qs-font-mono); font-variant-numeric:tabular-nums; }
+
+table { width:100%; border-collapse:collapse; font-size:12.5px; font-variant-numeric:tabular-nums; }
+th, td { padding:9px 12px; border-bottom:1px solid var(--qs-line-1); text-align:left; }
+th { color:var(--qs-text-3); font:600 11px/1.2 var(--qs-font-mono); text-transform:uppercase; }
+.foot { font-size:11.5px; color:var(--qs-text-3); padding:10px 14px; border-radius:10px; background:var(--qs-surface-1); border:1px solid var(--qs-line-1); }
+</style>
+</head>
+<body class="qs-root">
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="title-row">
+        <h1>量化运营晨报驾驶舱 &amp; macOS 菜单栏哨兵预览</h1>
+        <span class="demo-pill">● 公开脱敏演示 Demo · 合成示例数据</span>
+      </div>
+      <div class="sub">演示「结论 → 数字 → 证据」盘前晨报信息层级、三层解耦风控矩阵与 Fail-Closed 故障熔断状态机</div>
+    </div>
+    <div class="ctrl">
+      <button class="pill" id="marketBtn" type="button">盘面: 美股绿涨</button>
+      <button class="pill" id="themeBtn" type="button">主题: 暗黑</button>
+    </div>
+  </header>
+
+  <section class="sim-bar">
+    <div>
+      <strong style="font-size:13.5px;">模拟系统健康灯切换（点击体验驾驶舱 + macOS 菜单栏联动反应）：</strong>
+      <div class="sub" style="margin-top:2px;">展示正常巡航、待人工审批、节点超时 Fail-Closed 三种核心运行态势</div>
+    </div>
+    <div class="sim-btns" id="modeBtns">
+      <button type="button" class="state-btn active" data-mode="green"><span class="dot" style="background:#22c55e"></span>正常巡航 (GREEN)</button>
+      <button type="button" class="state-btn" data-mode="yellow"><span class="dot" style="background:#f59e0b"></span>待人工签批 (YELLOW)</button>
+      <button type="button" class="state-btn" data-mode="red"><span class="dot" style="background:#ef4444"></span>节点异常熔断 (RED · Fail-Closed)</button>
+    </div>
+  </section>
+
+  <!-- Simulated macOS Menu Bar + Cockpit Banner -->
+  <section class="mac-shell">
+    <div class="mac-bar">
+      <div class="mac-left">
+        <strong></strong>
+        <span>Quant Sentinel</span>
+        <span style="color:var(--qs-text-3)">File</span>
+        <span style="color:var(--qs-text-3)">Telemetry</span>
+        <span style="color:var(--qs-text-3)">Guards</span>
+      </div>
+      <div class="mac-right">
+        <button type="button" class="mac-pill" id="macPill"></button>
+        <span style="font-family:var(--qs-font-mono);color:var(--qs-text-3)">08:30 ET · Demo</span>
+      </div>
+    </div>
+
+    <div class="mac-stage">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="verdict-banner green" id="verdictBanner"></div>
+        <div class="card" style="padding:12px 14px;">
+          <h3><span>三层解耦风控实时读数（合成演示）</span><span style="font:500 11px var(--qs-font-mono);color:var(--qs-text-3)">严禁自动改参 · 物理分账</span></h3>
+          <div class="grid-3" id="riskLayers" style="margin-top:4px;"></div>
+        </div>
+      </div>
+
+      <aside class="popover" id="macPopover"></aside>
+    </div>
+  </section>
+
+  <!-- Pipeline Health & Sign-off Queue -->
+  <section class="card">
+    <h3><span>脱敏示例任务与人工签批队列（Synthetic Ops Queue）</span><span style="font:500 11px var(--qs-font-mono);color:var(--qs-text-3)">仅展示流程状态机 · 零真实主机与账户</span></h3>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>任务代号</th><th>所属管线</th><th>状态灯</th><th>证据摘要</th><th>处置规则</th></tr>
+        </thead>
+        <tbody id="opsTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <strong>公开脱敏声明：</strong>本页面用于演示三态健康灯驾驶舱、Fail-Closed 断连保护和 macOS 菜单栏快速概览的交互设计。所有指标、队列与状态切换均为本地浏览器模拟演示，不包含任何真实主机名、内网地址、实盘账户或私有任务数据。
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SCENARIOS = {
+    green: {
+      dotColor: '#22c55e',
+      pillText: 'QS ● GREEN · 08:30 ET',
+      kicker: 'STATUS: GREEN · ALL PIT & RISK GATES HEALTHY',
+      title: '今日盘前巡航正常：宏观低波扩张态，无阻塞告警，模拟盘按计划待开盘执行',
+      desc: '数据湖收盘快照于 T-1 16:00 ET 准时封口；12 条 PIT 静态防泄露门禁 100% 通过；三层风控全部处于绿色区间，无待人工签批变更单。',
+      popStatus: 'HEALTHY',
+      popAction: '✓ 允许常规模拟盘再平衡（仍受干跑与限价保护）',
+      popRows: [
+        ['PIT 数据湖封口', 'T-1 16:00 ET ✓'],
+        ['宏观目标波动率缩放', '1.00x (BIL 现金 0%)'],
+        ['个股尾部降权预算', '100% 组内 Renorm'],
+        ['待人工签批 PR', '0 件']
+      ],
+      layers: [
+        { name: '① 宏观波动率缩放层', badge: '唯一可释现金→BIL', val: '100% 风险预算', note: '实现波动率 11.4% 低于目标区间，无交易带内免调仓，BIL 现金占比 0%。', col: '#22c55e' },
+        { name: '② 个股尾部降权层', badge: '严格预算中性', val: '0 只触发降权', note: '无极端跳空停牌标的，权重总和严格归一化为 1.00，严守 frozen_weight。', col: '#22c55e' },
+        { name: '③ 事件/新闻观察层', badge: 'T+1 禁新买/不强卖', val: '1 只观察池', note: '仅限制新开仓与加仓，不强制平仓；满 30 独立聚类事件前驻留 probation。', col: '#5cb8ff' }
+      ],
+      ops: [
+        ['DEMO-SYNC-01', 'PIT 行情与公司行动同步', 'GREEN', 'T-1 收盘价与除息日复核误差 0.000%', '自动归档只读快照'],
+        ['DEMO-PIT-02', '策略代码防前视门禁', 'GREEN', 'PIT-001..007 & MET-001..005 全通过', '放行模拟盘计划单'],
+        ['DEMO-REBAL-03', '组合再平衡干跑核对', 'GREEN', '偏差 1.2% 处于无交易带内，跳过换手', '免交易节省摩擦']
+      ]
+    },
+    yellow: {
+      dotColor: '#f59e0b',
+      pillText: 'QS ● ATTN (1 SIGN-OFF)',
+      kicker: 'STATUS: YELLOW · ATTENTION / HUMAN SIGN-OFF REQUIRED',
+      title: '需要人工确认：波动率抬升触发宏观 18% 缓冲切向 BIL，另有 1 项观察池规则待审',
+      desc: '系统检测到跨资产短期波动率突破迟滞阈值，已生成干跑调仓建议（18% 权益缓冲释放至 BIL 货币基金），但严格遵守“禁止全自动改风控”红线，等待人工审阅确认。',
+      popStatus: 'ATTENTION',
+      popAction: '⏸ 已暂停晋升变更 · 等待人工签批 PR',
+      popRows: [
+        ['PIT 数据湖封口', 'T-1 16:00 ET ✓'],
+        ['宏观目标波动率缩放', '0.82x (建议 BIL 18%)'],
+        ['个股尾部降权预算', '2 只降权 → 组内重分配'],
+        ['待人工签批 PR', '1 件 (需审阅)']
+      ],
+      layers: [
+        { name: '① 宏观波动率缩放层', badge: '迟滞区间触发', val: '82% 权益 / 18% BIL', note: '20日实现波动率升至 19.6%，触发平滑缩放并释放 18% 现金至无风险 BIL。', col: '#f59e0b' },
+        { name: '② 个股尾部降权层', badge: '严格预算中性', val: '2 只降权 30%', note: '2 只高波标的权重下调并按同组归一化重分配，绝不产生双重空仓。', col: '#f59e0b' },
+        { name: '③ 事件/新闻观察层', badge: 'T+1 禁新买', val: '3 只禁新开仓', note: '盘后财报/8-K 事件按 16:00 ET 截断，次日禁止加仓，保留既有持仓。', col: '#5cb8ff' }
+      ],
+      ops: [
+        ['DEMO-SYNC-01', 'PIT 行情与公司行动同步', 'GREEN', '全市场收盘数据与分红因子校验通过', '正常完成'],
+        ['DEMO-VOL-02', '宏观波动率目标缩放', 'YELLOW', '目标仓位从 1.00x → 0.82x，突破无交易带', '干跑单待人工确认'],
+        ['DEMO-PROMO-03', '观察池新规则晋升审核', 'YELLOW', '满足 30 独立聚类事件与 BH-FDR，待人工 PR', '未签批前仅影子运行']
+      ]
+    },
+    red: {
+      dotColor: '#ef4444',
+      pillText: 'QS ● RED · FAIL-CLOSED',
+      kicker: 'STATUS: RED · FAIL-CLOSED / KILL-SWITCH ARMED',
+      title: '节点数据过期熔断（Fail-Closed）：已自动锁死全部下单入口，拒绝基于陈旧状态决策',
+      desc: '模拟场景：行情或远端状态快照超时未刷新（STALE > 30min）。系统严格执行 Fail-Closed 铁律——宁可停机空等、绝不假定“无告警”，所有自动调仓与派单通道均已物理拦截。',
+      popStatus: 'FAIL-CLOSED',
+      popAction: '⛔ 下单与调仓全部锁死 · 仅允许只读诊断',
+      popRows: [
+        ['PIT 数据湖封口', 'STALE / 校验超时 ✕'],
+        ['自动调仓网关', 'LOCKED (Fail-Closed)'],
+        ['KILL_SWITCH 状态', 'ARMED · 需人工解除'],
+        ['未知风险假定', '禁止假定正常']
+      ],
+      layers: [
+        { name: '① 宏观波动率缩放层', badge: '冻结上一有效态', val: 'FROZEN · 禁调仓', note: '输入行情缺失时不回退默认值，维持冻结快照并上报红色告警。', col: '#ef4444' },
+        { name: '② 个股尾部降权层', badge: '冻结权重', val: 'LOCKED · 0 委托', note: '防止因价格缺失将正常持仓误判归零或制造虚假换手。', col: '#ef4444' },
+        { name: '③ 事件/新闻观察层', badge: '阻断入场', val: 'ALL NEW BUY BLOCKED', note: '异常期间全面禁止新增风险敞口，直到数据一致性恢复并人工核验。', col: '#ef4444' }
+      ],
+      ops: [
+        ['DEMO-SYNC-01', 'PIT 行情快照拉取', 'RED', '快照哈希校验超时 (STALE)，报 STATUS_UNKNOWN', '触发 Fail-Closed 阻断'],
+        ['DEMO-GATE-02', '风控与下单总开关', 'RED', '自动锁闭全部模拟盘调仓队列，0 笔外发委托', '等待数据源恢复后人工复核'],
+        ['DEMO-AUDIT-03', '异常现场快照保存', 'YELLOW', '已落盘错误上下文与时间戳供事后溯源', '只读排障模式']
+      ]
+    }
+  };
+
+  var curMode = 'green';
+
+  function render() {
+    var sc = SCENARIOS[curMode];
+    var pill = document.getElementById('macPill');
+    pill.innerHTML = '<span style="width:8px;height:8px;border-radius:99px;background:' + sc.dotColor + ';display:inline-block;"></span><span>' + sc.pillText + '</span>';
+    pill.style.borderColor = sc.dotColor;
+
+    var banner = document.getElementById('verdictBanner');
+    banner.className = 'verdict-banner ' + curMode;
+    banner.innerHTML =
+      '<div class="verdict-kicker" style="color:' + sc.dotColor + '">' + sc.kicker + '</div>' +
+      '<h2 class="verdict-title">' + sc.title + '</h2>' +
+      '<p class="verdict-desc">' + sc.desc + '</p>';
+
+    document.getElementById('macPopover').innerHTML =
+      '<div class="pop-head"><strong style="font-size:13px;">macOS 菜单栏哨兵 Popover</strong>' +
+      '<span class="pop-badge" style="background:' + sc.dotColor + '26;color:' + sc.dotColor + ';border:1px solid ' + sc.dotColor + '66">' + sc.popStatus + '</span></div>' +
+      sc.popRows.map(function (r) {
+        return '<div class="pop-row"><span style="color:var(--qs-text-3)">' + r[0] + '</span><strong>' + r[1] + '</strong></div>';
+      }).join('') +
+      '<div style="padding:8px 10px;border-radius:8px;background:var(--qs-surface-inset);border:1px solid var(--qs-line-1);font-size:11.5px;color:' + sc.dotColor + ';font-weight:600">' + sc.popAction + '</div>';
+
+    document.getElementById('riskLayers').innerHTML = sc.layers.map(function (l) {
+      return '<div style="background:var(--qs-surface-2);border:1px solid var(--qs-line-1);border-top:2px solid ' + l.col + ';border-radius:10px;padding:11px 12px;display:flex;flex-direction:column;gap:5px;">' +
+        '<div style="display:flex;justify-content:space-between;gap:6px;align-items:center;"><strong style="font-size:12.5px">' + l.name + '</strong><span style="font:600 10px var(--qs-font-mono);color:' + l.col + '">' + l.badge + '</span></div>' +
+        '<div class="metric-big" style="font-size:16px;color:' + l.col + '">' + l.val + '</div>' +
+        '<div style="font-size:11.5px;color:var(--qs-text-3);line-height:1.5">' + l.note + '</div></div>';
+    }).join('');
+
+    document.getElementById('opsTable').innerHTML = sc.ops.map(function (o) {
+      var col = o[2] === 'GREEN' ? '#22c55e' : (o[2] === 'YELLOW' ? '#f59e0b' : '#ef4444');
+      return '<tr><td style="font-family:var(--qs-font-mono);font-weight:600">' + o[0] + '</td>' +
+        '<td>' + o[1] + '</td>' +
+        '<td><span class="pop-badge" style="background:' + col + '22;color:' + col + ';border:1px solid ' + col + '66">' + o[2] + '</span></td>' +
+        '<td style="color:var(--qs-text-2)">' + o[3] + '</td>' +
+        '<td style="color:var(--qs-text-3)">' + o[4] + '</td></tr>';
+    }).join('');
+
+    document.querySelectorAll('#modeBtns button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.mode === curMode);
+    });
+  }
+
+  document.getElementById('modeBtns').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-mode]'); if (!b) return;
+    curMode = b.dataset.mode; render();
+  });
+  document.getElementById('macPill').addEventListener('click', function () {
+    var order = ['green', 'yellow', 'red'];
+    curMode = order[(order.indexOf(curMode) + 1) % order.length];
+    render();
+  });
+
+  function applyTheme(t) {
+    var next = t === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('studio-theme', next); } catch (e) {}
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '主题: 暗黑' : '主题: 纸白';
+  }
+  function applyMarket(m) {
+    var next = m === 'cn' ? 'cn' : 'us';
+    document.documentElement.setAttribute('data-market', next);
+    try { localStorage.setItem('studio-market', next); } catch (e) {}
+    document.getElementById('marketBtn').textContent = next === 'cn' ? '盘面: A股红涨' : '盘面: 美股绿涨';
+  }
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    applyTheme((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark');
+  });
+  document.getElementById('marketBtn').addEventListener('click', function () {
+    applyMarket((document.documentElement.getAttribute('data-market') || 'us') === 'cn' ? 'us' : 'cn');
+  });
+  window.addEventListener('message', function (ev) {
+    if (!ev || !ev.data) return;
+    if (ev.data.type === 'studio-theme') { if (ev.data.theme) applyTheme(ev.data.theme); if (ev.data.market) applyMarket(ev.data.market); }
+    if (ev.data.type === 'studio-market' && ev.data.market) applyMarket(ev.data.market);
+  });
+
+  try {
+    applyTheme(localStorage.getItem('studio-theme') || 'dark');
+    applyMarket(localStorage.getItem('studio-market') || 'us');
+  } catch (e) { applyTheme('dark'); applyMarket('us'); }
+  render();
+})();
+</script>
+</body>
+</html>

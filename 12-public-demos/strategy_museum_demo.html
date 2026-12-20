@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-market="us">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>量化策略基因博物馆 · 公网脱敏演示 Demo</title>
+<style>
+:root {
+  --qs-canvas:#08090c; --qs-surface-1:#0f1115; --qs-surface-2:#13151b; --qs-surface-3:#181b22; --qs-surface-inset:#050608;
+  --qs-line-1:rgba(255,255,255,.06); --qs-line-2:rgba(255,255,255,.12); --qs-line-3:rgba(255,255,255,.2);
+  --qs-text-1:#eceef2; --qs-text-2:#b4bac5; --qs-text-3:#8a919e; --qs-text-4:#5d6472;
+  --qs-accent:#8b93ff; --qs-accent-soft:rgba(139,147,255,.14);
+  --qs-bull:#34d399; --qs-bull-soft:rgba(52,211,153,.14); --qs-bull-line:rgba(52,211,153,.35);
+  --qs-bear:#ff6b7a; --qs-bear-soft:rgba(255,107,122,.14); --qs-bear-line:rgba(255,107,122,.35);
+  --qs-warn:#f7b955; --qs-warn-soft:rgba(247,185,85,.14); --qs-warn-line:rgba(247,185,85,.35);
+  --qs-info:#5cb8ff; --qs-info-soft:rgba(92,184,255,.14);
+  --qs-grid:rgba(255,255,255,.06); --qs-tooltip-bg:rgba(8,9,12,.95);
+  --qs-font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;
+  --qs-font-mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+html[data-theme="light"] {
+  --qs-canvas:#f2f4f7; --qs-surface-1:#ffffff; --qs-surface-2:#f8f9fb; --qs-surface-3:#eef1f6; --qs-surface-inset:#e8ebf0;
+  --qs-line-1:rgba(13,15,20,.07); --qs-line-2:rgba(13,15,20,.13); --qs-line-3:rgba(13,15,20,.22);
+  --qs-text-1:#0d0f14; --qs-text-2:#2b303b; --qs-text-3:#5a6170; --qs-text-4:#7c8392;
+  --qs-accent:#5560f0; --qs-accent-soft:rgba(85,96,240,.11);
+  --qs-bull:#0f9f6c; --qs-bull-soft:rgba(15,159,108,.11); --qs-bull-line:rgba(15,159,108,.34);
+  --qs-bear:#d8364a; --qs-bear-soft:rgba(216,54,74,.11); --qs-bear-line:rgba(216,54,74,.34);
+  --qs-warn:#c9840f; --qs-warn-soft:rgba(201,132,15,.12); --qs-warn-line:rgba(201,132,15,.35);
+  --qs-info:#2b8be0; --qs-grid:rgba(13,15,20,.07); --qs-tooltip-bg:rgba(255,255,255,.97);
+}
+html[data-market="cn"] { --qs-bull:#ff6b7a; --qs-bear:#34d399; }
+html[data-theme="light"][data-market="cn"] { --qs-bull:#d8364a; --qs-bear:#0f9f6c; }
+</style>
+<link rel="stylesheet" href="../design-system/studio_theme.css" />
+<style>
+* { box-sizing:border-box; }
+body { margin:0; background:var(--qs-canvas); color:var(--qs-text-1); font-family:var(--qs-font-sans); }
+.page { max-width:1380px; margin:0 auto; padding:18px 18px 56px; display:flex; flex-direction:column; gap:14px; }
+.topbar {
+  background:var(--qs-surface-1); border:1px solid var(--qs-line-2); border-radius:14px;
+  padding:14px 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+}
+.title-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.title-row h1 { margin:0; font-size:19px; font-weight:700; letter-spacing:-.02em; }
+.demo-pill {
+  padding:3px 10px; border-radius:999px; background:var(--qs-warn-soft); border:1px solid var(--qs-warn-line);
+  color:var(--qs-warn); font:600 11px/1.2 var(--qs-font-mono);
+}
+.sub { font-size:12.5px; color:var(--qs-text-3); margin-top:4px; }
+.ctrl { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.pill {
+  height:30px; padding:0 11px; border-radius:8px; border:1px solid var(--qs-line-2);
+  background:var(--qs-surface-2); color:var(--qs-text-2); font:500 12px/1 var(--qs-font-sans); cursor:pointer;
+}
+.pill:hover { border-color:var(--qs-accent); color:var(--qs-text-1); }
+.pill.active { background:var(--qs-accent-soft); border-color:var(--qs-accent); color:var(--qs-text-1); font-weight:600; }
+.search { height:30px; padding:0 11px; border-radius:8px; border:1px solid var(--qs-line-2); background:var(--qs-surface-inset); color:var(--qs-text-1); font-size:12px; width:210px; }
+
+.kpis { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; }
+@media (max-width:860px) { .kpis { grid-template-columns:repeat(2, 1fr); } }
+.kpi { background:var(--qs-surface-1); border:1px solid var(--qs-line-1); border-radius:12px; padding:12px 14px; }
+.kpi .l { font:500 10.5px/1.2 var(--qs-font-mono); text-transform:uppercase; letter-spacing:.06em; color:var(--qs-text-3); }
+.kpi .v { font:700 22px/1.25 var(--qs-font-mono); margin-top:4px; font-variant-numeric:tabular-nums; }
+.kpi .s { font-size:11.5px; color:var(--qs-text-3); margin-top:2px; }
+
+.filter-strip {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+  padding:10px 14px; background:var(--qs-surface-1); border:1px solid var(--qs-line-1); border-radius:12px;
+}
+.group { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+
+.main-grid { display:grid; grid-template-columns:1.55fr 1fr; gap:14px; }
+@media (max-width:1040px) { .main-grid { grid-template-columns:1fr; } }
+
+.panel { background:var(--qs-surface-1); border:1px solid var(--qs-line-2); border-radius:14px; overflow:hidden; }
+.panel-head { padding:12px 16px; border-bottom:1px solid var(--qs-line-1); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+.panel-head h2 { margin:0; font-size:15px; font-weight:650; }
+.panel-body { padding:14px 16px; }
+
+.canvas-box { position:relative; border-radius:10px; background:var(--qs-surface-inset); border:1px solid var(--qs-line-1); overflow:hidden; }
+.canvas-box canvas { display:block; width:100%; cursor:pointer; }
+.tip {
+  position:absolute; display:none; pointer-events:none; z-index:10; min-width:210px;
+  background:var(--qs-tooltip-bg); border:1px solid var(--qs-line-3); border-radius:9px;
+  padding:9px 11px; font:400 11.5px/1.45 var(--qs-font-mono); box-shadow:0 10px 28px rgba(0,0,0,.45);
+}
+
+.insp-card { display:flex; flex-direction:column; gap:12px; }
+.insp-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+.insp-id { font:700 16px/1.3 var(--qs-font-mono); }
+.badge { padding:3px 8px; border-radius:999px; font:700 10.5px/1.2 var(--qs-font-mono); display:inline-block; }
+.b-pass { background:var(--qs-bull-soft); color:var(--qs-bull); border:1px solid var(--qs-bull-line); }
+.b-prob { background:var(--qs-warn-soft); color:var(--qs-warn); border:1px solid var(--qs-warn-line); }
+.b-fail { background:var(--qs-bear-soft); color:var(--qs-bear); border:1px solid var(--qs-bear-line); }
+
+.stat-2x2 { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
+.mini-box { background:var(--qs-surface-2); border:1px solid var(--qs-line-1); border-radius:9px; padding:9px 11px; }
+.mini-box .k { font:500 10px/1.2 var(--qs-font-mono); color:var(--qs-text-3); text-transform:uppercase; }
+.mini-box .v { font:700 15px/1.3 var(--qs-font-mono); margin-top:3px; font-variant-numeric:tabular-nums; }
+
+.gate-chips { display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; }
+.g-chip {
+  padding:5px 8px; border-radius:6px; font:500 11px/1.25 var(--qs-font-mono);
+  border:1px solid var(--qs-line-1); background:var(--qs-surface-2); display:flex; justify-content:space-between;
+}
+.g-chip.ok { border-color:var(--qs-bull-line); color:var(--qs-bull); }
+.g-chip.no { border-color:var(--qs-bear-line); color:var(--qs-bear); background:var(--qs-bear-soft); }
+
+.autopsy {
+  padding:10px 12px; border-radius:9px; border-left:3px solid var(--qs-bear);
+  background:var(--qs-bear-soft); font-size:12.5px; line-height:1.55; color:var(--qs-text-2);
+}
+.autopsy.ok { border-left-color:var(--qs-bull); background:var(--qs-bull-soft); }
+
+/* 11-Gate Interactive Funnel */
+.funnel-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:8px; }
+.f-step {
+  text-align:left; padding:10px 12px; border-radius:10px; border:1px solid var(--qs-line-2);
+  background:var(--qs-surface-2); color:var(--qs-text-1); cursor:pointer; transition:all .14s ease;
+}
+.f-step:hover { border-color:var(--qs-accent); transform:translateY(-1px); }
+.f-step.active { border-color:var(--qs-accent); background:var(--qs-accent-soft); box-shadow:0 0 0 1px var(--qs-accent); }
+.f-top { display:flex; justify-content:space-between; font:700 11px/1.2 var(--qs-font-mono); color:var(--qs-text-3); }
+.f-name { font-size:13px; font-weight:650; margin:4px 0 6px; }
+.f-bar { height:6px; border-radius:99px; background:var(--qs-surface-inset); overflow:hidden; }
+.f-bar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg, var(--qs-accent), var(--qs-bull)); }
+.f-meta { display:flex; justify-content:space-between; margin-top:5px; font:500 11px/1 var(--qs-font-mono); color:var(--qs-text-3); }
+
+/* Failure Tombstones */
+.tomb-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; }
+.tomb {
+  background:var(--qs-surface-2); border:1px solid var(--qs-line-2); border-top:3px solid var(--qs-bear);
+  border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:7px;
+}
+.tomb h3 { margin:0; font-size:14.5px; display:flex; justify-content:space-between; gap:8px; align-items:center; }
+.tomb p { margin:0; font-size:12.5px; color:var(--qs-text-2); line-height:1.55; }
+.tomb .lesson { font:600 11.5px/1.45 var(--qs-font-mono); color:var(--qs-warn); padding-top:6px; border-top:1px dashed var(--qs-line-2); }
+.foot { font-size:11.5px; color:var(--qs-text-3); padding:10px 14px; border-radius:10px; background:var(--qs-surface-1); border:1px solid var(--qs-line-1); }
+</style>
+</head>
+<body class="qs-root">
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="title-row">
+        <h1>量化策略基因博物馆 · 11 道门禁与诚实墓碑</h1>
+        <span class="demo-pill">● 公开脱敏演示 Demo · 合成示例数据</span>
+      </div>
+      <div class="sub">60 个脱敏合成策略基因 × 6 大经典量化家族 · 交互式 Sharpe × MaxDD 星图、可点选 11 道存活漏斗与经典回测死法解剖</div>
+    </div>
+    <div class="ctrl">
+      <input type="search" class="search" id="searchBox" placeholder="搜索基因编号、家族或死因…" />
+      <button class="pill" id="marketBtn" type="button">盘面: 美股绿涨</button>
+      <button class="pill" id="themeBtn" type="button">主题: 暗黑</button>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpiStrip"></section>
+
+  <div class="filter-strip">
+    <div class="group" id="familyFilters"></div>
+    <div class="group" id="statusFilters">
+      <button type="button" class="pill active" data-st="ALL">全部状态</button>
+      <button type="button" class="pill" data-st="SURVIVED">通过门禁</button>
+      <button type="button" class="pill" data-st="PROBATION">观察池</button>
+      <button type="button" class="pill" data-st="REJECTED">阵亡墓碑</button>
+    </div>
+  </div>
+
+  <section class="main-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Sharpe × MaxDD 策略基因星图（点击任意散点查看体检基因卡）</h2>
+        <span class="sub" id="scatterCount" style="margin:0">显示 60 / 60 个基因</span>
+      </div>
+      <div class="panel-body">
+        <div class="canvas-box">
+          <canvas id="scatterCanvas" height="410"></canvas>
+          <div class="tip" id="scatterTip"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>单策略基因体检卡（Genome Inspector）</h2>
+        <span class="sub" style="margin:0">11-Gate Audit Readout</span>
+      </div>
+      <div class="panel-body" id="inspectorBody"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>11 道量化研究存活漏斗（点击任意关卡筛选被拦截基因）</h2>
+      <button class="pill" id="resetGateBtn" type="button">清除关卡筛选</button>
+    </div>
+    <div class="panel-body">
+      <div class="funnel-list" id="funnelList"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>诚实失败墓碑馆 · 为什么 85%+ 漂亮回测绝不能上实盘</h2>
+      <span class="sub" style="margin:0">四大高频伪 Alpha 死因样本</span>
+    </div>
+    <div class="panel-body">
+      <div class="tomb-grid" id="tombGrid"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <strong>公开脱敏声明：</strong>本馆所有 60 条策略基因、夏普比率、最大回撤及漏斗计数均为公网演示用的合成教学数据集，严格不披露真实私有因子公式、真实台账参数及 2023+ 样本外封存数据。
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  var FAMILIES = [
+    { id: 'QLV',  name: 'Quality-LowVol',          color: '#34d399' },
+    { id: 'MARP', name: 'Multi-Asset RP',          color: '#5cb8ff' },
+    { id: 'XMOM', name: 'Cross-Sectional Momentum',color: '#8b93ff' },
+    { id: 'MREV', name: 'Mean Reversion',          color: '#f7b955' },
+    { id: 'VOLM', name: 'Volatility Managed',      color: '#3fd6d0' },
+    { id: 'EVNT', name: 'Event-Driven',            color: '#ff8fc7' }
+  ];
+
+  var GATES = [
+    { code: 'G01', name: 'PIT 日历对齐',     reason: '误用工作日偏移而非交易所休市日历，申报滞后提前泄露' },
+    { code: 'G02', name: '零未来函数扰动',   reason: '_perturb_after 未来扰动检验失败：存在 shift(-k) 或全样本标准化' },
+    { code: 'G03', name: '停牌跳空冻结',     reason: '停牌清零抹平复牌跳空，重算冻结权重后回撤扩大 6.4%' },
+    { code: 'G04', name: '10bp 摩擦断崖',    reason: '高频换手毛夏普 2.1，扣双边 10bp 成本后净夏普跌破 0.35' },
+    { code: 'G05', name: 'MinTRL 最短轨长',  reason: '样本轨长不足以在厚尾偏度下区分真实 Alpha 与噪声' },
+    { code: 'G06', name: 'DSR 多重检验',     reason: '扣除搜索试验总数通胀后 Deflated Sharpe p 值未过线' },
+    { code: 'G07', name: '块 Bootstrap 95%', reason: '分块自助法 95% 置信下界跨过零值，收益不稳定' },
+    { code: 'G08', name: 'BH-FDR 循环置换',  reason: '循环时间平移置换检验 FDR(q=0.1) 未通过显著性阈值' },
+    { code: 'G09', name: '±20% 参数平台',    reason: '参数微调 ±20% 后夏普断崖式腰斩（孤岛过拟合尖峰）' },
+    { code: 'G10', name: '跨 Regime 稳健',   reason: '高通胀/高波动区间相关性坍塌，回撤突破风险预算' },
+    { code: 'G11', name: '人工 PR 签批晋升', reason: '通过全数理门禁，待滚动观察池期满并经人工审计签批' }
+  ];
+
+  // Generate 60 deterministic synthetic genomes
+  var GENOMES = [];
+  (function buildGenomes() {
+    var r = rng(20260303);
+    var failGatePool = [0, 1, 1, 2, 3, 3, 3, 4, 5, 5, 5, 6, 7, 8, 8, 9, 9];
+    for (var i = 0; i < 60; i++) {
+      var fam = FAMILIES[i % FAMILIES.length];
+      var status, failGateIdx = -1;
+      if (i < 9) {
+        status = 'SURVIVED';
+      } else if (i < 17) {
+        status = 'PROBATION';
+        failGateIdx = 10; // waiting at G11
+      } else {
+        status = 'REJECTED';
+        failGateIdx = failGatePool[(i * 7 + Math.floor(r() * 5)) % failGatePool.length];
+      }
+      var grossSharpe, netSharpe, maxDD, turnover, dsrP, plateau;
+      if (status === 'SURVIVED') {
+        netSharpe = +(0.95 + r() * 0.65).toFixed(2);
+        grossSharpe = +(netSharpe + 0.14 + r() * 0.18).toFixed(2);
+        maxDD = +(-8.5 - r() * 9.5).toFixed(1);
+        turnover = +(0.6 + r() * 2.1).toFixed(1);
+        dsrP = +(0.004 + r() * 0.035).toFixed(3);
+        plateau = +(0.82 + r() * 0.14).toFixed(2);
+      } else if (status === 'PROBATION') {
+        netSharpe = +(0.72 + r() * 0.45).toFixed(2);
+        grossSharpe = +(netSharpe + 0.22 + r() * 0.25).toFixed(2);
+        maxDD = +(-11 - r() * 11).toFixed(1);
+        turnover = +(1.5 + r() * 3.0).toFixed(1);
+        dsrP = +(0.03 + r() * 0.06).toFixed(3);
+        plateau = +(0.70 + r() * 0.15).toFixed(2);
+      } else {
+        // Rejected: some look deceptively high gross Sharpe (overfit/lookahead/friction!)
+        var trapHigh = (failGateIdx === 1 || failGateIdx === 3 || failGateIdx === 5 || failGateIdx === 8);
+        grossSharpe = +(trapHigh ? (1.35 + r() * 1.15) : (0.55 + r() * 0.9)).toFixed(2);
+        netSharpe = failGateIdx === 3
+          ? +(-0.15 + r() * 0.48).toFixed(2)
+          : +(grossSharpe - 0.35 - r() * 0.75).toFixed(2);
+        maxDD = +(-14 - r() * 28).toFixed(1);
+        turnover = failGateIdx === 3 ? +(11 + r() * 16).toFixed(1) : +(2.2 + r() * 8.5).toFixed(1);
+        dsrP = +(0.14 + r() * 0.65).toFixed(3);
+        plateau = failGateIdx === 8 ? +(0.24 + r() * 0.25).toFixed(2) : +(0.38 + r() * 0.35).toFixed(2);
+      }
+      var passedCount = status === 'SURVIVED' ? 11 : failGateIdx;
+      GENOMES.push({
+        id: 'GEN-' + String(i + 1).padStart(3, '0'),
+        famId: fam.id, famName: fam.name, famColor: fam.color,
+        status: status, failGateIdx: failGateIdx, passedCount: passedCount,
+        grossSharpe: grossSharpe, netSharpe: netSharpe, maxDD: maxDD,
+        turnover: turnover, dsrP: dsrP, plateau: plateau,
+        autopsy: status === 'SURVIVED'
+          ? '全 11 道门禁通过：扣 10bp 摩擦后净夏普稳定，±20% 参数邻域呈平滑高原，已进入模拟盘观察。'
+          : GATES[failGateIdx].reason
+      });
+    }
+  })();
+
+  var state = { fam: 'ALL', status: 'ALL', gateIdx: -1, query: '', selectedId: GENOMES[0].id, hoverId: null };
+
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888'; }
+
+  function filteredGenomes() {
+    var q = state.query.trim().toLowerCase();
+    return GENOMES.filter(function (g) {
+      if (state.fam !== 'ALL' && g.famId !== state.fam) return false;
+      if (state.status !== 'ALL' && g.status !== state.status) return false;
+      if (state.gateIdx >= 0 && g.failGateIdx !== state.gateIdx) return false;
+      if (q && (g.id + ' ' + g.famName + ' ' + g.autopsy).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+
+  function renderKPIs() {
+    var surv = GENOMES.filter(function (g) { return g.status === 'SURVIVED'; }).length;
+    var prob = GENOMES.filter(function (g) { return g.status === 'PROBATION'; }).length;
+    var rej = GENOMES.filter(function (g) { return g.status === 'REJECTED'; }).length;
+    document.getElementById('kpiStrip').innerHTML = [
+      { l: '总试验策略基因', v: GENOMES.length, s: '6 大经典量化因子家族（合成教学集）', c: '' },
+      { l: '11 关存活 (Active Demo)', v: surv + ' (' + Math.round(surv / GENOMES.length * 100) + '%)', s: '通过 PIT / DSR / ±20% 参数平台', c: 'color:var(--qs-bull)' },
+      { l: '观察池 (Probation)', v: prob, s: '满独立聚类事件与人工签批前禁升权', c: 'color:var(--qs-warn)' },
+      { l: '阵亡墓碑 (Rejected)', v: rej + ' (' + Math.round(rej / GENOMES.length * 100) + '%)', s: '死于过拟合、摩擦断崖、前视或体制失效', c: 'color:var(--qs-bear)' }
+    ].map(function (k) {
+      return '<div class="kpi"><div class="l">' + k.l + '</div><div class="v" style="' + k.c + '">' + k.v + '</div><div class="s">' + k.s + '</div></div>';
+    }).join('');
+  }
+
+  function renderFamilyFilters() {
+    var box = document.getElementById('familyFilters');
+    box.innerHTML = '<button type="button" class="pill ' + (state.fam === 'ALL' ? 'active' : '') + '" data-fam="ALL">全部家族 (60)</button>' +
+      FAMILIES.map(function (f) {
+        return '<button type="button" class="pill ' + (state.fam === f.id ? 'active' : '') + '" data-fam="' + f.id + '">' +
+          '<span style="display:inline-block;width:8px;height:8px;border-radius:99px;background:' + f.color + ';margin-right:6px;"></span>' + f.name + '</button>';
+      }).join('');
+  }
+
+  function renderFunnel() {
+    var total = GENOMES.length;
+    var html = GATES.map(function (gt, idx) {
+      var blockedHere = GENOMES.filter(function (g) { return g.failGateIdx === idx; }).length;
+      var remainingAfter = GENOMES.filter(function (g) { return g.passedCount > idx; }).length;
+      var pct = Math.round(remainingAfter / total * 100);
+      return '<button type="button" class="f-step ' + (state.gateIdx === idx ? 'active' : '') + '" data-gate="' + idx + '">' +
+        '<div class="f-top"><span>' + gt.code + '</span><span>拦下 ' + blockedHere + ' 支</span></div>' +
+        '<div class="f-name">' + gt.name + '</div>' +
+        '<div class="f-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="f-meta"><span>存活 ' + remainingAfter + '/' + total + '</span><span>' + pct + '%</span></div>' +
+        '</button>';
+    }).join('');
+    document.getElementById('funnelList').innerHTML = html;
+  }
+
+  function renderInspector() {
+    var g = GENOMES.find(function (x) { return x.id === state.selectedId; }) || GENOMES[0];
+    var bCls = g.status === 'SURVIVED' ? 'b-pass' : (g.status === 'PROBATION' ? 'b-prob' : 'b-fail');
+    var stTxt = g.status === 'SURVIVED' ? 'SURVIVED · 11/11 PASS' : (g.status === 'PROBATION' ? 'PROBATION · 待签批' : 'REJECTED @ ' + GATES[g.failGateIdx].code);
+    var chips = GATES.map(function (gt, i) {
+      var passed = i < g.passedCount;
+      var failed = i === g.failGateIdx;
+      var cls = passed ? 'ok' : (failed ? 'no' : '');
+      var icon = passed ? '✓' : (failed ? '✕' : '·');
+      return '<div class="g-chip ' + cls + '"><span>' + gt.code + ' ' + gt.name + '</span><strong>' + icon + '</strong></div>';
+    }).join('');
+
+    document.getElementById('inspectorBody').innerHTML =
+      '<div class="insp-card">' +
+        '<div class="insp-head"><div><div class="insp-id">' + g.id + '</div><div class="sub" style="margin-top:2px">' + g.famName + '</div></div><span class="badge ' + bCls + '">' + stTxt + '</span></div>' +
+        '<div class="stat-2x2">' +
+          '<div class="mini-box"><div class="k">净夏普 / 毛夏普</div><div class="v">' + g.netSharpe.toFixed(2) + ' <span style="font-size:12px;color:var(--qs-text-3)">/ ' + g.grossSharpe.toFixed(2) + '</span></div></div>' +
+          '<div class="mini-box"><div class="k">样本最大回撤</div><div class="v" style="color:var(--qs-bear)">' + g.maxDD.toFixed(1) + '%</div></div>' +
+          '<div class="mini-box"><div class="k">DSR 校准 p 值</div><div class="v" style="color:' + (g.dsrP < 0.05 ? 'var(--qs-bull)' : 'var(--qs-bear)') + '">' + g.dsrP.toFixed(3) + '</div></div>' +
+          '<div class="mini-box"><div class="k">±20% 平台保留率</div><div class="v">' + Math.round(g.plateau * 100) + '% · 换手 ' + g.turnover + 'x</div></div>' +
+        '</div>' +
+        '<div class="autopsy ' + (g.status === 'SURVIVED' ? 'ok' : '') + '"><strong>诊断结论：</strong>' + g.autopsy + '</div>' +
+        '<div class="gate-chips">' + chips + '</div>' +
+      '</div>';
+  }
+
+  function renderTombstones() {
+    var archetypes = [
+      { title: '多重检验幻觉 · Overfitting', tag: 'G06 DSR', desc: '在 200 组参数组合里挑出毛夏普 2.3 的“冠军策略”，经 Bailey-LdP Deflated Sharpe 扣除搜索自由度后，真实显著性坍塌至 p = 0.41。', lesson: '防线：独立试验台账记录每一次试错，未登记试验严禁晋升。' },
+      { title: '高频摩擦断崖 · Friction Cliff', tag: 'G04 10bp', desc: '日频反转因子零费率回测年化 28%，换手率 18x/年；叠加 10bp 双边滑点与冲击成本后，净夏普由 1.92 跌至 -0.08。', lesson: '防线：所有策略必须先扣摩擦再算夏普，零成本回测直接作废。' },
+      { title: '隐式前视穿越 · Silent Lookahead', tag: 'G02 PIT', desc: '使用 BDay 跳过休市日或全样本 z-score 标准化，在事件公布前 1 日悄悄提前建仓；通过 _perturb_after 扰动测试后原形毕露。', lesson: '防线：AST 静态检查 + 未来价格扰动零差异断言。' },
+      { title: '体制突变崩塌 · Regime Collapse', tag: 'G10 Regime', desc: '低波平稳期胜率 76% 的隐性做空波动率策略，在跨周期高波危机段 14 天内吐光 3 年收益，MaxDD 击穿 -34%。', lesson: '防线：跨历史危机段与左尾 ES5 比例校验，宏观层独立控波。' }
+    ];
+    document.getElementById('tombGrid').innerHTML = archetypes.map(function (t) {
+      return '<article class="tomb"><h3><span>' + t.title + '</span><span class="badge b-fail">' + t.tag + '</span></h3>' +
+        '<p>' + t.desc + '</p><div class="lesson">' + t.lesson + '</div></article>';
+    }).join('');
+  }
+
+  /* ===================== DPR Scatter Canvas (MaxDD vs Net Sharpe) ===================== */
+  var ptsCache = [];
+  function drawScatter() {
+    var canvas = document.getElementById('scatterCanvas');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = Math.max(320, Math.floor(canvas.parentElement.clientWidth));
+    var H = 410;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var padL = 54, padR = 24, padT = 24, padB = 42;
+    var pw = W - padL - padR, ph = H - padT - padB;
+    var items = filteredGenomes();
+    document.getElementById('scatterCount').textContent = '显示 ' + items.length + ' / ' + GENOMES.length + ' 个基因' +
+      (state.gateIdx >= 0 ? (' · 筛选 ' + GATES[state.gateIdx].code) : '');
+
+    // X = MaxDD (-44% to -4%), Y = Net Sharpe (-0.5 to 2.2)
+    var xMin = -44, xMax = -4, yMin = -0.5, yMax = 2.2;
+    var xOf = function (dd) { return padL + ((dd - xMin) / (xMax - xMin)) * pw; };
+    var yOf = function (sr) { return padT + (1 - (sr - yMin) / (yMax - yMin)) * ph; };
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Highlight "Elite Survival Zone" (MaxDD > -20%, Net Sharpe > 0.85)
+    ctx.fillStyle = 'rgba(52,211,153,0.07)';
+    ctx.fillRect(xOf(-20), padT, xOf(xMax) - xOf(-20), yOf(0.85) - padT);
+    ctx.strokeStyle = 'rgba(52,211,153,0.3)';
+    ctx.setLineDash([4, 4]);
+    ctx.strokeRect(xOf(-20), padT, xOf(xMax) - xOf(-20), yOf(0.85) - padT);
+    ctx.setLineDash([]);
+    ctx.fillStyle = cssVar('--qs-bull');
+    ctx.font = '600 10.5px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('SURVIVAL ZONE (SR > 0.85, DD > -20%)', xOf(xMax) - 8, padT + 15);
+
+    // Grid & Axes
+    ctx.strokeStyle = cssVar('--qs-grid'); ctx.lineWidth = 1;
+    ctx.font = '500 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = cssVar('--qs-text-3');
+    for (var sr = 0; sr <= 2.01; sr += 0.5) {
+      var yy = yOf(sr);
+      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(sr.toFixed(1), padL - 8, yy + 3);
+    }
+    for (var dd = -40; dd <= -5; dd += 5) {
+      var xx = xOf(dd);
+      ctx.beginPath(); ctx.moveTo(xx, padT); ctx.lineTo(xx, H - padB); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(dd + '%', xx, H - padB + 16);
+    }
+    ctx.fillStyle = cssVar('--qs-text-2');
+    ctx.textAlign = 'center';
+    ctx.fillText('最大回撤 Max Drawdown (%) → 右侧更稳健', padL + pw / 2, H - 10);
+    ctx.save(); ctx.translate(16, padT + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText('扣费净夏普 Net Sharpe (10bp)', 0, 0); ctx.restore();
+
+    // Zero Sharpe line
+    ctx.strokeStyle = cssVar('--qs-line-3');
+    ctx.beginPath(); ctx.moveTo(padL, yOf(0)); ctx.lineTo(W - padR, yOf(0)); ctx.stroke();
+
+    // Plot points
+    ptsCache = [];
+    items.forEach(function (g) {
+      var cx = xOf(Math.max(xMin + 0.5, Math.min(xMax - 0.5, g.maxDD)));
+      var cy = yOf(Math.max(yMin + 0.05, Math.min(yMax - 0.05, g.netSharpe)));
+      var rad = g.status === 'SURVIVED' ? 7.5 : (g.status === 'PROBATION' ? 6.2 : 5);
+      var isSel = g.id === state.selectedId;
+      var isHov = g.id === state.hoverId;
+      ptsCache.push({ g: g, x: cx, y: cy, r: rad + 4 });
+
+      ctx.save();
+      ctx.globalAlpha = g.status === 'REJECTED' ? 0.55 : 0.96;
+      if (isSel || isHov) {
+        ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(cx, cy, rad + 5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(139,147,255,0.28)'; ctx.fill();
+      }
+      ctx.beginPath();
+      if (g.status === 'REJECTED') {
+        // Draw X-marked dimmed dot for tombstones
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fillStyle = g.famColor; ctx.fill();
+        ctx.strokeStyle = '#050608'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 2.5, cy - 2.5); ctx.lineTo(cx + 2.5, cy + 2.5);
+        ctx.moveTo(cx + 2.5, cy - 2.5); ctx.lineTo(cx - 2.5, cy + 2.5);
+        ctx.stroke();
+      } else {
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fillStyle = g.famColor; ctx.fill();
+        ctx.lineWidth = isSel ? 2.4 : 1.5;
+        ctx.strokeStyle = isSel ? '#ffffff' : '#050608';
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+  }
+
+  function bindScatterEvents() {
+    var canvas = document.getElementById('scatterCanvas');
+    var tip = document.getElementById('scatterTip');
+    function hitTest(ev) {
+      var rect = canvas.getBoundingClientRect();
+      var mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+      var best = null, bestD = 1e9;
+      ptsCache.forEach(function (p) {
+        var d = Math.hypot(p.x - mx, p.y - my);
+        if (d <= p.r + 5 && d < bestD) { best = p; bestD = d; }
+      });
+      return { hit: best, mx: mx, my: my, rect: rect };
+    }
+    canvas.addEventListener('mousemove', function (ev) {
+      var h = hitTest(ev);
+      if (!h.hit) {
+        if (state.hoverId) { state.hoverId = null; drawScatter(); }
+        tip.style.display = 'none'; return;
+      }
+      var g = h.hit.g;
+      state.hoverId = g.id;
+      drawScatter();
+      tip.innerHTML = '<strong>' + g.id + '</strong> · ' + g.famName + '<br>' +
+        '净夏普: <strong>' + g.netSharpe.toFixed(2) + '</strong> (毛 ' + g.grossSharpe.toFixed(2) + ')<br>' +
+        'MaxDD: <strong>' + g.maxDD.toFixed(1) + '%</strong> · DSR p=' + g.dsrP.toFixed(3) + '<br>' +
+        '状态: <strong>' + g.status + '</strong> (点按锁定详情)';
+      tip.style.display = 'block';
+      tip.style.left = Math.min(h.rect.width - 230, Math.max(12, h.mx + 14)) + 'px';
+      tip.style.top = Math.max(12, h.my - 28) + 'px';
+    });
+    canvas.addEventListener('mouseleave', function () { state.hoverId = null; tip.style.display = 'none'; drawScatter(); });
+    canvas.addEventListener('click', function (ev) {
+      var h = hitTest(ev);
+      if (h.hit) { state.selectedId = h.hit.g.id; renderInspector(); drawScatter(); }
+    });
+  }
+
+  function applyTheme(t) {
+    var next = t === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('studio-theme', next); } catch (e) {}
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '主题: 暗黑' : '主题: 纸白';
+    drawScatter();
+  }
+  function applyMarket(m) {
+    var next = m === 'cn' ? 'cn' : 'us';
+    document.documentElement.setAttribute('data-market', next);
+    try { localStorage.setItem('studio-market', next); } catch (e) {}
+    document.getElementById('marketBtn').textContent = next === 'cn' ? '盘面: A股红涨' : '盘面: 美股绿涨';
+    drawScatter();
+  }
+
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    applyTheme((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark');
+  });
+  document.getElementById('marketBtn').addEventListener('click', function () {
+    applyMarket((document.documentElement.getAttribute('data-market') || 'us') === 'cn' ? 'us' : 'cn');
+  });
+  window.addEventListener('message', function (ev) {
+    if (!ev || !ev.data) return;
+    if (ev.data.type === 'studio-theme') { if (ev.data.theme) applyTheme(ev.data.theme); if (ev.data.market) applyMarket(ev.data.market); }
+    if (ev.data.type === 'studio-market' && ev.data.market) applyMarket(ev.data.market);
+  });
+
+  document.getElementById('familyFilters').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-fam]'); if (!b) return;
+    state.fam = b.dataset.fam; renderFamilyFilters(); drawScatter();
+  });
+  document.getElementById('statusFilters').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-st]'); if (!b) return;
+    state.status = b.dataset.st;
+    document.querySelectorAll('#statusFilters button').forEach(function (x) { x.classList.toggle('active', x === b); });
+    drawScatter();
+  });
+  document.getElementById('funnelList').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-gate]'); if (!b) return;
+    var idx = +b.dataset.gate;
+    state.gateIdx = (state.gateIdx === idx) ? -1 : idx;
+    renderFunnel(); drawScatter();
+  });
+  document.getElementById('resetGateBtn').addEventListener('click', function () {
+    state.gateIdx = -1; renderFunnel(); drawScatter();
+  });
+  document.getElementById('searchBox').addEventListener('input', function (e) {
+    state.query = e.target.value; drawScatter();
+  });
+  window.addEventListener('resize', drawScatter);
+
+  renderKPIs();
+  renderFamilyFilters();
+  renderFunnel();
+  renderInspector();
+  renderTombstones();
+  bindScatterEvents();
+  try {
+    applyTheme(localStorage.getItem('studio-theme') || 'dark');
+    applyMarket(localStorage.getItem('studio-market') || 'us');
+  } catch (e) { applyTheme('dark'); applyMarket('us'); }
+})();
+</script>
+</body>
+</html>

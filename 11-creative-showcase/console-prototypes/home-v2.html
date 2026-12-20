@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=430,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>指挥台 PWA · 首屏三种视觉方向（脱敏展品）</title>
+<style>
+body{--page:linear-gradient(180deg,#FFE7D6 0%,#F1E3FF 30%,#DCE9FF 62%,#E9E2FF 100%);--floor:linear-gradient(180deg,#FBF8FF,#E6DEFA);--floorline:rgba(255,255,255,.9);--belt:#5F5A8C;--roll:rgba(255,255,255,.28);--ink:#1F1B3D;--mut:rgba(31,27,61,.68);--hair:rgba(31,27,61,.09);--acc:#5B55D9;--accink:#fff;--accsoft:rgba(91,85,217,.12);--tile:rgba(255,255,255,.60);--gl:rgba(255,255,255,.44);--glb:rgba(255,255,255,.88);--gls:0 18px 44px rgba(64,52,130,.20);--amb:#A8540A;--ambb:rgba(255,232,178,.92);--ambdot:#F59E0B;--chip:rgba(255,255,255,.78);--chipb:rgba(255,255,255,.95);--run:#16A34A;--avb:#fff}
+body.B{--page:radial-gradient(380px 240px at 86% 22%,rgba(251,191,36,.30),transparent 70%),radial-gradient(320px 220px at 8% 18%,rgba(94,234,212,.18),transparent 70%),radial-gradient(420px 300px at 50% 78%,rgba(129,120,255,.22),transparent 70%),linear-gradient(180deg,#0A0F2E 0%,#191446 50%,#261A54 100%);--floor:linear-gradient(180deg,#322B6C,#211C50);--floorline:rgba(190,182,255,.45);--belt:#0E0C29;--roll:rgba(160,150,255,.30);--ink:#F6F4FF;--mut:rgba(246,244,255,.70);--hair:rgba(255,255,255,.12);--acc:#9C97FF;--accink:#14112E;--accsoft:rgba(156,151,255,.18);--tile:rgba(255,255,255,.085);--gl:rgba(28,24,70,.46);--glb:rgba(255,255,255,.22);--gls:0 18px 44px rgba(0,0,0,.50);--amb:#FCD34D;--ambb:rgba(251,191,36,.17);--ambdot:#FBBF24;--chip:rgba(18,15,48,.66);--chipb:rgba(255,255,255,.22);--run:#4ADE80;--avb:rgba(255,255,255,.85)}
+body.C{--page:#FFF8EA;--floor:linear-gradient(180deg,#FFF1C9,#FFE49C);--floorline:#2B2440;--belt:#2B2440;--roll:rgba(255,255,255,.35);--ink:#2B2440;--mut:rgba(43,36,64,.72);--hair:rgba(43,36,64,.14);--acc:#FF8A3D;--accink:#2B2440;--accsoft:#FFE3CC;--tile:#FFFDF6;--gl:#fff;--glb:#2B2440;--gls:4px 5px 0 #2B2440;--amb:#8A4B00;--ambb:#FFE08A;--ambdot:#F59E0B;--chip:#fff;--chipb:#2B2440;--run:#15803D;--avb:#2B2440}
+*{box-sizing:border-box}
+html,body{margin:0;width:430px;height:932px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.3}
+body{background:var(--page);position:relative}
+body.C{background:radial-gradient(rgba(43,36,64,.13) 1.2px,transparent 1.3px) 0 0/16px 16px,var(--page)}
+.stage{position:absolute;top:0;left:0;right:0;height:346px;overflow:hidden}
+body.C .stage{background:radial-gradient(rgba(43,36,64,.13) 1.2px,transparent 1.3px) 0 0/16px 16px,#CFEEDF;border-bottom:2px solid var(--ink)}
+.cloud{position:absolute;border-radius:50%;background:rgba(255,255,255,.75);filter:blur(14px)}
+body.B .cloud{background:rgba(160,150,255,.16)}body.C .cloud{display:none}
+.isl{position:absolute;top:11px;left:50%;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;z-index:30}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:8px 36px 0;font-weight:600;font-size:16px;z-index:9}
+.hdr{position:absolute;top:62px;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between}
+h1{font-size:30px;font-weight:800;letter-spacing:-.6px;margin:0}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--chip);border:1px solid var(--chipb)}
+body.C .pill{border-width:2px}
+.floor{position:absolute;left:0;right:0;top:246px;height:110px;background:var(--floor);border-top:2px solid var(--floorline)}
+.slot{position:absolute;top:112px;width:80px;height:158px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;z-index:2}
+.slot img{height:110px;width:auto;display:block;filter:drop-shadow(0 5px 5px rgba(31,27,61,.22))}
+.slot.off img{filter:grayscale(1) opacity(.42)}
+.st{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 8px;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--chip);border:1px solid var(--chipb)}
+body.C .st{border-width:1.5px}
+.st.mu{color:var(--mut);font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.dot.g{background:var(--run);box-shadow:0 0 0 3px rgba(34,197,94,.22)}.dot.a{background:var(--ambdot);box-shadow:0 0 0 3px rgba(245,158,11,.25)}.dot.n{background:rgba(140,140,170,.7)}
+.belt{position:absolute;left:0;right:0;top:264px;height:22px;background:repeating-linear-gradient(90deg,var(--roll) 0 3px,transparent 3px 14px),var(--belt);z-index:3;box-shadow:0 4px 0 rgba(0,0,0,.14)}
+.crate{position:absolute;top:255px;width:26px;height:23px;border-radius:6px;background:#F3C873;z-index:4;box-shadow:0 4px 6px rgba(20,16,50,.28);overflow:hidden}
+.crate i{position:absolute;left:0;right:0;top:0;height:8px}
+body.C .crate{border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.crate.wait{box-shadow:0 0 0 4px rgba(245,158,11,.35),0 0 18px 4px rgba(245,158,11,.55)}
+.gate{position:absolute;left:399px;top:224px;width:26px;height:62px;border:3px solid rgba(255,255,255,.92);border-bottom:0;border-radius:13px 13px 0 0;background:rgba(255,255,255,.22);z-index:4}
+body.B .gate{border-color:rgba(200,195,255,.6);background:rgba(160,150,255,.12)}body.C .gate{border-color:var(--ink);background:rgba(255,255,255,.6)}
+.gate b{position:absolute;top:-9px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#FBBF24;box-shadow:0 0 0 3px rgba(251,191,36,.3),0 0 16px 5px rgba(251,191,36,.75)}
+.nm{position:absolute;top:294px;width:80px;text-align:center;font-size:11px;font-weight:600;color:var(--mut);z-index:4}
+.glass{background:var(--gl);-webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);border:1px solid var(--glb);box-shadow:var(--gls),inset 0 1px 0 rgba(255,255,255,.55)}
+body.B .glass{box-shadow:var(--gls),inset 0 1px 0 rgba(255,255,255,.14)}
+body.C .glass{-webkit-backdrop-filter:none;backdrop-filter:none;border:2px solid var(--ink);box-shadow:var(--gls)}
+.sheet{position:absolute;top:322px;left:0;right:0;bottom:-2px;border-radius:34px 34px 0 0;padding:9px 18px 0;z-index:6}
+body.C .sheet{box-shadow:none;border-width:2px 0 0;border-radius:30px 30px 0 0}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--hair);margin:0 auto 10px}
+.sec{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--mut);margin:0 4px 8px}
+.cnt{min-width:20px;height:20px;border-radius:10px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--ambdot);color:#2B1800}
+.tile{background:var(--tile);border-radius:22px;padding:12px 14px}
+body.C .tile{border:2px solid var(--ink);border-radius:18px}
+.tile.amb{background:var(--ambb)}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1;min-width:0}
+.t{font-size:16px;font-weight:650;letter-spacing:-.1px}.s{font-size:13.5px;color:var(--mut);margin-top:1px}
+.tile.amb .s{color:var(--amb)}
+.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;padding:9px 16px;font-size:15px;font-weight:700;white-space:nowrap;background:var(--acc);color:var(--accink);flex:none}
+.btn.q{background:var(--accsoft);color:var(--ink);padding:7px 14px;font-size:14px;font-weight:600}
+body.C .btn{border:2px solid var(--ink)}
+.ic{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;flex:none}
+.av{width:44px;height:44px;border-radius:22px;flex:none;background-repeat:no-repeat;background-size:150% auto;background-position:50% 9%;border:2px solid var(--avb)}
+.li{display:flex;align-items:center;gap:12px;padding:9px 4px}
+.li + .li{border-top:1px solid var(--hair)}
+.meta{font-size:12.5px;color:var(--mut);flex:none}
+.badge{min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:var(--accink);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;flex:none}
+.tabbar{position:absolute;left:20px;right:98px;bottom:26px;height:64px;border-radius:32px;display:flex;align-items:center;justify-content:space-around;z-index:15}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--mut);padding:8px 16px;border-radius:24px}
+.tab.on{color:var(--acc);background:var(--accsoft)}
+body.C .tab.on{color:var(--ink);background:var(--accsoft)}
+.fab{position:absolute;right:20px;bottom:26px;width:64px;height:64px;border-radius:32px;display:flex;align-items:center;justify-content:center;z-index:15;background:var(--acc);color:var(--accink);box-shadow:0 12px 26px rgba(70,60,190,.42),inset 0 1px 0 rgba(255,255,255,.35)}
+body.C .fab{border:2px solid var(--ink);box-shadow:4px 5px 0 var(--ink)}
+.home{position:absolute;bottom:8px;left:50%;width:138px;height:5px;margin-left:-69px;border-radius:3px;background:var(--ink);opacity:.85;z-index:20}
+i[data-i]{display:inline-flex}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="cloud" style="left:-40px;top:96px;width:200px;height:70px"></div>
+<div class="cloud" style="right:-30px;top:150px;width:170px;height:60px"></div>
+<div class="isl"></div><div class="sb"><span>9:41</span><span style="font-size:13px">5G</span></div>
+<div class="hdr"><h1>指挥台</h1><span class="pill">今日 $1.84 / $5</span></div>
+<div class="floor"></div>
+<div class="slot" style="left:5px"><span class="st"><b class="dot g"></b>施工中</span><img data-sp="claude-code/work" alt="Claude Code"></div>
+<div class="slot" style="left:84px"><span class="st"><b class="dot g"></b>施工中</span><img data-sp="codex/work" alt="Codex"></div>
+<div class="slot off" style="left:163px"><span class="st mu">未接入</span><img data-sp="antigravity/idle" alt="Antigravity"></div>
+<div class="slot" style="left:242px"><span class="st mu">云端已关</span><span style="height:114px;display:flex;align-items:center;color:var(--mut)"><i data-i="cloud" data-s="54"></i></span></div>
+<div class="slot" style="left:321px"><span class="st mu"><b class="dot n"></b>待命</span><img data-sp="muse/idle" alt="Muse"></div>
+<div class="belt"></div>
+<div class="crate" style="left:58px"><i style="background:#6C8CFF"></i></div>
+<div class="crate" style="left:138px"><i style="background:#3CC58F"></i></div>
+<div class="crate wait" style="left:367px"><i style="background:#F59E0B"></i></div>
+<div class="gate"><b></b></div>
+<div class="nm" style="left:5px">Claude Code</div><div class="nm" style="left:84px">Codex</div><div class="nm" style="left:163px">Antigravity</div><div class="nm" style="left:242px">OpenClaw</div><div class="nm" style="left:321px">Muse</div>
+</div>
+
+<div class="sheet glass">
+<div class="grab"></div>
+<div class="sec">等你处理<span class="cnt">2</span></div>
+<div class="tile amb row"><span class="ic" style="background:rgba(245,158,11,.22);color:var(--amb)"><i data-i="faceid" data-s="24"></i></span><div class="grow"><div class="t el">修复导出时区</div><div class="s el">Codex 审过 · 3 文件 · 测试 12/12</div></div><span class="btn">去签批</span></div>
+<div class="tile" style="margin-top:8px"><div class="row"><span class="av" data-av="codex/idle" style="background-color:#E7ECFF"></span><div class="grow"><div class="s" style="margin:0">Codex 在问你</div><div class="t el">旧字段要不要保留？</div></div></div>
+<div class="row" style="gap:8px;margin:9px 0 0 56px"><span class="btn q">保留</span><span class="btn q">删掉</span><span class="btn q" style="color:var(--mut)">回复…</span></div></div>
+<div class="sec" style="margin-top:16px;margin-bottom:2px">对话</div>
+<div class="li"><span class="ic" style="background:var(--accsoft);color:var(--acc)"><i data-i="users" data-s="23"></i></span><div class="grow"><div class="t">大厅</div><div class="s el">Antigravity：分工已更新</div></div><span class="badge">3</span></div>
+<div class="li"><span class="av" data-av="claude-code/idle" style="background-color:#FFE4D0"></span><div class="grow"><div class="t el">回测脚本重构</div><div class="s el">施工中 · 第 2 步，共 4 步</div></div><b class="dot g"></b></div>
+<div class="li"><span class="av" data-av="codex/idle" style="background-color:#E7ECFF"></span><div class="grow"><div class="t el">整理产出索引</div><div class="s el">施工中 · 已读 14 个文件</div></div><b class="dot g"></b></div>
+<div class="li"><span class="av" data-av="claude-code/idle" style="background-color:#FFE4D0"></span><div class="grow"><div class="t el">Claude Code</div><div class="s el">好，我看一下那段日志</div></div><span class="meta">22:41</span></div>
+</div>
+
+<div class="tabbar glass"><span class="tab on"><i data-i="chat" data-s="24"></i>对话</span><span class="tab"><i data-i="folder" data-s="24"></i>项目</span><span class="tab"><i data-i="factory" data-s="24"></i>车间</span></div>
+<div class="fab"><i data-i="plus" data-s="30"></i></div><div class="home"></div>
+
+<script>
+const SP='../assets/sprites/';
+document.querySelectorAll('[data-sp]').forEach(e=>{e.src=SP+e.dataset.sp+'.webp'});
+document.querySelectorAll('[data-av]').forEach(e=>{e.style.backgroundImage=`url(${SP+e.dataset.av}.webp)`});
+const I={chat:'M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16A2.5 2.5 0 0 1 4 13.5z',folder:'M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z',factory:'M3.5 20V10.5l5 3v-3l5 3V5.5h4.2L19.5 20zM7.5 16.5h2M12.5 16.5h2',plus:'M12 5v14M5 12h14',faceid:'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5V11M15 9.5V11M12 9.5V13h-1M9 15.5c1.8 1.4 4.2 1.4 6 0',users:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 11a2.6 2.6 0 1 0 0-5.2M17 14.2c2.2.5 3.5 2.3 3.5 4.8',cloud:'M7 18.5a4.2 4.2 0 0 1-.6-8.36A5.6 5.6 0 0 1 17.2 9a4.75 4.75 0 0 1 .3 9.5zM9.5 13.5h3l-3 3h3'};
+document.querySelectorAll('[data-i]').forEach(e=>{const s=+e.dataset.s||22;e.innerHTML=`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${s>40?1.5:1.9}" stroke-linecap="round" stroke-linejoin="round"><path d="${I[e.dataset.i]}"/></svg>`});
+function applyVariant(v){
+  const clean=(v==='B'||v==='C')?v:'A';
+  document.body.className=clean==='A'?'':clean;
+}
+applyVariant((location.hash||'#A').slice(1));
+window.addEventListener('hashchange',()=>applyVariant((location.hash||'#A').slice(1)));
+window.addEventListener('message',e=>{
+  const d=e.data||{};
+  if(d.type==='console-variant'&&typeof d.variant==='string')applyVariant(d.variant);
+});
+</script>
+</body>
+</html>

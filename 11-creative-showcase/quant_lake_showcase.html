@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-market="us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Quant Research Lake · 全景数据与工程架构展示本</title>
+  <style>
+    :root {
+      --qs-canvas: #08090c;
+      --qs-bg: #0b0c10;
+      --qs-surface-1: #0f1115;
+      --qs-surface-2: #13151b;
+      --qs-surface-3: #181b22;
+      --qs-surface-inset: #050608;
+      --qs-line-1: rgba(255,255,255,0.06);
+      --qs-line-2: rgba(255,255,255,0.1);
+      --qs-line-3: rgba(255,255,255,0.16);
+      --qs-text-1: #eceef2;
+      --qs-text-2: #b4bac5;
+      --qs-text-3: #8a919e;
+      --qs-accent: #8b93ff;
+      --qs-accent-strong: #6e78ff;
+      --qs-accent-soft: rgba(139,147,255,0.12);
+      --qs-bull: #34d399;
+      --qs-bull-soft: rgba(52,211,153,0.12);
+      --qs-bull-line: rgba(52,211,153,0.32);
+      --qs-warn: #f7b955;
+      --qs-info: #5cb8ff;
+      --qs-chart-1: #8b93ff;
+      --qs-chart-2: #3fd6d0;
+      --qs-chart-3: #f7b955;
+      --qs-chart-4: #ff8fc7;
+      --qs-chart-5: #5cb8ff;
+      --qs-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+      --qs-font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+    [data-theme="light"] {
+      --qs-canvas: #f2f4f7;
+      --qs-bg: #f8f9fb;
+      --qs-surface-1: #ffffff;
+      --qs-surface-2: #ffffff;
+      --qs-surface-3: #f2f4f7;
+      --qs-surface-inset: #e8ebf0;
+      --qs-line-1: rgba(13,15,20,0.07);
+      --qs-line-2: rgba(13,15,20,0.12);
+      --qs-line-3: rgba(13,15,20,0.18);
+      --qs-text-1: #0d0f14;
+      --qs-text-2: #2b303b;
+      --qs-text-3: #5a6170;
+      --qs-accent: #5560f0;
+      --qs-accent-strong: #5560f0;
+      --qs-accent-soft: rgba(85,96,240,0.09);
+      --qs-bull: #0f9f6c;
+      --qs-bull-soft: rgba(15,159,108,0.09);
+      --qs-bull-line: rgba(15,159,108,0.3);
+      --qs-warn: #c9840f;
+      --qs-info: #3a9ff5;
+      --qs-chart-1: #5560f0;
+      --qs-chart-2: #0fa7a0;
+      --qs-chart-3: #d48a0c;
+      --qs-chart-4: #e0559b;
+      --qs-chart-5: #2b8be0;
+    }
+  </style>
+  <link rel="stylesheet" href="../design-system/studio_theme.css">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        var t = localStorage.getItem('studio-theme');
+        if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+        var m = localStorage.getItem('studio-market');
+        if (m === 'cn' || m === 'us') root.setAttribute('data-market', m);
+      } catch (e) {}
+      window.addEventListener('message', function (e) {
+        var d = e.data || {};
+        if (d.type === 'studio-theme') {
+          if (d.theme === 'light' || d.theme === 'dark') root.setAttribute('data-theme', d.theme);
+          if (d.market === 'cn' || d.market === 'us') root.setAttribute('data-market', d.market);
+        } else if (d.type === 'studio-market' && (d.market === 'cn' || d.market === 'us')) {
+          root.setAttribute('data-market', d.market);
+        }
+      });
+    })();
+  </script>
+  <style>
+    .lk-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 20px 48px;
+      display: grid;
+      gap: 20px;
+    }
+    .lk-header {
+      padding: 22px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .lk-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .lk-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .lk-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 960px) {
+      .lk-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .lk-kpi-grid { grid-template-columns: 1fr; }
+    }
+    .lk-kpi-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lk-kpi-sub {
+      font-size: 12px;
+      color: var(--qs-text-3);
+      line-height: 1.45;
+    }
+    .lk-kpi-sub--bull {
+      color: var(--qs-bull);
+    }
+    .lk-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--qs-line-1);
+    }
+    .lk-tab {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--qs-r-md, 10px);
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-1);
+      color: var(--qs-text-2);
+      font: 550 13px / 1 var(--qs-font-sans);
+      cursor: pointer;
+      transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .lk-tab:hover {
+      border-color: var(--qs-line-3);
+      color: var(--qs-text-1);
+    }
+    .lk-tab.is-active {
+      background: var(--qs-accent-strong);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 14px -4px rgba(110,120,255,0.5);
+    }
+    .lk-panel { display: grid; gap: 18px; }
+    .lk-panel.is-hidden { display: none; }
+    .lk-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 900px) {
+      .lk-two-col { grid-template-columns: 1fr; }
+    }
+    .lk-box {
+      padding: 20px 22px;
+      display: grid;
+      gap: 16px;
+    }
+    .lk-box-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .lk-bar-group {
+      display: grid;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+    .lk-bar-row {
+      display: grid;
+      gap: 6px;
+    }
+    .lk-bar-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+    }
+    .lk-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 6px;
+      background: var(--qs-surface-3);
+      overflow: hidden;
+      display: flex;
+    }
+    .lk-track--thin {
+      height: 9px;
+    }
+    .lk-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--qs-line-1);
+    }
+    @media (max-width: 600px) {
+      .lk-mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .lk-mini-tile {
+      padding: 10px 8px;
+      border-radius: var(--qs-r-md, 10px);
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      text-align: center;
+      display: grid;
+      gap: 4px;
+    }
+    .lk-mini-tile__k {
+      font-size: 11px;
+      color: var(--qs-text-3);
+    }
+    .lk-mini-tile__v {
+      font-family: var(--qs-font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--qs-text-1);
+    }
+    .lk-arch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 900px) {
+      .lk-arch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .lk-arch-grid { grid-template-columns: 1fr; }
+    }
+    .lk-layer {
+      padding: 14px 15px;
+      border-radius: var(--qs-r-md, 10px);
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-inset);
+      display: grid;
+      gap: 7px;
+      align-content: start;
+    }
+    .lk-layer__title {
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .lk-layer p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--qs-text-2);
+    }
+    .lk-code {
+      font-family: var(--qs-font-mono);
+      font-size: 11.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--qs-surface-3);
+      border: 1px solid var(--qs-line-1);
+      color: var(--qs-text-1);
+    }
+    .lk-table-wrap {
+      overflow-x: auto;
+      border-radius: var(--qs-r-md, 10px);
+      border: 1px solid var(--qs-line-1);
+    }
+    .lk-case-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 820px) {
+      .lk-case-grid { grid-template-columns: 1fr; }
+    }
+    .lk-case {
+      padding: 18px 20px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+    .lk-case__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .lk-case p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--qs-text-2);
+    }
+    .lk-footer {
+      text-align: center;
+      font-family: var(--qs-font-mono);
+      font-size: 11.5px;
+      color: var(--qs-text-3);
+      padding-top: 6px;
+    }
+    .lk-sr-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="qs-root qs-atmosphere">
+  <div class="lk-wrap">
+
+    <!-- Header -->
+    <header class="qs-card lk-header">
+      <div>
+        <div class="lk-badges">
+          <span class="qs-badge qs-badge--accent">PIT RESEARCH LAKE</span>
+          <span class="qs-badge">CUTOFF &le; 2026-11-13</span>
+          <span class="qs-badge qs-badge--bull">DUAL-SOURCE GATE: 37/37 PASS (0 BREACHES)</span>
+        </div>
+        <h1 class="qs-h1">量化研究全球数据底座 &amp; 工程架构展示看板</h1>
+        <p class="qs-body" style="margin:6px 0 0;">
+          全历史无幸存者偏差美股 · 全球多市场量价 · 高频分钟线 · SEC 财报/内部人/13F · 新闻情绪与跨资产双源门禁（已脱敏）
+        </p>
+      </div>
+      <div class="lk-actions">
+        <button id="themeBtn" type="button" class="qs-btn" title="切换深浅主题">🌓 切换主题</button>
+        <button id="copyMdBtn" type="button" class="qs-btn qs-btn--primary">📋 复制 Notion / Markdown 展示稿</button>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="lk-kpi-grid" aria-label="核心规模指标">
+      <div class="qs-card lk-kpi-card">
+        <div class="qs-kpi__label">Sharadar PIT 全历史核心库</div>
+        <div class="qs-kpi__value qs-num">204,585,034 <span class="qs-caption">行</span></div>
+        <div class="lk-kpi-sub lk-kpi-sub--bull">14 张全表 · 1998–2005 SP500 500/500 (100%)</div>
+      </div>
+      <div class="qs-card lk-kpi-card">
+        <div class="qs-kpi__label">全球权益 / 外汇 / 加密已落盘</div>
+        <div class="qs-kpi__value qs-num">136M+ <span class="qs-caption">日线</span></div>
+        <div class="lk-kpi-sub">美(59.8k)·英(11.4k)·加(8.4k)·A股(7.1k)·港/台/韩/澳</div>
+      </div>
+      <div class="qs-card lk-kpi-card">
+        <div class="qs-kpi__label">美股 15m 分钟线 &amp; 舆情新闻</div>
+        <div class="qs-kpi__value qs-num">52.1M <span class="qs-caption">条/根</span></div>
+        <div class="lk-kpi-sub">47.34M 根 15m K线 (3,031 股) + 4.77M 新闻情绪</div>
+      </div>
+      <div class="qs-card lk-kpi-card">
+        <div class="qs-kpi__label">前向自动化双源核验误差</div>
+        <div class="qs-kpi__value qs-num qs-bull">0 / 2,619</div>
+        <div class="lk-kpi-sub">全市场日收益差 &gt;5bp 归零（含拆股+分红复权对齐）</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="lk-tabs" role="tablist" aria-label="看板分类">
+      <button type="button" data-tab="overview" class="lk-tab is-active" role="tab" aria-selected="true">数据全景 &amp; 对比</button>
+      <button type="button" data-tab="sharadar" class="lk-tab" role="tab" aria-selected="false">Sharadar PIT 14 表</button>
+      <button type="button" data-tab="global" class="lk-tab" role="tab" aria-selected="false">全球市场 &amp; 高频情绪</button>
+      <button type="button" data-tab="engineering" class="lk-tab" role="tab" aria-selected="false">工程红线 &amp; 实证案例</button>
+    </nav>
+
+    <!-- Tab 1: Overview -->
+    <section id="tab-overview" class="lk-panel">
+      <div class="lk-two-col">
+        <!-- Backtest Horizon Upgrade -->
+        <div class="qs-card lk-box">
+          <div class="lk-box-head">
+            <h2 class="qs-h3">无幸存者偏差回测起点跃迁</h2>
+            <span class="qs-micro">VERIFIED HORIZON</span>
+          </div>
+          <div class="lk-bar-group">
+            <div class="lk-bar-row">
+              <div class="lk-bar-top">
+                <span class="qs-text-2">原 Plan B 基线 (EODHD 量价 + SEC XBRL)</span>
+                <span class="qs-mono qs-text-3">2004-07-02 起（量价）/ 2011+（基本面）</span>
+              </div>
+              <div class="lk-track">
+                <div style="width:30%;"></div>
+                <div style="width:70%;background:var(--qs-chart-2);border-radius:0 6px 6px 0;"></div>
+              </div>
+            </div>
+            <div class="lk-bar-row">
+              <div class="lk-bar-top">
+                <span class="qs-text-1" style="font-weight:600;">升级 Sharadar Native PIT 侧车</span>
+                <span class="qs-mono qs-bull">1998-01-02 起（量价+基本面均拉前 6.5–13 年）</span>
+              </div>
+              <div class="lk-track">
+                <div style="width:6%;"></div>
+                <div style="width:94%;background:var(--qs-chart-1);border-radius:6px;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="lk-mini-grid">
+            <div class="lk-mini-tile">
+              <div class="lk-mini-tile__k">1998–2005 抽样</div>
+              <div class="lk-mini-tile__v qs-bull">500 / 500</div>
+            </div>
+            <div class="lk-mini-tile">
+              <div class="lk-mini-tile__k">退市美股数</div>
+              <div class="lk-mini-tile__v">14,730 只</div>
+            </div>
+            <div class="lk-mini-tile">
+              <div class="lk-mini-tile__k">PIT 财报起点</div>
+              <div class="lk-mini-tile__v">1990-06</div>
+            </div>
+            <div class="lk-mini-tile">
+              <div class="lk-mini-tile__k">S&amp;P 变更起点</div>
+              <div class="lk-mini-tile__v">1957-03</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Storage & Format Profile -->
+        <div class="qs-card lk-box">
+          <div class="lk-box-head">
+            <h2 class="qs-h3">ZSTD 列式数据湖存储效率（云端 + 本地双活）</h2>
+            <span class="qs-micro">PARQUET + SHA-256</span>
+          </div>
+          <div id="storageBars" class="lk-bar-group"></div>
+        </div>
+      </div>
+
+      <!-- Pipeline Flow Diagram -->
+      <div class="qs-card lk-box">
+        <div class="lk-box-head">
+          <h2 class="qs-h3">四层隔离架构（防泄露 · 双源门禁 · 云端与本地对称同步）</h2>
+          <span class="qs-micro">4-TIER ISOLATION</span>
+        </div>
+        <div class="lk-arch-grid">
+          <div class="lk-layer">
+            <div class="lk-layer__title" style="color:var(--qs-chart-1);">L1 · 原始不可变冷备</div>
+            <p>Sharadar <code class="lk-code">raw_zip/</code> (3.39 GB)、SEC <code class="lk-code">submissions/companyfacts</code>、Nasdaq 目录原件（含 OOS 真实后续校验用）</p>
+          </div>
+          <div class="lk-layer">
+            <div class="lk-layer__title" style="color:var(--qs-chart-2);">L2 · PIT 截断研究仓</div>
+            <p>严格按 SEC filing <code class="lk-code">date &lt;= 2026-11-13</code> 与交易日截断转写 ZSTD Parquet，冻结基准 <code class="lk-code">us_parquet</code> 与新仓物理隔离</p>
+          </div>
+          <div class="lk-layer">
+            <div class="lk-layer__title" style="color:var(--qs-chart-3);">L3 · 双源日更对账网关</div>
+            <p>Yahoo × Massive（含拆股分红复权）× Cboe × NYFed × Treasury × FRED，严格卡死 <code class="lk-code">&gt;5bp</code> 占比 <code class="lk-code">&lt;0.1%</code></p>
+          </div>
+          <div class="lk-layer">
+            <div class="lk-layer__title" style="color:var(--qs-chart-4);">L4 · 跨模型审计 &amp; 双活同步</div>
+            <p>Planner → Codex Sol → 跨厂商强审闭环 + <code class="lk-code">rsync</code> 自动断点续传同步至本地全套离线可执行环境</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Sharadar 14 Tables -->
+    <section id="tab-sharadar" class="lk-panel is-hidden">
+      <div class="qs-card lk-box">
+        <div class="lk-box-head">
+          <div>
+            <h2 class="qs-h3">Sharadar Core US Equities Full History（14 张全表实测核验）</h2>
+            <p class="qs-caption" style="margin:4px 0 0;">
+              所有日期观测列严格截断 <code class="lk-code">&lt;= 2026-11-13</code>，共 <strong class="qs-mono">204,585,034</strong> 行（ZSTD Parquet 仅 3.22 GB）
+            </p>
+          </div>
+          <input id="sharadarSearch" type="text" class="qs-input" placeholder="搜索表名或用途..." aria-label="搜索 Sharadar 表" style="min-width:220px;">
+        </div>
+        <div class="lk-table-wrap">
+          <table class="qs-table">
+            <thead>
+              <tr>
+                <th>表名</th>
+                <th class="num">行数 (&lt;= 11-13)</th>
+                <th class="num">ZSTD 体积</th>
+                <th>时间范围</th>
+                <th>核心量化用途</th>
+              </tr>
+            </thead>
+            <tbody id="sharadarTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Global Markets & Alt Data -->
+    <section id="tab-global" class="lk-panel is-hidden">
+      <div class="qs-card lk-box">
+        <div>
+          <h2 class="qs-h3">全球市场权益 / 高频 15m / 舆情新闻 / 宏观仓库</h2>
+          <p class="qs-caption" style="margin:4px 0 0;">
+            包含已完成落盘的 14 个核心市场/另类模块，及云端持续收尾扩展的欧股/新兴市场/全球 40 国股票所
+          </p>
+        </div>
+        <div class="lk-table-wrap">
+          <table class="qs-table">
+            <thead>
+              <tr>
+                <th>数据集</th>
+                <th>覆盖范围</th>
+                <th class="num">标的数量</th>
+                <th class="num">行数 / K线数</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="globalTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Engineering & Case Studies -->
+    <section id="tab-engineering" class="lk-panel is-hidden">
+      <div class="lk-case-grid">
+        <article class="qs-card lk-case">
+          <div class="lk-case__head">
+            <h3 class="qs-h3">实战案例 1 · IWF 1:4 拆股分红对齐修复</h3>
+            <span class="qs-badge qs-badge--bull">6/493 &rarr; 0/499 (max 0.02bp)</span>
+          </div>
+          <p>
+            Massive 参考分红接口返回拆股前原始美元分红，而 K 线启用 <code class="lk-code">adjusted=true</code> 已按 <code class="lk-code">2026-04-29</code> <code class="lk-code">1:4</code> 拆股缩放，导致 6 个除息日产生 ~30 bp 偏差。
+            在 <code class="lk-code">apply_dividend_total_return()</code> 中按除息日之后累积拆股倍数自动缩放分红再做后向总收益复权，误差瞬间收窄至 <strong>0.02 bp</strong>（<code class="lk-code">BIL</code> 24 次月分红 <code class="lk-code">0.05 bp</code>、<code class="lk-code">TLT</code> <code class="lk-code">0.65 bp</code>、<code class="lk-code">GLD</code> <code class="lk-code">0.00 bp</code>）。
+          </p>
+        </article>
+
+        <article class="qs-card lk-case">
+          <div class="lk-case__head">
+            <h3 class="qs-h3">实战案例 2 · 1998–2005 S&amp;P 500 500/500 对齐</h3>
+            <span class="qs-badge qs-badge--bull">71% &rarr; 100.0%</span>
+          </div>
+          <p>
+            外部静态 <code class="lk-code">sp500_historical.csv</code> 将历史上改名公司追溯替换成现行代码，直接撞库仅命中 ~71–80%；通过 Sharadar 原生逐日增减事件日志 <code class="lk-code">sp500.parquet</code>（1957 年起）结合 <code class="lk-code">permaticker</code> 与 14,730 只退市股底表，1998–2005 每年截面实测 <strong>500/500 (100.0%)</strong> 零漏股。
+          </p>
+        </article>
+
+        <article class="qs-card lk-case">
+          <div class="lk-case__head">
+            <h3 class="qs-h3">实战案例 3 · SOFR 观察闭市日与 FRED 镜像滞后</h3>
+            <span class="qs-badge qs-badge--bull">37/37 DUAL-SOURCE PASS</span>
+          </div>
+          <p>
+            排除了 NY Fed 与 FRED 在 7/4 独立日与圣诞节前周五观察闭市日（<code class="lk-code">2020-07-03</code>、<code class="lk-code">2021-12-24</code>、<code class="lk-code">2026-07-03</code>）造成的 SOFR 假缺口；精准建模 FRED 对美国财政部收益率曲线的额外 1 个营业日发布滞后，并对无免费第二源的 <code class="lk-code">RUT</code>/<code class="lk-code">BC_2M</code>/<code class="lk-code">BC_4M</code> 诚实标注 <code class="lk-code">SINGLE_OK</code>。
+          </p>
+        </article>
+
+        <article class="qs-card lk-case">
+          <div class="lk-case__head">
+            <h3 class="qs-h3">实战案例 4 · 防看未来泄露 &amp; 多端隔离</h3>
+            <span class="qs-badge qs-badge--accent">MAX_OOS = 2026-11-13</span>
+          </div>
+          <p>
+            严格隔离冻结生产库、研究回测区与 <code class="lk-code">daily_feed</code> / <code class="lk-code">macro_forward</code> 前向区域；基本面按 SEC 真实披露日 <code class="lk-code">date</code> 过滤、BLS 月度宏观打 <code class="lk-code">release_date_conservative</code> 滞后标签；云端到本地通过限速断点校验同步保留完整离线复现能力。
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="lk-footer">
+      Quant Workbench Showcase · All numbers directly verified from Parquet metadata &amp; execution reports · Zero credentials &amp; zero external CDNs
+    </footer>
+  </div>
+
+  <textarea id="mdPayload" class="lk-sr-hidden" aria-hidden="true" tabindex="-1"></textarea>
+
+  <script>
+    (function () {
+      const sharadarRows = [
+        { name: 'holdings (SF3)', rows: 83838922, size: '364.81 MB', span: '2013-06-30 .. 2026-09-30', role: '13F 机构季度逐仓位明细' },
+        { name: 'stocks (SEP)', rows: 45576879, size: '932.78 MB', span: '1997-12-31 .. 2026-11-13', role: '全美股含退市日线（含未复权/全复权）' },
+        { name: 'daily (DAILY)', rows: 40015910, size: '611.62 MB', span: '1998-12-01 .. 2026-11-13', role: '日度 PIT 市值 / EV / PE / PB / PS' },
+        { name: 'funds (SFP)', rows: 15890063, size: '328.14 MB', span: '1997-12-31 .. 2026-11-13', role: 'ETF / CEF / ETN 日线价格' },
+        { name: 'insiders (SF2)', rows: 11605782, size: '223.30 MB', span: '2008-01-02 .. 2026-11-13', role: 'SEC Form 4 内部人交易及申报日' },
+        { name: 'fundamentals (SF1)', rows: 3237479, size: '796.09 MB', span: '1990-06-06 .. 2026-11-13', role: '112 维 PIT SEC 财报核心指标' },
+        { name: 'events (EVENTS)', rows: 2546810, size: '6.20 MB', span: '1993-11-08 .. 2026-11-13', role: '企业重大事件编码时间线' },
+        { name: 'actions (ACTIONS)', rows: 720213, size: '5.55 MB', span: '1997-12-31 .. 2026-11-13', role: '拆股 / 分红 / 退市 / 分拆公司行动' },
+        { name: 'holdings_ticker (SF3A)', rows: 684112, size: '14.78 MB', span: '2013-06-30 .. 2026-09-30', role: '个股维度机构持股集中度聚合' },
+        { name: 'holdings_investor (SF3B)', rows: 315648, size: '9.04 MB', span: '2013-06-30 .. 2026-09-30', role: '机构管理人持仓风格与规模统计' },
+        { name: 'tickers (TICKERS)', rows: 74641, size: '3.40 MB', span: 'Full History', role: '永久实体 ID (permaticker) / CUSIP / FIGI' },
+        { name: 'sp500 (SP500)', rows: 59688, size: '0.13 MB', span: '1957-03-04 .. 2026-11-04', role: 'S&P 500 历史逐日成分增减事件' },
+        { name: 'metrics (METRICS)', rows: 18457, size: '0.95 MB', span: '1997-12-31 .. 2026-11-13', role: 'Beta / 收益率 / 均线 / 股息率指标' },
+        { name: 'descriptions', rows: 430, size: '0.03 MB', span: 'Schema', role: '全部 430 个指标官方字段字典' }
+      ];
+
+      const globalRows = [
+        { ds: 'US Equities Daily (us_parquet)', scope: 'NYSE / NASDAQ / AMEX / OTC', syms: '59,872 (19,428 退市)', bars: '全历史日线 + 拆股/分红', st: '✅ 100% 完成', tone: 'bull' },
+        { ds: 'US 15m Intraday (intraday_15m)', scope: '核心 ETF + 标普/纳指/道指 + Top 3000 股', syms: '3,031', bars: '47,336,030 根 15m', st: '✅ 100% 完成', tone: 'bull' },
+        { ds: 'US News (us_news)', scope: '标普历史成分 + 流动美股 (无正文精简)', syms: '3,570+', bars: '3,141,712 条', st: '✅ 100% 完成', tone: 'bull' },
+        { ds: 'US Sentiments (us_sentiment)', scope: '核心美股 2015–2026 日度聚合情绪', syms: '~3,570', bars: '1,628,313 行', st: '✅ 100% 完成', tone: 'bull' },
+        { ds: 'UK LSE (uk_parquet)', scope: '伦交所活跃 + 退市股', syms: '11,454', bars: '25,033,652 行', st: '✅ 100% 完成', tone: 'bull' },
+        { ds: 'Canada TSX/TSXV (ca_parquet)', scope: '多伦多主板 + 创业板', syms: '8,400', bars: '22,714,710 行', st: '✅ 100% 完成', tone: 'bull' },
+        { ds: 'China A-Shares (cn_parquet)', scope: '上交所 + 深交所（活跃+退市）', syms: '7,139', bars: '20,881,869 行', st: '✅ 100% 完成', tone: 'bull' },
+        { ds: 'Hong Kong (hk_parquet)', scope: '港交所（3,813 活跃 + 812 退市）', syms: '4,625', bars: '16,292,797 行', st: '✅ 100% 完成', tone: 'bull' },
+        { ds: 'South Korea (kr_parquet)', scope: 'KOSPI + KOSDAQ（活跃+退市）', syms: '4,678', bars: '14,006,678 行', st: '✅ 100% 完成', tone: 'bull' },
+        { ds: 'Australia ASX (au_parquet)', scope: '澳交所（2,402 活跃 + 2,086 退市）', syms: '4,488', bars: '13,886,803 行', st: '✅ 100% 完成', tone: 'bull' },
+        { ds: 'Taiwan (tw_parquet)', scope: '台交所 + 柜买中心（活跃+退市）', syms: '2,929', bars: '10,987,258 行', st: '✅ 100% 完成', tone: 'bull' },
+        { ds: 'Global FX (fx_parquet)', scope: '全球货币汇率对', syms: '1,159', bars: '7,371,826 行', st: '✅ 100% 完成', tone: 'bull' },
+        { ds: 'Crypto Daily (crypto_daily)', scope: '加密货币交易对日线', syms: '1,830', bars: '3,821,293 行', st: '✅ 100% 完成', tone: 'bull' },
+        { ds: 'Macro Historical + Forward', scope: 'VIX/期限结构/国债曲线/SOFR/EFFR/BLS', syms: '85 + 40 序列', bars: '1950+ 全曲线', st: '✅ 37/37 PASS', tone: 'bull' },
+        { ds: 'Core EU / EM / 40 Global Markets', scope: '德法荷瑞西 + 巴墨南非 + 北欧/东南亚/非洲', syms: '35,944', bars: '11.6M+ 行推进中', st: '🔄 云端排队收割中', tone: 'info' }
+      ];
+
+      const storageBarsData = [
+        { label: 'Sharadar Parquet (14表 · 2.04亿行)', gb: 3.22, color: 'var(--qs-chart-1)' },
+        { label: 'Sharadar Raw Zip (不可变冷备份)', gb: 3.39, color: 'var(--qs-chart-2)' },
+        { label: 'SEC EDGAR Full Archive (XBRL+Submissions)', gb: 2.90, color: 'var(--qs-chart-3)' },
+        { label: 'US Parquet Main Warehouse (59.8k 标的)', gb: 1.71, color: 'var(--qs-chart-4)' },
+        { label: 'Massive 15m Intraday (4,733万根K线)', gb: 1.50, color: 'var(--qs-chart-5)' },
+        { label: 'Global Multi-Market + News/Macro', gb: 2.30, color: 'var(--qs-chart-1)' }
+      ];
+
+      function switchTab(id) {
+        document.querySelectorAll('.lk-panel').forEach(el => el.classList.add('is-hidden'));
+        const activePanel = document.getElementById('tab-' + id);
+        if (activePanel) activePanel.classList.remove('is-hidden');
+        document.querySelectorAll('.lk-tab').forEach(btn => {
+          const active = btn.dataset.tab === id;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+      }
+
+      document.querySelectorAll('.lk-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      function renderSharadar() {
+        const q = (document.getElementById('sharadarSearch').value || '').trim().toLowerCase();
+        const tbody = document.getElementById('sharadarTbody');
+        const rows = sharadarRows.filter(r => r.name.toLowerCase().includes(q) || r.role.toLowerCase().includes(q));
+        tbody.innerHTML = rows.length
+          ? rows.map(r => `
+            <tr>
+              <td class="qs-mono" style="font-weight:600;color:var(--qs-text-1);">${r.name}</td>
+              <td class="num">${r.rows.toLocaleString()}</td>
+              <td class="num">${r.size}</td>
+              <td class="qs-mono qs-text-3">${r.span}</td>
+              <td>${r.role}</td>
+            </tr>
+          `).join('')
+          : '<tr><td colspan="5" style="text-align:center;color:var(--qs-text-3);padding:20px;">未匹配到相关表名或字段用途</td></tr>';
+      }
+
+      function renderGlobal() {
+        document.getElementById('globalTbody').innerHTML = globalRows.map(r => `
+          <tr>
+            <td style="font-weight:600;color:var(--qs-text-1);">${r.ds}</td>
+            <td>${r.scope}</td>
+            <td class="num">${r.syms}</td>
+            <td class="num">${r.bars}</td>
+            <td style="white-space:nowrap;"><span class="qs-badge qs-badge--${r.tone}">${r.st}</span></td>
+          </tr>
+        `).join('');
+      }
+
+      function renderStorage() {
+        const max = 3.6;
+        document.getElementById('storageBars').innerHTML = storageBarsData.map(item => `
+          <div class="lk-bar-row">
+            <div class="lk-bar-top">
+              <span class="qs-text-2">${item.label}</span>
+              <span class="qs-mono" style="font-weight:600;color:var(--qs-text-1);">${item.gb.toFixed(2)} GB</span>
+            </div>
+            <div class="lk-track lk-track--thin">
+              <div style="width:${(item.gb / max * 100).toFixed(1)}%;background:${item.color};border-radius:6px;"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const notionMarkdown = `# Quant Research Infrastructure & Global PIT Data Lake Showcase
+
+- **Sharadar Full History PIT (14 Tables)**: 204,585,034 rows (1990+ SEC PIT Fundamentals, 1997-12-31+ active & 14,730 delisted stocks, 1957+ SP500 changes, 1998-2005 annual cross-section hit rate 500/500 = 100.0%).
+- **US Equities & Intraday**: 59,872 daily tickers (19,428 delisted) + 47,336,030 15m bars (3,031 tickers).
+- **Global Markets Completed**: UK (25.03M), Canada (22.71M), China A-Shares (20.88M), HK (16.29M), Korea (14.01M), Australia (13.89M), Taiwan (10.99M), FX (7.37M), Crypto (3.82M).
+- **News & Sentiment**: 3,141,712 structured US news items + 1,628,313 daily sentiment records.
+- **Automated Daily Dual-Source Gate**: 37/37 PASS (0 / 2,619 return breaches > 5bp; split-adjusted total return error <= 0.02bp).`;
+
+      function copyMarkdown() {
+        const btn = document.getElementById('copyMdBtn');
+        const showDone = () => {
+          btn.textContent = '✅ 已复制（可直接粘进 Notion / 笔记）';
+          setTimeout(() => { btn.textContent = '📋 复制 Notion / Markdown 展示稿'; }, 2400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(notionMarkdown).then(showDone).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+        function fallbackCopy() {
+          const ta = document.getElementById('mdPayload');
+          ta.value = notionMarkdown;
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          showDone();
+        }
+      }
+
+      document.getElementById('sharadarSearch').addEventListener('input', renderSharadar);
+      document.getElementById('copyMdBtn').addEventListener('click', copyMarkdown);
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('studio-theme', next); } catch (e) {}
+      });
+
+      renderSharadar();
+      renderGlobal();
+      renderStorage();
+    })();
+  </script>
+</body>
+</html>
