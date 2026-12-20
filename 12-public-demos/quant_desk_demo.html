@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Quant Desk v1 · 机构级三工位量化工作台（公开脱敏交互演示）</title>
+<title>Quant Desk v3 · 机构级四工位量化工作台（公开脱敏交互演示）</title>
 <script>
   (function () {
     try {
@@ -18,7 +18,7 @@
 </script>
 <style>
 /* =============================================================================
-   Quant Desk v1 · Public Sanitized Interactive Demo
+   Quant Desk v3 · Pure-Static Public Flagship Demo
    Zero external CDNs, OS font stacks only, strict single-file static bundle.
    ============================================================================= */
 :root, [data-theme="dark"] {
@@ -292,7 +292,7 @@ tr:hover .go { color: var(--accent-2); }
 .audit-list li.clickable { cursor: pointer; }
 .audit-list li.clickable:hover { background: var(--panel-2); }
 .al-kind { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.al-kind.k-decision { color: var(--accent-2); } .al-kind.k-sync { color: var(--sky); } .al-kind.k-pit { color: var(--violet); }
+.al-kind.k-decision { color: var(--accent-2); } .al-kind.k-sync { color: var(--sky); } .al-kind.k-pit { color: var(--violet); } .al-kind.k-rebal { color: var(--teal); }
 .al-time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 11px; }
 .al-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .al-hash { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 10.5px; color: var(--faint); }
@@ -486,6 +486,91 @@ tr:hover .go { color: var(--accent-2); }
 .toast.t-warn { border-left: 3px solid var(--amber); }
 .toast.t-info { border-left: 3px solid var(--accent); }
 
+/* ---------------------------------------------------------------- WS2 v3 Recon, Whole-Share Rebalancer & 7-Rule Preflight */
+.xs { font-size: 10.5px; }
+.b { font-weight: 600; }
+.t-accent { color: var(--accent-2); }
+.t-warn { color: var(--amber); }
+.sr-hidden { position: fixed; left: -9999px; opacity: 0; pointer-events: none; }
+.tb-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.fresh-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-family: "SF Mono", ui-monospace, Menlo, monospace; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text-2); white-space: nowrap; }
+.fresh-pill.fp-ok { border-color: color-mix(in srgb, var(--jade) 45%, var(--line)); background: var(--jade-bg); color: var(--jade); font-weight: 600; }
+.fresh-pill.fp-warn { border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); background: var(--amber-bg); color: var(--amber); font-weight: 600; }
+.fresh-pill.fp-red { border-color: color-mix(in srgb, var(--coral) 55%, var(--line)); background: var(--coral-bg); color: var(--coral); font-weight: 600; }
+
+.recon-bar-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 8px; }
+.recon-checks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.recon-chk { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 11px; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel-2); }
+.recon-chk.rc-ok { color: var(--jade); border-color: color-mix(in srgb, var(--jade) 35%, var(--line)); background: var(--jade-bg); }
+.recon-chk.rc-bad { color: var(--coral); border-color: color-mix(in srgb, var(--coral) 45%, var(--line)); background: var(--coral-bg); font-weight: 600; }
+.recon-break-box { margin-top: 8px; padding: 8px 10px; border-radius: 5px; border: 1px solid color-mix(in srgb, var(--coral) 50%, var(--line)); background: var(--coral-bg); color: var(--coral); font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+
+.rebal-safety-banner { margin-bottom: 10px; padding: 8px 10px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--amber) 45%, var(--line)); background: var(--amber-bg); color: var(--amber); font-size: 12px; line-height: 1.5; }
+.rebal-safety-banner code { font-size: 11px; padding: 1px 4px; border-radius: 3px; background: var(--bg-2); color: var(--text); }
+.rebal-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-bottom: 8px; }
+.rebal-field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); min-width: 106px; }
+.rebal-field-wide { min-width: 240px; flex: 1 1 240px; }
+.rebal-field-halted { min-width: 165px; flex: 1 1 165px; }
+.rebal-action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.rebal-action-row .spacer { flex: 1; }
+.rebal-receipt { margin-bottom: 8px; padding: 7px 10px; border-radius: 5px; border: 1px solid color-mix(in srgb, var(--jade) 45%, var(--line)); background: var(--jade-bg); font-size: 12px; }
+.rebal-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+@media (max-width: 1280px) { .rebal-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 780px) { .rebal-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rebal-kpi { border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; background: var(--panel-2); min-width: 0; }
+.rebal-kpi-k { font-size: 10.5px; color: var(--muted); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rebal-kpi-v { font-size: 15px; font-weight: 650; line-height: 1.25; white-space: nowrap; }
+.rebal-kpi-s { font-size: 10.5px; color: var(--text-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.act-pill { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .03em; padding: 1px 6px; border-radius: 3px; font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+.act-buy { background: var(--jade-bg); color: var(--jade); }
+.act-sell { background: var(--coral-bg); color: var(--coral); }
+.act-frozen { background: var(--amber-bg); color: var(--amber); border: 1px solid color-mix(in srgb, var(--amber) 45%, var(--line)); }
+.act-hold { background: var(--panel-3); color: var(--muted); }
+.row-frozen td { background: color-mix(in srgb, var(--amber-bg) 42%, transparent); }
+
+.pf-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 10px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel-2); }
+.pf-kill-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 5px; border: 1px solid color-mix(in srgb, var(--coral) 40%, var(--line)); background: var(--panel); color: var(--text); font-size: 12px; cursor: pointer; }
+.pf-kill-pill.is-tripped { background: var(--coral-bg); border-color: var(--coral); color: var(--coral); font-weight: 600; }
+.pf-kill-pill input { accent-color: var(--coral); }
+.pf-slider-wrap { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); }
+.pf-slider-wrap input[type="range"] { width: 150px; accent-color: var(--accent); cursor: pointer; }
+.pf-banner { padding: 9px 11px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel-2); display: grid; gap: 8px; }
+.pf-banner.pf-ok { border-color: color-mix(in srgb, var(--jade) 45%, var(--line)); background: color-mix(in srgb, var(--jade-bg) 52%, var(--panel-2)); }
+.pf-banner.pf-bad { border-color: color-mix(in srgb, var(--coral) 55%, var(--line)); background: color-mix(in srgb, var(--coral-bg) 58%, var(--panel-2)); }
+.pf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 12px; }
+.pf-rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+.pf-rule { display: flex; flex-direction: column; gap: 2px; font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 11px; padding: 6px 8px; border-radius: 5px; border: 1px solid var(--line); background: var(--panel); }
+.pf-rule .pr-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 600; }
+.pf-rule .pr-sub { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+.pf-rule.pr-ok { border-color: color-mix(in srgb, var(--jade) 35%, var(--line)); }
+.pf-rule.pr-ok .pr-top { color: var(--jade); }
+.pf-rule.pr-bad { border-color: color-mix(in srgb, var(--coral) 55%, var(--line)); background: var(--coral-bg); }
+.pf-rule.pr-bad .pr-top { color: var(--coral); }
+
+/* ---------------------------------------------------------------- WS4 Multi-Market Monitor */
+.mkt-topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.mkt-add-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mkt-add-wrap .input { width: 162px; }
+.mkt-pill { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 12px; font-size: 11px; font-weight: 600; font-family: "SF Mono", ui-monospace, Menlo, monospace; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text-2); white-space: nowrap; }
+.mkt-pill.mp-live { color: var(--jade); border-color: color-mix(in srgb, var(--jade) 45%, var(--line)); background: var(--jade-bg); }
+.mkt-pill.mp-offline { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); background: var(--amber-bg); }
+.mkt-reason { font-size: 11.5px; margin-top: 6px; line-height: 1.5; }
+.mkt-tape { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mkt-tape-item { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel-2); font-size: 11.5px; }
+.mkt-tape-item:hover { border-color: var(--line-2); background: var(--panel-3); }
+.mkt-tape-item.active { border-color: var(--accent); background: var(--accent-bg); }
+.chart-market { height: 376px; }
+#ws-market .grid-75 { grid-template-columns: minmax(0, 6.2fr) minmax(0, 5.8fr); }
+#ws-market .tbl th, #ws-market .tbl td { padding: 5px 6px; font-size: 11.5px; }
+.mkt-sym-cell { display: inline-flex; align-items: center; gap: 5px; }
+.mkt-rm-btn { border: 0; background: transparent; color: var(--muted); font-size: 13px; line-height: 1; padding: 0 3px; border-radius: 3px; }
+.mkt-rm-btn:hover { color: var(--coral); background: var(--coral-bg); }
+.mkt-row-tag { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 10px; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--line); }
+.mkt-row-tag.mrt-live { color: var(--jade); border-color: color-mix(in srgb, var(--jade) 40%, var(--line)); background: var(--jade-bg); }
+.mkt-row-tag.mrt-off { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 35%, var(--line)); background: var(--amber-bg); }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -493,9 +578,9 @@ tr:hover .go { color: var(--accent-2); }
 
 <!-- ============================ COMMAND BAR (48px) ============================ -->
 <header id="cmdbar" role="banner">
-  <div class="cb-brand" title="Quant Desk v1 · 公开脱敏交互演示"><span class="cb-logo">◆</span><span class="cb-name">QD</span></div>
+  <div class="cb-brand" title="Quant Desk v3 · 公开脱敏交互演示"><span class="cb-logo">◆</span><span class="cb-name">QD</span></div>
 
-  <span class="cb-demo-pill" title="100% 合成脱敏数据 · 零后端 · 所有交互均在本地浏览器内运行">公开脱敏演示 Demo · 本地纯前端模拟</span>
+  <span class="cb-demo-pill" title="100% 合成脱敏数据 · 零后端 · 加密行情支持直连 Coinbase 公共 CORS 接口">公开脱敏演示 Demo · 纯静态四工位 v3</span>
 
   <button id="cb-health" class="cb-cell cb-health" type="button" title="整体健康（点击查看待办）">
     <span class="dot lv-unknown" id="cb-health-dot"></span>
@@ -563,6 +648,9 @@ tr:hover .go { color: var(--accent-2); }
   </button>
   <button class="rail-btn" type="button" data-ws="research" title="策略研究与 PIT 体检 (3)">
     <span class="rail-ico">⌬</span><span class="rail-lbl">研究</span><span class="rail-badge" id="rail-badge-research" hidden></span>
+  </button>
+  <button class="rail-btn" type="button" data-ws="market" title="多市场行情看盘 · 加密 24h 实时 (4)">
+    <span class="rail-ico">◈</span><span class="rail-lbl">行情</span>
   </button>
   <div class="rail-spacer"></div>
   <button class="rail-btn rail-sm" type="button" id="rail-labs" title="公开实验室 (L)"><span class="rail-ico">⧉</span><span class="rail-lbl">实验室</span></button>
@@ -635,6 +723,11 @@ tr:hover .go { color: var(--accent-2); }
         <div class="tb-group"><span class="tb-k">窗口</span><div class="seg seg-sm" id="paper-window">
           <button type="button" class="active" data-win="1m">1M</button><button type="button" data-win="since">建仓以来</button></div></div>
         <span class="tb-note muted" id="paper-anchor"></span>
+        <div class="tb-actions">
+          <button type="button" class="btn btn-sm" id="ws2-jump-recon" title="跳转到 T+1 三方账实核对">T+1 核对 ↓</button>
+          <button type="button" class="btn btn-sm" id="ws2-jump-rebal" title="跳转到整股调仓下单测算器">整股优化 ↓</button>
+          <button type="button" class="btn btn-sm" id="ws2-jump-pf" title="跳转到 7 条盘前风控预检">盘前风控 ↓</button>
+        </div>
       </div>
       <div class="chart-box chart-main"><canvas id="dpr" aria-label="组合 vs 基准 K 线"></canvas></div>
       <div class="legend" id="dpr-legend"></div>
@@ -668,6 +761,104 @@ tr:hover .go { color: var(--accent-2); }
     </div>
 
     <div class="recon" id="recon"></div>
+
+    <!-- ===== WS2 v3 · T+1 三方账实核对条 ===== -->
+    <div class="card" id="ws2-recon-bar" aria-label="T+1 三方账实核对">
+      <div class="recon-bar-head">
+        <h2>T+1 三方账实核对（Paper ↔ Shadow ↔ Synthetic Custody）</h2>
+        <span class="fresh-pill fp-ok" id="ws2-recon-verdict">✓ CLEAN · 0 Breaks · $0.0000 Cash Drift</span>
+        <span class="card-meta mono" id="ws2-recon-meta">三方对账基线正常</span>
+        <button type="button" class="btn btn-sm" id="ws2-recon-drill-btn" title="注入 1 股模拟账实断点检验 fail-closed 拦截能力">⚡ 注入 1 股断点演练</button>
+      </div>
+      <div class="recon-checks" id="ws2-recon-checks"></div>
+      <div class="recon-break-box" id="ws2-recon-break-box" hidden></div>
+    </div>
+
+    <!-- ===== WS2 v3 · 整股调仓下单测算器 (Two-Phase Marginal-TE) ===== -->
+    <div class="card" id="ws2-rebal-panel" aria-label="整股调仓下单测算器">
+      <div class="card-h">
+        <h2>整股调仓下单测算器（Two-Phase Marginal-TE 整数规划）</h2>
+        <span class="card-meta" id="rebal-basket-meta">12 只合成篮子 · 严守停牌 frozen_weight 铁律</span>
+      </div>
+      <div class="rebal-safety-banner" role="note">
+        <strong>纯浏览器离线预览 · 零券商连线（<code>executed=false</code>）</strong> — 本测算器在本地浏览器执行两阶段边际跟踪误差整股优化（Two-Phase Marginal-TE），与 16 号整股优化器及本地指挥台口径一致，绝不触发任何下单。
+      </div>
+      <div class="rebal-controls">
+        <label class="rebal-field rebal-field-wide">
+          <span>合成篮子预设</span>
+          <select id="rebal-preset" class="input input-sm">
+            <option value="demo_12_bluechip">12 只合成机构均衡篮子（默认 · $25,000）</option>
+            <option value="demo_8_highprice">8 只高价蓝筹整股冲突演示篮子（$18,000）</option>
+            <option value="demo_paper_book">当前模拟盘 8 只合成持仓调仓（$100,000）</option>
+          </select>
+        </label>
+        <label class="rebal-field">
+          <span>预算 (USD)</span>
+          <input type="number" id="rebal-budget" class="input input-sm num" min="1000" max="10000000" step="500" value="25000">
+        </label>
+        <label class="rebal-field">
+          <span>单边成本 (bps)</span>
+          <input type="number" id="rebal-cost-bps" class="input input-sm num" min="0" max="200" step="1" value="10">
+        </label>
+        <label class="rebal-field">
+          <span>单票上限 w_max%</span>
+          <input type="number" id="rebal-wmax" class="input input-sm num" min="5" max="100" step="1" value="15">
+        </label>
+        <label class="rebal-field rebal-field-halted">
+          <span>停牌冻结代码 (frozen_weight)</span>
+          <input type="text" id="rebal-halted" class="input input-sm mono" placeholder="例: PEP（逗号分隔）" spellcheck="false" autocomplete="off">
+        </label>
+        <button type="button" class="btn btn-sm" id="rebal-halt-pep-btn" title="一键演练 PEP 停牌冻结 (delta=0) 与剩余预算重归一">演练停牌 PEP</button>
+      </div>
+      <div class="rebal-action-row">
+        <label class="check-inline"><input type="checkbox" id="rebal-record-receipt"> 同时写入浏览器 SHA-256 预览回执 (<code>REBALANCE_PREVIEW</code>)</label>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-sm" id="rebal-export-csv">导出 .csv</button>
+        <button type="button" class="btn btn-sm" id="rebal-export-md">导出 .md</button>
+        <button type="button" class="btn btn-primary" id="rebal-solve">▶ 求解整股优化</button>
+      </div>
+      <div id="rebal-err" class="pit-err"></div>
+      <div id="rebal-receipt-banner" class="rebal-receipt" hidden></div>
+      <div class="rebal-kpis" id="rebal-kpis"></div>
+      <div class="tbl-wrap tbl-scroll">
+        <table class="tbl" id="rebal-orders-tbl">
+          <thead><tr>
+            <th>代码</th><th>动作</th><th class="r">现持</th><th class="r">目标股数</th><th class="r">变动 Δ股</th>
+            <th class="r">Naive 股</th><th class="r">参考价</th><th class="r">目标市值</th><th class="r">变动金额</th>
+            <th class="r">目标权重%</th><th class="r">实际权重%</th><th class="r">偏离 bps</th><th class="r">预估费</th>
+          </tr></thead>
+          <tbody id="rebal-orders-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== WS2 v3 · 7 条盘前风控预检防火墙 ===== -->
+    <div class="card" id="ws2-preflight-panel" aria-label="7 条盘前风控预检防火墙">
+      <div class="card-h">
+        <h2>7 条盘前风控预检防火墙（Pre-Trade Risk Firewall）</h2>
+        <span class="card-meta mono" id="pf-latency-meta">实时联动上方整股调仓单 · executed=false</span>
+      </div>
+      <div class="pf-controls">
+        <label class="pf-kill-pill" id="pf-kill-label" title="开启后演练全局熔断开关，立即拦截全部委托返回 REJECT_ALL">
+          <input type="checkbox" id="pf-kill-switch">
+          <span>手动熔断 Kill-Switch 演练</span>
+        </label>
+        <label class="pf-slider-wrap" title="拖动调节单笔委托金额硬上限，低于最大单笔变动额将触发 ORDER_NOTIONAL_CAP 拦截">
+          <span>单笔上限</span>
+          <input type="range" id="pf-order-cap" min="500" max="15000" step="250" value="5000">
+          <b class="mono num" id="pf-order-cap-val">$5,000</b>
+        </label>
+        <label class="check-inline" title="在首笔买单注入 +4.5% 胖手指限价偏离，验证 PRICE_COLLAR 笼子拦截">
+          <input type="checkbox" id="pf-collar-drill"> 胖手指 +4.5% 演练
+        </label>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-sm" id="pf-run-btn">🛡 重新预检</button>
+      </div>
+      <div class="pf-banner pf-ok" id="pf-verdict-banner">
+        <div class="pf-head" id="pf-head"></div>
+        <div class="pf-rules" id="pf-rules-grid"></div>
+      </div>
+    </div>
   </section>
 
   <!-- ===== WS3 · 策略研究与 PIT 体检工坊 ===== -->
@@ -750,6 +941,75 @@ tr:hover .go { color: var(--accent-2); }
       </div>
     </div>
   </section>
+
+  <!-- ===== WS4 · 多市场行情看盘 (CRYPTO 24h 实时 + US / HK / CN 脱敏快照) ===== -->
+  <section id="ws-market" class="ws" data-ws="market" aria-label="多市场行情看盘">
+    <div class="card">
+      <div class="mkt-topbar">
+        <div class="seg" id="mkt-seg" role="tablist" aria-label="选择市场">
+          <button type="button" class="active" data-mkt="CRYPTO">加密 CRYPTO 24h</button>
+          <button type="button" data-mkt="US">美股 US</button>
+          <button type="button" data-mkt="HK">港股 HK</button>
+          <button type="button" data-mkt="CN">A股 CN</button>
+        </div>
+        <span id="mkt-session-pill" class="mkt-pill mp-offline">○ 纯静态脱敏快照 · 浏览器无后端 CORS 限制</span>
+        <span id="mkt-source-meta" class="muted mono xs"></span>
+        <span class="spacer"></span>
+        <div class="mkt-add-wrap">
+          <input type="text" id="mkt-add-input" class="input input-sm mono" placeholder="添加自定义代码 (如 DOGE-USD)" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn btn-sm" id="mkt-add-btn">+ 添加</button>
+          <button type="button" class="btn btn-primary btn-sm" id="mkt-live-btn" title="通过浏览器直连 Coinbase Exchange 公共 CORS 接口拉取 24h 实时加密行情（零 API Key）">⟳ 直连 Coinbase 24h 实时刷新</button>
+        </div>
+      </div>
+      <div id="mkt-session-reason" class="mkt-reason muted"></div>
+      <div id="mkt-tape" class="mkt-tape" aria-label="行情快速切换条"></div>
+    </div>
+
+    <div class="grid-75">
+      <div class="card card-chart">
+        <div class="card-h">
+          <h2 id="mkt-chart-title">BTC-USD · 比特币 BTC</h2>
+          <span id="mkt-chart-meta" class="card-meta"></span>
+        </div>
+        <div class="toolbar">
+          <div class="tb-group">
+            <span class="tb-k">周期</span>
+            <div class="seg seg-sm" id="mkt-range">
+              <button type="button" data-rng="5d">5D</button>
+              <button type="button" class="active" data-rng="1mo">1M</button>
+              <button type="button" data-rng="3mo">3M</button>
+            </div>
+          </div>
+          <div class="tb-group">
+            <span class="tb-k">图型</span>
+            <div class="seg seg-sm" id="mkt-ctype">
+              <button type="button" class="active" data-ct="candle">K线</button>
+              <button type="button" data-ct="area">分时面积</button>
+            </div>
+          </div>
+          <span class="tb-note muted" id="mkt-chart-note">只读行情看盘 · 零交易通道 · 零 API Key</span>
+        </div>
+        <div class="chart-box chart-market"><canvas id="mkt-canvas" aria-label="多市场 K 线与分时面积图"></canvas></div>
+        <div class="replay-foot" id="mkt-chart-foot"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <h2>自选观察列表 <span class="muted num" id="mkt-count"></span></h2>
+          <span class="card-meta">点击任意行切换主图 · 自定义代码存 localStorage</span>
+        </div>
+        <div class="tbl-wrap tbl-scroll tbl-tall">
+          <table class="tbl tbl-click" id="mkt-tbl">
+            <thead><tr>
+              <th>代码 / 名称</th><th class="r">最新价</th><th class="r">涨跌额</th>
+              <th class="r">涨跌幅</th><th class="r">区间低–高</th><th class="r">成交量</th><th class="r">来源</th>
+            </tr></thead>
+            <tbody id="mkt-tbl-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <!-- ============================ OVERLAYS ============================ -->
@@ -773,7 +1033,7 @@ tr:hover .go { color: var(--accent-2); }
 
 <div id="audit" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="audit-title">
   <div class="modal-h"><h3 id="audit-title">审计日志与 SHA-256 哈希链</h3>
-    <div class="seg seg-sm" id="audit-kind"><button type="button" class="active" data-kind="all">全部</button><button type="button" data-kind="decision">签批回执</button><button type="button" data-kind="sync">同步</button><button type="button" data-kind="pit">PIT</button></div>
+    <div class="seg seg-sm" id="audit-kind"><button type="button" class="active" data-kind="all">全部</button><button type="button" data-kind="decision">签批回执</button><button type="button" data-kind="rebal">调仓预览</button><button type="button" data-kind="sync">同步</button><button type="button" data-kind="pit">PIT</button></div>
     <button type="button" class="cb-icon" data-close aria-label="关闭">✕</button></div>
   <div class="modal-sub" id="audit-chain"></div>
   <ol id="audit-full" class="audit-list audit-full"></ol>
@@ -782,7 +1042,7 @@ tr:hover .go { color: var(--accent-2); }
 <div id="palette" class="palette" hidden role="dialog" aria-modal="true" aria-label="命令面板">
   <input type="text" id="pal-input" class="pal-input" placeholder="输入命令、策略、持仓代码…" autocomplete="off" spellcheck="false">
   <ul id="pal-list" class="pal-list" role="listbox"></ul>
-  <div class="pal-foot muted"><kbd>↑↓</kbd> 选择 <kbd>Enter</kbd> 执行 <kbd>Esc</kbd> 关闭 · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 切换工作区 <kbd>R</kbd> 模拟同步</div>
+  <div class="pal-foot muted"><kbd>↑↓</kbd> 选择 <kbd>Enter</kbd> 执行 <kbd>Esc</kbd> 关闭 · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 切换工作区 <kbd>R</kbd> 模拟同步</div>
 </div>
 
 <div id="tip" class="tip" hidden></div>
@@ -790,7 +1050,7 @@ tr:hover .go { color: var(--accent-2); }
 
 <script>
 /* =============================================================================
-   Quant Desk v1 · Self-Contained In-Browser Mock Single-Truth Engine & UI
+   Quant Desk v3 · Pure-Static Public Flagship Demo Engine & UI
    ============================================================================= */
 (function () {
   "use strict";
@@ -1189,6 +1449,7 @@ tr:hover .go { color: var(--accent-2); }
   const MockEngine = (function () {
     const GENESIS_HASH = "0".repeat(64);
     let decisionSeq = 0;
+    let rebalReceiptSeq = 0;
     let syncSeq = 1;
     let pitSeq = 1;
     let syncVersion = 0;
@@ -2484,6 +2745,28 @@ tr:hover .go { color: var(--accent-2); }
         };
       }
 
+      if (upper === "POST" && cleanPath === "/api/rebalance/receipt") {
+        rebalReceiptSeq += 1;
+        const receiptId = "RB-" + String(rebalReceiptSeq).padStart(6, "0");
+        const detail = body || {};
+        const entry = await appendAudit(
+          "rebal",
+          receiptId,
+          "整股调仓预览 " + receiptId + " · " + (detail.scope_label || "demo_12_bluechip") + " (executed=false)",
+          { action: "REBALANCE_PREVIEW", executed: false, ...detail }
+        );
+        return {
+          status: 200,
+          data: {
+            receipt_id: receiptId,
+            created_at_utc: entry.at_utc,
+            entry_sha256: entry.entry_sha256,
+            prev_sha256: entry.prev_sha256,
+          },
+          etag: null,
+        };
+      }
+
       if (upper === "GET" && cleanPath === "/api/research") {
         return { status: 200, data: RESEARCH_DATA, etag: null };
       }
@@ -3100,7 +3383,7 @@ tr:hover .go { color: var(--accent-2); }
   };
 
   Shell.switchWs = function (ws, opts) {
-    const valid = ws === "paper" || ws === "research" ? ws : "command";
+    const valid = (ws === "paper" || ws === "research" || ws === "market") ? ws : "command";
     Desk.state.activeWs = valid;
     for (const sec of $$(".ws")) sec.classList.toggle("active", sec.dataset.ws === valid);
     for (const btn of $$("#rail .rail-btn[data-ws]")) btn.classList.toggle("active", btn.dataset.ws === valid);
@@ -3289,7 +3572,7 @@ tr:hover .go { color: var(--accent-2); }
   function renderAuditRows(ul, entries, expandable) {
     clear(ul);
     if (!entries.length) { ul.appendChild(el("li", { class: "al-empty", text: "暂无审计记录" })); return; }
-    const kindLabels = { decision: "签批", sync: "同步", pit: "PIT" };
+    const kindLabels = { decision: "签批", rebal: "调仓", sync: "同步", pit: "PIT" };
     for (const item of entries) {
       const li = el("li", { class: expandable ? "clickable" : "" }, [
         el("span", { class: "al-kind k-" + item.kind, text: kindLabels[item.kind] || item.kind }),
@@ -3319,6 +3602,11 @@ tr:hover .go { color: var(--accent-2); }
       { grp: "工作区", lbl: "今日指挥与待办 (Command & Inbox)", kw: "ws1 command inbox 指挥 待办", hint: "1", run: () => Shell.switchWs("command") },
       { grp: "工作区", lbl: "模拟盘执行与归因 (Paper Desk & B/S)", kw: "ws2 paper benchmark kline 模拟盘 归因", hint: "2", run: () => Shell.switchWs("paper") },
       { grp: "工作区", lbl: "策略研究与 PIT 体检工坊 (Research & PIT)", kw: "ws3 research museum pit dsr 研究 体检", hint: "3", run: () => Shell.switchWs("research") },
+      { grp: "工作区", lbl: "多市场行情看盘 · 加密 24h 实时 (Market Monitor)", kw: "ws4 market crypto btc eth sol spy hk cn 行情 看盘 加密", hint: "4", run: () => Shell.switchWs("market") },
+      { grp: "工位2", lbl: "T+1 三方账实核对与断点演练 (Recon Drill)", kw: "ws2 recon break t+1 custody 账实 核对 断点", run: () => { Shell.switchWs("paper"); const node = $("#ws2-recon-bar"); if (node) node.scrollIntoView({ behavior: "smooth", block: "start" }); } },
+      { grp: "工位2", lbl: "整股调仓下单测算器 (Two-Phase Marginal-TE)", kw: "ws2 rebalance milp integer frozen 整股 调仓 优化", run: () => { Shell.switchWs("paper"); const node = $("#ws2-rebal-panel"); if (node) node.scrollIntoView({ behavior: "smooth", block: "start" }); } },
+      { grp: "工位2", lbl: "7 条盘前风控预检防火墙 (Pre-Trade Firewall)", kw: "ws2 preflight firewall kill switch 盘前 风控 熔断", run: () => { Shell.switchWs("paper"); const node = $("#ws2-preflight-panel"); if (node) node.scrollIntoView({ behavior: "smooth", block: "start" }); } },
+      { grp: "行情", lbl: "行情看盘：直连 Coinbase 24h 加密实时行情", kw: "ws4 coinbase live crypto btc eth sol 实时", run: () => { Shell.switchWs("market"); if (Desk.Market && Desk.Market.triggerLiveCoinbase) Desk.Market.triggerLiveCoinbase(); } },
       { grp: "同步", lbl: "立即模拟同步：全部 (早报 + 模拟盘)", kw: "sync refresh all 同步 全部", hint: "R", run: () => Shell.triggerSync("all") },
       { grp: "显示", lbl: "切换明暗主题 (Obsidian / Paper)", kw: "theme dark light 主题 明暗", hint: "T", run: () => Shell.toggleTheme() },
       { grp: "显示", lbl: "切换涨跌配色 (US 绿涨 / CN 红涨)", kw: "market polarity us cn 涨跌 配色", hint: "M", run: () => Shell.toggleMarket() },
@@ -3458,6 +3746,7 @@ tr:hover .go { color: var(--accent-2); }
       if (k === "1") Shell.switchWs("command");
       else if (k === "2") Shell.switchWs("paper");
       else if (k === "3") Shell.switchWs("research");
+      else if (k === "4") Shell.switchWs("market");
       else if (k === "r") Shell.triggerSync("all");
       else if (k === "t") Shell.toggleTheme();
       else if (k === "m") Shell.toggleMarket();
@@ -4511,6 +4800,1618 @@ tr:hover .go { color: var(--accent-2); }
   };
 
   /* =========================================================================
+     WS2 v3 Extensions · T+1 Recon Drill + Two-Phase Marginal-TE Whole-Share
+     Optimizer + 7-Rule Pre-Trade Risk Firewall (100% Pure-JS, executed=false)
+     ========================================================================= */
+  const WS2Ops = (Desk.WS2Ops = {});
+
+  const REBAL_PRESETS = {
+    demo_12_bluechip: {
+      label: "demo_12_bluechip",
+      budget: 25000,
+      cost_bps: 10,
+      w_max: 15,
+      items: [
+        { symbol: "GWW",  price: 1425.00, target_weight: 1 / 12, current_shares: 0,  adv_shares: 380000 },
+        { symbol: "COST", price: 962.50,  target_weight: 1 / 12, current_shares: 0,  adv_shares: 1850000 },
+        { symbol: "LLY",  price: 824.00,  target_weight: 1 / 12, current_shares: 1,  adv_shares: 2900000 },
+        { symbol: "META", price: 612.40,  target_weight: 1 / 12, current_shares: 3,  adv_shares: 11500000 },
+        { symbol: "MA",   price: 528.80,  target_weight: 1 / 12, current_shares: 3,  adv_shares: 2400000 },
+        { symbol: "MSFT", price: 436.20,  target_weight: 1 / 12, current_shares: 4,  adv_shares: 18200000 },
+        { symbol: "V",    price: 314.60,  target_weight: 1 / 12, current_shares: 5,  adv_shares: 6200000 },
+        { symbol: "JPM",  price: 244.80,  target_weight: 1 / 12, current_shares: 7,  adv_shares: 8100000 },
+        { symbol: "AAPL", price: 238.50,  target_weight: 1 / 12, current_shares: 8,  adv_shares: 42000000 },
+        { symbol: "AVGO", price: 182.40,  target_weight: 1 / 12, current_shares: 9,  adv_shares: 24000000 },
+        { symbol: "PEP",  price: 154.20,  target_weight: 1 / 12, current_shares: 12, adv_shares: 5400000 },
+        { symbol: "NVDA", price: 138.60,  target_weight: 1 / 12, current_shares: 12, adv_shares: 210000000 },
+      ],
+    },
+    demo_8_highprice: {
+      label: "demo_8_highprice",
+      budget: 18000,
+      cost_bps: 10,
+      w_max: 20,
+      items: [
+        { symbol: "GWW",  price: 1427.20, target_weight: 0.125, current_shares: 0,  adv_shares: 380000 },
+        { symbol: "LLY",  price: 1315.00, target_weight: 0.125, current_shares: 0,  adv_shares: 2900000 },
+        { symbol: "COST", price: 1041.00, target_weight: 0.125, current_shares: 0,  adv_shares: 1850000 },
+        { symbol: "MA",   price: 654.80,  target_weight: 0.125, current_shares: 1,  adv_shares: 2400000 },
+        { symbol: "MSCI", price: 635.80,  target_weight: 0.125, current_shares: 1,  adv_shares: 620000 },
+        { symbol: "PEP",  price: 154.20,  target_weight: 0.125, current_shares: 6,  adv_shares: 5400000 },
+        { symbol: "TJX",  price: 140.00,  target_weight: 0.125, current_shares: 5,  adv_shares: 4900000 },
+        { symbol: "WMT",  price: 96.40,   target_weight: 0.125, current_shares: 10, adv_shares: 16500000 },
+      ],
+    },
+  };
+
+  let reconBreakInjected = false;
+  let lastRebalResult = null;
+  let lastPreflightResult = null;
+
+  /* ---- 1. T+1 Three-Way Recon Bar + Fault-Drill ---- */
+  function renderReconBar(truth) {
+    const verdictEl = $("#ws2-recon-verdict");
+    const metaEl = $("#ws2-recon-meta");
+    const checksHost = $("#ws2-recon-checks");
+    const breakBox = $("#ws2-recon-break-box");
+    const drillBtn = $("#ws2-recon-drill-btn");
+    if (!verdictEl || !checksHost) return;
+
+    const paper = truth && truth.paper ? truth.paper : getPaper();
+    const holdings = (paper && Array.isArray(paper.holdings)) ? paper.holdings : [];
+    const totalPos = holdings.length || 8;
+    const nvda = holdings.find((h) => h.symbol === "NVDA") || { symbol: "NVDA", shares: 65, latest_price: 141.80 };
+    const nvdaPx = Desk.isNum(nvda.latest_price) ? nvda.latest_price : 141.80;
+    const recSleeves = (paper && paper.reconciliation && paper.reconciliation.sleeves) || [];
+    const slCount = recSleeves.length || 4;
+
+    clear(checksHost);
+    if (breakBox) clear(breakBox);
+
+    if (!reconBreakInjected) {
+      verdictEl.className = "fresh-pill fp-ok";
+      verdictEl.textContent = "✓ CLEAN · 0 Breaks · $0.0000 Cash Drift";
+      if (metaEl) metaEl.textContent = "Paper ↔ Shadow ↔ Synthetic Custody · " + totalPos + "/" + totalPos + " 持仓全对平";
+      if (drillBtn) drillBtn.textContent = "⚡ 注入 1 股断点演练";
+      if (breakBox) breakBox.hidden = true;
+
+      const checks = [
+        { ok: true, txt: "✓ 损益归因恒等式 Δ$0.0000" },
+        { ok: true, txt: "✓ 三方持仓股数 " + totalPos + "/" + totalPos + " 一致 (0 Breaks)" },
+        { ok: true, txt: "✓ 分策略现金对账 " + slCount + "/" + slCount + " (Δ$0.0000)" },
+        { ok: true, txt: "✓ 托管市值漂移 $0.00" },
+        { ok: true, txt: "✓ T+1 快照新鲜度 LIVE" },
+      ];
+      for (const c of checks) checksHost.appendChild(el("span", { class: "recon-chk rc-ok", text: c.txt }));
+    } else {
+      verdictEl.className = "fresh-pill fp-red";
+      verdictEl.textContent = "✗ BREAK_DETECTED · 1 Break · NVDA Δ-1 股";
+      if (metaEl) metaEl.textContent = "演练模式：模拟托管侧少记 1 股 · Fail-Closed 出账闸门已拦截";
+      if (drillBtn) drillBtn.textContent = "↺ 恢复洁净";
+
+      const checks = [
+        { ok: true,  txt: "✓ 损益归因恒等式 Δ$0.0000" },
+        { ok: false, txt: "✗ 三方持仓股数 " + (totalPos - 1) + "/" + totalPos + " (1 Break: NVDA -1 股)" },
+        { ok: false, txt: "✗ 托管市值漂移 -" + Desk.fmtMoney(nvdaPx, 2) },
+        { ok: true,  txt: "✓ 托管现金差 $0.0000" },
+        { ok: true,  txt: "✓ T+1 快照新鲜度 LIVE" },
+      ];
+      for (const c of checks) checksHost.appendChild(el("span", { class: "recon-chk " + (c.ok ? "rc-ok" : "rc-bad"), text: c.txt }));
+
+      if (breakBox) {
+        breakBox.hidden = false;
+        breakBox.appendChild(el("strong", { text: "POS_QTY_MISMATCH (演练断点)" }));
+        breakBox.appendChild(el("span", {
+          text: "NVDA: Paper Ledger " + nvda.shares + " 股 ≠ Synthetic Custody " + (nvda.shares - 1) + " 股（Δ-1 股 / 市值偏差 -" + Desk.fmtMoney(nvdaPx, 2) + "）。已触发 T+1 Fail-Closed 阻断，禁止进入下一交易日自动调仓，须人工核查券商成交回报。",
+        }));
+      }
+    }
+  }
+
+  /* ---- 2. Pure-JS Two-Phase Marginal-TE Whole-Share Integer Optimizer ---- */
+  function solveNaiveFloorActive(prices, weights, budget, maxShares) {
+    if (budget <= 0 || !prices.length) return prices.map(() => 0);
+    return prices.map((p, i) => {
+      const w = weights[i], mx = maxShares[i];
+      if (p <= 0 || w <= 0 || mx <= 0) return 0;
+      const raw = Math.floor((budget * w) / p + 1e-12);
+      return Math.max(0, Math.min(raw, mx));
+    });
+  }
+
+  function solveTwoPhaseMarginalTE(prices, weights, budget, maxShares) {
+    const n = prices.length;
+    if (budget <= 0 || !n) return new Array(n).fill(0);
+
+    const shares = solveNaiveFloorActive(prices, weights, budget, maxShares);
+    let invested = 0;
+    for (let i = 0; i < n; i++) invested += shares[i] * prices[i];
+    let rem = Math.max(0, budget - invested);
+    const curW = shares.map((sh, i) => (sh * prices[i]) / budget);
+
+    // Phase 1: strict reduction in active-stock L2 tracking error sum_i (w_act_i - w_tgt_i)^2
+    while (true) {
+      let bestI = -1, bestDelta = 0;
+      for (let i = 0; i < n; i++) {
+        if (weights[i] <= 0) continue;
+        if (prices[i] <= rem + 1e-9 && shares[i] < maxShares[i]) {
+          const dw = prices[i] / budget;
+          const delta = Math.pow(curW[i] + dw - weights[i], 2) - Math.pow(curW[i] - weights[i], 2);
+          if (delta < bestDelta - 1e-15) {
+            bestDelta = delta;
+            bestI = i;
+          }
+        }
+      }
+      if (bestI < 0) break;
+      shares[bestI] += 1;
+      curW[bestI] += prices[bestI] / budget;
+      rem -= prices[bestI];
+    }
+
+    // Phase 2: strict reduction in full (N+1)-simplex L2 error including uninvested cash sleeve
+    let cashW = rem / budget;
+    while (true) {
+      let bestI = -1, bestDelta = 0;
+      for (let i = 0; i < n; i++) {
+        if (weights[i] <= 0) continue;
+        if (prices[i] <= rem + 1e-9 && shares[i] < maxShares[i]) {
+          const dw = prices[i] / budget;
+          const dStock = Math.pow(curW[i] + dw - weights[i], 2) - Math.pow(curW[i] - weights[i], 2);
+          const dCash = Math.pow(cashW - dw, 2) - Math.pow(cashW, 2);
+          const delta = dStock + dCash;
+          if (delta < bestDelta - 1e-15) {
+            bestDelta = delta;
+            bestI = i;
+          }
+        }
+      }
+      if (bestI < 0) break;
+      shares[bestI] += 1;
+      const dw = prices[bestI] / budget;
+      curW[bestI] += dw;
+      cashW -= dw;
+      rem -= prices[bestI];
+    }
+
+    // Hard budget conservation guard
+    while (shares.reduce((acc, sh, i) => acc + sh * prices[i], 0) > budget + 1e-9) {
+      let dropI = -1, maxOver = -Infinity;
+      for (let i = 0; i < n; i++) {
+        if (shares[i] > 0) {
+          const over = (shares[i] * prices[i]) / budget - weights[i];
+          if (over > maxOver) { maxOver = over; dropI = i; }
+        }
+      }
+      if (dropI < 0) break;
+      shares[dropI] -= 1;
+    }
+
+    return shares;
+  }
+
+  function getActiveRebalBasket(presetKey) {
+    if (presetKey === "demo_paper_book") {
+      const paper = getPaper();
+      if (paper && Array.isArray(paper.holdings) && paper.holdings.length) {
+        const eq = paper.portfolio && Desk.isNum(paper.portfolio.current_equity_usd) ? Math.round(paper.portfolio.current_equity_usd) : 100000;
+        const n = paper.holdings.length;
+        return {
+          label: "demo_paper_book",
+          budget: eq,
+          cost_bps: 10,
+          w_max: 25,
+          items: paper.holdings.map((h) => ({
+            symbol: h.symbol,
+            price: h.latest_price,
+            target_weight: 1 / n,
+            current_shares: h.shares,
+            adv_shares: 12000000,
+          })),
+        };
+      }
+    }
+    const base = REBAL_PRESETS[presetKey] || REBAL_PRESETS.demo_12_bluechip;
+    return {
+      label: base.label,
+      budget: base.budget,
+      cost_bps: base.cost_bps,
+      w_max: base.w_max,
+      items: base.items.map((x) => ({ ...x })),
+    };
+  }
+
+  function parseHaltedSymbols() {
+    const raw = ($("#rebal-halted") && $("#rebal-halted").value) || "";
+    return Array.from(new Set(raw.split(/[,，\s]+/).map((s) => s.trim().toUpperCase()).filter(Boolean)));
+  }
+
+  function buildRebalExports(summary, orders) {
+    const header = [
+      "symbol", "action", "halted", "current_shares", "target_shares", "delta_shares",
+      "naive_shares", "price_usd", "target_notional_usd", "trade_notional_usd",
+      "target_weight_pct", "actual_weight_pct", "est_cost_usd",
+    ];
+    const csvLines = [header.join(",")];
+    for (const r of orders) {
+      csvLines.push([
+        r.symbol, r.action, r.halted ? "true" : "false", r.current_shares, r.shares,
+        r.delta_shares, r.naive_shares, r.price.toFixed(4), r.target_notional_usd.toFixed(2),
+        r.trade_notional_usd.toFixed(2), r.target_weight_pct.toFixed(4), r.actual_weight_pct.toFixed(4),
+        r.est_cost_usd.toFixed(2),
+      ].join(","));
+    }
+
+    const mdLines = [
+      "# Quant Desk v3 整股调仓下单表预览 · " + summary.scope_label,
+      "",
+      "> **安全声明**：纯浏览器离线测算预览（`executed=false`），未连接任何券商下单接口。停牌标的严守 `frozen_weight` 铁律保持原股数不变（`delta=0`）。",
+      "",
+      "## 求解汇总（Two-Phase Marginal-TE vs Naive Floor）",
+      "- **预算**: `" + Desk.fmtMoney(summary.budget_usd, 2) + "` · **单票上限 w_max**: `" + (summary.w_max * 100).toFixed(1) + "%` · **单边成本**: `" + summary.cost_bps.toFixed(1) + " bps`",
+      "- **整股优化现金拖累**: `" + Desk.fmtPct(summary.cash_drag_pct, 2) + "` (`" + Desk.fmtMoney(summary.cash_drag_usd, 2) + "`) vs **Naive Floor**: `" + Desk.fmtPct(summary.naive_cash_drag_pct, 2) + "` (`" + Desk.fmtMoney(summary.naive_cash_drag_usd, 2) + "`) · **节省闲置现金**: **`" + Desk.fmtSignedMoney(summary.cash_drag_saved_usd, 2) + "`**",
+      "- **权重 L1 偏离**: `" + summary.l1_weight_error_bps.toFixed(1) + " bps` vs Naive `" + summary.naive_l1_weight_error_bps.toFixed(1) + " bps` · **停牌冻结**: `" + summary.frozen_count + "` 只",
+      "- **预估调仓费用**: `" + Desk.fmtMoney(summary.estimated_turnover_cost_usd, 2) + "`（买 `" + Desk.fmtMoney(summary.buy_notional_usd, 2) + "` / 卖 `" + Desk.fmtMoney(summary.sell_notional_usd, 2) + "`）",
+      "",
+      "| 代码 | 动作 | 状态 | 现持 | 目标股数 | Δ股 | Naive股 | 参考价 | 目标市值 | 变动金额 | 目标权重% | 实际权重% | 预估费 |",
+      "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ];
+    for (const r of orders) {
+      const ds = r.delta_shares > 0 ? ("+" + r.delta_shares) : String(r.delta_shares);
+      mdLines.push(
+        "| " + r.symbol + " | " + r.action + " | " + (r.halted ? "停牌冻结" : "可交易") + " | " +
+        r.current_shares + " | " + r.shares + " | " + ds + " | " + r.naive_shares + " | $" +
+        r.price.toFixed(2) + " | " + Desk.fmtMoney(r.target_notional_usd, 2) + " | " +
+        Desk.fmtSignedMoney(r.trade_notional_usd, 2) + " | " + r.target_weight_pct.toFixed(2) + "% | " +
+        r.actual_weight_pct.toFixed(2) + "% | " + Desk.fmtMoney(r.est_cost_usd, 2) + " |"
+      );
+    }
+    return { csv: csvLines.join("\n") + "\n", markdown: mdLines.join("\n") + "\n" };
+  }
+
+  function computeWholeSharePlan() {
+    const presetKey = ($("#rebal-preset") && $("#rebal-preset").value) || "demo_12_bluechip";
+    const basket = getActiveRebalBasket(presetKey);
+    const budgetUsd = parseFloat(($("#rebal-budget") && $("#rebal-budget").value) || String(basket.budget));
+    const costBps = parseFloat(($("#rebal-cost-bps") && $("#rebal-cost-bps").value) || String(basket.cost_bps));
+    const wMaxPct = parseFloat(($("#rebal-wmax") && $("#rebal-wmax").value) || String(basket.w_max));
+    const haltedSet = new Set(parseHaltedSymbols());
+
+    if (!Number.isFinite(budgetUsd) || budgetUsd < 500 || budgetUsd > 1e8) {
+      throw new Error("预算必须在 $500 至 $100,000,000 之间");
+    }
+    const cleanCostBps = Number.isFinite(costBps) ? Math.max(0, Math.min(200, costBps)) : 10;
+    const wMax = Number.isFinite(wMaxPct) ? Math.max(0.05, Math.min(1.0, wMaxPct / 100.0)) : 0.15;
+
+    const items = basket.items.map((it) => ({
+      ...it,
+      halted: haltedSet.has(it.symbol),
+    }));
+    const frozenItems = items.filter((it) => it.halted);
+    const activeItems = items.filter((it) => !it.halted);
+
+    const frozenNotional = frozenItems.reduce((acc, it) => acc + it.current_shares * it.price, 0);
+    if (frozenNotional > budgetUsd + 1e-6) {
+      throw new Error("停牌冻结市值 (" + Desk.fmtMoney(frozenNotional, 2) + ") 已超过总预算 (" + Desk.fmtMoney(budgetUsd, 2) + ")，无法卖出停牌标的。");
+    }
+    const residualBudget = Math.max(0, budgetUsd - frozenNotional);
+
+    const activeRawSum = activeItems.reduce((acc, it) => acc + it.target_weight, 0);
+    const activePrices = activeItems.map((it) => it.price);
+    const activeWRenorm = activeItems.map((it) => (activeRawSum > 0 && residualBudget > 0 ? it.target_weight / activeRawSum : 0));
+    const activeMaxShares = activePrices.map((p, i) => (activeWRenorm[i] > 0 ? Math.max(0, Math.floor((wMax * budgetUsd) / p + 1e-12)) : 0));
+
+    const naiveActive = solveNaiveFloorActive(activePrices, activeWRenorm, residualBudget, activeMaxShares);
+    const optActive = solveTwoPhaseMarginalTE(activePrices, activeWRenorm, residualBudget, activeMaxShares);
+
+    const activeSol = new Map();
+    activeItems.forEach((it, idx) => {
+      activeSol.set(it.symbol, { shares: optActive[idx], naive: naiveActive[idx], wRn: activeWRenorm[idx] });
+    });
+
+    const orders = [];
+    let investedUsd = 0, naiveInvestedUsd = 0, buyNotional = 0, sellNotional = 0;
+    let l1Err = 0, naiveL1Err = 0;
+    let frozenCnt = 0, activePosCnt = 0, naivePosCnt = 0;
+
+    for (const it of items) {
+      let tgtSh, nvSh, effTgtW, action;
+      if (it.halted) {
+        tgtSh = it.current_shares;
+        nvSh = it.current_shares;
+        effTgtW = (it.current_shares * it.price) / budgetUsd;
+        action = "FROZEN";
+        frozenCnt += 1;
+      } else {
+        const sol = activeSol.get(it.symbol);
+        tgtSh = sol.shares;
+        nvSh = sol.naive;
+        effTgtW = sol.wRn * (residualBudget / budgetUsd);
+        const d = tgtSh - it.current_shares;
+        action = d > 0 ? "BUY" : (d < 0 ? "SELL" : "HOLD");
+      }
+
+      const deltaSh = tgtSh - it.current_shares;
+      const tgtNotional = tgtSh * it.price;
+      const nvNotional = nvSh * it.price;
+      const tradeNotional = deltaSh * it.price;
+      const absTrade = Math.abs(tradeNotional);
+      const estCost = absTrade * (cleanCostBps / 10000.0);
+      const actualW = tgtNotional / budgetUsd;
+      const nvW = nvNotional / budgetUsd;
+
+      investedUsd += tgtNotional;
+      naiveInvestedUsd += nvNotional;
+      if (tradeNotional > 0) buyNotional += tradeNotional;
+      else if (tradeNotional < 0) sellNotional += -tradeNotional;
+
+      l1Err += Math.abs(actualW - effTgtW);
+      naiveL1Err += Math.abs(nvW - effTgtW);
+      if (tgtSh > 0) activePosCnt += 1;
+      if (nvSh > 0) naivePosCnt += 1;
+
+      orders.push({
+        symbol: it.symbol,
+        halted: it.halted,
+        action,
+        price: it.price,
+        adv_shares: it.adv_shares || 5000000,
+        current_shares: it.current_shares,
+        shares: tgtSh,
+        delta_shares: deltaSh,
+        naive_shares: nvSh,
+        target_weight_pct: effTgtW * 100,
+        actual_weight_pct: actualW * 100,
+        weight_diff_bps: (actualW - effTgtW) * 10000,
+        target_notional_usd: tgtNotional,
+        trade_notional_usd: tradeNotional,
+        abs_trade_notional_usd: absTrade,
+        est_cost_usd: estCost,
+      });
+    }
+
+    const actionRank = { FROZEN: 0, SELL: 1, BUY: 2, HOLD: 3 };
+    orders.sort((a, b) => (actionRank[a.action] - actionRank[b.action]) || (b.abs_trade_notional_usd - a.abs_trade_notional_usd) || a.symbol.localeCompare(b.symbol));
+
+    const cashDragUsd = Math.max(0, budgetUsd - investedUsd);
+    const naiveCashDragUsd = Math.max(0, budgetUsd - naiveInvestedUsd);
+    const cashDragPct = (cashDragUsd / budgetUsd) * 100;
+    const naiveCashDragPct = (naiveCashDragUsd / budgetUsd) * 100;
+    const grossTraded = buyNotional + sellNotional;
+    const estTurnoverCost = grossTraded * (cleanCostBps / 10000.0);
+
+    const summary = {
+      scope_label: basket.label,
+      solver_used: "Two-Phase Marginal-TE",
+      budget_usd: budgetUsd,
+      cost_bps: cleanCostBps,
+      w_max: wMax,
+      frozen_count: frozenCnt,
+      frozen_symbols: frozenItems.map((x) => x.symbol),
+      frozen_notional_usd: frozenNotional,
+      frozen_weight_pct: (frozenNotional / budgetUsd) * 100,
+      residual_budget_usd: residualBudget,
+      invested_usd: investedUsd,
+      cash_drag_usd: cashDragUsd,
+      cash_drag_pct: cashDragPct,
+      naive_invested_usd: naiveInvestedUsd,
+      naive_cash_drag_usd: naiveCashDragUsd,
+      naive_cash_drag_pct: naiveCashDragPct,
+      cash_drag_saved_usd: naiveCashDragUsd - cashDragUsd,
+      cash_drag_saved_pct: naiveCashDragPct - cashDragPct,
+      l1_weight_error_bps: l1Err * 10000,
+      naive_l1_weight_error_bps: naiveL1Err * 10000,
+      active_positions_count: activePosCnt,
+      naive_active_positions_count: naivePosCnt,
+      total_symbols: orders.length,
+      buy_notional_usd: buyNotional,
+      sell_notional_usd: sellNotional,
+      oneway_turnover_pct: (0.5 * grossTraded / budgetUsd) * 100,
+      estimated_turnover_cost_usd: estTurnoverCost,
+    };
+
+    return { summary, orders, exports: buildRebalExports(summary, orders) };
+  }
+
+  function renderRebalResult(res, receipt) {
+    lastRebalResult = res;
+    const kpiHost = $("#rebal-kpis");
+    const tbody = $("#rebal-orders-body");
+    const receiptHost = $("#rebal-receipt-banner");
+    const metaEl = $("#rebal-basket-meta");
+    if (!kpiHost || !tbody) return;
+    clear(kpiHost);
+    clear(tbody);
+
+    const s = res.summary;
+    if (metaEl) {
+      metaEl.textContent = s.scope_label + " · " + s.total_symbols + " 只标的 · 停牌冻结 " + s.frozen_count + " 只 · 预算 " + Desk.fmtMoney(s.budget_usd, 0);
+    }
+
+    const tiles = [
+      {
+        id: "rebal-kpi-solver",
+        k: "整数求解引擎",
+        v: "Marginal-TE",
+        sub: "建仓 " + s.active_positions_count + "/" + s.total_symbols + " (Naive " + s.naive_active_positions_count + ") · L1 " + s.l1_weight_error_bps.toFixed(0) + "bp",
+        cls: "t-accent",
+      },
+      {
+        id: "rebal-kpi-drag",
+        k: "整股优化现金拖累",
+        v: Desk.fmtPct(s.cash_drag_pct, 2),
+        sub: Desk.fmtMoney(s.cash_drag_usd, 2) + " · 已投 " + Desk.fmtMoney(s.invested_usd, 0),
+        cls: s.cash_drag_pct <= 2.5 ? "up" : "",
+      },
+      {
+        id: "rebal-kpi-naive",
+        k: "Naive Floor 现金拖累",
+        v: Desk.fmtPct(s.naive_cash_drag_pct, 2),
+        sub: Desk.fmtMoney(s.naive_cash_drag_usd, 2) + " · L1 " + s.naive_l1_weight_error_bps.toFixed(0) + "bp",
+        cls: "down",
+      },
+      {
+        id: "rebal-kpi-saved",
+        k: "较 Naive 节省闲置现金",
+        v: Desk.fmtSignedMoney(s.cash_drag_saved_usd, 2),
+        sub: "拖累降幅 " + Desk.fmtPct(s.cash_drag_saved_pct, 2) + " · 零碎股",
+        cls: s.cash_drag_saved_usd >= 0 ? "up" : "down",
+      },
+      {
+        id: "rebal-kpi-cost",
+        k: "预估调仓费用 (" + s.cost_bps.toFixed(0) + "bp)",
+        v: Desk.fmtMoney(s.estimated_turnover_cost_usd, 2),
+        sub: "买 " + Desk.fmtCompactUsd(s.buy_notional_usd) + " / 卖 " + Desk.fmtCompactUsd(s.sell_notional_usd) + " · 换手 " + s.oneway_turnover_pct.toFixed(1) + "%",
+        cls: "",
+      },
+      {
+        id: "rebal-kpi-frozen",
+        k: "停牌冻结 (frozen_weight)",
+        v: s.frozen_count + " 只",
+        sub: s.frozen_count > 0
+          ? (s.frozen_symbols.join(",") + " · " + Desk.fmtMoney(s.frozen_notional_usd, 0) + " · Δ=0")
+          : "全篮子可交易 · 余 " + Desk.fmtMoney(s.residual_budget_usd, 0),
+        cls: s.frozen_count > 0 ? "t-warn" : "",
+      },
+    ];
+
+    for (const t of tiles) {
+      kpiHost.appendChild(el("div", { class: "rebal-kpi", id: t.id }, [
+        el("div", { class: "rebal-kpi-k", text: t.k }),
+        el("div", { class: "rebal-kpi-v num " + t.cls, text: t.v }),
+        el("div", { class: "rebal-kpi-s num", text: t.sub }),
+      ]));
+    }
+
+    if (receiptHost) {
+      clear(receiptHost);
+      if (receipt) {
+        receiptHost.hidden = false;
+        receiptHost.appendChild(el("span", { class: "t-green b", text: "⛓ 已写入浏览器 SHA-256 预览回执：" }));
+        receiptHost.appendChild(el("code", { class: "mono", id: "rebal-receipt-id", text: receipt.receipt_id }));
+        receiptHost.appendChild(el("span", { class: "muted mono", text: " · sha=" + String(receipt.entry_sha256 || "").slice(0, 16) + "… · executed=false" }));
+      } else {
+        receiptHost.hidden = true;
+      }
+    }
+
+    for (const r of res.orders) {
+      const actCls = r.action === "BUY" ? "act-buy" : (r.action === "SELL" ? "act-sell" : (r.action === "FROZEN" ? "act-frozen" : "act-hold"));
+      const deltaTxt = r.delta_shares > 0 ? ("+" + r.delta_shares) : String(r.delta_shares);
+      tbody.appendChild(el("tr", { class: r.halted ? "row-frozen" : "", dataset: { sym: r.symbol, action: r.action } }, [
+        el("td", { class: "mono b", text: r.symbol }),
+        el("td", {}, [el("span", { class: "act-pill " + actCls, text: r.halted ? "FROZEN 停牌" : r.action })]),
+        el("td", { class: "r num", text: String(r.current_shares) }),
+        el("td", { class: "r num b", text: String(r.shares) }),
+        el("td", { class: "r num " + Desk.signClass(r.delta_shares), text: deltaTxt }),
+        el("td", { class: "r num muted", text: String(r.naive_shares) }),
+        el("td", { class: "r num", text: Desk.fmtMoney(r.price, 2) }),
+        el("td", { class: "r num", text: Desk.fmtMoney(r.target_notional_usd, 2) }),
+        el("td", { class: "r num " + Desk.signClass(r.trade_notional_usd), text: Desk.fmtSignedMoney(r.trade_notional_usd, 2) }),
+        el("td", { class: "r num", text: Desk.fmtPct(r.target_weight_pct, 2) }),
+        el("td", { class: "r num", text: Desk.fmtPct(r.actual_weight_pct, 2) }),
+        el("td", { class: "r num " + Desk.signClass(r.weight_diff_bps), text: Desk.fmtBps(r.weight_diff_bps, 1, true) }),
+        el("td", { class: "r num muted", text: Desk.fmtMoney(r.est_cost_usd, 2) }),
+      ]));
+    }
+
+    // Sync PEP quick button label
+    const haltBtn = $("#rebal-halt-pep-btn");
+    if (haltBtn) {
+      const hasPep = parseHaltedSymbols().includes("PEP");
+      haltBtn.textContent = hasPep ? "解除停牌 PEP" : "演练停牌 PEP";
+      haltBtn.classList.toggle("btn-primary", hasPep);
+    }
+
+    evaluatePreflight({ silent: true });
+  }
+
+  async function runWholeShareSolve(opts) {
+    const errEl = $("#rebal-err");
+    if (errEl) errEl.textContent = "";
+    try {
+      const res = computeWholeSharePlan();
+      let receipt = null;
+      const shouldRecord = !(opts && opts.silent) && $("#rebal-record-receipt") && $("#rebal-record-receipt").checked;
+      if (shouldRecord) {
+        const rResp = await Desk.api("POST", "/api/rebalance/receipt", {
+          scope_label: res.summary.scope_label,
+          budget_usd: res.summary.budget_usd,
+          cash_drag_pct: +res.summary.cash_drag_pct.toFixed(2),
+          cash_drag_saved_usd: +res.summary.cash_drag_saved_usd.toFixed(2),
+          frozen_symbols: res.summary.frozen_symbols,
+        });
+        receipt = rResp.data;
+        Desk.emit("audit:reload");
+      }
+      renderRebalResult(res, receipt);
+      if (!(opts && opts.silent)) {
+        if (receipt) {
+          Desk.toast("已求解整股优化并写入回执 " + receipt.receipt_id + "（executed=false）", "ok");
+        } else {
+          Desk.toast("整股优化完成 · 较 Naive 节省闲置现金 " + Desk.fmtSignedMoney(res.summary.cash_drag_saved_usd, 2), "ok");
+        }
+      }
+      return res;
+    } catch (err) {
+      if (errEl) errEl.textContent = err.message || String(err);
+      if (!(opts && opts.silent)) Desk.toast(err.message || "整股优化失败", "err");
+      return null;
+    }
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = el("a", { href: url, download: filename, class: "sr-hidden" });
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    Desk.toast("已导出：" + filename, "ok");
+  }
+
+  /* ---- 3. 7-Rule Pre-Trade Risk Firewall ---- */
+  function evaluatePreflight(opts) {
+    const banner = $("#pf-verdict-banner");
+    const headHost = $("#pf-head");
+    const rulesHost = $("#pf-rules-grid");
+    const latMeta = $("#pf-latency-meta");
+    const killCb = $("#pf-kill-switch");
+    const killLbl = $("#pf-kill-label");
+    const capSlider = $("#pf-order-cap");
+    const capValEl = $("#pf-order-cap-val");
+    const collarDrillCb = $("#pf-collar-drill");
+    if (!banner || !headHost || !rulesHost || !lastRebalResult) return null;
+
+    const t0 = performance.now();
+    const killManual = Boolean(killCb && killCb.checked);
+    const maxOrderUsd = capSlider ? parseFloat(capSlider.value) || 5000 : 5000;
+    const collarDrill = Boolean(collarDrillCb && collarDrillCb.checked);
+    if (capValEl) capValEl.textContent = Desk.fmtMoney(maxOrderUsd, 0);
+    if (killLbl) killLbl.classList.toggle("is-tripped", killManual);
+
+    const s = lastRebalResult.summary;
+    const orders = lastRebalResult.orders || [];
+    const maxCollarPct = 3.0;
+    const maxAdvPct = 2.0;
+    const wMaxPct = s.w_max * 100;
+    const maxGrossLev = 1.20;
+
+    let haltedViol = 0, frozenProtected = 0;
+    let worstCollar = 0, collarViol = 0;
+    let worstAdv = 0, advViol = 0;
+    let worstOrderUsd = 0, notionalViol = 0;
+    let worstWeightPct = 0, concViol = 0;
+    let injectedFatFinger = false;
+
+    for (const o of orders) {
+      if (o.halted) {
+        if (o.delta_shares !== 0) haltedViol += 1;
+        else frozenProtected += 1;
+      }
+      if (o.delta_shares !== 0) {
+        let collar = 0.0;
+        if (collarDrill && !injectedFatFinger && o.action === "BUY") {
+          collar = 4.5;
+          injectedFatFinger = true;
+        }
+        worstCollar = Math.max(worstCollar, collar);
+        if (collar > maxCollarPct + 1e-9) collarViol += 1;
+
+        const advPct = o.adv_shares > 0 ? (Math.abs(o.delta_shares) / o.adv_shares) * 100 : 0;
+        worstAdv = Math.max(worstAdv, advPct);
+        if (advPct > maxAdvPct + 1e-9) advViol += 1;
+
+        worstOrderUsd = Math.max(worstOrderUsd, o.abs_trade_notional_usd);
+        if (o.abs_trade_notional_usd > maxOrderUsd + 1e-6) notionalViol += 1;
+      }
+      if (!o.halted) {
+        worstWeightPct = Math.max(worstWeightPct, o.actual_weight_pct);
+        if (o.actual_weight_pct > wMaxPct + 0.05) concViol += 1;
+      }
+    }
+
+    const grossLev = s.budget_usd > 0 ? (s.invested_usd / s.budget_usd) : 0;
+    const levPassed = grossLev <= maxGrossLev + 1e-9;
+
+    const rules = [
+      {
+        code: "KILL_SWITCH",
+        name_zh: "全局熔断开关",
+        passed: !killManual,
+        obs: killManual ? "TRIPPED (手动)" : "ARMED (0.00%)",
+        lim: "DD > -3.0%",
+      },
+      {
+        code: "HALTED_SYMBOL",
+        name_zh: "停牌冻结校验",
+        passed: haltedViol === 0,
+        obs: haltedViol === 0 ? ("保护 " + frozenProtected + " 只") : ("违规 " + haltedViol + " 只"),
+        lim: "delta = 0",
+      },
+      {
+        code: "PRICE_COLLAR",
+        name_zh: "胖手指价格笼子",
+        passed: collarViol === 0,
+        obs: "max " + worstCollar.toFixed(2) + "%",
+        lim: "≤ " + maxCollarPct.toFixed(1) + "%",
+      },
+      {
+        code: "ADV_PARTICIPATION",
+        name_zh: "ADV 流动性上限",
+        passed: advViol === 0,
+        obs: "max " + worstAdv.toFixed(4) + "%",
+        lim: "≤ " + maxAdvPct.toFixed(1) + "%",
+      },
+      {
+        code: "ORDER_NOTIONAL_CAP",
+        name_zh: "单笔金额上限",
+        passed: notionalViol === 0,
+        obs: "max " + Desk.fmtMoney(worstOrderUsd, 0),
+        lim: "≤ " + Desk.fmtMoney(maxOrderUsd, 0),
+      },
+      {
+        code: "SINGLE_NAME_CAP",
+        name_zh: "单票集中度上限",
+        passed: concViol === 0,
+        obs: "max " + worstWeightPct.toFixed(2) + "%",
+        lim: "≤ " + wMaxPct.toFixed(1) + "%",
+      },
+      {
+        code: "GROSS_LEVERAGE",
+        name_zh: "组合总杠杆上限",
+        passed: levPassed,
+        obs: grossLev.toFixed(2) + "x",
+        lim: "≤ " + maxGrossLev.toFixed(2) + "x",
+      },
+    ];
+
+    const passedCount = rules.filter((r) => r.passed).length;
+    const triggered = rules.filter((r) => !r.passed).map((r) => r.code);
+    const isOk = triggered.length === 0;
+    const actionCode = killManual ? "REJECT_ALL" : (isOk ? "READY_TO_EXPORT" : "REJECT_ORDER");
+    const elapsedUs = Math.max(12, Math.round((performance.now() - t0) * 1000));
+
+    lastPreflightResult = { verdict: isOk ? "APPROVED" : "REJECTED", actionCode, passedCount, triggered, rules, elapsedUs };
+
+    banner.className = "pf-banner " + (isOk ? "pf-ok" : "pf-bad");
+    clear(headHost);
+    headHost.appendChild(el("span", {
+      id: "pf-verdict-pill",
+      class: "fresh-pill " + (isOk ? "fp-ok" : "fp-red"),
+      text: isOk
+        ? ("✓ APPROVED " + passedCount + "/7 · " + actionCode)
+        : ("✗ " + actionCode + " · " + passedCount + "/7 通过 (" + triggered.join(", ") + ")"),
+    }));
+    headHost.appendChild(el("span", {
+      class: "num",
+      text: "扫描 " + orders.length + " 笔调仓单 · 停牌保护 " + frozenProtected + " 只 · 总杠杆 " + grossLev.toFixed(2) + "x",
+    }));
+    headHost.appendChild(el("span", { class: "muted mono xs", text: "延迟 " + elapsedUs + " μs · executed=false" }));
+
+    if (latMeta) {
+      latMeta.textContent = "7/7 规则引擎 · 耗时 " + elapsedUs + " μs · executed=false";
+    }
+
+    clear(rulesHost);
+    for (const r of rules) {
+      rulesHost.appendChild(el("div", { class: "pf-rule " + (r.passed ? "pr-ok" : "pr-bad"), dataset: { rule: r.code } }, [
+        el("div", { class: "pr-top" }, [
+          el("span", { text: (r.passed ? "✓ " : "✗ ") + r.code }),
+          el("span", { text: r.passed ? "PASS" : "BLOCK" }),
+        ]),
+        el("div", { class: "pr-sub" }, [
+          el("span", { text: r.name_zh }),
+          el("span", { class: "mono num", text: r.obs + " (" + r.lim + ")" }),
+        ]),
+      ]));
+    }
+
+    if (!(opts && opts.silent)) {
+      Desk.toast(
+        isOk ? "盘前风控预检通过：APPROVED 7/7 (executed=false)" : ("盘前风控拦截：" + actionCode + " (" + triggered.join(", ") + ")"),
+        isOk ? "ok" : "warn"
+      );
+    }
+    return lastPreflightResult;
+  }
+
+  WS2Ops.onTruthUpdate = function (truth) {
+    renderReconBar(truth);
+    if (!lastRebalResult) {
+      runWholeShareSolve({ silent: true });
+    }
+  };
+
+  WS2Ops.init = function () {
+    const drillBtn = $("#ws2-recon-drill-btn");
+    if (drillBtn) {
+      drillBtn.addEventListener("click", () => {
+        reconBreakInjected = !reconBreakInjected;
+        renderReconBar(Desk.state.truth);
+        Desk.toast(
+          reconBreakInjected ? "已注入 NVDA 1 股模拟断点（Fail-Closed 拦截激活）" : "已恢复 T+1 三方账实洁净状态 ($0.0000)",
+          reconBreakInjected ? "warn" : "ok"
+        );
+      });
+    }
+
+    const presetSel = $("#rebal-preset");
+    if (presetSel) {
+      presetSel.addEventListener("change", () => {
+        const b = getActiveRebalBasket(presetSel.value);
+        if ($("#rebal-budget")) $("#rebal-budget").value = String(b.budget);
+        if ($("#rebal-cost-bps")) $("#rebal-cost-bps").value = String(b.cost_bps);
+        if ($("#rebal-wmax")) $("#rebal-wmax").value = String(b.w_max);
+        runWholeShareSolve({ silent: true });
+      });
+    }
+
+    for (const id of ["#rebal-budget", "#rebal-cost-bps", "#rebal-wmax", "#rebal-halted"]) {
+      const inp = $(id);
+      if (inp) inp.addEventListener("change", () => runWholeShareSolve({ silent: true }));
+    }
+
+    const haltPepBtn = $("#rebal-halt-pep-btn");
+    if (haltPepBtn) {
+      haltPepBtn.addEventListener("click", () => {
+        const inp = $("#rebal-halted");
+        if (!inp) return;
+        const cur = parseHaltedSymbols();
+        const next = cur.includes("PEP") ? cur.filter((x) => x !== "PEP") : [...cur, "PEP"];
+        inp.value = next.join(", ");
+        runWholeShareSolve({ silent: false });
+      });
+    }
+
+    const solveBtn = $("#rebal-solve");
+    if (solveBtn) solveBtn.addEventListener("click", () => runWholeShareSolve({ silent: false }));
+
+    const csvBtn = $("#rebal-export-csv");
+    if (csvBtn) {
+      csvBtn.addEventListener("click", () => {
+        if (!lastRebalResult) return;
+        const stamp = new Date().toISOString().slice(0, 10);
+        downloadFile("quant-desk-v3-rebal-" + lastRebalResult.summary.scope_label + "-" + stamp + ".csv", lastRebalResult.exports.csv, "text/csv;charset=utf-8");
+      });
+    }
+    const mdBtn = $("#rebal-export-md");
+    if (mdBtn) {
+      mdBtn.addEventListener("click", () => {
+        if (!lastRebalResult) return;
+        const stamp = new Date().toISOString().slice(0, 10);
+        downloadFile("quant-desk-v3-rebal-" + lastRebalResult.summary.scope_label + "-" + stamp + ".md", lastRebalResult.exports.markdown, "text/markdown;charset=utf-8");
+      });
+    }
+
+    const killCb = $("#pf-kill-switch");
+    if (killCb) killCb.addEventListener("change", () => evaluatePreflight({ silent: false }));
+    const capSlider = $("#pf-order-cap");
+    if (capSlider) capSlider.addEventListener("input", () => evaluatePreflight({ silent: true }));
+    const collarCb = $("#pf-collar-drill");
+    if (collarCb) collarCb.addEventListener("change", () => evaluatePreflight({ silent: false }));
+    const pfRunBtn = $("#pf-run-btn");
+    if (pfRunBtn) pfRunBtn.addEventListener("click", () => evaluatePreflight({ silent: false }));
+
+    // Quick-jump buttons in WS2 toolbar
+    const jumpPairs = [
+      ["#ws2-jump-recon", "#ws2-recon-bar"],
+      ["#ws2-jump-rebal", "#ws2-rebal-panel"],
+      ["#ws2-jump-pf", "#ws2-preflight-panel"],
+    ];
+    for (const [btnSel, targetSel] of jumpPairs) {
+      const btn = $(btnSel);
+      if (btn) btn.addEventListener("click", () => { const t = $(targetSel); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    }
+
+    // Initial deterministic render
+    renderReconBar(Desk.state.truth);
+    runWholeShareSolve({ silent: true });
+  };
+
+  /* =========================================================================
+     WS4 · Multi-Market Monitor (CRYPTO 24h Live Coinbase CORS + US/HK/CN)
+     ========================================================================= */
+  const Market = (Desk.Market = {});
+  const MKT_STORAGE_KEY = "qd.public.v3.customSymbols";
+
+  const MARKET_META = {
+    CRYPTO: { label_zh: "加密 CRYPTO 24h", currency: "USD", defaults: ["BTC-USD", "ETH-USD", "SOL-USD"], placeholder: "添加代码 (如 DOGE-USD)" },
+    US:     { label_zh: "美股 US",          currency: "USD", defaults: ["SPY", "QQQ", "NVDA", "AAPL", "MSFT", "TLT", "GLDM"], placeholder: "添加代码 (如 TSLA)" },
+    HK:     { label_zh: "港股 HK",          currency: "HKD", defaults: ["0700.HK", "9988.HK", "3690.HK", "1810.HK"], placeholder: "添加代码 (如 9618.HK)" },
+    CN:     { label_zh: "A股 CN",           currency: "CNY", defaults: ["600519.SS", "300750.SZ", "000858.SZ", "601318.SS"], placeholder: "添加代码 (如 000001.SZ)" },
+  };
+
+  const SYMBOL_CATALOG = {
+    "BTC-USD":   { name_zh: "比特币 BTC",     ccy: "USD", base: 97420.00, vol: 0.024, avgVol: 24500 },
+    "ETH-USD":   { name_zh: "以太坊 ETH",     ccy: "USD", base: 3485.00,  vol: 0.029, avgVol: 185000 },
+    "SOL-USD":   { name_zh: "索拉纳 SOL",     ccy: "USD", base: 196.40,   vol: 0.036, avgVol: 2150000 },
+    "SPY":       { name_zh: "标普 500 ETF",   ccy: "USD", base: 598.40,   vol: 0.009, avgVol: 48500000 },
+    "QQQ":       { name_zh: "纳指 100 ETF",   ccy: "USD", base: 518.20,   vol: 0.012, avgVol: 34200000 },
+    "NVDA":      { name_zh: "英伟达",         ccy: "USD", base: 136.80,   vol: 0.026, avgVol: 210000000 },
+    "AAPL":      { name_zh: "苹果",           ccy: "USD", base: 248.60,   vol: 0.014, avgVol: 44000000 },
+    "MSFT":      { name_zh: "微软",           ccy: "USD", base: 438.90,   vol: 0.013, avgVol: 19500000 },
+    "TLT":       { name_zh: "20年美债 ETF",   ccy: "USD", base: 91.35,    vol: 0.009, avgVol: 28000000 },
+    "GLDM":      { name_zh: "黄金迷你 ETF",   ccy: "USD", base: 52.80,    vol: 0.008, avgVol: 3100000 },
+    "0700.HK":   { name_zh: "腾讯控股",       ccy: "HKD", base: 416.20,   vol: 0.018, avgVol: 16200000 },
+    "9988.HK":   { name_zh: "阿里巴巴-W",     ccy: "HKD", base: 86.45,    vol: 0.022, avgVol: 58000000 },
+    "3690.HK":   { name_zh: "美团-W",         ccy: "HKD", base: 162.80,   vol: 0.025, avgVol: 32500000 },
+    "1810.HK":   { name_zh: "小米集团-W",     ccy: "HKD", base: 31.65,    vol: 0.024, avgVol: 112000000 },
+    "600519.SS": { name_zh: "贵州茅台",       ccy: "CNY", base: 1528.00,  vol: 0.013, avgVol: 2950000 },
+    "300750.SZ": { name_zh: "宁德时代",       ccy: "CNY", base: 264.50,   vol: 0.021, avgVol: 24800000 },
+    "000858.SZ": { name_zh: "五粮液",         ccy: "CNY", base: 144.20,   vol: 0.016, avgVol: 18200000 },
+    "601318.SS": { name_zh: "中国平安",       ccy: "CNY", base: 54.30,    vol: 0.015, avgVol: 56000000 },
+  };
+
+  const mState = {
+    market: "CRYPTO",
+    symbol: "BTC-USD",
+    range: "1mo",
+    chartType: "candle",
+    quotes: [],
+    bars: [],
+    liveActive: false,
+    liveCache: new Map(),      // sym -> live quote object
+    liveCandles: new Map(),    // sym|range -> bars array
+    fetchedAtUtc: new Date().toISOString(),
+    hoverIdx: null,
+    chartGeo: null,
+    initialized: false,
+    autoLiveAttempted: false,
+    fetchingLive: false,
+  };
+
+  function hashSeedStr(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function loadCustomSymbolsMap() {
+    try {
+      const raw = localStorage.getItem(MKT_STORAGE_KEY);
+      const obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === "object") ? obj : {};
+    } catch (_) { return {}; }
+  }
+  function saveCustomSymbolsMap(map) {
+    try { localStorage.setItem(MKT_STORAGE_KEY, JSON.stringify(map)); } catch (_) {}
+  }
+  function getCustomList(market) {
+    const m = loadCustomSymbolsMap();
+    return Array.isArray(m[market]) ? m[market] : [];
+  }
+  function getMarketSymbols(market) {
+    const def = (MARKET_META[market] && MARKET_META[market].defaults) || [];
+    const custom = getCustomList(market);
+    return Array.from(new Set([...def, ...custom]));
+  }
+
+  function symMetaFor(market, sym) {
+    if (SYMBOL_CATALOG[sym]) return SYMBOL_CATALOG[sym];
+    const seed = hashSeedStr(market + ":" + sym);
+    const base = +(15 + (seed % 32000) / 100).toFixed(2);
+    return {
+      name_zh: sym + " (自定义)",
+      ccy: (MARKET_META[market] && MARKET_META[market].currency) || "USD",
+      base,
+      vol: 0.022,
+      avgVol: 1200000,
+    };
+  }
+
+  function curPrefix(ccy) {
+    if (ccy === "HKD") return "HK$";
+    if (ccy === "CNY") return "¥";
+    return "$";
+  }
+  function fmtPx(v, ccy) {
+    if (!Desk.isNum(v)) return "—";
+    const dec = Math.abs(v) >= 10 ? 2 : 4;
+    return curPrefix(ccy) + v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function fmtVol(v) {
+    if (!Desk.isNum(v) || v <= 0) return "—";
+    if (v >= 1e9) return (v / 1e9).toFixed(2) + "B";
+    if (v >= 1e6) return (v / 1e6).toFixed(2) + "M";
+    if (v >= 1e3) return (v / 1e3).toFixed(1) + "K";
+    return v.toFixed(0);
+  }
+
+  function buildStaticBars(market, sym, rangeKey) {
+    const meta = symMetaFor(market, sym);
+    const nBars = rangeKey === "5d" ? 36 : (rangeKey === "3mo" ? 84 : 30);
+    const stepSec = rangeKey === "5d" ? 3600 * 3 : 86400;
+    const anchorMs = Date.parse("2026-12-18T16:00:00Z");
+    const startSec = Math.floor(anchorMs / 1000) - (nBars - 1) * stepSec;
+    const rng = mulberry32(hashSeedStr("qd3:" + market + ":" + sym + ":" + rangeKey));
+
+    const rawCloses = [1.0];
+    for (let i = 1; i < nBars; i++) {
+      const r = randn(rng) * meta.vol * (rangeKey === "5d" ? 0.42 : 0.95);
+      rawCloses.push(Math.max(0.25, rawCloses[i - 1] * Math.exp(r)));
+    }
+    const scale = meta.base / rawCloses[rawCloses.length - 1];
+    const bars = [];
+    let prevC = rawCloses[0] * scale;
+    const dec = meta.base >= 5 ? 2 : 4;
+
+    for (let i = 0; i < nBars; i++) {
+      const ts = startSec + i * stepSec;
+      const c = rawCloses[i] * scale;
+      const o = i > 0 ? prevC : c * (1 + (rng() - 0.5) * meta.vol * 0.4);
+      const spread = Math.abs(c - o) + c * meta.vol * (0.35 + 0.5 * rng());
+      const hi = Math.max(o, c) + spread * 0.52;
+      const lo = Math.max(0.01, Math.min(o, c) - spread * 0.52);
+      const d = new Date(ts * 1000);
+      const pad = (x) => String(x).padStart(2, "0");
+      const lbl = rangeKey === "5d"
+        ? (pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()) + " " + pad(d.getUTCHours()) + ":00")
+        : (d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()));
+      bars.push({
+        t: ts,
+        label: lbl,
+        open: +o.toFixed(dec),
+        high: +hi.toFixed(dec),
+        low: +lo.toFixed(dec),
+        close: +c.toFixed(dec),
+        volume: Math.round(meta.avgVol * (0.55 + rng() * 0.9)),
+      });
+      prevC = c;
+    }
+    return bars;
+  }
+
+  function buildStaticQuote(market, sym) {
+    const meta = symMetaFor(market, sym);
+    const bars = buildStaticBars(market, sym, "1mo");
+    const last = bars[bars.length - 1];
+    const prev = bars.length >= 2 ? bars[bars.length - 2] : last;
+    const chg = last.close - prev.close;
+    const chgPct = prev.close > 0 ? (chg / prev.close) * 100 : 0;
+    const dec = meta.base >= 5 ? 2 : 4;
+    return {
+      symbol: sym,
+      name_zh: meta.name_zh,
+      market,
+      currency: meta.ccy,
+      price: +last.close.toFixed(dec),
+      prev_close: +prev.close.toFixed(dec),
+      change: +chg.toFixed(dec),
+      change_pct: +chgPct.toFixed(2),
+      day_high: last.high,
+      day_low: last.low,
+      volume: last.volume,
+      is_live: false,
+      source: "static_demo_snapshot",
+    };
+  }
+
+  /* ---- Runtime-only Coinbase Exchange Public CORS Fetch (Zero API Keys, Zero console.error) ---- */
+  async function fetchJsonSafe(url, timeoutMs) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, timeoutMs || 3500) : null;
+    try {
+      const resp = await fetch(url, {
+        method: "GET",
+        mode: "cors",
+        credentials: "omit",
+        cache: "no-store",
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (!resp || !resp.ok) return null;
+      return await resp.json();
+    } catch (_) {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function fetchCoinbaseQuote(sym) {
+    const q = encodeURIComponent(sym);
+    const [ticker, stats] = await Promise.all([
+      fetchJsonSafe("https://api.exchange.coinbase.com/products/" + q + "/ticker", 3500),
+      fetchJsonSafe("https://api.exchange.coinbase.com/products/" + q + "/stats", 3500),
+    ]);
+    if (!ticker || !ticker.price) return null;
+    const px = parseFloat(ticker.price);
+    if (!Number.isFinite(px) || px <= 0) return null;
+    const open24 = stats && stats.open ? parseFloat(stats.open) : px;
+    const hi24 = stats && stats.high ? parseFloat(stats.high) : px;
+    const lo24 = stats && stats.low ? parseFloat(stats.low) : px;
+    const vol24 = stats && stats.volume ? parseFloat(stats.volume) : parseFloat(ticker.volume || "0");
+    const chg = px - open24;
+    const chgPct = open24 > 0 ? (chg / open24) * 100 : 0;
+    const dec = px >= 5 ? 2 : 4;
+    const meta = symMetaFor("CRYPTO", sym);
+    return {
+      symbol: sym,
+      name_zh: meta.name_zh,
+      market: "CRYPTO",
+      currency: "USD",
+      price: +px.toFixed(dec),
+      prev_close: +open24.toFixed(dec),
+      change: +chg.toFixed(dec),
+      change_pct: +chgPct.toFixed(2),
+      day_high: +hi24.toFixed(dec),
+      day_low: +lo24.toFixed(dec),
+      volume: Number.isFinite(vol24) ? +vol24.toFixed(2) : 0,
+      is_live: true,
+      source: "coinbase_public_cors",
+    };
+  }
+
+  async function fetchCoinbaseCandles(sym, rangeKey) {
+    const q = encodeURIComponent(sym);
+    const gran = rangeKey === "5d" ? 3600 : 86400;
+    const limitN = rangeKey === "5d" ? 120 : (rangeKey === "3mo" ? 90 : 30);
+    let raw = await fetchJsonSafe("https://api.exchange.coinbase.com/products/" + q + "/candles?granularity=" + gran, 3500);
+    if ((!Array.isArray(raw) || !raw.length) && gran !== 86400) {
+      raw = await fetchJsonSafe("https://api.exchange.coinbase.com/products/" + q + "/candles?granularity=86400", 3500);
+    }
+    if (!Array.isArray(raw) || !raw.length) return null;
+    const sorted = raw.filter((r) => Array.isArray(r) && r.length >= 6).sort((a, b) => a[0] - b[0]).slice(-limitN);
+    if (!sorted.length) return null;
+    const pad = (x) => String(x).padStart(2, "0");
+    return sorted.map((row) => {
+      const ts = Number(row[0]);
+      const lo = Number(row[1]), hi = Number(row[2]), op = Number(row[3]), cl = Number(row[4]), vol = Number(row[5]);
+      const d = new Date(ts * 1000);
+      const dec = cl >= 5 ? 2 : 4;
+      const lbl = (gran === 3600)
+        ? (pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()) + " " + pad(d.getUTCHours()) + ":00")
+        : (d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()));
+      return {
+        t: ts, label: lbl,
+        open: +op.toFixed(dec), high: +hi.toFixed(dec), low: +lo.toFixed(dec), close: +cl.toFixed(dec),
+        volume: Number.isFinite(vol) ? +vol.toFixed(2) : 0,
+      };
+    });
+  }
+
+  function renderProvenanceBanner() {
+    const pill = $("#mkt-session-pill");
+    const reason = $("#mkt-session-reason");
+    const srcEl = $("#mkt-source-meta");
+    if (!pill) return;
+
+    const isCryptoLive = mState.market === "CRYPTO" && mState.liveActive && mState.quotes.some((q) => q.is_live);
+    if (isCryptoLive) {
+      pill.className = "mkt-pill mp-live";
+      pill.textContent = "● 24h 交易中 · Coinbase 公开实时";
+      if (reason) reason.textContent = "已通过浏览器直连 Coinbase Exchange 公共 CORS 接口（零 API Key），7×24 加密实时报价与 K 线已同步。";
+      if (srcEl) srcEl.textContent = "源: api.exchange.coinbase.com · 刷新 " + Desk.fmtLocalHM(mState.fetchedAtUtc);
+    } else {
+      pill.className = "mkt-pill mp-offline";
+      pill.textContent = "○ 纯静态脱敏快照 · 浏览器无后端 CORS 限制";
+      if (reason) {
+        reason.textContent = mState.market === "CRYPTO"
+          ? "当前展示确定性脱敏快照；点击右上角「直连 Coinbase 24h 实时刷新」即可由浏览器直连 Coinbase 公共 CORS 接口获取 24h 实时行情（HTTPS 站点自动直连）。"
+          : "受浏览器无后端 CORS 限制，GitHub Pages 纯静态环境下美股 / 港股 / A 股使用确定性脱敏演示快照（绝不伪装实时盘口）；切换至「加密 CRYPTO 24h」可直连 Coinbase 实时 24h 行情。";
+      }
+      if (srcEl) srcEl.textContent = "源: static_demo_snapshot · " + MARKET_META[mState.market].label_zh;
+    }
+  }
+
+  function renderMarketTape() {
+    const host = $("#mkt-tape");
+    if (!host) return;
+    clear(host);
+    for (const q of mState.quotes) {
+      const cls = Desk.signClass(q.change_pct);
+      const btn = el("button", {
+        type: "button",
+        class: "mkt-tape-item" + (q.symbol === mState.symbol ? " active" : ""),
+        dataset: { sym: q.symbol },
+      }, [
+        el("span", { class: "mono b", text: q.symbol }),
+        el("span", { class: "num", text: fmtPx(q.price, q.currency) }),
+        el("span", { class: "num " + cls, text: Desk.fmtPct(q.change_pct, 2, true) }),
+      ]);
+      btn.addEventListener("click", () => selectMarketSymbol(q.symbol));
+      host.appendChild(btn);
+    }
+  }
+
+  function renderWatchlistTable() {
+    const tbody = $("#mkt-tbl-body");
+    const cnt = $("#mkt-count");
+    if (!tbody) return;
+    clear(tbody);
+    const customSet = new Set(getCustomList(mState.market));
+    if (cnt) cnt.textContent = "(" + mState.quotes.length + ")";
+
+    for (const q of mState.quotes) {
+      const cls = Desk.signClass(q.change_pct);
+      const isCustom = customSet.has(q.symbol);
+      const symCell = el("td", {}, [
+        el("div", { class: "mkt-sym-cell" }, [
+          el("span", { class: "mono b", text: q.symbol }),
+          isCustom ? el("button", {
+            type: "button",
+            class: "mkt-rm-btn",
+            title: "移除自定义代码 " + q.symbol,
+            text: "×",
+            on: {
+              click: (ev) => {
+                ev.stopPropagation();
+                const map = loadCustomSymbolsMap();
+                map[mState.market] = getCustomList(mState.market).filter((s) => s !== q.symbol);
+                saveCustomSymbolsMap(map);
+                loadStaticMarketView();
+              },
+            },
+          }) : null,
+        ]),
+        el("div", { class: "muted xs", text: q.name_zh || q.symbol }),
+      ]);
+      const tr = el("tr", { class: q.symbol === mState.symbol ? "sel" : "", dataset: { sym: q.symbol } }, [
+        symCell,
+        el("td", { class: "r num b", text: fmtPx(q.price, q.currency) }),
+        el("td", { class: "r num " + cls, text: (q.change > 0 ? "+" : "") + Desk.fmtNum(q.change, Math.abs(q.price) >= 10 ? 2 : 4) }),
+        el("td", { class: "r num " + cls, text: Desk.fmtPct(q.change_pct, 2, true) }),
+        el("td", { class: "r num muted", text: fmtPx(q.day_low, q.currency) + "–" + fmtPx(q.day_high, q.currency) }),
+        el("td", { class: "r num muted", text: fmtVol(q.volume) }),
+        el("td", { class: "r" }, [
+          el("span", { class: "mkt-row-tag " + (q.is_live ? "mrt-live" : "mrt-off"), text: q.is_live ? "LIVE" : "快照" }),
+        ]),
+      ]);
+      tr.addEventListener("click", () => selectMarketSymbol(q.symbol));
+      tbody.appendChild(tr);
+    }
+  }
+
+  function renderChartHeader() {
+    const title = $("#mkt-chart-title");
+    const meta = $("#mkt-chart-meta");
+    const foot = $("#mkt-chart-foot");
+    const q = mState.quotes.find((x) => x.symbol === mState.symbol) || mState.quotes[0];
+    if (!q) return;
+    if (title) title.textContent = q.symbol + " · " + (q.name_zh || q.symbol);
+    if (meta) {
+      clear(meta);
+      meta.appendChild(el("span", { class: "num b", text: fmtPx(q.price, q.currency) }));
+      meta.appendChild(el("span", { class: "num " + Desk.signClass(q.change_pct), text: " " + Desk.fmtPct(q.change_pct, 2, true) }));
+      meta.appendChild(el("span", { class: "muted", text: q.is_live ? " · Coinbase 24h 实时" : " · 脱敏快照" }));
+    }
+    if (foot) {
+      clear(foot);
+      const items = [
+        ["前收/24h开", fmtPx(q.prev_close, q.currency)],
+        ["日内最高", fmtPx(q.day_high, q.currency)],
+        ["日内最低", fmtPx(q.day_low, q.currency)],
+        ["成交量", fmtVol(q.volume)],
+        ["周期", mState.range.toUpperCase() + " (" + mState.bars.length + " 根)"],
+        ["数据源", q.is_live ? "Coinbase Public CORS" : "纯静态脱敏快照"],
+      ];
+      for (const [k, v] of items) {
+        foot.appendChild(el("span", {}, [k + " ", el("b", { class: "num", text: v })]));
+      }
+    }
+  }
+
+  function drawMarketCanvas() {
+    const canvas = $("#mkt-canvas");
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 20 || rect.height < 20) return;
+    const { ctx, w, h } = setupCanvas(canvas);
+    const p = themePalette();
+    const bars = mState.bars || [];
+    if (!bars.length) {
+      ctx.fillStyle = p.muted;
+      ctx.font = SANS_SM;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("暂无 K 线数据", w / 2, h / 2);
+      mState.chartGeo = null;
+      return;
+    }
+
+    const q = mState.quotes.find((x) => x.symbol === mState.symbol) || {};
+    const padL = 70, padR = 16, padT = 18, padB = 30;
+    const plotL = padL, plotR = w - padR;
+    const volH = Math.max(28, Math.floor((h - padT - padB) * 0.19));
+    const priceT = padT;
+    const priceB = h - padB - volH - 10;
+    const volT = priceB + 10;
+    const volB = h - padB;
+    const plotW = Math.max(40, plotR - plotL);
+    const priceH = Math.max(40, priceB - priceT);
+
+    let lo = Infinity, hi = -Infinity, maxVol = 0;
+    for (const b of bars) {
+      if (Desk.isNum(b.low)) lo = Math.min(lo, b.low);
+      if (Desk.isNum(b.high)) hi = Math.max(hi, b.high);
+      if (Desk.isNum(b.volume)) maxVol = Math.max(maxVol, b.volume);
+    }
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) { lo = 0; hi = 1; }
+    const pad = (hi - lo || Math.abs(hi) * 0.02 || 1) * 0.12;
+    lo -= pad;
+    hi += pad;
+
+    const n = bars.length;
+    const gutter = Math.min(18, Math.max(8, plotW / (n * 2.2)));
+    const xAt = (i) => (n === 1 ? plotL + plotW / 2 : plotL + gutter + (i / (n - 1)) * Math.max(1, plotW - gutter * 2));
+    const yAt = (v) => priceB - ((v - lo) / (hi - lo)) * priceH;
+    const barW = Math.max(2, Math.min(13, Math.floor(((plotW - gutter * 2) / Math.max(n, 1)) * 0.58)));
+
+    // Y gridlines & labels
+    const steps = 5;
+    ctx.font = MONO;
+    ctx.textBaseline = "middle";
+    for (let k = 0; k <= steps; k++) {
+      const val = lo + (k / steps) * (hi - lo);
+      const y = Math.round(yAt(val)) + 0.5;
+      ctx.strokeStyle = p.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(plotL, y);
+      ctx.lineTo(plotR, y);
+      ctx.stroke();
+      ctx.fillStyle = p.muted;
+      ctx.textAlign = "right";
+      const lbl = val >= 1000 ? val.toLocaleString("en-US", { maximumFractionDigits: 0 }) : (val >= 10 ? val.toFixed(2) : val.toFixed(3));
+      ctx.fillText(lbl, plotL - 8, y);
+    }
+
+    // X axis labels
+    const stepX = Math.max(1, Math.ceil(n / Math.max(4, Math.floor(plotW / 86))));
+    ctx.fillStyle = p.muted;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let i = 0; i < n; i += stepX) {
+      const lbl = String(bars[i].label || "");
+      ctx.fillText(lbl.length > 10 ? lbl.slice(0, 11) : lbl.slice(5), xAt(i), volB + 7);
+    }
+
+    // Volume bars
+    if (maxVol > 0) {
+      for (let i = 0; i < n; i++) {
+        const b = bars[i];
+        const vh = Math.max(1.5, ((b.volume || 0) / maxVol) * (volB - volT));
+        const isUp = b.close >= b.open;
+        ctx.save();
+        ctx.fillStyle = isUp ? p.up : p.down;
+        ctx.globalAlpha = 0.28;
+        ctx.fillRect(Math.round(xAt(i) - barW / 2), volB - vh, barW, vh);
+        ctx.restore();
+      }
+    }
+
+    // Previous close dashed reference
+    if (Desk.isNum(q.prev_close) && q.prev_close >= lo && q.prev_close <= hi) {
+      const py = Math.round(yAt(q.prev_close)) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = p.faint;
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(plotL, py);
+      ctx.lineTo(plotR, py);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (mState.chartType === "area") {
+      const lineCol = bars[n - 1].close >= bars[0].close ? p.up : p.down;
+      ctx.beginPath();
+      bars.forEach((b, i) => {
+        const x = xAt(i), y = yAt(b.close);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = 2.1;
+      ctx.stroke();
+
+      ctx.lineTo(xAt(n - 1), priceB);
+      ctx.lineTo(xAt(0), priceB);
+      ctx.closePath();
+      ctx.save();
+      ctx.fillStyle = lineCol;
+      ctx.globalAlpha = 0.14;
+      ctx.fill();
+      ctx.restore();
+    } else {
+      for (let i = 0; i < n; i++) {
+        const b = bars[i];
+        const x = Math.round(xAt(i)) + 0.5;
+        const isUp = b.close >= b.open;
+        const col = isUp ? p.up : p.down;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        ctx.moveTo(x, yAt(b.high));
+        ctx.lineTo(x, yAt(b.low));
+        ctx.stroke();
+
+        const yO = yAt(b.open), yC = yAt(b.close);
+        ctx.fillStyle = col;
+        ctx.fillRect(Math.round(x - barW / 2), Math.min(yO, yC), barW, Math.max(1.6, Math.abs(yC - yO)));
+      }
+    }
+
+    // Crosshair hover
+    if (mState.hoverIdx !== null && mState.hoverIdx >= 0 && mState.hoverIdx < n) {
+      const b = bars[mState.hoverIdx];
+      const hx = Math.round(xAt(mState.hoverIdx)) + 0.5;
+      const hy = Math.round(yAt(b.close)) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = p.line;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(hx, priceT); ctx.lineTo(hx, volB);
+      ctx.moveTo(plotL, hy); ctx.lineTo(plotR, hy);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = p.accent2;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    mState.chartGeo = { n, xAt, bars, currency: q.currency || "USD" };
+  }
+
+  function loadStaticMarketView() {
+    const syms = getMarketSymbols(mState.market);
+    if (!syms.includes(mState.symbol)) mState.symbol = syms[0];
+    mState.quotes = syms.map((s) => {
+      if (mState.market === "CRYPTO" && mState.liveActive && mState.liveCache.has(s)) {
+        return mState.liveCache.get(s);
+      }
+      return buildStaticQuote(mState.market, s);
+    });
+    const cKey = mState.symbol + "|" + mState.range;
+    if (mState.market === "CRYPTO" && mState.liveActive && mState.liveCandles.has(cKey)) {
+      mState.bars = mState.liveCandles.get(cKey);
+    } else {
+      mState.bars = buildStaticBars(mState.market, mState.symbol, mState.range);
+    }
+    const addInp = $("#mkt-add-input");
+    if (addInp && MARKET_META[mState.market]) addInp.placeholder = MARKET_META[mState.market].placeholder;
+
+    renderProvenanceBanner();
+    renderMarketTape();
+    renderWatchlistTable();
+    renderChartHeader();
+    requestAnimationFrame(() => drawMarketCanvas());
+  }
+
+  async function refreshCoinbaseLive(opts) {
+    if (mState.fetchingLive) return false;
+    if (mState.market !== "CRYPTO") {
+      mState.market = "CRYPTO";
+      for (const b of $$("#mkt-seg button[data-mkt]")) b.classList.toggle("active", b.dataset.mkt === "CRYPTO");
+      const cryptoSyms = getMarketSymbols("CRYPTO");
+      if (!cryptoSyms.includes(mState.symbol)) mState.symbol = cryptoSyms[0];
+      loadStaticMarketView();
+    }
+
+    const btn = $("#mkt-live-btn");
+    mState.fetchingLive = true;
+    if (btn) { btn.disabled = true; btn.textContent = "⟳ 正在直连 Coinbase…"; }
+
+    let okCount = 0;
+    try {
+      const syms = getMarketSymbols("CRYPTO");
+      const quotePromises = syms.map((s) => fetchCoinbaseQuote(s));
+      const candlePromise = fetchCoinbaseCandles(mState.symbol, mState.range);
+      const [quoteResults, candleBars] = await Promise.all([Promise.all(quotePromises), candlePromise]);
+
+      quoteResults.forEach((q, idx) => {
+        if (q) {
+          mState.liveCache.set(syms[idx], q);
+          okCount += 1;
+        }
+      });
+      if (candleBars && candleBars.length) {
+        mState.liveCandles.set(mState.symbol + "|" + mState.range, candleBars);
+      }
+
+      if (okCount > 0) {
+        mState.liveActive = true;
+        mState.fetchedAtUtc = new Date().toISOString();
+        loadStaticMarketView();
+        if (opts && opts.userInitiated) {
+          Desk.toast("Coinbase 24h 公开实时行情已更新（" + okCount + "/" + syms.length + " 只加密标的）", "ok");
+        }
+        return true;
+      } else {
+        mState.liveActive = false;
+        loadStaticMarketView();
+        if (opts && opts.userInitiated) {
+          Desk.toast("Coinbase 接口暂不可达或超时，已自动回退纯静态脱敏快照", "warn");
+        }
+        return false;
+      }
+    } finally {
+      mState.fetchingLive = false;
+      if (btn) { btn.disabled = false; btn.textContent = "⟳ 直连 Coinbase 24h 实时刷新"; }
+    }
+  }
+
+  async function selectMarketSymbol(sym) {
+    if (!sym) return;
+    mState.symbol = sym;
+    mState.hoverIdx = null;
+    loadStaticMarketView();
+    if (mState.market === "CRYPTO" && mState.liveActive) {
+      const cKey = sym + "|" + mState.range;
+      if (!mState.liveCandles.has(cKey)) {
+        const bars = await fetchCoinbaseCandles(sym, mState.range);
+        if (bars && bars.length && mState.symbol === sym) {
+          mState.liveCandles.set(cKey, bars);
+          mState.bars = bars;
+          renderChartHeader();
+          drawMarketCanvas();
+        }
+      }
+    }
+  }
+
+  Market.switchMarket = function (market) {
+    const m = MARKET_META[market] ? market : "CRYPTO";
+    mState.market = m;
+    mState.hoverIdx = null;
+    for (const b of $$("#mkt-seg button[data-mkt]")) b.classList.toggle("active", b.dataset.mkt === m);
+    const syms = getMarketSymbols(m);
+    mState.symbol = syms[0];
+    loadStaticMarketView();
+    if (m === "CRYPTO" && window.location.protocol === "https:" && !mState.liveActive && !mState.fetchingLive) {
+      refreshCoinbaseLive({ userInitiated: false });
+    }
+  };
+
+  Market.triggerLiveCoinbase = function () {
+    return refreshCoinbaseLive({ userInitiated: true });
+  };
+
+  Market.repaint = function () {
+    if (Desk.state.activeWs === "market") drawMarketCanvas();
+  };
+
+  Market.init = function () {
+    for (const b of $$("#mkt-seg button[data-mkt]")) {
+      b.addEventListener("click", () => Market.switchMarket(b.dataset.mkt));
+    }
+    for (const b of $$("#mkt-range button[data-rng]")) {
+      b.addEventListener("click", async () => {
+        mState.range = b.dataset.rng;
+        for (const x of $$("#mkt-range button")) x.classList.toggle("active", x === b);
+        loadStaticMarketView();
+        if (mState.market === "CRYPTO" && mState.liveActive) {
+          const cKey = mState.symbol + "|" + mState.range;
+          if (!mState.liveCandles.has(cKey)) {
+            const bars = await fetchCoinbaseCandles(mState.symbol, mState.range);
+            if (bars && bars.length) {
+              mState.liveCandles.set(cKey, bars);
+              mState.bars = bars;
+              renderChartHeader();
+              drawMarketCanvas();
+            }
+          }
+        }
+      });
+    }
+    for (const b of $$("#mkt-ctype button[data-ct]")) {
+      b.addEventListener("click", () => {
+        mState.chartType = b.dataset.ct;
+        for (const x of $$("#mkt-ctype button")) x.classList.toggle("active", x === b);
+        drawMarketCanvas();
+      });
+    }
+
+    const liveBtn = $("#mkt-live-btn");
+    if (liveBtn) liveBtn.addEventListener("click", () => refreshCoinbaseLive({ userInitiated: true }));
+
+    const addInp = $("#mkt-add-input");
+    const addBtn = $("#mkt-add-btn");
+    const doAddCustom = async () => {
+      if (!addInp) return;
+      const sym = String(addInp.value || "").trim().toUpperCase();
+      if (!sym || !/^[A-Za-z0-9._^=-]{1,24}$/.test(sym)) {
+        Desk.toast("代码格式无效（仅支持字母、数字与 . - ^ =）", "warn");
+        return;
+      }
+      const map = loadCustomSymbolsMap();
+      const cur = Array.isArray(map[mState.market]) ? map[mState.market] : [];
+      const defs = MARKET_META[mState.market].defaults;
+      if (!cur.includes(sym) && !defs.includes(sym)) {
+        map[mState.market] = [...cur, sym].slice(0, 12);
+        saveCustomSymbolsMap(map);
+      }
+      addInp.value = "";
+      mState.symbol = sym;
+      loadStaticMarketView();
+      Desk.toast("已添加自定义标的：" + sym + "（已写入 localStorage）", "ok");
+      if (mState.market === "CRYPTO" && mState.liveActive) {
+        const [q, bars] = await Promise.all([fetchCoinbaseQuote(sym), fetchCoinbaseCandles(sym, mState.range)]);
+        if (q) mState.liveCache.set(sym, q);
+        if (bars && bars.length) mState.liveCandles.set(sym + "|" + mState.range, bars);
+        if (q || (bars && bars.length)) loadStaticMarketView();
+      }
+    };
+    if (addBtn) addBtn.addEventListener("click", doAddCustom);
+    if (addInp) addInp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doAddCustom(); } });
+
+    const cv = $("#mkt-canvas");
+    if (cv) {
+      cv.addEventListener("mousemove", (e) => {
+        if (!mState.chartGeo || !mState.chartGeo.bars.length) return;
+        const rect = cv.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        let best = -1, bestDist = Infinity;
+        for (let i = 0; i < mState.chartGeo.n; i++) {
+          const d = Math.abs(mState.chartGeo.xAt(i) - mx);
+          if (d < bestDist) { bestDist = d; best = i; }
+        }
+        if (best < 0 || bestDist > 42) {
+          if (mState.hoverIdx !== null) { mState.hoverIdx = null; drawMarketCanvas(); }
+          Desk.tip.hide();
+          return;
+        }
+        if (mState.hoverIdx !== best) { mState.hoverIdx = best; drawMarketCanvas(); }
+        const b = mState.chartGeo.bars[best];
+        const ccy = mState.chartGeo.currency;
+        const pct = b.open > 0 ? ((b.close - b.open) / b.open) * 100 : 0;
+        Desk.tip.show(e.clientX, e.clientY, [
+          el("div", { class: "tt-h mono", text: mState.symbol + " · " + b.label }),
+          Desk.tipRow("开 / 高", fmtPx(b.open, ccy) + " / " + fmtPx(b.high, ccy)),
+          Desk.tipRow("低 / 收", fmtPx(b.low, ccy) + " / " + fmtPx(b.close, ccy)),
+          Desk.tipRow("实体涨跌", Desk.fmtPct(pct, 2, true), Desk.signClass(pct)),
+          Desk.tipRow("成交量", fmtVol(b.volume)),
+        ]);
+      });
+      cv.addEventListener("mouseleave", () => { mState.hoverIdx = null; Desk.tip.hide(); drawMarketCanvas(); });
+    }
+
+    Desk.on("ws:changed", (ws) => {
+      if (ws === "market") {
+        if (!mState.initialized) {
+          mState.initialized = true;
+          loadStaticMarketView();
+          // Auto-fetch live Coinbase ONLY on https: (GitHub Pages); keep localhost/file deterministic until user clicks live refresh
+          if (window.location.protocol === "https:" && mState.market === "CRYPTO" && !mState.autoLiveAttempted) {
+            mState.autoLiveAttempted = true;
+            refreshCoinbaseLive({ userInitiated: false });
+          }
+        } else {
+          requestAnimationFrame(() => drawMarketCanvas());
+        }
+      }
+    });
+    Desk.on("theme:changed", () => Market.repaint());
+    Desk.on("market:changed", () => Market.repaint());
+    if (window.ResizeObserver) new ResizeObserver(() => Market.repaint()).observe($("#ws-market"));
+  };
+
+  /* =========================================================================
      Boot
      ========================================================================= */
   async function reloadTruth() {
@@ -4520,6 +6421,7 @@ tr:hover .go { color: var(--accent-2); }
     Desk.Shell.renderTruth(res.data);
     Desk.WS1.render(res.data);
     Desk.WS2.render(res.data);
+    Desk.WS2Ops.onTruthUpdate(res.data);
   }
   async function reloadAuditMini() {
     const res = await Desk.api("GET", "/api/audit-log?limit=8");
@@ -4529,14 +6431,16 @@ tr:hover .go { color: var(--accent-2); }
 
   function applyHashRoute() {
     const h = (window.location.hash || "").replace(/^#\/?/, "");
-    Desk.Shell.switchWs(h === "paper" || h === "research" ? h : "command", { noHash: true });
+    Desk.Shell.switchWs(h === "paper" || h === "research" || h === "market" ? h : "command", { noHash: true });
   }
 
   function boot() {
     Desk.Shell.init();
     Desk.WS1.init();
     Desk.WS2.init();
+    Desk.WS2Ops.init();
     Desk.WS3.init();
+    Desk.Market.init();
     Desk.on("truth:reload", () => reloadTruth());
     Desk.on("audit:reload", () => reloadAuditMini());
     window.addEventListener("hashchange", applyHashRoute);
