@@ -1,0 +1,193 @@
+name: "Backtest PIT Doctor — AST & DSR Audit"
+description: "Zero-dependency Python AST point-in-time leakage auditor and Bailey & Lopez de Prado DSR CI gate for quantitative research repositories."
+author: "Backtest PIT Doctor OSS"
+branding:
+  icon: "shield"
+  color: "purple"
+
+inputs:
+  target-paths:
+    description: "Space-separated Python files or directories to scan for PIT-001..PIT-007."
+    required: false
+    default: "strategies/"
+  metrics-path:
+    description: "Optional path to backtest results JSON or returns CSV for MET-001..MET-005 / DSR statistical audit."
+    required: false
+    default: ""
+  n-trials:
+    description: "Cumulative research trial count N used to compute Deflated Sharpe Ratio (DSR)."
+    required: false
+    default: "1"
+  fail-on-severity:
+    description: "Fail the CI workflow when findings reach or exceed this severity (CRITICAL, HIGH, MEDIUM, LOW, or NONE)."
+    required: false
+    default: "CRITICAL"
+  holdout-cutoff:
+    description: "Sealed out-of-sample holdout boundary date (YYYY-MM-DD) enforced by PIT-007."
+    required: false
+    default: "2023-01-01"
+  comment-pr:
+    description: "Post or update a sticky Markdown Clinic Report comment on Pull Requests ('true' or 'false')."
+    required: false
+    default: "true"
+  doctor-script:
+    description: "Path to backtest_pit_doctor.py CLI script (zero external dependencies, Python 3.9+ stdlib only)."
+    required: false
+    default: "04-workbench-polish/backtest_pit_doctor.py"
+
+outputs:
+  grade:
+    description: "Overall Clinic Grade (A, B, C, D, or F)."
+    value: ${{ steps.audit.outputs.grade }}
+  score:
+    description: "Overall numeric audit score (0-100)."
+    value: ${{ steps.audit.outputs.score }}
+  critical-count:
+    description: "Number of CRITICAL severity findings."
+    value: ${{ steps.audit.outputs.critical_count }}
+  high-count:
+    description: "Number of HIGH severity findings."
+    value: ${{ steps.audit.outputs.high_count }}
+  findings-count:
+    description: "Total number of AST and statistical findings."
+    value: ${{ steps.audit.outputs.findings_count }}
+  report-json:
+    description: "Path to the generated machine-readable JSON Clinic Report."
+    value: ${{ steps.audit.outputs.report_json }}
+  report-markdown:
+    description: "Path to the generated Markdown Clinic Report."
+    value: ${{ steps.audit.outputs.report_markdown }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run Backtest PIT Doctor (Zero-Dependency Python Stdlib)
+      id: audit
+      shell: bash
+      env:
+        PIT_TARGET_PATHS: ${{ inputs.target-paths }}
+        PIT_METRICS_PATH: ${{ inputs.metrics-path }}
+        PIT_N_TRIALS: ${{ inputs.n-trials }}
+        PIT_FAIL_ON_SEVERITY: ${{ inputs.fail-on-severity }}
+        PIT_HOLDOUT_CUTOFF: ${{ inputs.holdout-cutoff }}
+        PIT_DOCTOR_SCRIPT: ${{ inputs.doctor-script }}
+      run: |
+        set -euo pipefail
+        OUT_DIR="${RUNNER_TEMP:-/tmp}/pit-doctor-report"
+        mkdir -p "$OUT_DIR"
+        JSON_OUT="$OUT_DIR/pit_doctor_report.json"
+        MD_OUT="$OUT_DIR/pit_doctor_report.md"
+
+        python3 - "$JSON_OUT" "$MD_OUT" <<'PY'
+        import json
+        import os
+        import shlex
+        import subprocess
+        import sys
+        from pathlib import Path
+
+        json_out = Path(sys.argv[1])
+        md_out = Path(sys.argv[2])
+        script = os.environ["PIT_DOCTOR_SCRIPT"]
+        targets = shlex.split(os.environ.get("PIT_TARGET_PATHS", "strategies/"))
+        metrics = os.environ.get("PIT_METRICS_PATH", "").strip()
+        n_trials = os.environ.get("PIT_N_TRIALS", "1").strip()
+        cutoff = os.environ.get("PIT_HOLDOUT_CUTOFF", "2023-01-01").strip()
+        fail_sev = os.environ.get("PIT_FAIL_ON_SEVERITY", "CRITICAL").strip().upper()
+
+        if not Path(script).exists():
+            raise SystemExit(f"ERROR: doctor-script not found at '{script}'")
+
+        def build_cmd(fmt: str, out_path: Path):
+            if metrics:
+                cmd = [
+                    sys.executable, script, "full-check",
+                    "--code", *targets,
+                    "--metrics", metrics,
+                    "--n-trials", n_trials,
+                    "--holdout-cutoff", cutoff,
+                    "--format", fmt,
+                    "--out", str(out_path),
+                ]
+            else:
+                cmd = [
+                    sys.executable, script, "scan-code",
+                    *targets,
+                    "--holdout-cutoff", cutoff,
+                    "--format", fmt,
+                    "--out", str(out_path),
+                ]
+            return cmd
+
+        subprocess.run(build_cmd("json", json_out), check=True)
+        subprocess.run(build_cmd("markdown", md_out), check=True)
+
+        report = json.loads(json_out.read_text(encoding="utf-8"))
+        counts = report.get("severity_counts", {})
+        grade = report.get("grade", "F")
+        score = report.get("score", 0)
+        total = len(report.get("findings", []))
+
+        gh_out = os.environ.get("GITHUB_OUTPUT")
+        if gh_out:
+            with open(gh_out, "a", encoding="utf-8") as fh:
+                fh.write(f"grade={grade}\n")
+                fh.write(f"score={score}\n")
+                fh.write(f"critical_count={counts.get('CRITICAL', 0)}\n")
+                fh.write(f"high_count={counts.get('HIGH', 0)}\n")
+                fh.write(f"findings_count={total}\n")
+                fh.write(f"report_json={json_out}\n")
+                fh.write(f"report_markdown={md_out}\n")
+
+        gh_sum = os.environ.get("GITHUB_STEP_SUMMARY")
+        if gh_sum:
+            with open(gh_sum, "a", encoding="utf-8") as fh:
+                fh.write(md_out.read_text(encoding="utf-8") + "\n")
+
+        sev_rank = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3, "INFO": 4}
+        breached = False
+        if fail_sev in sev_rank:
+            cutoff_rank = sev_rank[fail_sev]
+            for f in report.get("findings", []):
+                if sev_rank.get(f.get("severity", "INFO"), 9) <= cutoff_rank:
+                    breached = True
+                    break
+
+        with open(json_out.parent / "gate_status.txt", "w", encoding="utf-8") as fh:
+            fh.write("FAIL" if breached else "PASS")
+        print(f"PIT Doctor Clinic Grade: {grade} ({score}/100) | Findings: {total} | Gate({fail_sev}): {'FAIL' if breached else 'PASS'}")
+        PY
+
+    - name: Post Sticky PR Clinic Report Comment
+      if: ${{ inputs.comment-pr == 'true' && github.event_name == 'pull_request' }}
+      uses: actions/github-script@v7
+      env:
+        PIT_REPORT_MD: ${{ steps.audit.outputs.report_markdown }}
+      with:
+        script: |
+          const fs = require('fs');
+          const marker = '<!-- pit-doctor-clinic-report -->';
+          const md = fs.readFileSync(process.env.PIT_REPORT_MD, 'utf8');
+          const body = `${marker}\n${md}`;
+          const { owner, repo } = context.repo;
+          const issue_number = context.issue.number;
+          const comments = await github.paginate(github.rest.issues.listComments, {
+            owner, repo, issue_number, per_page: 100
+          });
+          const existing = comments.find(c => c.body && c.body.includes(marker));
+          if (existing) {
+            await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+          } else {
+            await github.rest.issues.createComment({ owner, repo, issue_number, body });
+          }
+
+    - name: Enforce Severity CI Gate
+      shell: bash
+      env:
+        PIT_FAIL_ON_SEVERITY: ${{ inputs.fail-on-severity }}
+      run: |
+        STATUS_FILE="${RUNNER_TEMP:-/tmp}/pit-doctor-report/gate_status.txt"
+        if [ -f "$STATUS_FILE" ] && [ "$(cat "$STATUS_FILE")" = "FAIL" ]; then
+          echo "::error::Backtest PIT Doctor gate failed (severity >= ${PIT_FAIL_ON_SEVERITY}). Review Clinic Report above."
+          exit 2
+        fi

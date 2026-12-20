@@ -1,0 +1,50 @@
+# Drop-in workflow: copy to .github/workflows/pit-doctor.yml
+name: Backtest PIT Doctor CI Gate
+
+on:
+  pull_request:
+    paths:
+      - "strategies/**/*.py"
+      - "research/**/*.py"
+      - "artifacts/**/backtest_metrics.json"
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  pit-audit:
+    name: AST Leakage & DSR Statistical Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11 (Zero External Pip Dependencies)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Backtest PIT Doctor Audit
+        id: pit_doctor
+        uses: ./15-pit-doctor-oss/github-action
+        with:
+          target-paths: "strategies/ research/factors/"
+          metrics-path: "artifacts/backtest_metrics.json"
+          n-trials: "25"
+          fail-on-severity: "CRITICAL"
+          holdout-cutoff: "2023-01-01"
+          comment-pr: "true"
+
+      - name: Upload Machine-Readable Clinic Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pit-doctor-clinic-report
+          path: |
+            ${{ steps.pit_doctor.outputs.report-json }}
+            ${{ steps.pit_doctor.outputs.report-markdown }}
+          retention-days: 30

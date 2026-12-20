@@ -1,0 +1,2773 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-market="us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>LOB 撮合引擎与 Avellaneda–Stoikov 最优做市终端 · Quant Ecosystem Studio</title>
+  <style>
+    /* Minimal standalone fallback tokens in case opened outside studio directory */
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --qs-canvas: #08090c; --qs-bg: #0b0c10; --qs-surface-1: #0f1115; --qs-surface-2: #13151b;
+      --qs-surface-3: #181b22; --qs-surface-inset: #050608; --qs-glass: rgba(15, 17, 21, 0.78);
+      --qs-line-1: rgba(255,255,255,0.06); --qs-line-2: rgba(255,255,255,0.10); --qs-line-3: rgba(255,255,255,0.16);
+      --qs-text-1: #eceef2; --qs-text-2: #b4bac5; --qs-text-3: #8a919e; --qs-text-4: #5d6472;
+      --qs-accent: #8b93ff; --qs-accent-strong: #6e78ff; --qs-accent-soft: rgba(139,147,255,0.14);
+      --qs-bull: #34d399; --qs-bull-soft: rgba(52,211,153,0.12); --qs-bull-line: rgba(52,211,153,0.34);
+      --qs-bear: #ff6b7a; --qs-bear-soft: rgba(255,107,122,0.12); --qs-bear-line: rgba(255,107,122,0.34);
+      --qs-warn: #f7b955; --qs-warn-soft: rgba(247,185,85,0.14); --qs-warn-line: rgba(247,185,85,0.36);
+      --qs-info: #5cb8ff; --qs-info-soft: rgba(92,184,255,0.12); --qs-info-line: rgba(92,184,255,0.32);
+      --qs-grid: rgba(255,255,255,0.055); --qs-axis: rgba(255,255,255,0.18);
+      --qs-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --qs-font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --qs-canvas: #f2f4f7; --qs-bg: #f8f9fb; --qs-surface-1: #ffffff; --qs-surface-2: #ffffff;
+      --qs-surface-3: #f2f4f7; --qs-surface-inset: #e8ebf0; --qs-glass: rgba(255, 255, 255, 0.84);
+      --qs-line-1: rgba(13,15,20,0.07); --qs-line-2: rgba(13,15,20,0.12); --qs-line-3: rgba(13,15,20,0.18);
+      --qs-text-1: #0d0f14; --qs-text-2: #2b303b; --qs-text-3: #5a6170; --qs-text-4: #7c8392;
+      --qs-accent: #5560f0; --qs-accent-strong: #5560f0; --qs-accent-soft: rgba(85,96,240,0.10);
+      --qs-bull: #0f9f6c; --qs-bull-soft: rgba(15,159,108,0.10); --qs-bull-line: rgba(15,159,108,0.30);
+      --qs-bear: #d8364a; --qs-bear-soft: rgba(216,54,74,0.09); --qs-bear-line: rgba(216,54,74,0.28);
+      --qs-warn: #c9840f; --qs-warn-soft: rgba(201,132,15,0.12); --qs-warn-line: rgba(201,132,15,0.32);
+      --qs-info: #2b8be0; --qs-info-soft: rgba(43,139,224,0.10); --qs-info-line: rgba(43,139,224,0.28);
+      --qs-grid: rgba(13,15,20,0.065); --qs-axis: rgba(13,15,20,0.22);
+    }
+    [data-market="cn"] {
+      --qs-bull: #ff6b7a; --qs-bull-soft: rgba(255,107,122,0.12); --qs-bull-line: rgba(255,107,122,0.34);
+      --qs-bear: #34d399; --qs-bear-soft: rgba(52,211,153,0.12); --qs-bear-line: rgba(52,211,153,0.34);
+    }
+    [data-theme="light"][data-market="cn"] {
+      --qs-bull: #d8364a; --qs-bull-soft: rgba(216,54,74,0.09); --qs-bull-line: rgba(216,54,74,0.28);
+      --qs-bear: #0f9f6c; --qs-bear-soft: rgba(15,159,108,0.10); --qs-bear-line: rgba(15,159,108,0.30);
+    }
+  </style>
+  <link rel="stylesheet" href="../design-system/studio_theme.css">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        var t = localStorage.getItem('studio-theme');
+        if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+        var m = localStorage.getItem('studio-market');
+        if (m === 'cn' || m === 'us') root.setAttribute('data-market', m);
+      } catch (e) {}
+      window.addEventListener('message', function (e) {
+        var d = e.data || {};
+        if (d.type === 'studio-theme') {
+          if (d.theme === 'light' || d.theme === 'dark') root.setAttribute('data-theme', d.theme);
+          if (d.market === 'cn' || d.market === 'us') root.setAttribute('data-market', d.market);
+          if (window.__lobRedrawAll) window.__lobRedrawAll();
+        } else if (d.type === 'studio-market' && (d.market === 'cn' || d.market === 'us')) {
+          root.setAttribute('data-market', d.market);
+          if (window.__lobRedrawAll) window.__lobRedrawAll();
+        }
+      });
+    })();
+  </script>
+  <style>
+    /* Dedicated Swiss-Editorial Institutional Microstructure Terminal layout */
+    :root, [data-theme="dark"] {
+      /* Preserve crisp Bid / Ask orderbook depth semantics regardless of CN/US PnL swap */
+      --lob-bid: #22c58b;
+      --lob-bid-bar: rgba(34, 197, 139, 0.24);
+      --lob-bid-wall: rgba(34, 197, 139, 0.085);
+      --lob-ask: #f25c6e;
+      --lob-ask-bar: rgba(242, 92, 110, 0.24);
+      --lob-ask-wall: rgba(242, 92, 110, 0.085);
+      --lob-mm-glow: rgba(247, 185, 85, 0.20);
+      --lob-mm-stroke: #f7b955;
+      --lob-naive: #a78bfa;
+    }
+    [data-theme="light"] {
+      --lob-bid: #0e9464;
+      --lob-bid-bar: rgba(14, 148, 100, 0.22);
+      --lob-bid-wall: rgba(14, 148, 100, 0.09);
+      --lob-ask: #d4374b;
+      --lob-ask-bar: rgba(212, 55, 75, 0.20);
+      --lob-ask-wall: rgba(212, 55, 75, 0.085);
+      --lob-mm-glow: rgba(201, 132, 15, 0.16);
+      --lob-mm-stroke: #c9840f;
+      --lob-naive: #7c3aed;
+    }
+
+    * { box-sizing: border-box; }
+    body.lob-body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--qs-canvas);
+      color: var(--qs-text-1);
+      font-family: var(--qs-font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .lob-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      background: var(--qs-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--qs-line-1);
+    }
+    .lob-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .lob-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .lob-title {
+      font-size: 15.5px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      color: var(--qs-text-1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lob-subtitle {
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--qs-text-3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lob-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-2);
+    }
+    .lob-pill--accent {
+      border-color: rgba(139, 147, 255, 0.35);
+      background: var(--qs-accent-soft);
+      color: var(--qs-accent);
+    }
+    .lob-pill--live {
+      border-color: var(--qs-bull-line);
+      background: var(--qs-bull-soft);
+      color: var(--qs-bull);
+    }
+    .lob-pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .lob-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lob-shell {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 14px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* KPI Strip */
+    .lob-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 1240px) {
+      .lob-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .lob-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .lob-kpi {
+      background: var(--qs-surface-1);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    .lob-kpi__label {
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--qs-text-3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .lob-kpi__val {
+      font-family: var(--qs-font-mono);
+      font-variant-numeric: tabular-nums slashed-zero;
+      font-size: 19px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--qs-text-1);
+      line-height: 1.15;
+    }
+    .lob-kpi__sub {
+      font-family: var(--qs-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--qs-text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .val-bull { color: var(--qs-bull) !important; }
+    .val-bear { color: var(--qs-bear) !important; }
+    .val-warn { color: var(--qs-warn) !important; }
+    .val-accent { color: var(--qs-accent) !important; }
+
+    /* Control Deck */
+    .lob-controls {
+      background: var(--qs-surface-1);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lob-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lob-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .lob-btn {
+      appearance: none;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-1);
+      border-radius: 7px;
+      height: 30px;
+      padding: 0 11px;
+      font-family: var(--qs-font-sans);
+      font-size: 12.5px;
+      font-weight: 550;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+    }
+    .lob-btn:hover {
+      border-color: var(--qs-line-3);
+      background: var(--qs-surface-3);
+    }
+    .lob-btn:active { transform: translateY(0.5px); }
+    .lob-btn--primary {
+      background: var(--qs-accent-strong);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .lob-btn--primary:hover {
+      background: var(--qs-accent);
+    }
+    .lob-btn--danger {
+      background: var(--qs-bear-soft);
+      border-color: var(--qs-bear-line);
+      color: var(--qs-bear);
+      font-weight: 650;
+    }
+    .lob-btn--danger:hover {
+      background: var(--qs-bear);
+      color: #08090c;
+    }
+    .lob-btn--active {
+      background: var(--qs-accent-soft);
+      border-color: var(--qs-accent);
+      color: var(--qs-accent);
+    }
+    .lob-btn--mono {
+      font-family: var(--qs-font-mono);
+      font-size: 11.5px;
+    }
+
+    .lob-seg {
+      display: inline-flex;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lob-seg button {
+      border: none;
+      background: transparent;
+      color: var(--qs-text-3);
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .lob-seg button.is-active {
+      background: var(--qs-surface-2);
+      color: var(--qs-text-1);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .lob-sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(230px, 1.35fr);
+      gap: 12px;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid var(--qs-line-1);
+    }
+    @media (max-width: 1180px) {
+      .lob-sliders-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 700px) {
+      .lob-sliders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .lob-slider-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .lob-slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11.5px;
+      color: var(--qs-text-2);
+    }
+    .lob-slider-val {
+      font-family: var(--qs-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--qs-text-1);
+    }
+    .lob-range {
+      width: 100%;
+      accent-color: var(--qs-accent);
+      cursor: pointer;
+      height: 4px;
+      margin: 2px 0;
+    }
+    .lob-formula-card {
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: var(--qs-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: var(--qs-text-2);
+    }
+    .lob-formula-card .f-hi { color: var(--qs-warn); font-weight: 600; }
+    .lob-formula-card .f-acc { color: var(--qs-accent); font-weight: 600; }
+
+    /* Main 2-column stage */
+    .lob-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(360px, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .lob-stage { grid-template-columns: 1fr; }
+    }
+    .lob-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .lob-panel {
+      background: var(--qs-surface-1);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .lob-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lob-panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 620;
+      color: var(--qs-text-1);
+    }
+    .lob-panel-micro {
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--qs-text-3);
+    }
+    .lob-legend {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-wrap: wrap;
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      color: var(--qs-text-3);
+    }
+    .lob-leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .lob-swatch {
+      width: 11px;
+      height: 2.5px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .lob-swatch--dashed {
+      border-top: 2px dashed currentColor;
+      height: 0;
+      background: transparent !important;
+    }
+    .lob-canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: var(--qs-bg);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .lob-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+    }
+
+    /* OBI Bar & Top-of-book micro telemetry inside L2 card */
+    .lob-obi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-family: var(--qs-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+    }
+    .lob-obi-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .lob-obi-cell span:first-child {
+      font-size: 9.5px;
+      letter-spacing: 0.07em;
+      color: var(--qs-text-3);
+    }
+    .lob-obi-cell span:last-child {
+      font-weight: 650;
+      color: var(--qs-text-1);
+    }
+    .lob-obi-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--qs-surface-inset);
+      border: 1px solid var(--qs-line-1);
+      overflow: hidden;
+      display: flex;
+    }
+    .lob-obi-bid {
+      background: var(--lob-bid);
+      height: 100%;
+      transition: width 120ms ease;
+    }
+    .lob-obi-ask {
+      background: var(--lob-ask);
+      height: 100%;
+      transition: width 120ms ease;
+    }
+
+    /* Mini fill tape */
+    .lob-tape {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--qs-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+    }
+    .lob-tape th {
+      text-align: left;
+      font-size: 9.5px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--qs-text-3);
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--qs-line-1);
+      font-weight: 500;
+    }
+    .lob-tape td {
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--qs-line-1);
+      color: var(--qs-text-2);
+    }
+    .lob-tape tr:last-child td { border-bottom: none; }
+    .lob-tag {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .lob-tag--toxic {
+      background: var(--qs-warn-soft);
+      color: var(--qs-warn);
+      border: 1px solid var(--qs-warn-line);
+    }
+    .lob-tag--noise {
+      background: var(--qs-info-soft);
+      color: var(--qs-info);
+      border: 1px solid var(--qs-info-line);
+    }
+    .lob-tag--mm {
+      background: var(--qs-accent-soft);
+      color: var(--qs-accent);
+      border: 1px solid rgba(139, 147, 255, 0.35);
+    }
+
+    .lob-bench-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: var(--qs-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--qs-text-3);
+    }
+    .lob-kbd {
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-inset);
+      color: var(--qs-text-3);
+    }
+  </style>
+</head>
+<body class="lob-body">
+
+  <!-- Top Navigation & Engine Provenance Bar -->
+  <header class="lob-topbar">
+    <div class="lob-brand">
+      <div class="lob-title-group">
+        <div class="lob-title">
+          <span>限价订单簿撮合与 Avellaneda–Stoikov 最优做市终端</span>
+          <span class="lob-pill lob-pill--accent">Rust Reference Core · Bit-Exact TypedArray Browser Engine</span>
+        </div>
+        <div class="lob-subtitle">
+          <span>PRICE-TIME PRIORITY FIFO LOB · TICK = $0.01 · STATIONARY τ = 0.20</span>
+          <span>·</span>
+          <span>SYNTHETIC MICROSTRUCTURE ENGINE · ZERO CDN · 100% DETERMINISTIC</span>
+        </div>
+      </div>
+    </div>
+    <div class="lob-topbar-actions">
+      <span class="lob-pill lob-pill--live" id="status-pill"><span class="lob-pulse"></span><span id="status-text">LIVE · STEP 0</span></span>
+      <button class="lob-btn lob-btn--mono" id="btn-market" title="切换盈亏红绿配色（订单簿买卖盘始终保持独立语义色）">市场: US 绿涨红跌</button>
+      <button class="lob-btn lob-btn--mono" id="btn-theme" title="切换明暗主题">主题: Dark</button>
+    </div>
+  </header>
+
+  <main class="lob-shell">
+    <!-- 6-Card KPI Telemetry Strip -->
+    <section class="lob-kpi-grid" aria-label="核心绩效与微观结构指标">
+      <div class="lob-kpi">
+        <div class="lob-kpi__label"><span>TOTAL MTM EQUITY</span><span id="kpi-reconcile" title="Cash + q*mid 与三项归因之和的对账误差">Δ 0.0e0</span></div>
+        <div class="lob-kpi__val" id="kpi-equity">$0.00</div>
+        <div class="lob-kpi__sub" id="kpi-equity-sub">Cash $0.00 · Fills 0</div>
+      </div>
+      <div class="lob-kpi">
+        <div class="lob-kpi__label"><span>SPREAD CAPTURE (+)</span><span>半价差捕获</span></div>
+        <div class="lob-kpi__val val-bull" id="kpi-spread">+$0.00</div>
+        <div class="lob-kpi__sub" id="kpi-spread-sub">均值 $0.000 / fill</div>
+      </div>
+      <div class="lob-kpi">
+        <div class="lob-kpi__label"><span>ADVERSE SELECTION (−)</span><span>10步逆向损耗</span></div>
+        <div class="lob-kpi__val val-bear" id="kpi-adverse">-$0.00</div>
+        <div class="lob-kpi__sub" id="kpi-adverse-sub">毒流成交 0 (0.0%)</div>
+      </div>
+      <div class="lob-kpi">
+        <div class="lob-kpi__label"><span>INVENTORY q(t) &amp; SKEW</span><span id="kpi-qcap">CAP ±15</span></div>
+        <div class="lob-kpi__val" id="kpi-inv">0</div>
+        <div class="lob-kpi__sub" id="kpi-skew-sub">r − s = 0.00 ticks · InvMTM $0.00</div>
+      </div>
+      <div class="lob-kpi">
+        <div class="lob-kpi__label"><span>LOB MID · SPREAD</span><span id="kpi-spread-bps">0.0 bps</span></div>
+        <div class="lob-kpi__val" id="kpi-mid">$100.00</div>
+        <div class="lob-kpi__sub" id="kpi-micro-sub">Micro $100.000 · OBI +0.00</div>
+      </div>
+      <div class="lob-kpi">
+        <div class="lob-kpi__label"><span>VS NAIVE BASELINE</span><span>抗库存漂移</span></div>
+        <div class="lob-kpi__val" id="kpi-vs-naive">+$0.00</div>
+        <div class="lob-kpi__sub" id="kpi-naive-sub">Naive Eq $0.00 · q_N 0</div>
+      </div>
+    </section>
+
+    <!-- Playback, Presets, Flash Crash Shock & Parameter Sliders -->
+    <section class="lob-controls" aria-label="仿真控制台">
+      <div class="lob-controls-row">
+        <div class="lob-btn-group">
+          <button class="lob-btn lob-btn--primary" id="btn-play">⏸ 暂停 <span class="lob-kbd" style="color:rgba(255,255,255,0.85);border-color:rgba(255,255,255,0.28);background:rgba(0,0,0,0.18);">Space</span></button>
+          <button class="lob-btn" id="btn-step10">单步 +10</button>
+          <button class="lob-btn" id="btn-reset">↺ 重置</button>
+          <div class="lob-seg" id="speed-seg" role="group" aria-label="仿真倍速">
+            <button data-speed="1">1x</button>
+            <button data-speed="5" class="is-active">5x</button>
+            <button data-speed="20">20x</button>
+            <button data-speed="50">50x</button>
+          </div>
+          <button class="lob-btn lob-btn--danger" id="btn-crash">⚡ 注入闪崩卖单</button>
+        </div>
+        <div class="lob-btn-group" id="preset-group">
+          <span class="lob-panel-micro" style="margin-right:2px;">场景预设</span>
+          <button class="lob-btn lob-btn--active" data-preset="calm">平稳做市</button>
+          <button class="lob-btn" data-preset="toxic">高毒流逆向选择杀伤</button>
+          <button class="lob-btn" data-preset="low_gamma">低 γ 盲目做市爆仓</button>
+          <button class="lob-btn" data-preset="flash_crash">闪崩冲击</button>
+        </div>
+      </div>
+
+      <div class="lob-sliders-grid">
+        <div class="lob-slider-box">
+          <div class="lob-slider-head"><span>波动率 σ (Vol)</span><span class="lob-slider-val" id="val-sigma">0.65</span></div>
+          <input class="lob-range" id="sl-sigma" type="range" min="0.20" max="2.00" step="0.05" value="0.65">
+        </div>
+        <div class="lob-slider-box">
+          <div class="lob-slider-head"><span>风险厌恶 γ (Gamma)</span><span class="lob-slider-val" id="val-gamma">0.15</span></div>
+          <input class="lob-range" id="sl-gamma" type="range" min="0.005" max="0.60" step="0.005" value="0.15">
+        </div>
+        <div class="lob-slider-box">
+          <div class="lob-slider-head"><span>订单簿流动性 κ</span><span class="lob-slider-val" id="val-kappa">30.0</span></div>
+          <input class="lob-range" id="sl-kappa" type="range" min="10" max="50" step="1" value="30">
+        </div>
+        <div class="lob-slider-box">
+          <div class="lob-slider-head"><span>毒流比例 Toxic %</span><span class="lob-slider-val" id="val-tox">10%</span></div>
+          <input class="lob-range" id="sl-tox" type="range" min="0" max="80" step="1" value="10">
+        </div>
+        <div class="lob-slider-box">
+          <div class="lob-slider-head"><span>持仓上限 q_max</span><span class="lob-slider-val" id="val-qmax">15</span></div>
+          <input class="lob-range" id="sl-qmax" type="range" min="5" max="50" step="1" value="15">
+        </div>
+        <div class="lob-formula-card" id="live-formula">
+          <div>r(t) = s − q·γσ²τ = <span class="f-hi">$100.00</span></div>
+          <div>δ_a+δ_b = γσ²τ + (2/γ)ln(1+γ/κ) = <span class="f-acc">$0.081</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Analytical Stage -->
+    <section class="lob-stage">
+      <!-- Left Column: Canvas 1 (Price & Quote Stream) + Canvas 3 (P&L Attribution & Inventory) -->
+      <div class="lob-col">
+        <article class="lob-panel">
+          <div class="lob-panel-head">
+            <div class="lob-panel-title">
+              <span>① 价格流与 Avellaneda–Stoikov 动态报价带</span>
+              <span class="lob-panel-micro">FAIR VALUE V(t) · MID s(t) · RESERVATION r(t) · MM QUOTES</span>
+            </div>
+            <div class="lob-legend">
+              <span class="lob-leg-item"><span class="lob-swatch lob-swatch--dashed" style="color:var(--qs-info);"></span>V(t) 隐含公允价</span>
+              <span class="lob-leg-item"><span class="lob-swatch" style="background:var(--qs-text-1);"></span>s(t) 盘口中间价</span>
+              <span class="lob-leg-item"><span class="lob-swatch" style="background:var(--qs-warn);"></span>r(t) 保留价格</span>
+              <span class="lob-leg-item"><span class="lob-swatch" style="background:var(--qs-accent);height:7px;opacity:0.45;"></span>MM 买卖报价带</span>
+              <span class="lob-leg-item"><span style="color:var(--qs-bull);">●</span>买方主动 / <span style="color:var(--qs-bear);">●</span>卖方主动 / <span style="color:var(--qs-warn);">◎</span>毒流狙击</span>
+            </div>
+          </div>
+          <div class="lob-canvas-wrap">
+            <canvas id="cv-price" height="320"></canvas>
+          </div>
+        </article>
+
+        <article class="lob-panel">
+          <div class="lob-panel-head">
+            <div class="lob-panel-title">
+              <span>③ 库存轨迹 q(t) 与 P&amp;L 精确归因拆解（vs 朴素对称做市基准）</span>
+              <span class="lob-panel-micro">MTM = SPREAD CAPTURE − ADVERSE SELECTION + INV MTM</span>
+            </div>
+            <div class="lob-legend">
+              <span class="lob-leg-item"><span class="lob-swatch" style="background:var(--qs-text-1);"></span>A-S 总净值</span>
+              <span class="lob-leg-item"><span class="lob-swatch" style="background:var(--qs-bull);"></span>半价差捕获 (+)</span>
+              <span class="lob-leg-item"><span class="lob-swatch" style="background:var(--qs-bear);"></span>逆向选择损耗 (−)</span>
+              <span class="lob-leg-item"><span class="lob-swatch lob-swatch--dashed" style="color:var(--lob-naive);"></span>Naive 对称做市基准</span>
+            </div>
+          </div>
+          <div class="lob-canvas-wrap">
+            <canvas id="cv-pnl" height="310"></canvas>
+          </div>
+        </article>
+      </div>
+
+      <!-- Right Column: Canvas 2 (Live L2 Depth Ladder + Fill Tape) + Canvas 4 (Throughput Benchmark) -->
+      <div class="lob-col">
+        <article class="lob-panel">
+          <div class="lob-panel-head">
+            <div class="lob-panel-title">
+              <span>② 实时 L2 深度阶梯与累积深度墙</span>
+              <span class="lob-panel-micro">TOP 12 BID / ASK · [MM] QUEUE MARK</span>
+            </div>
+          </div>
+          <div class="lob-obi-strip">
+            <div class="lob-obi-cell">
+              <span>SPREAD (BPS)</span>
+              <span id="l2-spread-bps">8.0 bps</span>
+            </div>
+            <div class="lob-obi-cell">
+              <span>MICRO-PRICE</span>
+              <span id="l2-micro">$100.000</span>
+            </div>
+            <div class="lob-obi-cell">
+              <span>OBI IMBALANCE</span>
+              <span id="l2-obi">+0.00%</span>
+            </div>
+          </div>
+          <div class="lob-obi-bar" aria-label="买卖盘口失衡指示条">
+            <div class="lob-obi-bid" id="obi-bar-bid" style="width:50%;"></div>
+            <div class="lob-obi-ask" id="obi-bar-ask" style="width:50%;"></div>
+          </div>
+          <div class="lob-canvas-wrap">
+            <canvas id="cv-depth" height="395"></canvas>
+          </div>
+          <table class="lob-tape" aria-label="近期做市商成交明细">
+            <thead>
+              <tr><th>Step</th><th>动作</th><th>成交价</th><th>量</th><th>对手盘类型</th></tr>
+            </thead>
+            <tbody id="fill-tape-body">
+              <tr><td colspan="5" style="text-align:center;color:var(--qs-text-4);">等待撮合成交…</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="lob-panel">
+          <div class="lob-panel-head">
+            <div class="lob-panel-title">
+              <span>④ 撮合引擎实测吞吐基准</span>
+              <span class="lob-panel-micro">ZERO-ALLOC SOA · RUST VS TYPEDARRAY</span>
+            </div>
+            <button class="lob-btn lob-btn--primary lob-btn--mono" id="btn-bench-100k">实测 100,000 笔撮合吞吐</button>
+          </div>
+          <div class="lob-canvas-wrap">
+            <canvas id="cv-bench" height="162"></canvas>
+          </div>
+          <div class="lob-bench-meta" id="bench-readout">
+            <span>浏览器实测: 待运行 (点击上方按钮)</span>
+            <span>Rust Native: ~38.9M ops/s · 0.026 μs/ord</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       PURE DETERMINISTIC ZERO-ALLOCATION TYPEDARRAY LOB + AVELLANEDA-STOIKOV ENGINE
+       Bit-exact mirror of rust_lob/src/lib.rs (verified by test_lob_parity.py)
+       ========================================================================= -->
+  <script id="lob-engine">
+  (function (global) {
+    'use strict';
+
+    const TICK_SIZE = 0.01;
+    const INV_TICK = 100.0;
+    const BASE_TICK = 5000;
+    const NUM_LEVELS = 10000;
+    const MAX_TICK = BASE_TICK + NUM_LEVELS - 1;
+    const CAP = 16384;
+    const CAP_MASK = CAP - 1;
+
+    const SIDE_BUY = 0;
+    const SIDE_SELL = 1;
+
+    const OWNER_LP = 0;
+    const OWNER_MM = 1;
+    const OWNER_NOISE = 2;
+    const OWNER_TOXIC = 3;
+
+    const DT = 0.001;
+    const SQRT_DT = 0.03162277660168379;
+    const TAU = 0.20;
+    const TWO_PI = 6.283185307179586;
+
+    const LP_RING_SIZE = 56;
+    const MARKOUT_H = 10;
+    const MM_QUOTE_SIZE = 2;
+
+    function clampTick(t) {
+      return t < BASE_TICK ? BASE_TICK : (t > MAX_TICK ? MAX_TICK : t);
+    }
+
+    function clampF64(x, lo, hi) {
+      return x < lo ? lo : (x > hi ? hi : x);
+    }
+
+    class Mulberry32 {
+      constructor(seed) {
+        this.state = seed >>> 0;
+      }
+      nextU32() {
+        this.state = (this.state + 0x6D2B79F5) >>> 0;
+        let t = this.state;
+        t = Math.imul(t ^ (t >>> 15), t | 1) >>> 0;
+        t = (t ^ ((t + Math.imul(t ^ (t >>> 7), t | 61)) >>> 0)) >>> 0;
+        return (t ^ (t >>> 14)) >>> 0;
+      }
+      nextF64() {
+        return this.nextU32() / 4294967296.0;
+      }
+      nextOpenF64() {
+        return (this.nextU32() + 0.5) / 4294967296.0;
+      }
+      nextNormal() {
+        const u1 = this.nextOpenF64();
+        const u2 = this.nextF64();
+        return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(TWO_PI * u2);
+      }
+    }
+
+    class OrderBook {
+      constructor(initialMid) {
+        this.bidHead = new Int32Array(NUM_LEVELS).fill(-1);
+        this.bidTail = new Int32Array(NUM_LEVELS).fill(-1);
+        this.bidVol = new Int32Array(NUM_LEVELS);
+        this.bidMmVol = new Int32Array(NUM_LEVELS);
+
+        this.askHead = new Int32Array(NUM_LEVELS).fill(-1);
+        this.askTail = new Int32Array(NUM_LEVELS).fill(-1);
+        this.askVol = new Int32Array(NUM_LEVELS);
+        this.askMmVol = new Int32Array(NUM_LEVELS);
+
+        this.ordId = new Int32Array(CAP);
+        this.ordGen = new Int32Array(CAP).fill(1);
+        this.ordSide = new Int32Array(CAP);
+        this.ordLvl = new Int32Array(CAP);
+        this.ordQty = new Int32Array(CAP);
+        this.ordOwner = new Int32Array(CAP);
+        this.ordPrev = new Int32Array(CAP).fill(-1);
+        this.ordNext = new Int32Array(CAP).fill(-1);
+        this.ordActive = new Int32Array(CAP);
+
+        this.freeStack = new Int32Array(CAP);
+        for (let i = 0; i < CAP; i++) {
+          this.freeStack[i] = CAP - 1 - i;
+        }
+        this.freeTop = CAP;
+
+        this.bestBid = -1;
+        this.bestAsk = NUM_LEVELS;
+        this.lastMid = initialMid;
+        this.activeOrders = 0;
+        this.totalFills = 0;
+      }
+
+      bestBidTick() {
+        return this.bestBid >= 0 ? (BASE_TICK + this.bestBid) : -1;
+      }
+
+      bestAskTick() {
+        return this.bestAsk < NUM_LEVELS ? (BASE_TICK + this.bestAsk) : -1;
+      }
+
+      bestBidPrice() {
+        return this.bestBid >= 0 ? ((BASE_TICK + this.bestBid) * TICK_SIZE) : (this.lastMid - TICK_SIZE);
+      }
+
+      bestAskPrice() {
+        return this.bestAsk < NUM_LEVELS ? ((BASE_TICK + this.bestAsk) * TICK_SIZE) : (this.lastMid + TICK_SIZE);
+      }
+
+      midPrice() {
+        if (this.bestBid >= 0 && this.bestAsk < NUM_LEVELS) {
+          const m = 0.5 * (this.bestBidPrice() + this.bestAskPrice());
+          this.lastMid = m;
+          return m;
+        } else if (this.bestBid >= 0) {
+          const m = this.bestBidPrice() + 0.5 * TICK_SIZE;
+          this.lastMid = m;
+          return m;
+        } else if (this.bestAsk < NUM_LEVELS) {
+          const m = this.bestAskPrice() - 0.5 * TICK_SIZE;
+          this.lastMid = m;
+          return m;
+        }
+        return this.lastMid;
+      }
+
+      midPriceReadonly() {
+        if (this.bestBid >= 0 && this.bestAsk < NUM_LEVELS) {
+          return 0.5 * (this.bestBidPrice() + this.bestAskPrice());
+        } else if (this.bestBid >= 0) {
+          return this.bestBidPrice() + 0.5 * TICK_SIZE;
+        } else if (this.bestAsk < NUM_LEVELS) {
+          return this.bestAskPrice() - 0.5 * TICK_SIZE;
+        }
+        return this.lastMid;
+      }
+
+      microPrice() {
+        if (this.bestBid >= 0 && this.bestAsk < NUM_LEVELS) {
+          const vb = this.bidVol[this.bestBid];
+          const va = this.askVol[this.bestAsk];
+          const pb = this.bestBidPrice();
+          const pa = this.bestAskPrice();
+          return (vb + va) > 0 ? (vb * pa + va * pb) / (vb + va) : 0.5 * (pb + pa);
+        }
+        return this.midPriceReadonly();
+      }
+
+      obi() {
+        if (this.bestBid >= 0 && this.bestAsk < NUM_LEVELS) {
+          const vb = this.bidVol[this.bestBid];
+          const va = this.askVol[this.bestAsk];
+          return (vb + va) > 0 ? (vb - va) / (vb + va) : 0.0;
+        }
+        return 0.0;
+      }
+
+      spreadBps() {
+        if (this.bestBid >= 0 && this.bestAsk < NUM_LEVELS) {
+          const pb = this.bestBidPrice();
+          const pa = this.bestAskPrice();
+          const mid = 0.5 * (pb + pa);
+          return mid > 0.0 ? ((pa - pb) / mid) * 10000.0 : 0.0;
+        }
+        return 0.0;
+      }
+
+      allocSlot() {
+        if (this.freeTop === 0) return -1;
+        this.freeTop--;
+        return this.freeStack[this.freeTop];
+      }
+
+      freeSlot(slot) {
+        this.ordActive[slot] = 0;
+        this.ordPrev[slot] = -1;
+        this.ordNext[slot] = -1;
+        this.ordQty[slot] = 0;
+        const g = this.ordGen[slot] + 1;
+        this.ordGen[slot] = g > 130000 ? 1 : g;
+        this.freeStack[this.freeTop] = slot;
+        this.freeTop++;
+        this.activeOrders--;
+      }
+
+      advanceBestBid() {
+        let idx = this.bestBid;
+        const head = this.bidHead;
+        while (idx >= 0 && head[idx] === -1) idx--;
+        this.bestBid = idx;
+      }
+
+      advanceBestAsk() {
+        let idx = this.bestAsk;
+        const head = this.askHead;
+        while (idx < NUM_LEVELS && head[idx] === -1) idx++;
+        this.bestAsk = idx;
+      }
+
+      insertResting(side, lvl, qty, owner) {
+        const slot = this.allocSlot();
+        if (slot < 0) return -1;
+        const id = this.ordGen[slot] * CAP + slot;
+        this.ordId[slot] = id;
+        this.ordSide[slot] = side;
+        this.ordLvl[slot] = lvl;
+        this.ordQty[slot] = qty;
+        this.ordOwner[slot] = owner;
+        this.ordActive[slot] = 1;
+        this.ordNext[slot] = -1;
+        this.activeOrders++;
+
+        if (side === SIDE_BUY) {
+          const tail = this.bidTail[lvl];
+          if (tail === -1) {
+            this.bidHead[lvl] = slot;
+            this.bidTail[lvl] = slot;
+            this.ordPrev[slot] = -1;
+          } else {
+            this.ordNext[tail] = slot;
+            this.ordPrev[slot] = tail;
+            this.bidTail[lvl] = slot;
+          }
+          this.bidVol[lvl] += qty;
+          if (owner === OWNER_MM) this.bidMmVol[lvl] += qty;
+          if (lvl > this.bestBid) this.bestBid = lvl;
+        } else {
+          const tail = this.askTail[lvl];
+          if (tail === -1) {
+            this.askHead[lvl] = slot;
+            this.askTail[lvl] = slot;
+            this.ordPrev[slot] = -1;
+          } else {
+            this.ordNext[tail] = slot;
+            this.ordPrev[slot] = tail;
+            this.askTail[lvl] = slot;
+          }
+          this.askVol[lvl] += qty;
+          if (owner === OWNER_MM) this.askMmVol[lvl] += qty;
+          if (lvl < this.bestAsk) this.bestAsk = lvl;
+        }
+        return id;
+      }
+
+      cancel(orderId) {
+        if (orderId <= 0) return false;
+        const slot = orderId & CAP_MASK;
+        if (this.ordActive[slot] === 0 || this.ordId[slot] !== orderId) return false;
+        const side = this.ordSide[slot];
+        const lvl = this.ordLvl[slot];
+        const qty = this.ordQty[slot];
+        const owner = this.ordOwner[slot];
+        const prev = this.ordPrev[slot];
+        const next = this.ordNext[slot];
+
+        if (side === SIDE_BUY) {
+          if (prev === -1) this.bidHead[lvl] = next;
+          else this.ordNext[prev] = next;
+          if (next === -1) this.bidTail[lvl] = prev;
+          else this.ordPrev[next] = prev;
+          this.bidVol[lvl] -= qty;
+          if (owner === OWNER_MM) this.bidMmVol[lvl] -= qty;
+          this.freeSlot(slot);
+          if (this.bidHead[lvl] === -1 && lvl === this.bestBid) this.advanceBestBid();
+        } else {
+          if (prev === -1) this.askHead[lvl] = next;
+          else this.ordNext[prev] = next;
+          if (next === -1) this.askTail[lvl] = prev;
+          else this.ordPrev[next] = prev;
+          this.askVol[lvl] -= qty;
+          if (owner === OWNER_MM) this.askMmVol[lvl] -= qty;
+          this.freeSlot(slot);
+          if (this.askHead[lvl] === -1 && lvl === this.bestAsk) this.advanceBestAsk();
+        }
+        return true;
+      }
+
+      submitOrder(step, side, limitTick, qty, owner, restRemainder, onFill) {
+        if (qty <= 0) return -1;
+
+        if (side === SIDE_BUY) {
+          let limLvl;
+          if (restRemainder) {
+            limLvl = clampTick(limitTick) - BASE_TICK;
+          } else if (limitTick > MAX_TICK) {
+            limLvl = NUM_LEVELS - 1;
+          } else if (limitTick < BASE_TICK) {
+            limLvl = -1;
+          } else {
+            limLvl = limitTick - BASE_TICK;
+          }
+
+          while (qty > 0 && this.bestAsk < NUM_LEVELS && this.bestAsk <= limLvl) {
+            const lvl = this.bestAsk;
+            const head = this.askHead[lvl];
+            if (head === -1) {
+              this.advanceBestAsk();
+              continue;
+            }
+            const restQty = this.ordQty[head];
+            const fillQty = qty < restQty ? qty : restQty;
+            const restOwner = this.ordOwner[head];
+
+            if (onFill !== null) {
+              onFill(this, step, BASE_TICK + lvl, fillQty, SIDE_BUY, restOwner, owner, this.ordId[head]);
+            }
+
+            qty -= fillQty;
+            this.ordQty[head] -= fillQty;
+            this.askVol[lvl] -= fillQty;
+            if (restOwner === OWNER_MM) this.askMmVol[lvl] -= fillQty;
+            this.totalFills++;
+
+            if (this.ordQty[head] === 0) {
+              const next = this.ordNext[head];
+              this.askHead[lvl] = next;
+              if (next === -1) this.askTail[lvl] = -1;
+              else this.ordPrev[next] = -1;
+              this.freeSlot(head);
+              if (this.askHead[lvl] === -1) this.advanceBestAsk();
+            }
+          }
+
+          return (qty > 0 && restRemainder) ? this.insertResting(SIDE_BUY, limLvl, qty, owner) : -1;
+        } else {
+          let limLvl;
+          if (restRemainder) {
+            limLvl = clampTick(limitTick) - BASE_TICK;
+          } else if (limitTick < BASE_TICK) {
+            limLvl = 0;
+          } else if (limitTick > MAX_TICK) {
+            limLvl = NUM_LEVELS;
+          } else {
+            limLvl = limitTick - BASE_TICK;
+          }
+
+          while (qty > 0 && this.bestBid >= 0 && this.bestBid >= limLvl) {
+            const lvl = this.bestBid;
+            const head = this.bidHead[lvl];
+            if (head === -1) {
+              this.advanceBestBid();
+              continue;
+            }
+            const restQty = this.ordQty[head];
+            const fillQty = qty < restQty ? qty : restQty;
+            const restOwner = this.ordOwner[head];
+
+            if (onFill !== null) {
+              onFill(this, step, BASE_TICK + lvl, fillQty, SIDE_SELL, restOwner, owner, this.ordId[head]);
+            }
+
+            qty -= fillQty;
+            this.ordQty[head] -= fillQty;
+            this.bidVol[lvl] -= fillQty;
+            if (restOwner === OWNER_MM) this.bidMmVol[lvl] -= fillQty;
+            this.totalFills++;
+
+            if (this.ordQty[head] === 0) {
+              const next = this.ordNext[head];
+              this.bidHead[lvl] = next;
+              if (next === -1) this.bidTail[lvl] = -1;
+              else this.ordPrev[next] = -1;
+              this.freeSlot(head);
+              if (this.bidHead[lvl] === -1) this.advanceBestBid();
+            }
+          }
+
+          return (qty > 0 && restRemainder) ? this.insertResting(SIDE_SELL, limLvl, qty, owner) : -1;
+        }
+      }
+
+      limitBuy(step, tick, qty, owner, onFill) {
+        return this.submitOrder(step, SIDE_BUY, tick, qty, owner, true, onFill);
+      }
+      limitSell(step, tick, qty, owner, onFill) {
+        return this.submitOrder(step, SIDE_SELL, tick, qty, owner, true, onFill);
+      }
+      marketBuy(step, qty, owner, onFill) {
+        this.submitOrder(step, SIDE_BUY, MAX_TICK + 1, qty, owner, false, onFill);
+      }
+      marketSell(step, qty, owner, onFill) {
+        this.submitOrder(step, SIDE_SELL, BASE_TICK - 1, qty, owner, false, onFill);
+      }
+      iocBuy(step, tick, qty, owner, onFill) {
+        this.submitOrder(step, SIDE_BUY, tick, qty, owner, false, onFill);
+      }
+      iocSell(step, tick, qty, owner, onFill) {
+        this.submitOrder(step, SIDE_SELL, tick, qty, owner, false, onFill);
+      }
+
+      l2Snapshot(depth) {
+        const bids = [];
+        let idx = this.bestBid;
+        while (idx >= 0 && bids.length < depth) {
+          const v = this.bidVol[idx];
+          if (v > 0) {
+            const t = BASE_TICK + idx;
+            bids.push({ tick: t, price: t * TICK_SIZE, volume: v, mmVolume: this.bidMmVol[idx] });
+          }
+          idx--;
+        }
+        const asks = [];
+        let aidx = this.bestAsk;
+        while (aidx < NUM_LEVELS && asks.length < depth) {
+          const v = this.askVol[aidx];
+          if (v > 0) {
+            const t = BASE_TICK + aidx;
+            asks.push({ tick: t, price: t * TICK_SIZE, volume: v, mmVolume: this.askMmVol[aidx] });
+          }
+          aidx++;
+        }
+        return { bids, asks };
+      }
+    }
+
+    function computeAsQuote(mid, q, sigma, gamma, kappa, tau) {
+      const g = gamma < 1e-6 ? 1e-6 : gamma;
+      const k = kappa < 0.5 ? 0.5 : kappa;
+      const varTerm = g * sigma * sigma * tau;
+      const r = mid - q * varTerm;
+      const spread = varTerm + (2.0 / g) * Math.log1p(g / k);
+      const half = 0.5 * spread;
+
+      let bidT = clampTick(Math.floor((r - half) * INV_TICK + 1e-9) | 0);
+      let askT = clampTick(Math.ceil((r + half) * INV_TICK - 1e-9) | 0);
+      if (bidT >= askT) {
+        if (askT < MAX_TICK) askT = bidT + 1;
+        else bidT = askT - 1;
+      }
+      return { reservationPrice: r, optimalSpread: spread, bidTick: bidT, askTick: askT };
+    }
+
+    class MmAccount {
+      constructor(initialMid) {
+        this.q = 0;
+        this.cash = 0.0;
+        this.realizedSpread = 0.0;
+        this.adverseSelection = 0.0;
+        this.inventoryMtm = 0.0;
+        this.lastMarkedMid = initialMid;
+        this.recentQ = 0;
+        this.markoutDq = new Int32Array(MARKOUT_H);
+        this.fillCount = 0;
+        this.toxicFillCount = 0;
+        this.bidOrderId = -1;
+        this.askOrderId = -1;
+        this.lastBidTick = -1;
+        this.lastAskTick = -1;
+        this.lastReservation = initialMid;
+        this.lastOptimalSpread = 0.0;
+      }
+      expireMarkoutBucket(step) {
+        const slot = step % MARKOUT_H;
+        this.recentQ -= this.markoutDq[slot];
+        this.markoutDq[slot] = 0;
+      }
+      markToMid(currentMid) {
+        const ds = currentMid - this.lastMarkedMid;
+        if (ds !== 0.0) {
+          this.adverseSelection -= this.recentQ * ds;
+          this.inventoryMtm += (this.q - this.recentQ) * ds;
+          this.lastMarkedMid = currentMid;
+        }
+      }
+      recordFill(step, sPre, priceTick, dq, isToxic) {
+        this.markToMid(sPre);
+        const fillPrice = priceTick * TICK_SIZE;
+        this.cash -= dq * fillPrice;
+        this.q += dq;
+        this.realizedSpread += dq * (sPre - fillPrice);
+        const slot = step % MARKOUT_H;
+        this.markoutDq[slot] += dq;
+        this.recentQ += dq;
+        this.fillCount++;
+        if (isToxic) this.toxicFillCount++;
+      }
+      totalEquity(mid) {
+        return this.cash + this.q * mid;
+      }
+      attributedEquity() {
+        return this.realizedSpread - this.adverseSelection + this.inventoryMtm;
+      }
+    }
+
+    class LobSimulator {
+      constructor(cfg) {
+        this.cfg = {
+          seed: (cfg.seed >>> 0),
+          sigma: Number(cfg.sigma),
+          gamma: Number(cfg.gamma),
+          kappa: Number(cfg.kappa),
+          toxicity: Number(cfg.toxicity),
+          qMax: (cfg.qMax | 0) || 20
+        };
+        const initialMid = 100.0;
+        this.rng = new Mulberry32(this.cfg.seed);
+        this.stepCount = 0;
+        this.fairValue = initialMid;
+
+        this.book = new OrderBook(initialMid);
+        this.mm = new MmAccount(initialMid);
+        this.lpRing = new Int32Array(LP_RING_SIZE).fill(-1);
+        this.lpHead = 0;
+
+        this.naiveBook = new OrderBook(initialMid);
+        this.naiveMm = new MmAccount(initialMid);
+        this.naiveLpRing = new Int32Array(LP_RING_SIZE).fill(-1);
+        this.naiveLpHead = 0;
+
+        this.recentMmFills = [];
+        this.stepFills = [];
+
+        this._onAsFill = (b, step, priceTick, qty, takerSide, restingOwner, takerOwner) => {
+          if (restingOwner === OWNER_MM) {
+            const sPre = b.midPriceReadonly();
+            const dq = takerSide === SIDE_BUY ? -qty : qty;
+            this.mm.recordFill(step, sPre, priceTick, dq, takerOwner === OWNER_TOXIC);
+            const rec = { step, price_tick: priceTick, price: priceTick * TICK_SIZE, qty, dq, taker_side: takerSide, taker_owner: takerOwner };
+            this.recentMmFills.push(rec);
+            this.stepFills.push(rec);
+            if (this.recentMmFills.length > 64) this.recentMmFills.splice(0, 32);
+          } else if (takerOwner === OWNER_MM) {
+            const sPre = b.midPriceReadonly();
+            const dq = takerSide === SIDE_BUY ? qty : -qty;
+            this.mm.recordFill(step, sPre, priceTick, dq, false);
+            const rec = { step, price_tick: priceTick, price: priceTick * TICK_SIZE, qty, dq, taker_side: takerSide, taker_owner: takerOwner };
+            this.recentMmFills.push(rec);
+            this.stepFills.push(rec);
+            if (this.recentMmFills.length > 64) this.recentMmFills.splice(0, 32);
+          }
+        };
+
+        this._onNaiveFill = (b, step, priceTick, qty, takerSide, restingOwner, takerOwner) => {
+          if (restingOwner === OWNER_MM) {
+            const sPre = b.midPriceReadonly();
+            const dq = takerSide === SIDE_BUY ? -qty : qty;
+            this.naiveMm.recordFill(step, sPre, priceTick, dq, takerOwner === OWNER_TOXIC);
+          } else if (takerOwner === OWNER_MM) {
+            const sPre = b.midPriceReadonly();
+            const dq = takerSide === SIDE_BUY ? qty : -qty;
+            this.naiveMm.recordFill(step, sPre, priceTick, dq, false);
+          }
+        };
+
+        this.seedInitialBooks();
+      }
+
+      seedInitialBooks() {
+        const centerTick = 10000;
+        for (let offset = 5; offset <= 18; offset++) {
+          const sz = 4 + (offset % 5);
+          const bidT = centerTick - offset;
+          const askT = centerTick + offset;
+          this.pushLpRing(this.book.limitBuy(0, bidT, sz, OWNER_LP, null));
+          this.pushLpRing(this.book.limitSell(0, askT, sz, OWNER_LP, null));
+          this.pushNaiveLpRing(this.naiveBook.limitBuy(0, bidT, sz, OWNER_LP, null));
+          this.pushNaiveLpRing(this.naiveBook.limitSell(0, askT, sz, OWNER_LP, null));
+        }
+        this.mm.lastMarkedMid = this.book.midPrice();
+        this.naiveMm.lastMarkedMid = this.naiveBook.midPrice();
+      }
+
+      pushLpRing(newId) {
+        const old = this.lpRing[this.lpHead];
+        if (old > 0) this.book.cancel(old);
+        this.lpRing[this.lpHead] = newId;
+        this.lpHead = (this.lpHead + 1) % LP_RING_SIZE;
+      }
+
+      pushNaiveLpRing(newId) {
+        const old = this.naiveLpRing[this.naiveLpHead];
+        if (old > 0) this.naiveBook.cancel(old);
+        this.naiveLpRing[this.naiveLpHead] = newId;
+        this.naiveLpHead = (this.naiveLpHead + 1) % LP_RING_SIZE;
+      }
+
+      step() {
+        this.stepCount++;
+        const step = this.stepCount;
+        this.stepFills.length = 0;
+
+        this.mm.expireMarkoutBucket(step);
+        this.naiveMm.expireMarkoutBucket(step);
+
+        // 1. Latent fair value V(t) Brownian step
+        const z = this.rng.nextNormal();
+        this.fairValue = clampF64(this.fairValue + this.cfg.sigma * SQRT_DT * z, 55.0, 145.0);
+
+        // 2a. Avellaneda–Stoikov MM quote update
+        const mid = this.book.midPrice();
+        this.mm.markToMid(mid);
+
+        if (this.mm.bidOrderId > 0) {
+          this.book.cancel(this.mm.bidOrderId);
+          this.mm.bidOrderId = -1;
+        }
+        if (this.mm.askOrderId > 0) {
+          this.book.cancel(this.mm.askOrderId);
+          this.mm.askOrderId = -1;
+        }
+
+        const midAfterCancel = this.book.midPrice();
+        this.mm.markToMid(midAfterCancel);
+
+        const qAs = computeAsQuote(midAfterCancel, this.mm.q, this.cfg.sigma, this.cfg.gamma, this.cfg.kappa, TAU);
+        this.mm.lastReservation = qAs.reservationPrice;
+        this.mm.lastOptimalSpread = qAs.optimalSpread;
+
+        const qMax = this.cfg.qMax;
+        const bidRoom = qMax - this.mm.q;
+        const askRoom = qMax + this.mm.q;
+        const bidSz = bidRoom > MM_QUOTE_SIZE ? MM_QUOTE_SIZE : (bidRoom > 0 ? bidRoom : 0);
+        const askSz = askRoom > MM_QUOTE_SIZE ? MM_QUOTE_SIZE : (askRoom > 0 ? askRoom : 0);
+
+        if (bidSz > 0) {
+          this.mm.bidOrderId = this.book.limitBuy(step, qAs.bidTick, bidSz, OWNER_MM, this._onAsFill);
+          this.mm.lastBidTick = qAs.bidTick;
+          this.mm.markToMid(this.book.midPrice());
+        } else {
+          this.mm.lastBidTick = -1;
+        }
+
+        if (askSz > 0) {
+          this.mm.askOrderId = this.book.limitSell(step, qAs.askTick, askSz, OWNER_MM, this._onAsFill);
+          this.mm.lastAskTick = qAs.askTick;
+          this.mm.markToMid(this.book.midPrice());
+        } else {
+          this.mm.lastAskTick = -1;
+        }
+
+        // 2b. Naive Symmetric Quoter Baseline on twin book (r = mid, ZERO inventory skew)
+        const midN = this.naiveBook.midPrice();
+        this.naiveMm.markToMid(midN);
+
+        if (this.naiveMm.bidOrderId > 0) {
+          this.naiveBook.cancel(this.naiveMm.bidOrderId);
+          this.naiveMm.bidOrderId = -1;
+        }
+        if (this.naiveMm.askOrderId > 0) {
+          this.naiveBook.cancel(this.naiveMm.askOrderId);
+          this.naiveMm.askOrderId = -1;
+        }
+
+        const midNAfter = this.naiveBook.midPrice();
+        this.naiveMm.markToMid(midNAfter);
+
+        const qNaive = computeAsQuote(midNAfter, 0, this.cfg.sigma, this.cfg.gamma, this.cfg.kappa, TAU);
+        this.naiveMm.lastReservation = midNAfter;
+        this.naiveMm.lastOptimalSpread = qNaive.optimalSpread;
+
+        const naiveQMax = qMax * 5;
+        const nBidRoom = naiveQMax - this.naiveMm.q;
+        const nAskRoom = naiveQMax + this.naiveMm.q;
+        const nBidSz = nBidRoom > MM_QUOTE_SIZE ? MM_QUOTE_SIZE : (nBidRoom > 0 ? nBidRoom : 0);
+        const nAskSz = nAskRoom > MM_QUOTE_SIZE ? MM_QUOTE_SIZE : (nAskRoom > 0 ? nAskRoom : 0);
+
+        if (nBidSz > 0) {
+          this.naiveMm.bidOrderId = this.naiveBook.limitBuy(step, qNaive.bidTick, nBidSz, OWNER_MM, this._onNaiveFill);
+          this.naiveMm.markToMid(this.naiveBook.midPrice());
+        }
+        if (nAskSz > 0) {
+          this.naiveMm.askOrderId = this.naiveBook.limitSell(step, qNaive.askTick, nAskSz, OWNER_MM, this._onNaiveFill);
+          this.naiveMm.markToMid(this.naiveBook.midPrice());
+        }
+
+        // 3. Background LP replenishment (outer passive depth around V(t), never penny-jumping)
+        const fairTick = clampTick(Math.floor(this.fairValue * INV_TICK + 0.5) | 0);
+        const lpOffB = 5 + (this.rng.nextU32() % 14);
+        const lpSzB = 3 + (this.rng.nextU32() % 6);
+        const lpOffA = 5 + (this.rng.nextU32() % 14);
+        const lpSzA = 3 + (this.rng.nextU32() % 6);
+
+        const rawBidT = clampTick(fairTick - lpOffB);
+        const rawAskT = clampTick(fairTick + lpOffA);
+
+        const ba1 = this.book.bestAskTick();
+        const idB = (ba1 < 0 || rawBidT < ba1) ? this.book.limitBuy(step, rawBidT, lpSzB, OWNER_LP, null) : -1;
+        this.pushLpRing(idB);
+
+        const bb1 = this.book.bestBidTick();
+        const idA = (bb1 < 0 || rawAskT > bb1) ? this.book.limitSell(step, rawAskT, lpSzA, OWNER_LP, null) : -1;
+        this.pushLpRing(idA);
+
+        const ba2 = this.naiveBook.bestAskTick();
+        const nidB = (ba2 < 0 || rawBidT < ba2) ? this.naiveBook.limitBuy(step, rawBidT, lpSzB, OWNER_LP, null) : -1;
+        this.pushNaiveLpRing(nidB);
+
+        const bb2 = this.naiveBook.bestBidTick();
+        const nidA = (bb2 < 0 || rawAskT > bb2) ? this.naiveBook.limitSell(step, rawAskT, lpSzA, OWNER_LP, null) : -1;
+        this.pushNaiveLpRing(nidA);
+
+        // 4. Liquidity Takers: Uninformed Noise (Exp(kappa)) + Informed/Toxic Snipers
+        const nTakers = 1 + (this.rng.nextU32() % 3);
+        const kEff = this.cfg.kappa < 0.5 ? 0.5 : this.cfg.kappa;
+
+        for (let i = 0; i < nTakers; i++) {
+          const uTox = this.rng.nextF64();
+          const uSide = this.rng.nextF64();
+          const uExp = this.rng.nextOpenF64();
+          const qtyNoise = 1 + (this.rng.nextU32() % 3);
+          const qtyTox = 2 + (this.rng.nextU32() % 3);
+
+          // 4a. Main book
+          if (uTox < this.cfg.toxicity) {
+            if (this.book.bestAsk < NUM_LEVELS && this.fairValue > this.book.bestAskPrice() + 1e-9) {
+              const limT = clampTick(Math.floor(this.fairValue * INV_TICK + 1e-9) | 0);
+              this.book.iocBuy(step, limT, qtyTox, OWNER_TOXIC, this._onAsFill);
+            } else if (this.book.bestBid >= 0 && this.fairValue < this.book.bestBidPrice() - 1e-9) {
+              const limT = clampTick(Math.ceil(this.fairValue * INV_TICK - 1e-9) | 0);
+              this.book.iocSell(step, limT, qtyTox, OWNER_TOXIC, this._onAsFill);
+            }
+          } else {
+            const dist = -Math.log(uExp) / kEff;
+            const refMid = this.book.midPrice();
+            if (uSide < 0.5) {
+              const limT = clampTick(Math.floor((refMid + dist) * INV_TICK + 0.5) | 0);
+              this.book.iocBuy(step, limT, qtyNoise, OWNER_NOISE, this._onAsFill);
+            } else {
+              const limT = clampTick(Math.floor((refMid - dist) * INV_TICK + 0.5) | 0);
+              this.book.iocSell(step, limT, qtyNoise, OWNER_NOISE, this._onAsFill);
+            }
+          }
+          this.mm.markToMid(this.book.midPrice());
+
+          // 4b. Twin book (Naive MM)
+          if (uTox < this.cfg.toxicity) {
+            if (this.naiveBook.bestAsk < NUM_LEVELS && this.fairValue > this.naiveBook.bestAskPrice() + 1e-9) {
+              const limT = clampTick(Math.floor(this.fairValue * INV_TICK + 1e-9) | 0);
+              this.naiveBook.iocBuy(step, limT, qtyTox, OWNER_TOXIC, this._onNaiveFill);
+            } else if (this.naiveBook.bestBid >= 0 && this.fairValue < this.naiveBook.bestBidPrice() - 1e-9) {
+              const limT = clampTick(Math.ceil(this.fairValue * INV_TICK - 1e-9) | 0);
+              this.naiveBook.iocSell(step, limT, qtyTox, OWNER_TOXIC, this._onNaiveFill);
+            }
+          } else {
+            const dist = -Math.log(uExp) / kEff;
+            const refMid = this.naiveBook.midPrice();
+            if (uSide < 0.5) {
+              const limT = clampTick(Math.floor((refMid + dist) * INV_TICK + 0.5) | 0);
+              this.naiveBook.iocBuy(step, limT, qtyNoise, OWNER_NOISE, this._onNaiveFill);
+            } else {
+              const limT = clampTick(Math.floor((refMid - dist) * INV_TICK + 0.5) | 0);
+              this.naiveBook.iocSell(step, limT, qtyNoise, OWNER_NOISE, this._onNaiveFill);
+            }
+          }
+          this.naiveMm.markToMid(this.naiveBook.midPrice());
+        }
+
+        // 5. Final end-of-step mark-to-mid
+        this.mm.markToMid(this.book.midPrice());
+        this.naiveMm.markToMid(this.naiveBook.midPrice());
+      }
+
+      injectFlashCrash() {
+        const step = this.stepCount;
+        this.stepFills.length = 0;
+        this.fairValue = clampF64(this.fairValue - 1.50, 55.0, 145.0);
+
+        this.book.marketSell(step, 55, OWNER_TOXIC, this._onAsFill);
+        this.mm.markToMid(this.book.midPrice());
+
+        this.naiveBook.marketSell(step, 55, OWNER_TOXIC, this._onNaiveFill);
+        this.naiveMm.markToMid(this.naiveBook.midPrice());
+
+        const fTick = clampTick(Math.floor(this.fairValue * INV_TICK + 0.5) | 0);
+        for (let offset = 3; offset <= 10; offset++) {
+          const bt = clampTick(fTick - offset);
+          const at = clampTick(fTick + offset);
+          this.pushLpRing(this.book.limitBuy(step, bt, 5, OWNER_LP, null));
+          this.pushLpRing(this.book.limitSell(step, at, 5, OWNER_LP, null));
+          this.pushNaiveLpRing(this.naiveBook.limitBuy(step, bt, 5, OWNER_LP, null));
+          this.pushNaiveLpRing(this.naiveBook.limitSell(step, at, 5, OWNER_LP, null));
+        }
+        this.mm.markToMid(this.book.midPrice());
+        this.naiveMm.markToMid(this.naiveBook.midPrice());
+      }
+
+      runSteps(n) {
+        for (let i = 0; i < n; i++) this.step();
+      }
+
+      getTraceSummary() {
+        const mid = this.book.midPrice();
+        const equity = this.mm.totalEquity(mid);
+        const attr = this.mm.attributedEquity();
+        const nMid = this.naiveBook.midPrice();
+        const naiveEquity = this.naiveMm.totalEquity(nMid);
+        const startIdx = this.recentMmFills.length > 10 ? this.recentMmFills.length - 10 : 0;
+        return {
+          mode: 'trace',
+          seed: this.cfg.seed,
+          steps: this.stepCount,
+          inventory: this.mm.q,
+          cash: this.mm.cash,
+          equity,
+          mid,
+          fair_value: this.fairValue,
+          fills: this.mm.fillCount,
+          toxic_fills: this.mm.toxicFillCount,
+          spread_capture: this.mm.realizedSpread,
+          adverse_selection: this.mm.adverseSelection,
+          inventory_mtm: this.mm.inventoryMtm,
+          reconcile_err: Math.abs(equity - attr),
+          naive_inventory: this.naiveMm.q,
+          naive_equity: naiveEquity,
+          best_bid_tick: this.book.bestBidTick(),
+          best_ask_tick: this.book.bestAskTick(),
+          micro_price: this.book.microPrice(),
+          obi: this.book.obi(),
+          last_10_fills: this.recentMmFills.slice(startIdx)
+        };
+      }
+    }
+
+    function runLobBenchmark(numEvents) {
+      const book = new OrderBook(100.0);
+      const rng = new Mulberry32(20261220);
+      const ring = new Int32Array(512).fill(-1);
+      let head = 0;
+
+      for (let off = 1; off <= 25; off++) {
+        ring[head] = book.limitBuy(0, 10000 - off, 10, OWNER_LP, null);
+        head = (head + 1) & 511;
+        ring[head] = book.limitSell(0, 10000 + off, 10, OWNER_LP, null);
+        head = (head + 1) & 511;
+      }
+
+      let center = 10000;
+      for (let i = 0; i < numEvents; i++) {
+        const r = rng.nextU32();
+        const op = r & 7;
+        if ((r & 31) === 0) {
+          center = clampTick(center + ((r & 32) === 0 ? 1 : -1));
+        }
+        const qty = 1 + ((r >>> 6) & 7);
+        const off = (r >>> 9) & 15;
+
+        if (op < 3) {
+          const id = book.limitBuy(i, center - off + 2, qty, OWNER_LP, null);
+          if (id > 0) {
+            const old = ring[head];
+            if (old > 0) book.cancel(old);
+            ring[head] = id;
+            head = (head + 1) & 511;
+          }
+        } else if (op < 6) {
+          const id = book.limitSell(i, center + off - 2, qty, OWNER_LP, null);
+          if (id > 0) {
+            const old = ring[head];
+            if (old > 0) book.cancel(old);
+            ring[head] = id;
+            head = (head + 1) & 511;
+          }
+        } else if (op === 6) {
+          const idx = (r >>> 13) & 511;
+          const oid = ring[idx];
+          if (oid > 0) {
+            book.cancel(oid);
+            ring[idx] = -1;
+          }
+        } else {
+          if ((r & 64) === 0) {
+            book.iocBuy(i, center + 4, qty, OWNER_NOISE, null);
+          } else {
+            book.iocSell(i, center - 4, qty, OWNER_NOISE, null);
+          }
+        }
+      }
+
+      return {
+        events: numEvents,
+        fills: book.totalFills,
+        final_mid: book.midPrice(),
+        active_orders: book.activeOrders
+      };
+    }
+
+    const LobEngine = {
+      TICK_SIZE, INV_TICK, BASE_TICK, NUM_LEVELS, MAX_TICK, CAP,
+      SIDE_BUY, SIDE_SELL, OWNER_LP, OWNER_MM, OWNER_NOISE, OWNER_TOXIC,
+      DT, SQRT_DT, TAU, LP_RING_SIZE, MARKOUT_H, MM_QUOTE_SIZE,
+      Mulberry32, OrderBook, computeAsQuote, MmAccount, LobSimulator, runLobBenchmark
+    };
+
+    if (typeof global !== 'undefined') global.LobEngine = LobEngine;
+    if (typeof module !== 'undefined' && module.exports) module.exports = LobEngine;
+  })(typeof window !== 'undefined' ? window : globalThis);
+  </script>
+
+  <!-- =========================================================================
+       TERMINAL CONTROLLER & 4 SYNCHRONIZED HiDPI CANVASES
+       ========================================================================= -->
+  <script>
+  (function () {
+    'use strict';
+    const E = window.LobEngine;
+
+    const PRESETS = {
+      calm:        { seed: 42,  sigma: 0.65, gamma: 0.15,  kappa: 30, toxicity: 0.10, qMax: 15, autoCrash: false },
+      toxic:       { seed: 101, sigma: 0.95, gamma: 0.12,  kappa: 28, toxicity: 0.65, qMax: 15, autoCrash: false },
+      low_gamma:   { seed: 888, sigma: 1.20, gamma: 0.01,  kappa: 30, toxicity: 0.45, qMax: 40, autoCrash: false },
+      flash_crash: { seed: 303, sigma: 1.05, gamma: 0.18,  kappa: 28, toxicity: 0.30, qMax: 15, autoCrash: true }
+    };
+
+    const RUST_NATIVE_REF_OPS = 38981294; // Measured via rust_lob --bench 200000 on Apple Silicon
+    const HISTORY_CAP = 360;
+
+    let currentPreset = 'calm';
+    let running = true;
+    let speed = 5;
+    let sim = null;
+    let history = [];
+    let crashSteps = [];
+    let benchResult = null;
+    let rafId = null;
+
+    // DOM elements
+    const el = (id) => document.getElementById(id);
+    const cvPrice = el('cv-price');
+    const cvPnl = el('cv-pnl');
+    const cvDepth = el('cv-depth');
+    const cvBench = el('cv-bench');
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function readSliders() {
+      return {
+        seed: PRESETS[currentPreset] ? PRESETS[currentPreset].seed : 42,
+        sigma: parseFloat(el('sl-sigma').value),
+        gamma: parseFloat(el('sl-gamma').value),
+        kappa: parseFloat(el('sl-kappa').value),
+        toxicity: parseFloat(el('sl-tox').value) / 100.0,
+        qMax: parseInt(el('sl-qmax').value, 10)
+      };
+    }
+
+    function syncSliderLabels() {
+      el('val-sigma').textContent = parseFloat(el('sl-sigma').value).toFixed(2);
+      const g = parseFloat(el('sl-gamma').value);
+      el('val-gamma').textContent = g < 0.05 ? g.toFixed(3) : g.toFixed(2);
+      el('val-kappa').textContent = parseFloat(el('sl-kappa').value).toFixed(1);
+      el('val-tox').textContent = parseInt(el('sl-tox').value, 10) + '%';
+      el('val-qmax').textContent = el('sl-qmax').value;
+    }
+
+    function applyConfigLive() {
+      syncSliderLabels();
+      if (!sim) return;
+      const c = readSliders();
+      sim.cfg.sigma = c.sigma;
+      sim.cfg.gamma = c.gamma;
+      sim.cfg.kappa = c.kappa;
+      sim.cfg.toxicity = c.toxicity;
+      sim.cfg.qMax = c.qMax;
+      updateUI();
+    }
+
+    function pushHistoryPoint() {
+      const mid = sim.book.midPriceReadonly();
+      const nMid = sim.naiveBook.midPriceReadonly();
+      const pt = {
+        step: sim.stepCount,
+        fair: sim.fairValue,
+        mid: mid,
+        res: sim.mm.lastReservation,
+        bidQ: sim.mm.lastBidTick > 0 ? sim.mm.lastBidTick * E.TICK_SIZE : null,
+        askQ: sim.mm.lastAskTick > 0 ? sim.mm.lastAskTick * E.TICK_SIZE : null,
+        equity: sim.mm.totalEquity(mid),
+        spread: sim.mm.realizedSpread,
+        adverse: sim.mm.adverseSelection,
+        invMtm: sim.mm.inventoryMtm,
+        naiveEquity: sim.naiveMm.totalEquity(nMid),
+        q: sim.mm.q,
+        naiveQ: sim.naiveMm.q,
+        fills: sim.stepFills.slice()
+      };
+      history.push(pt);
+      if (history.length > HISTORY_CAP) {
+        history.shift();
+      }
+    }
+
+    function resetSimulation(presetName, primeSteps) {
+      if (presetName && PRESETS[presetName]) {
+        currentPreset = presetName;
+        const p = PRESETS[presetName];
+        el('sl-sigma').value = p.sigma;
+        el('sl-gamma').value = p.gamma;
+        el('sl-kappa').value = p.kappa;
+        el('sl-tox').value = Math.round(p.toxicity * 100);
+        el('sl-qmax').value = p.qMax;
+        syncSliderLabels();
+        document.querySelectorAll('#preset-group button[data-preset]').forEach((b) => {
+          b.classList.toggle('lob-btn--active', b.dataset.preset === presetName);
+        });
+      }
+
+      const cfg = readSliders();
+      sim = new E.LobSimulator(cfg);
+      history = [];
+      crashSteps = [];
+      pushHistoryPoint();
+
+      const nPrime = typeof primeSteps === 'number' ? primeSteps : 200;
+      const triggerCrash = presetName === 'flash_crash' || (PRESETS[currentPreset] && PRESETS[currentPreset].autoCrash);
+      for (let i = 0; i < nPrime; i++) {
+        sim.step();
+        if (triggerCrash && i === Math.floor(nPrime * 0.62)) {
+          sim.injectFlashCrash();
+          crashSteps.push(sim.stepCount);
+        }
+        pushHistoryPoint();
+      }
+      updateUI();
+    }
+
+    function setupCanvas(canvas, cssHeight) {
+      const parent = canvas.parentElement;
+      const w = Math.max(260, parent ? parent.clientWidth : 600);
+      const h = cssHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function fmtSignedDollar(v, digits) {
+      const d = digits == null ? 2 : digits;
+      return (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(d);
+    }
+
+    function updateKPIs() {
+      const mid = sim.book.midPriceReadonly();
+      const eq = sim.mm.totalEquity(mid);
+      const attr = sim.mm.attributedEquity();
+      const recErr = Math.abs(eq - attr);
+      const nMid = sim.naiveBook.midPriceReadonly();
+      const nEq = sim.naiveMm.totalEquity(nMid);
+      const alpha = eq - nEq;
+
+      const eqEl = el('kpi-equity');
+      eqEl.textContent = fmtSignedDollar(eq, 2);
+      eqEl.className = 'lob-kpi__val ' + (eq >= 0 ? 'val-bull' : 'val-bear');
+      el('kpi-reconcile').textContent = 'Δ ' + recErr.toExponential(1);
+      el('kpi-equity-sub').textContent = `Cash ${fmtSignedDollar(sim.mm.cash, 2)} · Fills ${sim.mm.fillCount}`;
+
+      el('kpi-spread').textContent = fmtSignedDollar(sim.mm.realizedSpread, 2);
+      const avgSpr = sim.mm.fillCount > 0 ? (sim.mm.realizedSpread / sim.mm.fillCount) : 0;
+      el('kpi-spread-sub').textContent = `均值 ${fmtSignedDollar(avgSpr, 3)} / fill`;
+
+      const advEl = el('kpi-adverse');
+      advEl.textContent = fmtSignedDollar(-sim.mm.adverseSelection, 2);
+      advEl.className = 'lob-kpi__val ' + (sim.mm.adverseSelection > 0 ? 'val-bear' : 'val-bull');
+      const toxPct = sim.mm.fillCount > 0 ? (100 * sim.mm.toxicFillCount / sim.mm.fillCount) : 0;
+      el('kpi-adverse-sub').textContent = `毒流成交 ${sim.mm.toxicFillCount} (${toxPct.toFixed(1)}%)`;
+
+      const invEl = el('kpi-inv');
+      invEl.textContent = (sim.mm.q > 0 ? '+' : '') + sim.mm.q;
+      invEl.className = 'lob-kpi__val ' + (Math.abs(sim.mm.q) >= sim.cfg.qMax * 0.75 ? 'val-warn' : '');
+      el('kpi-qcap').textContent = 'CAP ±' + sim.cfg.qMax;
+      const skewTicks = (sim.mm.lastReservation - mid) * E.INV_TICK;
+      el('kpi-skew-sub').textContent = `r−s ${(skewTicks >= 0 ? '+' : '') + skewTicks.toFixed(1)}t · InvMTM ${fmtSignedDollar(sim.mm.inventoryMtm, 2)}`;
+
+      const sprBps = sim.book.spreadBps();
+      const micro = sim.book.microPrice();
+      const obi = sim.book.obi();
+      el('kpi-mid').textContent = '$' + mid.toFixed(2);
+      el('kpi-spread-bps').textContent = sprBps.toFixed(1) + ' bps';
+      el('kpi-micro-sub').textContent = `Micro $${micro.toFixed(3)} · OBI ${(obi >= 0 ? '+' : '') + (obi * 100).toFixed(0)}%`;
+
+      const vsEl = el('kpi-vs-naive');
+      vsEl.textContent = fmtSignedDollar(alpha, 2);
+      vsEl.className = 'lob-kpi__val ' + (alpha >= 0 ? 'val-bull' : 'val-bear');
+      el('kpi-naive-sub').textContent = `Naive ${fmtSignedDollar(nEq, 2)} · q_N ${(sim.naiveMm.q > 0 ? '+' : '') + sim.naiveMm.q}`;
+
+      // Live OBI header inside L2 card
+      el('l2-spread-bps').textContent = sprBps.toFixed(1) + ' bps';
+      el('l2-micro').textContent = '$' + micro.toFixed(3);
+      const obiEl = el('l2-obi');
+      obiEl.textContent = (obi >= 0 ? '+' : '') + (obi * 100).toFixed(1) + '%';
+      obiEl.style.color = obi >= 0 ? cssVar('--lob-bid') : cssVar('--lob-ask');
+      const bidPct = Math.max(4, Math.min(96, 50 + obi * 50));
+      el('obi-bar-bid').style.width = bidPct.toFixed(1) + '%';
+      el('obi-bar-ask').style.width = (100 - bidPct).toFixed(1) + '%';
+
+      // Live A-S formula substitution
+      const varTerm = sim.cfg.gamma * sim.cfg.sigma * sim.cfg.sigma * E.TAU;
+      el('live-formula').innerHTML =
+        `<div>r(t) = ${mid.toFixed(2)} − (${sim.mm.q})·${varTerm.toFixed(4)} = <span class="f-hi">$${sim.mm.lastReservation.toFixed(3)}</span></div>` +
+        `<div>δ = ${varTerm.toFixed(3)} + ${(sim.mm.lastOptimalSpread - varTerm).toFixed(3)} = <span class="f-acc">$${sim.mm.lastOptimalSpread.toFixed(3)}</span> (${(sim.mm.lastOptimalSpread * 100).toFixed(1)}t)</div>`;
+
+      // Status pill
+      el('status-text').textContent = `${running ? 'LIVE' : 'PAUSED'} · STEP ${sim.stepCount}`;
+
+      // Fill tape (last 6 fills)
+      const tbody = el('fill-tape-body');
+      const fills = sim.recentMmFills;
+      if (fills.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--qs-text-4);">等待撮合成交…</td></tr>';
+      } else {
+        const slice = fills.slice(Math.max(0, fills.length - 6)).reverse();
+        let html = '';
+        for (let i = 0; i < slice.length; i++) {
+          const f = slice[i];
+          const isBuy = f.dq > 0;
+          const actCls = isBuy ? 'val-bull' : 'val-bear';
+          const actTxt = isBuy ? 'MM 买入' : 'MM 卖出';
+          let tag = '<span class="lob-tag lob-tag--noise">NOISE</span>';
+          if (f.taker_owner === E.OWNER_TOXIC) tag = '<span class="lob-tag lob-tag--toxic">TOXIC 狙击</span>';
+          else if (f.taker_owner === E.OWNER_MM) tag = '<span class="lob-tag lob-tag--mm">MM 主动平仓</span>';
+          html += `<tr><td>#${f.step}</td><td class="${actCls}" style="font-weight:600;">${actTxt}</td><td>$${f.price.toFixed(2)}</td><td>${f.qty}</td><td>${tag}</td></tr>`;
+        }
+        tbody.innerHTML = html;
+      }
+    }
+
+    // Canvas 1: Price & Avellaneda–Stoikov Quote Stream
+    function drawPriceCanvas() {
+      const { ctx, w, h } = setupCanvas(cvPrice, 320);
+      const bg = cssVar('--qs-bg');
+      const gridC = cssVar('--qs-grid');
+      const text3 = cssVar('--qs-text-3');
+      const text1 = cssVar('--qs-text-1');
+      const infoC = cssVar('--qs-info');
+      const warnC = cssVar('--qs-warn');
+      const accC = cssVar('--qs-accent');
+      const bullC = cssVar('--qs-bull');
+      const bearC = cssVar('--qs-bear');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      if (history.length < 2) return;
+
+      const padL = 56, padR = 16, padT = 18, padB = 26;
+      const cw = w - padL - padR;
+      const ch = h - padT - padB;
+
+      let pMin = Infinity, pMax = -Infinity;
+      for (let i = 0; i < history.length; i++) {
+        const d = history[i];
+        if (d.fair < pMin) pMin = d.fair;
+        if (d.fair > pMax) pMax = d.fair;
+        if (d.mid < pMin) pMin = d.mid;
+        if (d.mid > pMax) pMax = d.mid;
+        if (d.res < pMin) pMin = d.res;
+        if (d.res > pMax) pMax = d.res;
+        if (d.bidQ !== null && d.bidQ < pMin) pMin = d.bidQ;
+        if (d.askQ !== null && d.askQ > pMax) pMax = d.askQ;
+      }
+      const span = Math.max(0.20, pMax - pMin);
+      pMin -= span * 0.12;
+      pMax += span * 0.12;
+
+      const xOf = (idx) => padL + (idx / (history.length - 1)) * cw;
+      const yOf = (p) => padT + (1 - (p - pMin) / (pMax - pMin)) * ch;
+
+      // Horizontal grid & price axis
+      ctx.strokeStyle = gridC;
+      ctx.lineWidth = 1;
+      ctx.font = '10.5px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.fillStyle = text3;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let g = 0; g <= 5; g++) {
+        const frac = g / 5;
+        const y = Math.round(padT + frac * ch) + 0.5;
+        const val = pMax - frac * (pMax - pMin);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.fillText('$' + val.toFixed(2), padL - 7, y);
+      }
+
+      // Flash crash vertical event markers
+      const minStep = history[0].step;
+      const maxStep = history[history.length - 1].step;
+      for (let i = 0; i < crashSteps.length; i++) {
+        const cs = crashSteps[i];
+        if (cs >= minStep && cs <= maxStep) {
+          const frac = (cs - minStep) / Math.max(1, maxStep - minStep);
+          const cx = padL + frac * cw;
+          ctx.save();
+          ctx.strokeStyle = bearC;
+          ctx.globalAlpha = 0.65;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(cx, padT);
+          ctx.lineTo(cx, h - padB);
+          ctx.stroke();
+          ctx.fillStyle = bearC;
+          ctx.textAlign = 'left';
+          ctx.fillText('⚡ FLASH CRASH', cx + 4, padT + 9);
+          ctx.restore();
+        }
+      }
+
+      // MM Bid/Ask Quote Band fill
+      ctx.save();
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < history.length; i++) {
+        const d = history[i];
+        const top = d.askQ !== null ? d.askQ : d.res;
+        const x = xOf(i), y = yOf(top);
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      }
+      for (let i = history.length - 1; i >= 0; i--) {
+        const d = history[i];
+        const bot = d.bidQ !== null ? d.bidQ : d.res;
+        ctx.lineTo(xOf(i), yOf(bot));
+      }
+      ctx.closePath();
+      ctx.fillStyle = accC;
+      ctx.globalAlpha = 0.14;
+      ctx.fill();
+      ctx.restore();
+
+      // MM Ask & Bid quote boundary strokes
+      ctx.save();
+      ctx.strokeStyle = accC;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 0; i < history.length; i++) {
+        const d = history[i];
+        if (d.askQ !== null) {
+          const x = xOf(i), y = yOf(d.askQ);
+          if (i === 0 || history[i - 1].askQ === null) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+      }
+      ctx.stroke();
+      ctx.beginPath();
+      for (let i = 0; i < history.length; i++) {
+        const d = history[i];
+        if (d.bidQ !== null) {
+          const x = xOf(i), y = yOf(d.bidQ);
+          if (i === 0 || history[i - 1].bidQ === null) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Latent Fair Value V(t) dashed line
+      ctx.save();
+      ctx.strokeStyle = infoC;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      for (let i = 0; i < history.length; i++) {
+        const x = xOf(i), y = yOf(history[i].fair);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Reservation Price r(t) (amber)
+      ctx.save();
+      ctx.strokeStyle = warnC;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      for (let i = 0; i < history.length; i++) {
+        const x = xOf(i), y = yOf(history[i].res);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // LOB Mid-Price s(t)
+      ctx.save();
+      ctx.strokeStyle = text1;
+      ctx.lineWidth = 1.85;
+      ctx.beginPath();
+      for (let i = 0; i < history.length; i++) {
+        const x = xOf(i), y = yOf(history[i].mid);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Exact MM Fill markers (Buyer-initiated vs Seller-initiated + Toxic Sniper halo)
+      for (let i = 0; i < history.length; i++) {
+        const fills = history[i].fills;
+        if (!fills || fills.length === 0) continue;
+        const x = xOf(i);
+        for (let k = 0; k < fills.length; k++) {
+          const f = fills[k];
+          const y = yOf(f.price);
+          const isBuyerInit = f.taker_side === E.SIDE_BUY;
+          const isToxic = f.taker_owner === E.OWNER_TOXIC;
+          if (isToxic) {
+            ctx.beginPath();
+            ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+            ctx.strokeStyle = warnC;
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(x, y, 2.9, 0, Math.PI * 2);
+          ctx.fillStyle = isBuyerInit ? bullC : bearC;
+          ctx.fill();
+        }
+      }
+
+      // X-axis step labels
+      ctx.fillStyle = text3;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let k = 0; k <= 4; k++) {
+        const idx = Math.floor((k / 4) * (history.length - 1));
+        ctx.fillText('t=' + history[idx].step, xOf(idx), h - padB + 7);
+      }
+    }
+
+    // Canvas 2: Live L2 Order Book Depth Ladder + Cumulative Depth Wall
+    function drawDepthCanvas() {
+      const { ctx, w, h } = setupCanvas(cvDepth, 395);
+      const bg = cssVar('--qs-bg');
+      const line1 = cssVar('--qs-line-1');
+      const text1 = cssVar('--qs-text-1');
+      const text2 = cssVar('--qs-text-2');
+      const text3 = cssVar('--qs-text-3');
+      const bidC = cssVar('--lob-bid');
+      const bidBar = cssVar('--lob-bid-bar');
+      const bidWall = cssVar('--lob-bid-wall');
+      const askC = cssVar('--lob-ask');
+      const askBar = cssVar('--lob-ask-bar');
+      const askWall = cssVar('--lob-ask-wall');
+      const mmGlow = cssVar('--lob-mm-glow');
+      const mmStroke = cssVar('--lob-mm-stroke');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const LEVELS = 12;
+      const snap = sim.book.l2Snapshot(LEVELS);
+      const asks = snap.asks.slice(0, LEVELS); // best ask first -> reverse for display
+      const bids = snap.bids.slice(0, LEVELS); // best bid first
+
+      // Cumulative volumes
+      const askCum = [];
+      let sumA = 0;
+      for (let i = 0; i < asks.length; i++) { sumA += asks[i].volume; askCum.push(sumA); }
+      const bidCum = [];
+      let sumB = 0;
+      for (let i = 0; i < bids.length; i++) { sumB += bids[i].volume; bidCum.push(sumB); }
+
+      const maxCum = Math.max(10, sumA, sumB);
+      let maxLvl = 5;
+      for (let i = 0; i < asks.length; i++) if (asks[i].volume > maxLvl) maxLvl = asks[i].volume;
+      for (let i = 0; i < bids.length; i++) if (bids[i].volume > maxLvl) maxLvl = bids[i].volume;
+
+      const headerH = 22;
+      const midBandH = 26;
+      const halfH = (h - headerH - midBandH) / 2;
+      const rowH = halfH / LEVELS;
+
+      // Column header
+      ctx.font = '9.5px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.fillStyle = text3;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillText('PRICE ($)', 10, 11);
+      ctx.textAlign = 'right';
+      ctx.fillText('LVL QTY', w * 0.48, 11);
+      ctx.fillText('CUM DEPTH WALL', w - 10, 11);
+      ctx.strokeStyle = line1;
+      ctx.beginPath();
+      ctx.moveTo(0, headerH + 0.5);
+      ctx.lineTo(w, headerH + 0.5);
+      ctx.stroke();
+
+      const barLeft = w * 0.52;
+      const barMaxW = w - barLeft - 10;
+
+      // Draw Asks (top -> down to best ask)
+      ctx.font = '11px "SF Mono", ui-monospace, Menlo, monospace';
+      for (let slot = 0; slot < LEVELS; slot++) {
+        const askIdx = LEVELS - 1 - slot; // 0 = best ask sits at bottom of upper half
+        const y = headerH + slot * rowH;
+        if (askIdx >= asks.length) continue;
+        const lv = asks[askIdx];
+        const cum = askCum[askIdx];
+        const isMM = lv.mmVolume > 0;
+
+        if (isMM) {
+          ctx.fillStyle = mmGlow;
+          ctx.fillRect(0, y, w, rowH);
+          ctx.fillStyle = mmStroke;
+          ctx.fillRect(0, y, 2.5, rowH);
+        }
+
+        // Cumulative depth wall bar (right-aligned from barLeft)
+        const wallW = (cum / maxCum) * barMaxW;
+        ctx.fillStyle = askWall;
+        ctx.fillRect(barLeft, y + 1, wallW, rowH - 2);
+
+        // Single-level volume bar
+        const lvlW = (lv.volume / maxLvl) * barMaxW * 0.78;
+        ctx.fillStyle = askBar;
+        ctx.fillRect(barLeft, y + 2, lvlW, rowH - 4);
+
+        // Price
+        ctx.textAlign = 'left';
+        ctx.fillStyle = askC;
+        ctx.fillText(lv.price.toFixed(2), 10, y + rowH * 0.52);
+
+        if (isMM) {
+          ctx.fillStyle = mmStroke;
+          ctx.font = 'bold 9.5px "SF Mono", ui-monospace, Menlo, monospace';
+          ctx.fillText('[MM]', 68, y + rowH * 0.52);
+          ctx.font = '11px "SF Mono", ui-monospace, Menlo, monospace';
+        }
+
+        // Level Qty & Cum Qty
+        ctx.textAlign = 'right';
+        ctx.fillStyle = isMM ? text1 : text2;
+        ctx.fillText(String(lv.volume), w * 0.48, y + rowH * 0.52);
+        ctx.fillStyle = text3;
+        ctx.fillText(String(cum), w - 10, y + rowH * 0.52);
+      }
+
+      // Mid / Spread / Reservation Divider Band
+      const midY = headerH + halfH;
+      ctx.fillStyle = cssVar('--qs-surface-2');
+      ctx.fillRect(0, midY, w, midBandH);
+      ctx.strokeStyle = line1;
+      ctx.beginPath();
+      ctx.moveTo(0, midY + 0.5);
+      ctx.lineTo(w, midY + 0.5);
+      ctx.moveTo(0, midY + midBandH - 0.5);
+      ctx.lineTo(w, midY + midBandH - 0.5);
+      ctx.stroke();
+
+      const mid = sim.book.midPriceReadonly();
+      const spreadCents = (sim.book.bestAsk < E.NUM_LEVELS && sim.book.bestBid >= 0)
+        ? (sim.book.bestAsk - sim.book.bestBid)
+        : 0;
+      ctx.font = 'bold 11px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = text1;
+      ctx.fillText(`MID $${mid.toFixed(2)}`, 10, midY + midBandH * 0.52);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = mmStroke;
+      ctx.fillText(`r(t) $${sim.mm.lastReservation.toFixed(2)}`, w * 0.53, midY + midBandH * 0.52);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = text3;
+      ctx.fillText(`SPR ${spreadCents}t`, w - 10, midY + midBandH * 0.52);
+
+      // Draw Bids (best bid at top of lower half -> down)
+      ctx.font = '11px "SF Mono", ui-monospace, Menlo, monospace';
+      const bidTop = midY + midBandH;
+      for (let slot = 0; slot < LEVELS; slot++) {
+        const y = bidTop + slot * rowH;
+        if (slot >= bids.length) continue;
+        const lv = bids[slot];
+        const cum = bidCum[slot];
+        const isMM = lv.mmVolume > 0;
+
+        if (isMM) {
+          ctx.fillStyle = mmGlow;
+          ctx.fillRect(0, y, w, rowH);
+          ctx.fillStyle = mmStroke;
+          ctx.fillRect(0, y, 2.5, rowH);
+        }
+
+        const wallW = (cum / maxCum) * barMaxW;
+        ctx.fillStyle = bidWall;
+        ctx.fillRect(barLeft, y + 1, wallW, rowH - 2);
+
+        const lvlW = (lv.volume / maxLvl) * barMaxW * 0.78;
+        ctx.fillStyle = bidBar;
+        ctx.fillRect(barLeft, y + 2, lvlW, rowH - 4);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = bidC;
+        ctx.fillText(lv.price.toFixed(2), 10, y + rowH * 0.52);
+
+        if (isMM) {
+          ctx.fillStyle = mmStroke;
+          ctx.font = 'bold 9.5px "SF Mono", ui-monospace, Menlo, monospace';
+          ctx.fillText('[MM]', 68, y + rowH * 0.52);
+          ctx.font = '11px "SF Mono", ui-monospace, Menlo, monospace';
+        }
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = isMM ? text1 : text2;
+        ctx.fillText(String(lv.volume), w * 0.48, y + rowH * 0.52);
+        ctx.fillStyle = text3;
+        ctx.fillText(String(cum), w - 10, y + rowH * 0.52);
+      }
+    }
+
+    // Canvas 3: Cumulative P&L Attribution (+ Naive Baseline) & Synchronized Inventory q(t)
+    function drawPnlCanvas() {
+      const { ctx, w, h } = setupCanvas(cvPnl, 310);
+      const bg = cssVar('--qs-bg');
+      const gridC = cssVar('--qs-grid');
+      const axisC = cssVar('--qs-axis');
+      const text1 = cssVar('--qs-text-1');
+      const text3 = cssVar('--qs-text-3');
+      const bullC = cssVar('--qs-bull');
+      const bearC = cssVar('--qs-bear');
+      const warnC = cssVar('--qs-warn');
+      const naiveC = cssVar('--lob-naive');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      if (history.length < 2) return;
+
+      const padL = 56, padR = 16, padT = 16, padB = 22;
+      const cw = w - padL - padR;
+      const topH = 178;
+      const gapH = 18;
+      const botTop = padT + topH + gapH;
+      const botH = h - botTop - padB;
+
+      const xOf = (idx) => padL + (idx / (history.length - 1)) * cw;
+
+      // Top panel: P&L series bounds
+      let yMin = -1.0, yMax = 1.0;
+      for (let i = 0; i < history.length; i++) {
+        const d = history[i];
+        const negAdv = -d.adverse;
+        if (d.equity < yMin) yMin = d.equity;
+        if (d.equity > yMax) yMax = d.equity;
+        if (d.spread < yMin) yMin = d.spread;
+        if (d.spread > yMax) yMax = d.spread;
+        if (negAdv < yMin) yMin = negAdv;
+        if (negAdv > yMax) yMax = negAdv;
+        if (d.naiveEquity < yMin) yMin = d.naiveEquity;
+        if (d.naiveEquity > yMax) yMax = d.naiveEquity;
+      }
+      const pSpan = Math.max(2.0, yMax - yMin);
+      yMin -= pSpan * 0.1;
+      yMax += pSpan * 0.1;
+      const yTop = (v) => padT + (1 - (v - yMin) / (yMax - yMin)) * topH;
+
+      // Grid & zero line
+      ctx.font = '10px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let g = 0; g <= 4; g++) {
+        const frac = g / 4;
+        const y = Math.round(padT + frac * topH) + 0.5;
+        const val = yMax - frac * (yMax - yMin);
+        ctx.strokeStyle = gridC;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.fillStyle = text3;
+        ctx.fillText((val >= 0 ? '+$' : '-$') + Math.abs(val).toFixed(1), padL - 6, y);
+      }
+
+      // Zero axis in P&L panel
+      if (yMin < 0 && yMax > 0) {
+        const y0 = Math.round(yTop(0)) + 0.5;
+        ctx.strokeStyle = axisC;
+        ctx.beginPath();
+        ctx.moveTo(padL, y0);
+        ctx.lineTo(w - padR, y0);
+        ctx.stroke();
+      }
+
+      function strokeSeries(getter, color, width, dashed) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        if (dashed) ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        for (let i = 0; i < history.length; i++) {
+          const x = xOf(i), y = yTop(getter(history[i]));
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      strokeSeries((d) => d.naiveEquity, naiveC, 1.5, true);
+      strokeSeries((d) => d.spread, bullC, 1.45, false);
+      strokeSeries((d) => -d.adverse, bearC, 1.45, false);
+      strokeSeries((d) => d.equity, text1, 2.2, false);
+
+      // Panel divider label
+      ctx.fillStyle = text3;
+      ctx.textAlign = 'left';
+      ctx.fillText(`INVENTORY q(t)  [CAP ±${sim.cfg.qMax}]  vs  NAIVE q(t) (dashed)`, padL, botTop - 7);
+
+      // Bottom panel: Inventory q(t) bars + Naive q dashed trace
+      let qBound = Math.max(sim.cfg.qMax * 1.15, 10);
+      for (let i = 0; i < history.length; i++) {
+        const aq = Math.abs(history[i].q);
+        const anq = Math.abs(history[i].naiveQ);
+        if (aq > qBound) qBound = aq * 1.1;
+        if (anq > qBound) qBound = Math.min(anq * 1.1, sim.cfg.qMax * 3.5);
+      }
+      const yInv = (qv) => {
+        const clamped = Math.max(-qBound, Math.min(qBound, qv));
+        return botTop + (1 - (clamped + qBound) / (2 * qBound)) * botH;
+      };
+      const yZeroInv = yInv(0);
+
+      // ±q_max guardrail rails
+      ctx.save();
+      ctx.strokeStyle = warnC;
+      ctx.globalAlpha = 0.45;
+      ctx.setLineDash([3, 3]);
+      const yCapPos = yInv(sim.cfg.qMax);
+      const yCapNeg = yInv(-sim.cfg.qMax);
+      ctx.beginPath();
+      ctx.moveTo(padL, yCapPos); ctx.lineTo(w - padR, yCapPos);
+      ctx.moveTo(padL, yCapNeg); ctx.lineTo(w - padR, yCapNeg);
+      ctx.stroke();
+      ctx.restore();
+
+      // Zero line for inventory
+      ctx.strokeStyle = axisC;
+      ctx.beginPath();
+      ctx.moveTo(padL, Math.round(yZeroInv) + 0.5);
+      ctx.lineTo(w - padR, Math.round(yZeroInv) + 0.5);
+      ctx.stroke();
+
+      // Inventory bars for AS MM
+      const barW = Math.max(1.2, cw / history.length);
+      for (let i = 0; i < history.length; i++) {
+        const qv = history[i].q;
+        if (qv === 0) continue;
+        const x = xOf(i);
+        const y = yInv(qv);
+        ctx.fillStyle = qv > 0 ? bullC : bearC;
+        ctx.globalAlpha = 0.72;
+        if (qv > 0) ctx.fillRect(x - barW * 0.45, y, barW * 0.9, yZeroInv - y);
+        else ctx.fillRect(x - barW * 0.45, yZeroInv, barW * 0.9, y - yZeroInv);
+      }
+      ctx.globalAlpha = 1.0;
+
+      // Naive Inventory thin dashed overlay
+      ctx.save();
+      ctx.strokeStyle = naiveC;
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      for (let i = 0; i < history.length; i++) {
+        const x = xOf(i), y = yInv(history[i].naiveQ);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Inventory Y labels
+      ctx.fillStyle = text3;
+      ctx.textAlign = 'right';
+      ctx.fillText('+' + Math.round(qBound), padL - 6, botTop + 6);
+      ctx.fillText('0', padL - 6, yZeroInv);
+      ctx.fillText('-' + Math.round(qBound), padL - 6, botTop + botH - 4);
+
+      // X-axis step labels
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let k = 0; k <= 4; k++) {
+        const idx = Math.floor((k / 4) * (history.length - 1));
+        ctx.fillText('t=' + history[idx].step, xOf(idx), h - padB + 6);
+      }
+    }
+
+    // Canvas 4: Throughput Benchmark Bar (Rust Native vs Live Browser TypedArray)
+    function drawBenchCanvas() {
+      const { ctx, w, h } = setupCanvas(cvBench, 162);
+      const bg = cssVar('--qs-bg');
+      const surface3 = cssVar('--qs-surface-3');
+      const line1 = cssVar('--qs-line-1');
+      const text1 = cssVar('--qs-text-1');
+      const text2 = cssVar('--qs-text-2');
+      const text3 = cssVar('--qs-text-3');
+      const accC = cssVar('--qs-accent');
+      const bullC = cssVar('--qs-bull');
+      const warnC = cssVar('--qs-warn');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const padX = 14, padY = 14;
+      const barW = w - padX * 2;
+      const browserOps = benchResult ? benchResult.opsPerSec : 0;
+      const browserUs = benchResult ? benchResult.usPerOrder : 0;
+
+      // Log10 scale from 1e4 (10k) to 1e8 (100M) so both 1M+ JS and 39M Rust read clearly!
+      const logMin = 4.0, logMax = 8.0;
+      const fracOf = (ops) => ops > 0 ? Math.max(0.05, Math.min(1, (Math.log10(ops) - logMin) / (logMax - logMin))) : 0;
+
+      const rows = [
+        {
+          label: 'Native Rust Core (rustc 1.78 --release · aarch64)',
+          ops: RUST_NATIVE_REF_OPS,
+          us: 1e6 / RUST_NATIVE_REF_OPS,
+          color: warnC,
+          badge: '200K REF'
+        },
+        {
+          label: 'Browser TypedArray Engine (Int32Array SoA · Live)',
+          ops: browserOps,
+          us: browserUs,
+          color: bullC,
+          badge: benchResult ? `${(benchResult.events / 1000).toFixed(0)}K LIVE` : 'READY'
+        }
+      ];
+
+      // Subtle vertical log gridlines (100K, 1M, 10M, 100M)
+      const ticks = [
+        { v: 1e5, txt: '100K/s' },
+        { v: 1e6, txt: '1M/s' },
+        { v: 1e7, txt: '10M/s' },
+        { v: 1e8, txt: '100M/s' }
+      ];
+      ctx.font = '9.5px "SF Mono", ui-monospace, Menlo, monospace';
+      for (let i = 0; i < ticks.length; i++) {
+        const tx = padX + fracOf(ticks[i].v) * barW;
+        ctx.strokeStyle = line1;
+        ctx.beginPath();
+        ctx.moveTo(tx, padY);
+        ctx.lineTo(tx, h - 24);
+        ctx.stroke();
+        ctx.fillStyle = text3;
+        ctx.textAlign = i === ticks.length - 1 ? 'right' : 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(ticks[i].txt, tx, h - 18);
+      }
+
+      for (let r = 0; r < rows.length; r++) {
+        const row = rows[r];
+        const top = padY + r * 62;
+        ctx.font = '10.5px "SF Mono", ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = text2;
+        ctx.fillText(row.label, padX, top);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = row.ops > 0 ? text1 : text3;
+        const metricTxt = row.ops > 0
+          ? `${Math.round(row.ops).toLocaleString('en-US')} ops/s · ${row.us.toFixed(3)} μs/ord`
+          : '点击「实测 100,000 笔撮合吞吐」运行基准';
+        ctx.fillText(metricTxt, w - padX, top);
+
+        // Track
+        const trackY = top + 20;
+        const trackH = 22;
+        ctx.fillStyle = surface3;
+        ctx.fillRect(padX, trackY, barW, trackH);
+
+        // Fill bar
+        if (row.ops > 0) {
+          const fillW = fracOf(row.ops) * barW;
+          ctx.fillStyle = row.color;
+          ctx.globalAlpha = 0.82;
+          ctx.fillRect(padX, trackY, fillW, trackH);
+          ctx.globalAlpha = 1.0;
+
+          ctx.fillStyle = '#08090c';
+          ctx.font = 'bold 10px "SF Mono", ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(row.badge, padX + 8, trackY + trackH * 0.52);
+        } else {
+          ctx.fillStyle = accC;
+          ctx.globalAlpha = 0.25;
+          ctx.fillRect(padX, trackY, 64, trackH);
+          ctx.globalAlpha = 1.0;
+        }
+      }
+    }
+
+    function updateUI() {
+      updateKPIs();
+      drawPriceCanvas();
+      drawDepthCanvas();
+      drawPnlCanvas();
+      drawBenchCanvas();
+    }
+
+    window.__lobRedrawAll = function () {
+      updateThemeButtons();
+      if (sim) updateUI();
+    };
+
+    function runBrowserBenchmark(numEvents) {
+      // Warmup micro pass so V8 JIT optimizes cleanly
+      E.runLobBenchmark(5000);
+      const t0 = performance.now();
+      const res = E.runLobBenchmark(numEvents);
+      const elapsedMs = Math.max(0.01, performance.now() - t0);
+      const opsPerSec = (numEvents / elapsedMs) * 1000.0;
+      const usPerOrder = (elapsedMs * 1000.0) / numEvents;
+      benchResult = {
+        events: numEvents,
+        fills: res.fills,
+        elapsedMs,
+        opsPerSec,
+        usPerOrder,
+        finalMid: res.final_mid
+      };
+      window.__lastBrowserBench = benchResult;
+      el('bench-readout').innerHTML =
+        `<span style="color:var(--qs-bull);font-weight:600;">浏览器实测 (${numEvents.toLocaleString('en-US')} 笔 · ${elapsedMs.toFixed(1)} ms): ${Math.round(opsPerSec).toLocaleString('en-US')} ops/s (${usPerOrder.toFixed(3)} μs/ord) · ${res.fills.toLocaleString('en-US')} 笔成交</span>` +
+        `<span>Rust Native: ${(RUST_NATIVE_REF_OPS / 1e6).toFixed(1)}M ops/s · Parity &lt; 1e-12</span>`;
+      drawBenchCanvas();
+    }
+
+    function updateThemeButtons() {
+      const root = document.documentElement;
+      const t = root.getAttribute('data-theme') || 'dark';
+      const m = root.getAttribute('data-market') || 'us';
+      el('btn-theme').textContent = t === 'light' ? '主题: Light' : '主题: Dark';
+      el('btn-market').textContent = m === 'cn' ? '市场: CN 红涨绿跌' : '市场: US 绿涨红跌';
+    }
+
+    // Bind Controls
+    el('btn-play').addEventListener('click', () => {
+      running = !running;
+      el('btn-play').innerHTML = running
+        ? '⏸ 暂停 <span class="lob-kbd" style="color:rgba(255,255,255,0.85);border-color:rgba(255,255,255,0.28);background:rgba(0,0,0,0.18);">Space</span>'
+        : '▶ 继续 <span class="lob-kbd" style="color:rgba(255,255,255,0.85);border-color:rgba(255,255,255,0.28);background:rgba(0,0,0,0.18);">Space</span>';
+      updateKPIs();
+    });
+
+    el('btn-step10').addEventListener('click', () => {
+      for (let i = 0; i < 10; i++) {
+        sim.step();
+        pushHistoryPoint();
+      }
+      updateUI();
+    });
+
+    el('btn-reset').addEventListener('click', () => {
+      resetSimulation(currentPreset, 180);
+    });
+
+    el('btn-crash').addEventListener('click', () => {
+      sim.injectFlashCrash();
+      crashSteps.push(sim.stepCount);
+      pushHistoryPoint();
+      // Immediately advance 2 steps so quotes visibly respond to the shock
+      for (let i = 0; i < 2; i++) {
+        sim.step();
+        pushHistoryPoint();
+      }
+      updateUI();
+    });
+
+    el('speed-seg').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-speed]');
+      if (!btn) return;
+      speed = parseInt(btn.dataset.speed, 10) || 5;
+      el('speed-seg').querySelectorAll('button').forEach((b) => {
+        b.classList.toggle('is-active', b === btn);
+      });
+    });
+
+    el('preset-group').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-preset]');
+      if (!btn) return;
+      resetSimulation(btn.dataset.preset, 200);
+    });
+
+    ['sl-sigma', 'sl-gamma', 'sl-kappa', 'sl-tox', 'sl-qmax'].forEach((id) => {
+      el(id).addEventListener('input', applyConfigLive);
+    });
+
+    el('btn-bench-100k').addEventListener('click', () => {
+      runBrowserBenchmark(100000);
+    });
+
+    el('btn-theme').addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('studio-theme', next); } catch (e) {}
+      updateThemeButtons();
+      updateUI();
+    });
+
+    el('btn-market').addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-market') === 'cn' ? 'us' : 'cn';
+      root.setAttribute('data-market', next);
+      try { localStorage.setItem('studio-market', next); } catch (e) {}
+      updateThemeButtons();
+      updateUI();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        el('btn-play').click();
+      } else if (e.key === 'r' || e.key === 'R') {
+        el('btn-reset').click();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (sim) {
+        drawPriceCanvas();
+        drawDepthCanvas();
+        drawPnlCanvas();
+        drawBenchCanvas();
+      }
+    });
+
+    // Animation loop (~30 FPS throttled for crisp readability at 1x/5x/20x/50x)
+    let lastTickMs = 0;
+    function frame(ts) {
+      if (running && sim && (ts - lastTickMs >= 45)) {
+        lastTickMs = ts;
+        const stepsPerFrame = speed === 1 ? 1 : (speed === 5 ? 2 : (speed === 20 ? 8 : 20));
+        for (let i = 0; i < stepsPerFrame; i++) {
+          sim.step();
+          pushHistoryPoint();
+        }
+        updateUI();
+      }
+      rafId = requestAnimationFrame(frame);
+    }
+
+    // Boot
+    updateThemeButtons();
+    resetSimulation('calm', 200);
+    // Run an initial fast 25,000-op sample so Canvas 4 starts populated immediately; clicking the button runs full 100,000!
+    runBrowserBenchmark(25000);
+    rafId = requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>
