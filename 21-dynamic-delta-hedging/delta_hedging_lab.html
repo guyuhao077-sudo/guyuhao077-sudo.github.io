@@ -1,0 +1,2878 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-market="us" data-lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark light" />
+<meta name="referrer" content="no-referrer" />
+<title>Dynamic Delta-Hedging, Gamma Scalping &amp; SVI No-Arbitrage Lab · Quant Ecosystem Studio</title>
+<link rel="icon" type="image/svg+xml" href="../design-system/favicon.svg" />
+<script>
+(function () {
+  var root = document.documentElement;
+  try {
+    var t = localStorage.getItem('studio-theme');
+    if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+    var m = localStorage.getItem('studio-market');
+    if (m === 'cn' || m === 'us') root.setAttribute('data-market', m);
+    var l = localStorage.getItem('studio-lang');
+    if (l === 'en' || l === 'zh') {
+      root.setAttribute('data-lang', l);
+      root.setAttribute('lang', l === 'en' ? 'en' : 'zh-CN');
+    }
+  } catch (e) {}
+})();
+</script>
+<style>
+:root, html[data-theme="dark"] {
+  --bg-0: #07090e;
+  --bg-1: #0b0e16;
+  --bg-2: #101521;
+  --bg-3: #161d2d;
+  --bg-inset: #05070b;
+  --mast-bg: rgba(7, 9, 14, 0.90);
+  --rule: rgba(226, 232, 240, 0.11);
+  --rule-strong: rgba(226, 232, 240, 0.24);
+  --grid: rgba(226, 232, 240, 0.065);
+  --axis: rgba(226, 232, 240, 0.24);
+  --ink-0: #f3f5f8;
+  --ink-1: #a4b0c2;
+  --ink-2: #68758a;
+  --accent: #38bdf8;
+  --accent-dim: rgba(56, 189, 248, 0.13);
+  --accent-line: rgba(56, 189, 248, 0.36);
+  --amber: #e5a93c;
+  --amber-dim: rgba(229, 169, 60, 0.14);
+  --amber-line: rgba(229, 169, 60, 0.38);
+  --bull: #10b981;
+  --bull-dim: rgba(16, 185, 129, 0.14);
+  --bull-line: rgba(16, 185, 129, 0.38);
+  --bear: #f43f5e;
+  --bear-dim: rgba(244, 63, 94, 0.14);
+  --bear-line: rgba(244, 63, 94, 0.40);
+  --violet: #a78bfa;
+  --violet-dim: rgba(167, 139, 250, 0.14);
+  --svi-ok: #10b981;
+  --svi-ok-fill: rgba(16, 185, 129, 0.18);
+  --svi-arb: #f43f5e;
+  --svi-arb-fill: rgba(244, 63, 94, 0.24);
+  --font-sans: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html[data-theme="light"] {
+  --bg-0: #f6f5f0;
+  --bg-1: #fcfbf7;
+  --bg-2: #eeede6;
+  --bg-3: #e5e3da;
+  --bg-inset: #eae8df;
+  --mast-bg: rgba(246, 245, 240, 0.93);
+  --rule: rgba(14, 19, 27, 0.13);
+  --rule-strong: rgba(14, 19, 27, 0.30);
+  --grid: rgba(14, 19, 27, 0.07);
+  --axis: rgba(14, 19, 27, 0.28);
+  --ink-0: #0e131b;
+  --ink-1: #414d5e;
+  --ink-2: #6d798b;
+  --accent: #0369a1;
+  --accent-dim: rgba(3, 105, 161, 0.10);
+  --accent-line: rgba(3, 105, 161, 0.34);
+  --amber: #b45309;
+  --amber-dim: rgba(180, 83, 9, 0.11);
+  --amber-line: rgba(180, 83, 9, 0.34);
+  --bull: #059669;
+  --bull-dim: rgba(5, 150, 105, 0.11);
+  --bull-line: rgba(5, 150, 105, 0.34);
+  --bear: #dc2626;
+  --bear-dim: rgba(220, 38, 38, 0.10);
+  --bear-line: rgba(220, 38, 38, 0.34);
+  --violet: #7c3aed;
+  --violet-dim: rgba(124, 58, 237, 0.12);
+  --svi-ok: #059669;
+  --svi-ok-fill: rgba(5, 150, 105, 0.16);
+  --svi-arb: #dc2626;
+  --svi-arb-fill: rgba(220, 38, 38, 0.20);
+}
+
+html[data-market="cn"] {
+  --bull: #f43f5e;
+  --bull-dim: rgba(244, 63, 94, 0.14);
+  --bull-line: rgba(244, 63, 94, 0.40);
+  --bear: #10b981;
+  --bear-dim: rgba(16, 185, 129, 0.14);
+  --bear-line: rgba(16, 185, 129, 0.38);
+}
+html[data-theme="light"][data-market="cn"] {
+  --bull: #dc2626;
+  --bull-dim: rgba(220, 38, 38, 0.10);
+  --bull-line: rgba(220, 38, 38, 0.34);
+  --bear: #059669;
+  --bear-dim: rgba(5, 150, 105, 0.11);
+  --bear-line: rgba(5, 150, 105, 0.34);
+}
+
+html {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  background: var(--bg-0);
+  color: var(--ink-0);
+  scroll-behavior: smooth;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg-0);
+  color: var(--ink-0);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ==================== MASTHEAD ==================== */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: 52px;
+  background: var(--mast-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule);
+}
+.masthead-inner {
+  max-width: 1460px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mast-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: nowrap; }
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  color: var(--ink-1);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  transition: border-color 0.14s, color 0.14s, background 0.14s;
+}
+.back-link:hover { color: var(--ink-0); border-color: var(--rule-strong); background: var(--bg-2); }
+.back-link--sib { border-color: var(--accent-line); color: var(--accent); background: var(--accent-dim); }
+.back-link--sib:hover { background: var(--bg-2); color: var(--ink-0); }
+.mast-sep { width: 1px; height: 14px; background: var(--rule-strong); flex-shrink: 0; }
+.brand-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--ink-0);
+  white-space: nowrap;
+}
+.brand-sq { width: 7px; height: 7px; background: var(--accent); display: inline-block; }
+.mast-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.trust-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.trust-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.mast-controls {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.mast-btn {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  height: 28px;
+  padding: 0 10px;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s;
+  white-space: nowrap;
+}
+.mast-btn:last-child { border-right: 0; }
+.mast-btn:hover { background: var(--bg-2); color: var(--ink-0); }
+
+/* ==================== MAIN SHELL ==================== */
+.shell {
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 18px 22px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* ==================== HERO & COLLAPSIBLE INTUITION ==================== */
+.hero-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.hero-title {
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 27px);
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink-0);
+}
+.hero-sub {
+  margin: 5px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  letter-spacing: 0.04em;
+}
+.hero-badges { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--rule);
+  background: var(--bg-1);
+  color: var(--ink-1);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.badge--accent { border-color: var(--accent-line); background: var(--accent-dim); color: var(--accent); }
+.badge--bull { border-color: var(--bull-line); background: var(--bull-dim); color: var(--bull); }
+.badge--amber { border-color: var(--amber-line); background: var(--amber-dim); color: var(--amber); }
+
+.intuition-card {
+  background: var(--bg-1);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--amber);
+  border-radius: 2px;
+}
+.intuition-card summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  user-select: none;
+}
+.intuition-card summary::-webkit-details-marker { display: none; }
+.intuition-sum-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.intuition-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  color: var(--amber);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.intuition-lead {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-0);
+}
+.intuition-toggle {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+.intuition-body {
+  padding: 0 14px 12px;
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 960px) {
+  .intuition-body { grid-template-columns: 1fr; }
+}
+.intuition-copy {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-1);
+  line-height: 1.62;
+}
+.intuition-copy strong { color: var(--ink-0); font-weight: 620; }
+.intuition-formula {
+  background: var(--bg-inset);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 9px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ink-1);
+}
+.intuition-formula .eq-hi { color: var(--accent); font-weight: 650; }
+.intuition-formula .eq-am { color: var(--amber); font-weight: 650; }
+
+/* ==================== KPI TELEMETRY STRIP ==================== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 1260px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi {
+  background: var(--bg-1);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 10px 12px;
+  min-height: 82px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+}
+.kpi-head {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.kpi-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  color: var(--ink-0);
+  white-space: nowrap;
+}
+.kpi-sub {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  line-height: 15px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.c-bull { color: var(--bull) !important; }
+.c-bear { color: var(--bear) !important; }
+.c-amber { color: var(--amber) !important; }
+.c-accent { color: var(--accent) !important; }
+.c-svi-ok { color: var(--svi-ok) !important; }
+.c-svi-arb { color: var(--svi-arb) !important; }
+
+/* ==================== CONTROL COCKPIT ==================== */
+.cockpit {
+  background: var(--bg-1);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+.cockpit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg-2);
+}
+.bar-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.bar-lbl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  color: var(--ink-2);
+  text-transform: uppercase;
+}
+.pill-row { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.pill {
+  appearance: none;
+  border: 1px solid var(--rule);
+  background: var(--bg-1);
+  color: var(--ink-1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  height: 27px;
+  padding: 0 9px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.13s ease;
+  white-space: nowrap;
+}
+.pill:hover { color: var(--ink-0); border-color: var(--rule-strong); background: var(--bg-3); }
+.pill.is-on {
+  color: var(--ink-0);
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  font-weight: 600;
+}
+.pill--amber.is-on {
+  border-color: var(--amber);
+  background: var(--amber-dim);
+  color: var(--amber);
+}
+.pill--danger.is-on {
+  border-color: var(--svi-arb);
+  background: var(--svi-arb-fill);
+  color: var(--svi-arb);
+}
+.pill--ok.is-on {
+  border-color: var(--svi-ok);
+  background: var(--svi-ok-fill);
+  color: var(--svi-ok);
+}
+
+.slider-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+@media (max-width: 1280px) { .slider-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .slider-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sl-cell {
+  padding: 10px 12px;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.sl-cell:last-child { border-right: 0; }
+.sl-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.sl-name {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--ink-1);
+  white-space: nowrap;
+}
+.sl-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 680;
+  color: var(--ink-0);
+}
+.sl-hint {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--ink-2);
+  display: flex;
+  justify-content: space-between;
+}
+input[type="range"].rng {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--bg-3);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"].rng::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--accent);
+  border: 1px solid var(--bg-0);
+  cursor: pointer;
+}
+.seed-box {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.seed-input {
+  width: 100%;
+  height: 26px;
+  background: var(--bg-inset);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  color: var(--ink-0);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 0 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== 2x2 ANALYTICAL STAGE ==================== */
+.stage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+@media (max-width: 1120px) { .stage-grid { grid-template-columns: 1fr; } }
+
+.panel {
+  background: var(--bg-1);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.panel-title-block { display: flex; flex-direction: column; gap: 2px; }
+.panel-title {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ink-0);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.panel-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--accent);
+  border: 1px solid var(--accent-line);
+  background: var(--accent-dim);
+  padding: 0 5px;
+  border-radius: 2px;
+}
+.panel-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--ink-2);
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-1);
+}
+.leg-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.sw { width: 11px; height: 2.5px; display: inline-block; border-radius: 1px; }
+.sw--dash { border-top: 2px dashed currentColor; height: 0; background: transparent !important; }
+.sw--dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  background: var(--bg-inset);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.canvas-wrap canvas { display: block; width: 100%; }
+
+/* Attribution strip under Chart 2 */
+.attr-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--bg-inset);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 720px) { .attr-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.attr-cell { display: flex; flex-direction: column; gap: 2px; }
+.attr-cell span:first-child { font-size: 9.5px; color: var(--ink-2); letter-spacing: 0.05em; }
+.attr-cell span:last-child { font-size: 12px; font-weight: 650; color: var(--ink-0); }
+
+/* MC Table under Chart 3 */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+.data-table th {
+  text-align: right;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  color: var(--ink-2);
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.data-table th:first-child, .data-table td:first-child { text-align: left; }
+.data-table td {
+  text-align: right;
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.data-table tr:last-child td { border-bottom: 0; }
+.strat-dot { display: inline-block; width: 7px; height: 7px; border-radius: 1px; margin-right: 6px; vertical-align: middle; }
+
+/* SVI Controls Strip inside Panel 4 */
+.svi-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  background: var(--bg-2);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+.svi-sliders {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--bg-inset);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+@media (max-width: 700px) { .svi-sliders { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.svi-sl { display: flex; flex-direction: column; gap: 3px; }
+.svi-sl-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-2);
+}
+.svi-sl-head strong { color: var(--ink-0); font-weight: 650; }
+.svi-audit-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--rule);
+}
+.svi-audit-banner--ok {
+  border-color: var(--svi-ok);
+  background: var(--svi-ok-fill);
+  color: var(--svi-ok);
+}
+.svi-audit-banner--arb {
+  border-color: var(--svi-arb);
+  background: var(--svi-arb-fill);
+  color: var(--svi-arb);
+}
+
+.footer-note {
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="mast-left">
+      <a class="back-link" href="../index.html" data-i18n="nav_studio">← Studio 总览</a>
+      <a class="back-link back-link--sib" href="../09-options-lego-builder/options_lego.html" data-i18n="nav_lego">↗ 期权乐高工坊</a>
+      <span class="mast-sep"></span>
+      <span class="brand-id"><span class="brand-sq"></span><span data-i18n="brand_tag">MODULE 21 · DELTA-HEDGING &amp; SVI</span></span>
+    </div>
+    <div class="mast-right">
+      <span class="trust-chip"><span class="trust-dot"></span><span data-i18n="trust_chip">24/7 DETERMINISTIC BSM · ZERO CDN</span></span>
+      <div class="mast-controls">
+        <button class="mast-btn" id="btn-lang" title="Switch Language">EN / 中文</button>
+        <button class="mast-btn" id="btn-market" title="Toggle US/CN P&amp;L Colors">US</button>
+        <button class="mast-btn" id="btn-theme" title="Toggle Dark/Light Theme">DARK</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="hero-head">
+    <div>
+      <div class="eyebrow" data-i18n="hero_eyebrow">QUANTITATIVE DERIVATIVES DESK · VOLATILITY TRADING &amp; SURFACE ARBITRAGE</div>
+      <h1 class="hero-title" data-i18n="hero_title">动态 Delta 对冲、Gamma Scalping 与 SVI 无套利体检实验室</h1>
+      <p class="hero-sub" data-i18n="hero_sub">EXACT BSM GREEKS · WHALLEY–WILMOTT DELTA-BAND · FUNDAMENTAL THEOREM ½ΓS²(σ²_real − σ²_imp)Δt · DURRLEMAN BUTTERFLY g(k) ≥ 0</p>
+    </div>
+    <div class="hero-badges">
+      <span class="badge badge--accent" data-i18n="b_parity">Python ↔ JS Bit-Exact &lt; 1e-10</span>
+      <span class="badge badge--bull" id="badge-reconcile">P&amp;L Reconcile Δ 0.0e0</span>
+      <span class="badge badge--amber" data-i18n="b_mc">200-Path Seeded Monte Carlo</span>
+    </div>
+  </section>
+
+  <!-- Collapsible Plain-English Intuition Card -->
+  <details class="intuition-card" id="intuition-card" open>
+    <summary>
+      <div class="intuition-sum-left">
+        <span class="intuition-tag" data-i18n="int_tag">人话导读 · INTUITION</span>
+        <span class="intuition-lead" data-i18n="int_lead">做市商不赌涨跌方向，真正赚的是「实际波动率 vs 隐含波动率」的差价！</span>
+      </div>
+      <span class="intuition-toggle" data-i18n="int_toggle">展开 / 收起 ▾</span>
+    </summary>
+    <div class="intuition-body">
+      <p class="intuition-copy" data-i18n-html="int_body">
+        <strong>机构做市商不赌方向：</strong>买期权后每天用正股对冲掉涨跌方向，本质上是在赌「<strong>实际波动率 σ_real 能不能跑赢买单时付出的隐含波动率 σ_imp</strong>」——<strong>Gamma 赚震荡钱，Theta 每天扣房租！</strong>
+        换成 <strong>Short Straddle（卖跨式）</strong>就反过来当“房东”：天天稳收 Theta 房租，但最怕大震荡或跳空（Jump）把 Gamma 亏穿。
+        同时高频对冲要付手续费，<strong>Whalley–Wilmott Delta-Band（只当净敞口 |Δ| 超阈值才动手）</strong>往往能比机械日频省下 30% 调仓次数并降低方差。
+        右下角自带 <strong>Gatheral SVI 无套利审计</strong>：肉眼光滑的波动率微笑，一旦 Durrleman 蝴蝶密度 <strong>g(k) &lt; 0</strong>，就藏着可被套利者薅秃的负概率密度漏洞。
+      </p>
+      <div class="intuition-formula">
+        <div><span class="eq-hi">Fundamental Theorem:</span> dΠ ≈ ½·Γ·S²·(σ²_real − σ²_imp)·dt − TxCost</div>
+        <div><span class="eq-am">Exact Accounting:</span> Realized ≡ Δ_res + Γ_PnL + Θ_carry + Res − Tx</div>
+        <div><span class="eq-hi">Durrleman Butterfly:</span> g(k) = (1 − kw'/2w)² − (w'²/4)(1/w + ¼) + w''/2 ≥ 0</div>
+        <div><span class="eq-am">Calendar Monotone:</span> ∂w(k,T)/∂T ≥ 0 (no cross-maturity inversion)</div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6-Card KPI Strip -->
+  <section class="kpi-grid" aria-label="Core Hedging Metrics">
+    <div class="kpi">
+      <div class="kpi-head"><span data-i18n="k_pnl">REALIZED NET P&amp;L</span><span id="kpi-rec-err">Δ 0.0e0</span></div>
+      <div class="kpi-val" id="kpi-net-pnl">+$0.00</div>
+      <div class="kpi-sub" id="kpi-net-sub">Opt $0.00 · Spot $100.00</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-head"><span data-i18n="k_theo">THEO VOL-SPREAD</span><span id="kpi-rvol">σ_r 30.0%</span></div>
+      <div class="kpi-val" id="kpi-theo-pnl">+$0.00</div>
+      <div class="kpi-sub" id="kpi-theo-sub">Σ ½ΓS²(σ²_r − σ²_i)dt</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-head"><span data-i18n="k_gt">GAMMA (+) / THETA (−)</span><span id="kpi-pos-tag">LONG Γ</span></div>
+      <div class="kpi-val" id="kpi-gamma-val">+$0.00</div>
+      <div class="kpi-sub" id="kpi-theta-sub">Theta -$0.00 · ΔRes +$0.00</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-head"><span data-i18n="k_rebal">REBALANCES &amp; TX COST</span><span id="kpi-bps-tag">2.0 bps</span></div>
+      <div class="kpi-val" id="kpi-rebal-cnt">0</div>
+      <div class="kpi-sub" id="kpi-tx-sub">Tx -$0.000 · Max|Δ| 0.00</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-head"><span data-i18n="k_mc">200-PATH BAND VS DAILY</span><span data-i18n="k_mc_tag">STD EDGE</span></div>
+      <div class="kpi-val c-accent" id="kpi-mc-std">σ 0.00</div>
+      <div class="kpi-sub" id="kpi-mc-sub">Band 0 reb vs Daily 0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-head"><span data-i18n="k_svi">SVI ARBITRAGE AUDIT</span><span id="kpi-svi-badge">PASS</span></div>
+      <div class="kpi-val c-svi-ok" id="kpi-svi-ming">min g +0.35</div>
+      <div class="kpi-sub" id="kpi-svi-sub">min ∂w/∂T +0.071 · Lee 0.10</div>
+    </div>
+  </section>
+
+  <!-- Parameter Control Cockpit -->
+  <section class="cockpit" aria-label="Hedging Simulation Controls">
+    <div class="cockpit-bar">
+      <div class="bar-group">
+        <span class="bar-lbl" data-i18n="lbl_pos">POSITION</span>
+        <div class="pill-row" id="pos-group">
+          <button class="pill" data-pos="long_call" data-i18n="pos_call">Long Call</button>
+          <button class="pill is-on" data-pos="long_straddle" data-i18n="pos_lstr">Long Straddle</button>
+          <button class="pill" data-pos="short_straddle" data-i18n="pos_sstr">Short Straddle</button>
+        </div>
+      </div>
+      <div class="bar-group">
+        <span class="bar-lbl" data-i18n="lbl_hedge">HEDGE RULE</span>
+        <div class="pill-row" id="mode-group">
+          <button class="pill" data-mode="4h" data-i18n="m_4h">4h (2×/d)</button>
+          <button class="pill is-on" data-mode="daily" data-i18n="m_daily">Daily</button>
+          <button class="pill" data-mode="weekly" data-i18n="m_weekly">Weekly</button>
+          <button class="pill" data-mode="delta_band" data-i18n="m_band">Delta-Band</button>
+        </div>
+      </div>
+      <div class="bar-group">
+        <span class="bar-lbl" data-i18n="lbl_preset">SCENARIO</span>
+        <div class="pill-row" id="scenario-group">
+          <button class="pill pill--amber is-on" data-scen="scalp" data-i18n="sc_scalp">Gamma 吃震荡</button>
+          <button class="pill pill--amber" data-scen="volsell" data-i18n="sc_sell">卖波动收租</button>
+          <button class="pill pill--amber" data-scen="jump" data-i18n="sc_jump">跳空爆仓压力</button>
+          <button class="pill pill--amber" data-scen="fair" data-i18n="sc_fair">波动率平价</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="slider-grid">
+      <div class="sl-cell">
+        <div class="sl-top"><span class="sl-name" data-i18n="sl_simp">隐含波动率 σ_imp</span><span class="sl-val" id="val-simp">22.0%</span></div>
+        <input class="rng" id="sl-simp" type="range" min="0.08" max="0.60" step="0.01" value="0.22" />
+        <div class="sl-hint"><span>8%</span><span data-i18n="h_simp">定价成本</span><span>60%</span></div>
+      </div>
+      <div class="sl-cell">
+        <div class="sl-top"><span class="sl-name" data-i18n="sl_sreal">实际波动率 σ_real</span><span class="sl-val" id="val-sreal">30.0%</span></div>
+        <input class="rng" id="sl-sreal" type="range" min="0.00" max="0.70" step="0.01" value="0.30" />
+        <div class="sl-hint"><span>0%</span><span data-i18n="h_sreal">路径真实波动</span><span>70%</span></div>
+      </div>
+      <div class="sl-cell">
+        <div class="sl-top"><span class="sl-name" data-i18n="sl_tdays">期限 T (交易日)</span><span class="sl-val" id="val-tdays">60 d</span></div>
+        <input class="rng" id="sl-tdays" type="range" min="15" max="120" step="5" value="60" />
+        <div class="sl-hint"><span>15d</span><span data-i18n="h_tdays">252d = 1年</span><span>120d</span></div>
+      </div>
+      <div class="sl-cell">
+        <div class="sl-top"><span class="sl-name" data-i18n="sl_band">Delta 带宽 |Δ|</span><span class="sl-val" id="val-band">0.08</span></div>
+        <input class="rng" id="sl-band" type="range" min="0.02" max="0.25" step="0.01" value="0.08" />
+        <div class="sl-hint"><span>0.02</span><span data-i18n="h_band">Whalley–Wilmott</span><span>0.25</span></div>
+      </div>
+      <div class="sl-cell">
+        <div class="sl-top"><span class="sl-name" data-i18n="sl_tx">手续费 TxCost</span><span class="sl-val" id="val-tx">2.0 bps</span></div>
+        <input class="rng" id="sl-tx" type="range" min="0.0" max="20.0" step="0.5" value="2.0" />
+        <div class="sl-hint"><span>0</span><span data-i18n="h_tx">双边滑点+佣金</span><span>20 bps</span></div>
+      </div>
+      <div class="sl-cell">
+        <div class="sl-top"><span class="sl-name" data-i18n="sl_jump">跳空强度 λ (/yr)</span><span class="sl-val" id="val-jump">0.0</span></div>
+        <input class="rng" id="sl-jump" type="range" min="0.0" max="8.0" step="0.5" value="0.0" />
+        <div class="sl-hint"><span>0</span><span data-i18n="h_jump">Merton 跳空</span><span>8/yr</span></div>
+      </div>
+      <div class="sl-cell">
+        <div class="sl-top"><span class="sl-name" data-i18n="sl_seed">随机种子 Seed</span><span class="sl-val" id="val-seed">#42</span></div>
+        <div class="seed-box">
+          <input class="seed-input" id="in-seed" type="number" min="1" max="99999" value="42" />
+          <button class="pill" id="btn-rand-seed" title="Next Seed">🎲</button>
+        </div>
+        <div class="sl-hint"><span data-i18n="h_seed">100% 确定性复现</span><span>K=$100</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2x2 Analytical Stage -->
+  <section class="stage-grid">
+    <!-- Panel 1: Spot Path & Dynamic Hedge Shares -->
+    <article class="panel">
+      <div class="panel-head">
+        <div class="panel-title-block">
+          <div class="panel-title"><span class="panel-num">01</span><span data-i18n="p1_title">标的价格路径与动态正股对冲仓位 (−Δ)</span></div>
+          <div class="panel-sub" data-i18n="p1_sub">UNDERLYING SPOT S(t) · STRIKE K=$100 · REBALANCE PINS · DYNAMIC HEDGE SHARES (−Δ)</div>
+        </div>
+        <div class="legend">
+          <span class="leg-item"><span class="sw" style="background:var(--ink-0);"></span><span data-i18n="lg_spot">标的价格 S(t)</span></span>
+          <span class="leg-item"><span class="sw--dot" style="background:var(--amber);"></span><span data-i18n="lg_rebal">调仓点</span></span>
+          <span class="leg-item"><span class="sw" style="background:var(--accent);"></span><span data-i18n="lg_hedge">正股对冲 h(t)=−Δ</span></span>
+          <span class="leg-item"><span class="sw sw--dash" style="color:var(--violet);"></span><span data-i18n="lg_optd">期权 Δ(t)</span></span>
+        </div>
+      </div>
+      <div class="canvas-wrap" style="height:312px;">
+        <canvas id="cv-path" height="312"></canvas>
+      </div>
+    </article>
+
+    <!-- Panel 2: Cumulative Hedged PnL Decomposition -->
+    <article class="panel">
+      <div class="panel-head">
+        <div class="panel-title-block">
+          <div class="panel-title"><span class="panel-num">02</span><span data-i18n="p2_title">动态对冲累计收益归因与波动率差价基本定理</span></div>
+          <div class="panel-sub" data-i18n="p2_sub">REALIZED NET P&amp;L VS THEORETICAL ½ΓS²(σ²_real − σ²_imp)Δt · GAMMA (+) · THETA (−) · TXCOST</div>
+        </div>
+        <div class="legend">
+          <span class="leg-item"><span class="sw" style="background:var(--ink-0);"></span><span data-i18n="lg_net">净盈亏 Realized</span></span>
+          <span class="leg-item"><span class="sw sw--dash" style="color:var(--amber);"></span><span data-i18n="lg_theo">理论 ½ΓS²Δσ²dt</span></span>
+          <span class="leg-item"><span class="sw" style="background:var(--bull);"></span><span>Gamma</span></span>
+          <span class="leg-item"><span class="sw" style="background:var(--bear);"></span><span>Theta</span></span>
+          <span class="leg-item"><span class="sw" style="background:var(--violet);"></span><span>−TxCost</span></span>
+        </div>
+      </div>
+      <div class="canvas-wrap" style="height:252px;">
+        <canvas id="cv-pnl" height="252"></canvas>
+      </div>
+      <div class="attr-strip" id="attr-strip">
+        <div class="attr-cell"><span>GAMMA</span><span id="at-gamma">+$0.00</span></div>
+        <div class="attr-cell"><span>THETA+CARRY</span><span id="at-theta">-$0.00</span></div>
+        <div class="attr-cell"><span>DELTA RES</span><span id="at-dres">+$0.00</span></div>
+        <div class="attr-cell"><span>HIGHER/JUMP</span><span id="at-hres">+$0.00</span></div>
+        <div class="attr-cell"><span>−TX COST</span><span id="at-tx">-$0.00</span></div>
+        <div class="attr-cell"><span>≡ REALIZED</span><span id="at-net">+$0.00</span></div>
+      </div>
+    </article>
+
+    <!-- Panel 3: 200-Path Monte Carlo Hedging Error Histogram -->
+    <article class="panel">
+      <div class="panel-head">
+        <div class="panel-title-block">
+          <div class="panel-title"><span class="panel-num">03</span><span data-i18n="p3_title">200 条同源路径对冲误差分布：日频 vs Delta-Band vs 周频</span></div>
+          <div class="panel-sub" data-i18n="p3_sub">MONTE CARLO HEDGING ERROR HISTOGRAM · COST VS VARIANCE FRONTIER (IDENTICAL 200 SEEDED PATHS)</div>
+        </div>
+        <div class="legend">
+          <span class="leg-item"><span class="sw" style="background:var(--accent);height:7px;"></span><span data-i18n="lg_mc_daily">Daily 日频</span></span>
+          <span class="leg-item"><span class="sw" style="background:var(--amber);height:7px;"></span><span data-i18n="lg_mc_band">Delta-Band 带宽</span></span>
+          <span class="leg-item"><span class="sw" style="background:var(--violet);height:7px;"></span><span data-i18n="lg_mc_weekly">Weekly 周频</span></span>
+        </div>
+      </div>
+      <div class="canvas-wrap" style="height:230px;">
+        <canvas id="cv-mc" height="230"></canvas>
+      </div>
+      <table class="data-table" aria-label="200-Path Hedging Policy Comparison">
+        <colgroup>
+          <col style="width:24%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
+          <col style="width:16%;">
+        </colgroup>
+        <thead>
+          <tr>
+            <th data-i18n="th_pol">策略 POLICY</th>
+            <th data-i18n="th_mean">均值 P&amp;L</th>
+            <th data-i18n="th_std">误差 σ</th>
+            <th data-i18n="th_tx">均手续费</th>
+            <th data-i18n="th_reb">均调仓次</th>
+            <th data-i18n="th_p05">P05 / P95</th>
+          </tr>
+        </thead>
+        <tbody id="mc-table-body"></tbody>
+      </table>
+    </article>
+
+    <!-- Panel 4: SVI Implied Vol Slice & Durrleman Butterfly Density g(k) -->
+    <article class="panel">
+      <div class="panel-head">
+        <div class="panel-title-block">
+          <div class="panel-title"><span class="panel-num">04</span><span data-i18n="p4_title">Gatheral SVI 波动率微笑与 Durrleman 无套利密度 g(k)</span></div>
+          <div class="panel-sub" data-i18n="p4_sub">RAW SVI w(k) = a + b(ρ(k−m) + √((k−m)² + σ²)) · BUTTERFLY g(k) ≥ 0 · CALENDAR ∂w/∂T ≥ 0</div>
+        </div>
+      </div>
+      <div class="svi-bar">
+        <div class="bar-group">
+          <span class="bar-lbl" data-i18n="svi_lbl_preset">STRESS PRESET</span>
+          <div class="pill-row" id="svi-preset-group">
+            <button class="pill pill--ok is-on" data-svi="clean" data-i18n="svi_clean">Clean Arbitrage-Free</button>
+            <button class="pill pill--danger" data-svi="butterfly_arb" data-i18n="svi_bfly">Broken Butterfly Arb</button>
+            <button class="pill pill--danger" data-svi="calendar_arb" data-i18n="svi_cal">Broken Calendar Arb</button>
+          </div>
+        </div>
+      </div>
+      <div class="svi-sliders">
+        <div class="svi-sl">
+          <div class="svi-sl-head"><span>a (level)</span><strong id="svi-v-a">0.014</strong></div>
+          <input class="rng" id="svi-a" type="range" min="-0.020" max="0.050" step="0.001" value="0.014" />
+        </div>
+        <div class="svi-sl">
+          <div class="svi-sl-head"><span>b (slope)</span><strong id="svi-v-b">0.060</strong></div>
+          <input class="rng" id="svi-b" type="range" min="0.010" max="0.400" step="0.005" value="0.060" />
+        </div>
+        <div class="svi-sl">
+          <div class="svi-sl-head"><span>ρ (skew)</span><strong id="svi-v-rho">-0.65</strong></div>
+          <input class="rng" id="svi-rho" type="range" min="-0.98" max="0.95" step="0.01" value="-0.65" />
+        </div>
+        <div class="svi-sl">
+          <div class="svi-sl-head"><span>σ (smooth)</span><strong id="svi-v-sig">0.140</strong></div>
+          <input class="rng" id="svi-sig" type="range" min="0.020" max="0.350" step="0.005" value="0.140" />
+        </div>
+        <div class="svi-sl">
+          <div class="svi-sl-head"><span>a₂ (6M)</span><strong id="svi-v-a2">0.026</strong></div>
+          <input class="rng" id="svi-a2" type="range" min="0.005" max="0.060" step="0.001" value="0.026" />
+        </div>
+      </div>
+      <div class="canvas-wrap" style="height:248px;">
+        <canvas id="cv-svi" height="248"></canvas>
+      </div>
+      <div class="svi-audit-banner svi-audit-banner--ok" id="svi-audit-banner">
+        <span id="svi-status-msg">ARBITRAGE-FREE · Butterfly g(k) ≥ 0 &amp; Calendar ∂w/∂T ≥ 0</span>
+        <span id="svi-status-nums">min g(k) = +0.351 · min ∂w/∂T = +0.071</span>
+      </div>
+    </article>
+  </section>
+
+  <footer class="footer-note">
+    <span data-i18n="ft_left">Module 21 · Synthetic Deterministic Derivatives Lab (Per 1-Share Unit; ×100 for Standard US Equity Contract) · Zero Live Market Data / Zero Holdout Access</span>
+    <span data-i18n="ft_right">Quant Ecosystem Studio · Swiss Editorial Flagship v2 · 100% Local Offline Execution</span>
+  </footer>
+</main>
+
+<!-- =========================================================================
+     PURE DETERMINISTIC BSM DELTA-HEDGING + MONTE CARLO + SVI NO-ARBITRAGE ENGINE
+     Bit-exact mirror of 21-dynamic-delta-hedging/hedging_engine.py
+     ========================================================================= -->
+<script id="hedging-engine">
+(function (global) {
+  'use strict';
+
+  const INV_SQRT_2 = 0.70710678118654752440;
+  const INV_SQRT_2PI = 0.39894228040143267794;
+  const TWO_PI = 6.28318530717958647692;
+  const TRADING_DAYS_PER_YEAR = 252.0;
+
+  // Cody (1969) Chebyshev rational approximation for erfc(x) — matches libm/Python math.erfc to ~1e-16
+  function erfcCody(x) {
+    const ax = Math.abs(x);
+    if (ax > 27.0) return x > 0 ? 0.0 : 2.0;
+    let res;
+    if (ax <= 0.46875) {
+      const y = ax * ax;
+      const p0 = 3.16112374387056560e0, p1 = 1.13864154151050156e2, p2 = 3.77485237685302021e2,
+            p3 = 3.20937758913846947e3, p4 = 1.85777706184603153e-1;
+      const q0 = 2.36012909523441209e1, q1 = 2.44024637934444173e2, q2 = 1.28261652607737228e3,
+            q3 = 2.84423683343917062e3;
+      const xnum = (((p4 * y + p0) * y + p1) * y + p2) * y + p3;
+      const xden = (((y + q0) * y + q1) * y + q2) * y + q3;
+      return 1.0 - (x * xnum / xden);
+    } else if (ax <= 4.0) {
+      const p = [5.64188496988670089e-1, 8.88314979438837594e0, 6.61191906371416295e1, 2.98635138197400131e2,
+                 8.81952221241769090e2, 1.71204761263407058e3, 2.05107837782607147e3, 1.23033935479799725e3, 2.15311535474403846e-8];
+      const q = [1.57449261107098347e1, 1.17693950891312499e2, 5.37181101862009858e2, 1.62138957456669019e3,
+                 3.29079923573345963e3, 4.36261909014324716e3, 3.43936767414372164e3, 1.23033935480374942e3];
+      let xnum = p[8] * ax, xden = ax;
+      for (let i = 0; i < 7; i++) {
+        xnum = (xnum + p[i]) * ax;
+        xden = (xden + q[i]) * ax;
+      }
+      res = (xnum + p[7]) / (xden + q[7]);
+      const ysq = Math.floor(ax * 16.0) / 16.0;
+      const del = (ax - ysq) * (ax + ysq);
+      res = Math.exp(-ysq * ysq) * Math.exp(-del) * res;
+    } else {
+      const y = 1.0 / (ax * ax);
+      const p = [3.05326634961232344e-1, 3.60344899949804439e-1, 1.25781726111229246e-1,
+                 1.60837851487422766e-2, 6.58749161529837803e-4, 1.63153871373020978e-2];
+      const q = [2.56852019228982242e0, 1.87295284992346047e0, 5.27905102951428412e-1,
+                 6.05183413124413191e-2, 2.33520497626869185e-3];
+      let xnum = p[5] * y, xden = y;
+      for (let i = 0; i < 4; i++) {
+        xnum = (xnum + p[i]) * y;
+        xden = (xden + q[i]) * y;
+      }
+      res = y * (xnum + p[4]) / (xden + q[4]);
+      res = (0.56418958354775628695 - res) / ax;
+      const ysq = Math.floor(ax * 16.0) / 16.0;
+      const del = (ax - ysq) * (ax + ysq);
+      res = Math.exp(-ysq * ysq) * Math.exp(-del) * res;
+    }
+    return x < 0 ? 2.0 - res : res;
+  }
+
+  function normPdf(x) {
+    return INV_SQRT_2PI * Math.exp(-0.5 * x * x);
+  }
+
+  function normCdf(x) {
+    return 0.5 * erfcCody(-x * INV_SQRT_2);
+  }
+
+  class Mulberry32 {
+    constructor(seed) {
+      this.state = (seed >>> 0);
+    }
+    nextU32() {
+      this.state = (this.state + 0x6D2B79F5) >>> 0;
+      let t = this.state;
+      t = Math.imul(t ^ (t >>> 15), t | 1) >>> 0;
+      t = (t ^ ((t + Math.imul(t ^ (t >>> 7), t | 61)) >>> 0)) >>> 0;
+      return (t ^ (t >>> 14)) >>> 0;
+    }
+    nextF64() {
+      return this.nextU32() / 4294967296.0;
+    }
+    nextOpenF64() {
+      return (this.nextU32() + 0.5) / 4294967296.0;
+    }
+    nextNormal() {
+      const u1 = this.nextOpenF64();
+      const u2 = this.nextF64();
+      return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(TWO_PI * u2);
+    }
+    nextPoisson(lam) {
+      if (lam <= 0.0) return 0;
+      const limit = Math.exp(-lam);
+      let k = 0;
+      let p = 1.0;
+      while (true) {
+        k += 1;
+        p *= this.nextOpenF64();
+        if (p <= limit || k > 64) return k - 1;
+      }
+    }
+  }
+
+  function bsmOption(S, K, tau, r, sigma, optionType) {
+    const isCall = optionType === 'call';
+    if (!isCall && optionType !== 'put') {
+      throw new Error('Unsupported optionType: ' + optionType);
+    }
+    if (tau <= 1e-12 || sigma <= 1e-12) {
+      const disc = Math.exp(-r * Math.max(tau, 0.0));
+      const kPv = K * disc;
+      let price, delta;
+      if (isCall) {
+        price = Math.max(S - kPv, 0.0);
+        delta = S > kPv ? 1.0 : (Math.abs(S - kPv) <= 1e-12 ? 0.5 : 0.0);
+      } else {
+        price = Math.max(kPv - S, 0.0);
+        delta = S < kPv ? -1.0 : (Math.abs(S - kPv) <= 1e-12 ? -0.5 : 0.0);
+      }
+      return { price, delta, gamma: 0.0, theta: 0.0, vega: 0.0 };
+    }
+    const sqrtTau = Math.sqrt(tau);
+    const sigSqrtT = sigma * sqrtTau;
+    const d1 = (Math.log(S / K) + (r + 0.5 * sigma * sigma) * tau) / sigSqrtT;
+    const d2 = d1 - sigSqrtT;
+    const disc = Math.exp(-r * tau);
+    const pdfD1 = normPdf(d1);
+    const nd1 = normCdf(d1);
+    const nd2 = normCdf(d2);
+    const gamma = pdfD1 / (S * sigSqrtT);
+    const vega = S * pdfD1 * sqrtTau;
+    if (isCall) {
+      return {
+        price: S * nd1 - K * disc * nd2,
+        delta: nd1,
+        gamma,
+        theta: -(S * pdfD1 * sigma) / (2.0 * sqrtTau) - r * K * disc * nd2,
+        vega
+      };
+    }
+    const nNegD1 = normCdf(-d1);
+    const nNegD2 = normCdf(-d2);
+    return {
+      price: K * disc * nNegD2 - S * nNegD1,
+      delta: nd1 - 1.0,
+      gamma,
+      theta: -(S * pdfD1 * sigma) / (2.0 * sqrtTau) + r * K * disc * nNegD2,
+      vega
+    };
+  }
+
+  const POSITION_LEGS = {
+    long_call: [1.0, 0.0],
+    long_put: [0.0, 1.0],
+    long_straddle: [1.0, 1.0],
+    short_straddle: [-1.0, -1.0]
+  };
+
+  function bsmPosition(S, K, tau, r, sigma, position) {
+    const legs = POSITION_LEGS[position];
+    if (!legs) throw new Error('Unsupported position: ' + position);
+    const cw = legs[0], pw = legs[1];
+    let price = 0.0, delta = 0.0, gamma = 0.0, theta = 0.0, vega = 0.0;
+    if (cw !== 0.0) {
+      const c = bsmOption(S, K, tau, r, sigma, 'call');
+      price += cw * c.price; delta += cw * c.delta; gamma += cw * c.gamma; theta += cw * c.theta; vega += cw * c.vega;
+    }
+    if (pw !== 0.0) {
+      const p = bsmOption(S, K, tau, r, sigma, 'put');
+      price += pw * p.price; delta += pw * p.delta; gamma += pw * p.gamma; theta += pw * p.theta; vega += pw * p.vega;
+    }
+    return { price, delta, gamma, theta, vega };
+  }
+
+  function generateSpotPath(opts) {
+    const S0 = opts.S0 != null ? Number(opts.S0) : 100.0;
+    const T_days = opts.T_days != null ? Math.round(opts.T_days) : 60;
+    const sigma_real = opts.sigma_real != null ? Number(opts.sigma_real) : 0.30;
+    const mu = opts.mu != null ? Number(opts.mu) : 0.0;
+    const seed = opts.seed != null ? (opts.seed >>> 0) : 42;
+    const steps_per_day = opts.steps_per_day != null ? Math.round(opts.steps_per_day) : 2;
+    const lam = Math.max(0.0, opts.jump_intensity != null ? Number(opts.jump_intensity) : 0.0);
+    const jump_mean = opts.jump_mean != null ? Number(opts.jump_mean) : -0.04;
+    const jump_vol = opts.jump_vol != null ? Number(opts.jump_vol) : 0.06;
+
+    const n_steps = T_days * steps_per_day;
+    const dt = 1.0 / (TRADING_DAYS_PER_YEAR * steps_per_day);
+    const sqrtDt = Math.sqrt(dt);
+    const rng = new Mulberry32(seed);
+    const kappaJ = lam > 0.0 ? (Math.exp(jump_mean + 0.5 * jump_vol * jump_vol) - 1.0) : 0.0;
+    const drift = (mu - lam * kappaJ - 0.5 * sigma_real * sigma_real) * dt;
+
+    const spots = new Array(n_steps + 1);
+    const jump_flags = new Array(n_steps + 1);
+    spots[0] = S0;
+    jump_flags[0] = 0;
+    let s = S0;
+    let jump_count = 0;
+
+    for (let i = 0; i < n_steps; i++) {
+      if (sigma_real === 0.0 && lam === 0.0 && mu === 0.0) {
+        spots[i + 1] = s;
+        jump_flags[i + 1] = 0;
+        continue;
+      }
+      const z = sigma_real > 0.0 ? rng.nextNormal() : 0.0;
+      let logRet = drift + sigma_real * sqrtDt * z;
+      let jFlag = 0;
+      if (lam > 0.0) {
+        const nj = rng.nextPoisson(lam * dt);
+        if (nj > 0) {
+          jFlag = nj;
+          jump_count += nj;
+          for (let j = 0; j < nj; j++) {
+            logRet += jump_mean + jump_vol * rng.nextNormal();
+          }
+        }
+      }
+      s = s * Math.exp(logRet);
+      spots[i + 1] = s;
+      jump_flags[i + 1] = jFlag;
+    }
+
+    return { spots, jump_flags, jump_count, n_steps, dt };
+  }
+
+  function simulateDeltaHedge(opts) {
+    const position = opts.position || 'long_straddle';
+    const S0 = opts.S0 != null ? Number(opts.S0) : 100.0;
+    const K = opts.K != null ? Number(opts.K) : 100.0;
+    const r = opts.r != null ? Number(opts.r) : 0.0;
+    const mu = opts.mu != null ? Number(opts.mu) : 0.0;
+    const sigma_imp = opts.sigma_imp != null ? Number(opts.sigma_imp) : 0.22;
+    const sigma_real = opts.sigma_real != null ? Number(opts.sigma_real) : 0.30;
+    const T_days = opts.T_days != null ? Math.round(opts.T_days) : 60;
+    const steps_per_day = opts.steps_per_day != null ? Math.round(opts.steps_per_day) : 2;
+    const hedge_mode = opts.hedge_mode || 'daily';
+    const delta_band = opts.delta_band != null ? Number(opts.delta_band) : 0.08;
+    const tx_cost_bps = opts.tx_cost_bps != null ? Number(opts.tx_cost_bps) : 2.0;
+    const seed = opts.seed != null ? (opts.seed >>> 0) : 42;
+    const lam = Math.max(0.0, opts.jump_intensity != null ? Number(opts.jump_intensity) : 0.0);
+    const jump_mean = opts.jump_mean != null ? Number(opts.jump_mean) : -0.04;
+    const jump_vol = opts.jump_vol != null ? Number(opts.jump_vol) : 0.06;
+    const include_series = opts.include_series !== false;
+
+    const path = opts.spot_path || generateSpotPath({
+      S0, T_days, sigma_real, mu, seed, steps_per_day,
+      jump_intensity: lam, jump_mean, jump_vol
+    });
+
+    const spots = path.spots;
+    const jump_flags = path.jump_flags;
+    const n_steps = spots.length - 1;
+    const dt = 1.0 / (TRADING_DAYS_PER_YEAR * steps_per_day);
+    const T_yr = T_days / TRADING_DAYS_PER_YEAR;
+    const sigmaEffSq = sigma_real * sigma_real + lam * (jump_mean * jump_mean + jump_vol * jump_vol);
+    const volSpreadSq = sigmaEffSq - sigma_imp * sigma_imp;
+    const bpsRate = tx_cost_bps / 10000.0;
+
+    const g0 = bsmPosition(spots[0], K, T_yr, r, sigma_imp, position);
+    let V = g0.price;
+    let optDelta = g0.delta;
+    let optGamma = g0.gamma;
+    let optTheta = g0.theta;
+    let hedgeShares = -optDelta;
+    let cash = -V - hedgeShares * spots[0];
+
+    let cumGamma = 0.0, cumTheta = 0.0, cumThetaRaw = 0.0, cumCarry = 0.0;
+    let cumDeltaRes = 0.0, cumHigherRes = 0.0, cumTxCost = 0.0, cumTheo = 0.0;
+    let rebalanceCount = 0, totalSharesTraded = 0.0, totalNotionalTraded = 0.0;
+    let maxAbsNetDelta = 0.0, sumSqLogRet = 0.0;
+
+    let series = null;
+    if (include_series) {
+      series = {
+        day: [0.0], spot: [spots[0]], option_mtm: [V], option_delta: [optDelta],
+        hedge_shares: [hedgeShares], net_delta: [optDelta + hedgeShares], gamma: [optGamma],
+        cash: [cash], realized_pnl: [0.0], theo_pnl: [0.0], gamma_pnl: [0.0],
+        theta_pnl: [0.0], delta_res_pnl: [0.0], residual_pnl: [0.0], cum_tx_cost: [0.0],
+        rebalanced: [1], jump_flag: [0]
+      };
+    }
+
+    const expRDt = Math.exp(r * dt);
+    const dailyMod = steps_per_day;
+    const weeklyMod = 5 * steps_per_day;
+
+    for (let i = 0; i < n_steps; i++) {
+      const sPrev = spots[i];
+      const sNext = spots[i + 1];
+      const dS = sNext - sPrev;
+      if (sPrev > 0.0 && sNext > 0.0) {
+        const lr = Math.log(sNext / sPrev);
+        sumSqLogRet += lr * lr;
+      }
+
+      const tauNext = Math.max(0.0, T_yr - (i + 1) * dt);
+      const gNext = bsmPosition(sNext, K, tauNext, r, sigma_imp, position);
+      const VNext = gNext.price;
+
+      const carryStep = cash * (expRDt - 1.0);
+      const cashPre = cash + carryStep;
+      const grossStepPnl = (VNext - V) + hedgeShares * dS + carryStep;
+
+      const netDeltaPrev = optDelta + hedgeShares;
+      const deltaResStep = netDeltaPrev * dS;
+      const gammaStep = 0.5 * optGamma * dS * dS;
+      const thetaRawStep = optTheta * dt;
+      const thetaStep = thetaRawStep + carryStep;
+      const higherResStep = grossStepPnl - deltaResStep - gammaStep - thetaStep;
+      const theoStep = 0.5 * optGamma * sPrev * sPrev * volSpreadSq * dt;
+
+      cumDeltaRes += deltaResStep;
+      cumGamma += gammaStep;
+      cumThetaRaw += thetaRawStep;
+      cumCarry += carryStep;
+      cumTheta += thetaStep;
+      cumHigherRes += higherResStep;
+      cumTheo += theoStep;
+
+      const netDeltaPre = gNext.delta + hedgeShares;
+      if (Math.abs(netDeltaPre) > maxAbsNetDelta) maxAbsNetDelta = Math.abs(netDeltaPre);
+
+      let shouldRebal = false;
+      if (i + 1 < n_steps) {
+        if (hedge_mode === '4h') shouldRebal = true;
+        else if (hedge_mode === 'daily') shouldRebal = ((i + 1) % dailyMod) === 0;
+        else if (hedge_mode === 'weekly') shouldRebal = ((i + 1) % weeklyMod) === 0;
+        else if (hedge_mode === 'delta_band') shouldRebal = Math.abs(netDeltaPre) > delta_band;
+      }
+
+      let rebalFlag = 0;
+      if (shouldRebal) {
+        const targetH = -gNext.delta;
+        const dh = targetH - hedgeShares;
+        if (Math.abs(dh) > 1e-12) {
+          const tc = Math.abs(dh) * sNext * bpsRate;
+          cash = cashPre - dh * sNext - tc;
+          hedgeShares = targetH;
+          cumTxCost += tc;
+          rebalanceCount += 1;
+          totalSharesTraded += Math.abs(dh);
+          totalNotionalTraded += Math.abs(dh) * sNext;
+          rebalFlag = 1;
+        } else {
+          cash = cashPre;
+        }
+      } else {
+        cash = cashPre;
+      }
+
+      V = VNext;
+      optDelta = gNext.delta;
+      optGamma = gNext.gamma;
+      optTheta = gNext.theta;
+
+      const realizedPnl = cash + hedgeShares * sNext + V;
+
+      if (series !== null) {
+        series.day.push((i + 1) / steps_per_day);
+        series.spot.push(sNext);
+        series.option_mtm.push(V);
+        series.option_delta.push(optDelta);
+        series.hedge_shares.push(hedgeShares);
+        series.net_delta.push(optDelta + hedgeShares);
+        series.gamma.push(optGamma);
+        series.cash.push(cash);
+        series.realized_pnl.push(realizedPnl);
+        series.theo_pnl.push(cumTheo);
+        series.gamma_pnl.push(cumGamma);
+        series.theta_pnl.push(cumTheta);
+        series.delta_res_pnl.push(cumDeltaRes);
+        series.residual_pnl.push(cumHigherRes);
+        series.cum_tx_cost.push(cumTxCost);
+        series.rebalanced.push(rebalFlag);
+        series.jump_flag.push(jump_flags[i + 1]);
+      }
+    }
+
+    const realizedPnl = cash + hedgeShares * spots[n_steps] + V;
+    const attributedPnl = cumDeltaRes + cumGamma + cumTheta + cumHigherRes - cumTxCost;
+    const reconcileErr = Math.abs(realizedPnl - attributedPnl);
+    const realizedVolAnn = T_yr > 0.0 ? Math.sqrt(sumSqLogRet / T_yr) : 0.0;
+
+    return {
+      summary: {
+        position, hedge_mode, S0, K, r, sigma_imp, sigma_real, T_days, steps_per_day,
+        delta_band, tx_cost_bps, seed, jump_intensity: lam, jump_count: path.jump_count,
+        initial_option_price: g0.price,
+        final_spot: spots[n_steps],
+        final_option_payoff: V,
+        final_cash: cash,
+        final_hedge_shares: hedgeShares,
+        final_option_mtm: V,
+        realized_pnl: realizedPnl,
+        theo_pnl: cumTheo,
+        delta_residual_pnl: cumDeltaRes,
+        gamma_pnl: cumGamma,
+        theta_pnl: cumTheta,
+        theta_raw_pnl: cumThetaRaw,
+        carry_pnl: cumCarry,
+        vega_jump_residual_pnl: cumHigherRes,
+        cum_tx_cost: cumTxCost,
+        reconcile_err: reconcileErr,
+        rebalance_count: rebalanceCount,
+        total_shares_traded: totalSharesTraded,
+        total_notional_traded: totalNotionalTraded,
+        max_abs_net_delta: maxAbsNetDelta,
+        realized_vol_ann: realizedVolAnn
+      },
+      series
+    };
+  }
+
+  function statsFromArray(vals) {
+    const n = vals.length;
+    if (n === 0) return { mean: 0, std: 0, median: 0, p05: 0, p95: 0 };
+    let sum = 0.0;
+    for (let i = 0; i < n; i++) sum += vals[i];
+    const mean = sum / n;
+    let ss = 0.0;
+    for (let i = 0; i < n; i++) {
+      const d = vals[i] - mean;
+      ss += d * d;
+    }
+    const std = n > 1 ? Math.sqrt(ss / (n - 1)) : 0.0;
+    const s = vals.slice().sort((a, b) => a - b);
+    const mid = Math.floor(n / 2);
+    const median = (n % 2 === 1) ? s[mid] : 0.5 * (s[mid - 1] + s[mid]);
+    const p05 = s[Math.max(0, Math.min(n - 1, Math.floor(0.05 * (n - 1))))];
+    const p95 = s[Math.max(0, Math.min(n - 1, Math.floor(0.95 * (n - 1))))];
+    return { mean, std, median, p05, p95 };
+  }
+
+  function runMonteCarlo(opts) {
+    const n_paths = opts.n_paths != null ? Math.round(opts.n_paths) : 200;
+    const base_seed = opts.base_seed != null ? (opts.base_seed >>> 0) : 42;
+    const n_bins = opts.n_bins != null ? Math.round(opts.n_bins) : 24;
+    const modes = ['daily', 'delta_band', 'weekly'];
+    const pnls = { daily: [], delta_band: [], weekly: [] };
+    const txCosts = { daily: [], delta_band: [], weekly: [] };
+    const rebals = { daily: [], delta_band: [], weekly: [] };
+    const trackErrs = { daily: [], delta_band: [], weekly: [] };
+
+    for (let idx = 0; idx < n_paths; idx++) {
+      const pathSeed = (base_seed + Math.imul(idx, 7919)) >>> 0;
+      const path = generateSpotPath({
+        S0: opts.S0, T_days: opts.T_days, sigma_real: opts.sigma_real, mu: opts.mu,
+        seed: pathSeed, steps_per_day: opts.steps_per_day,
+        jump_intensity: opts.jump_intensity, jump_mean: opts.jump_mean, jump_vol: opts.jump_vol
+      });
+      for (let mIdx = 0; mIdx < modes.length; mIdx++) {
+        const m = modes[mIdx];
+        const res = simulateDeltaHedge({
+          position: opts.position, S0: opts.S0, K: opts.K, r: opts.r, mu: opts.mu,
+          sigma_imp: opts.sigma_imp, sigma_real: opts.sigma_real, T_days: opts.T_days,
+          steps_per_day: opts.steps_per_day, hedge_mode: m, delta_band: opts.delta_band,
+          tx_cost_bps: opts.tx_cost_bps, seed: pathSeed,
+          jump_intensity: opts.jump_intensity, jump_mean: opts.jump_mean, jump_vol: opts.jump_vol,
+          spot_path: path, include_series: false
+        }).summary;
+        pnls[m].push(res.realized_pnl);
+        txCosts[m].push(res.cum_tx_cost);
+        rebals[m].push(res.rebalance_count);
+        trackErrs[m].push(res.realized_pnl - res.theo_pnl);
+      }
+    }
+
+    let lo = Infinity, hi = -Infinity;
+    for (let mIdx = 0; mIdx < modes.length; mIdx++) {
+      const arr = pnls[modes[mIdx]];
+      for (let i = 0; i < arr.length; i++) {
+        if (arr[i] < lo) lo = arr[i];
+        if (arr[i] > hi) hi = arr[i];
+      }
+    }
+    if (!isFinite(lo) || !isFinite(hi)) { lo = -1.0; hi = 1.0; }
+    if (hi - lo < 1e-6) { lo -= 0.5; hi += 0.5; }
+    const pad = 0.04 * (hi - lo);
+    lo -= pad;
+    hi += pad;
+    const binW = (hi - lo) / n_bins;
+
+    const strategies = {};
+    for (let mIdx = 0; mIdx < modes.length; mIdx++) {
+      const m = modes[mIdx];
+      const st = statsFromArray(pnls[m]);
+      const te = statsFromArray(trackErrs[m]);
+      const counts = new Array(n_bins).fill(0);
+      let txSum = 0.0, rbSum = 0.0;
+      for (let i = 0; i < pnls[m].length; i++) {
+        let bi = Math.floor((pnls[m][i] - lo) / binW);
+        if (bi < 0) bi = 0;
+        else if (bi >= n_bins) bi = n_bins - 1;
+        counts[bi] += 1;
+        txSum += txCosts[m][i];
+        rbSum += rebals[m][i];
+      }
+      strategies[m] = {
+        mean_pnl: st.mean,
+        std_pnl: st.std,
+        median_pnl: st.median,
+        p05_pnl: st.p05,
+        p95_pnl: st.p95,
+        mean_tx_cost: txSum / n_paths,
+        mean_rebalances: rbSum / n_paths,
+        tracking_err_std: te.std,
+        hist_counts: counts,
+        pnls: pnls[m]
+      };
+    }
+
+    const bin_edges = [];
+    for (let i = 0; i <= n_bins; i++) bin_edges.push(lo + i * binW);
+    return { n_paths, bin_edges, strategies };
+  }
+
+  const SVI_PRESETS = {
+    clean: {
+      front: { a: 0.014, b: 0.060, rho: -0.65, m: 0.02, sigma: 0.14, T: 0.25 },
+      back:  { a: 0.026, b: 0.085, rho: -0.60, m: 0.02, sigma: 0.18, T: 0.50 }
+    },
+    butterfly_arb: {
+      front: { a: 0.006, b: 0.280, rho: -0.90, m: 0.08, sigma: 0.05, T: 0.25 },
+      back:  { a: 0.032, b: 0.310, rho: -0.84, m: 0.08, sigma: 0.12, T: 0.50 }
+    },
+    calendar_arb: {
+      front: { a: 0.028, b: 0.075, rho: -0.65, m: 0.02, sigma: 0.14, T: 0.25 },
+      back:  { a: 0.019, b: 0.065, rho: -0.60, m: 0.02, sigma: 0.16, T: 0.50 }
+    }
+  };
+
+  function sviPoint(k, a, b, rho, m, sigma) {
+    const d = k - m;
+    const sig = Math.max(Math.abs(sigma), 1e-9);
+    const R = Math.sqrt(d * d + sig * sig);
+    const w = a + b * (rho * d + R);
+    const wp = b * (rho + d / R);
+    const wpp = b * (sig * sig) / (R * R * R);
+    let g;
+    if (w <= 1e-12) {
+      g = -1.0;
+    } else {
+      const term1 = 1.0 - (k * wp) / (2.0 * w);
+      const term2 = (wp * wp / 4.0) * (1.0 / w + 0.25);
+      g = term1 * term1 - term2 + 0.5 * wpp;
+    }
+    return { w, wp, wpp, g };
+  }
+
+  function evaluateSviSurface(front, back, kMin, kMax, nPoints) {
+    const a = Number(front.a), b = Number(front.b), rho = Number(front.rho),
+          m = Number(front.m), sig = Number(front.sigma);
+    const T1 = Math.max(front.T != null ? Number(front.T) : 0.25, 1e-6);
+    const hasBack = !!back;
+    const a2 = hasBack ? Number(back.a) : 0, b2 = hasBack ? Number(back.b) : 0,
+          rho2 = hasBack ? Number(back.rho) : 0, m2 = hasBack ? Number(back.m) : 0,
+          sig2 = hasBack ? Number(back.sigma) : 0.1;
+    const T2 = hasBack ? Math.max(back.T != null ? Number(back.T) : 0.50, T1 + 1e-6) : T1;
+    const dT = hasBack ? (T2 - T1) : 1.0;
+    const lo = kMin != null ? kMin : -0.60;
+    const hi = kMax != null ? kMax : 0.60;
+    const N = nPoints != null ? Math.round(nPoints) : 121;
+
+    const points = [];
+    let minW = Infinity, minG = Infinity, minGK = 0.0, butterflyArbCount = 0;
+    let minDwDt = Infinity, minDwDtK = 0.0, calendarArbCount = 0;
+
+    for (let i = 0; i < N; i++) {
+      const k = lo + (hi - lo) * (i / Math.max(1, N - 1));
+      const p1 = sviPoint(k, a, b, rho, m, sig);
+      const w1 = p1.w, g1 = p1.g;
+      const iv1 = Math.sqrt(Math.max(w1, 0.0) / T1);
+      if (w1 < minW) minW = w1;
+      if (g1 < minG) { minG = g1; minGK = k; }
+      if (w1 <= 0.0 || g1 < 0.0) butterflyArbCount += 1;
+
+      const pt = { k, w: w1, iv: iv1, g: g1 };
+      if (hasBack) {
+        const p2 = sviPoint(k, a2, b2, rho2, m2, sig2);
+        const w2 = p2.w;
+        const iv2 = Math.sqrt(Math.max(w2, 0.0) / T2);
+        const dwDt = (w2 - w1) / dT;
+        if (dwDt < minDwDt) { minDwDt = dwDt; minDwDtK = k; }
+        if (dwDt < -1e-12) calendarArbCount += 1;
+        pt.w_back = w2;
+        pt.iv_back = iv2;
+        pt.dw_dT = dwDt;
+      }
+      points.push(pt);
+    }
+
+    const leeSlope = b * (1.0 + Math.abs(rho));
+    const leeOk = leeSlope <= 2.0;
+    const butterflyArbFree = (minW > 0.0) && (minG >= 0.0) && leeOk;
+    const calendarArbFree = hasBack ? (minDwDt >= -1e-12) : true;
+    const overallArbFree = butterflyArbFree && calendarArbFree;
+
+    return {
+      T_front: T1,
+      T_back: hasBack ? T2 : null,
+      min_w: minW,
+      min_g: minG,
+      min_g_k: minGK,
+      butterfly_arb_count: butterflyArbCount,
+      lee_slope: leeSlope,
+      lee_ok: leeOk,
+      butterfly_arb_free: butterflyArbFree,
+      min_dw_dT: hasBack ? minDwDt : null,
+      min_dw_dT_k: hasBack ? minDwDtK : null,
+      calendar_arb_count: calendarArbCount,
+      calendar_arb_free: calendarArbFree,
+      overall_arb_free: overallArbFree,
+      points
+    };
+  }
+
+  const HedgingEngine = {
+    TRADING_DAYS_PER_YEAR,
+    Mulberry32,
+    erfcCody,
+    normPdf,
+    normCdf,
+    bsmOption,
+    bsmPosition,
+    generateSpotPath,
+    simulateDeltaHedge,
+    runMonteCarlo,
+    SVI_PRESETS,
+    sviPoint,
+    evaluateSviSurface
+  };
+
+  if (typeof global !== 'undefined') global.HedgingEngine = HedgingEngine;
+  if (typeof module !== 'undefined' && module.exports) module.exports = HedgingEngine;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<!-- =========================================================================
+     UI CONTROLLER, BILINGUAL I18N & 4 FLICKER-FREE HiDPI CANVASES
+     ========================================================================= -->
+<script>
+(function () {
+  'use strict';
+  const E = window.HedgingEngine;
+  const el = (id) => document.getElementById(id);
+
+  // Bilingual dictionary (ZH / EN)
+  const I18N = {
+    zh: {
+      nav_studio: '← Studio 总览',
+      nav_lego: '↗ 期权乐高工坊',
+      brand_tag: 'MODULE 21 · DELTA-HEDGING & SVI',
+      trust_chip: '24/7 本地确定性 BSM · 零外部依赖',
+      hero_eyebrow: '量化衍生品交易台 · 波动率交易与曲面无套利审计',
+      hero_title: '动态 Delta 对冲、Gamma Scalping 与 SVI 无套利体检实验室',
+      hero_sub: '精确 BSM 希腊字母 · WHALLEY–WILMOTT 带宽对冲 · 波动率差价基本定理 ½ΓS²(σ²_real − σ²_imp)Δt · DURRLEMAN 蝴蝶密度 g(k) ≥ 0',
+      b_parity: 'Python ↔ JS 精度差 < 1e-10',
+      b_mc: '200 条同源蒙特卡洛路径',
+      int_tag: '人话导读 · INTUITION',
+      int_lead: '做市商不赌涨跌方向，真正赚的是「实际波动率 vs 隐含波动率」的差价！',
+      int_toggle: '展开 / 收起 ▾',
+      int_body: '<strong>机构做市商不赌方向：</strong>买期权后每天用正股对冲掉涨跌方向，本质上是在赌「<strong>实际波动率 σ_real 能不能跑赢买单时付出的隐含波动率 σ_imp</strong>」——<strong>Gamma 赚震荡钱，Theta 每天扣房租！</strong>换成 <strong>Short Straddle（卖跨式）</strong>就反过来当“房东”：天天稳收 Theta 房租，但最怕剧烈震荡或跳空（Jump）把 Gamma 亏穿。高频调仓要付手续费，<strong>Whalley–Wilmott Delta-Band（净敞口 |Δ| 超带宽才调仓）</strong>通常能比机械日频少调 30% 仓位且方差更小。右下角自带 <strong>Gatheral SVI 无套利审计</strong>：哪怕隐含波动率曲线肉眼光滑，只要 Durrleman 蝴蝶密度 <strong>g(k) &lt; 0</strong>，盘面上就潜伏着免费套利漏洞。',
+      k_pnl: '对冲净盈亏 NET P&L',
+      k_theo: '理论波动率差价',
+      k_gt: 'GAMMA (+) / THETA (−)',
+      k_rebal: '调仓次数与手续费',
+      k_mc: '200 路径 带宽 vs 日频',
+      k_mc_tag: '方差对比',
+      k_svi: 'SVI 无套利审计',
+      lbl_pos: '期权头寸',
+      pos_call: 'Long Call 买认购',
+      pos_lstr: 'Long Straddle 买跨式',
+      pos_sstr: 'Short Straddle 卖跨式',
+      lbl_hedge: '对冲频率',
+      m_4h: '4h (2次/日)',
+      m_daily: 'Daily 日频',
+      m_weekly: 'Weekly 周频',
+      m_band: 'Delta-Band 带宽',
+      lbl_preset: '情景预设',
+      sc_scalp: 'Gamma 吃震荡',
+      sc_sell: '卖波动收租',
+      sc_jump: '跳空爆仓压力',
+      sc_fair: '波动率平价',
+      sl_simp: '隐含波动率 σ_imp',
+      h_simp: '期权买入/定价波动',
+      sl_sreal: '实际波动率 σ_real',
+      h_sreal: '标的真实实现波动',
+      sl_tdays: '到期期限 T (交易日)',
+      h_tdays: '252日 = 1年',
+      sl_band: 'Delta 带宽 |Δ|',
+      h_band: 'Whalley–Wilmott',
+      sl_tx: '交易成本 TxCost',
+      h_tx: '双边滑点+佣金',
+      sl_jump: '跳空强度 λ (/年)',
+      h_jump: 'Merton 跳空冲击',
+      sl_seed: '随机种子 Seed',
+      h_seed: '100% 确定性复现',
+      p1_title: '标的价格路径与动态正股对冲仓位 (−Δ)',
+      p1_sub: 'UNDERLYING SPOT S(t) · STRIKE K=$100 · REBALANCE PINS · DYNAMIC HEDGE SHARES (−Δ)',
+      lg_spot: '标的 S(t)',
+      lg_rebal: '调仓点',
+      lg_hedge: '正股对冲 h(t)=−Δ',
+      lg_optd: '期权 Δ(t)',
+      p2_title: '动态对冲累计收益归因与波动率差价基本定理',
+      p2_sub: 'REALIZED NET P&L VS THEORETICAL ½ΓS²(σ²_real − σ²_imp)Δt · GAMMA · THETA · TXCOST',
+      lg_net: '实际净盈亏',
+      lg_theo: '理论 ½ΓS²Δσ²dt',
+      p3_title: '200 条同源路径对冲误差分布：日频 vs Delta-Band vs 周频',
+      p3_sub: 'MONTE CARLO HEDGING ERROR HISTOGRAM · COST VS VARIANCE TRADEOFF (200 SHARED PATHS)',
+      lg_mc_daily: 'Daily 日频',
+      lg_mc_band: 'Delta-Band 带宽',
+      lg_mc_weekly: 'Weekly 周频',
+      th_pol: '策略 POLICY',
+      th_mean: '均值 P&L',
+      th_std: '误差 σ',
+      th_tx: '均手续费',
+      th_reb: '均调仓次',
+      th_p05: 'P05 / P95',
+      p4_title: 'Gatheral SVI 波动率微笑与 Durrleman 无套利密度 g(k)',
+      p4_sub: 'RAW SVI w(k) = a + b(ρ(k−m) + √((k−m)² + σ²)) · BUTTERFLY g(k) ≥ 0 · CALENDAR ∂w/∂T ≥ 0',
+      svi_lbl_preset: '压力预设',
+      svi_clean: '无套利干净曲面',
+      svi_bfly: '破坏蝴蝶套利 g<0',
+      svi_cal: '破坏日历套利 ∂w/∂T<0',
+      ft_left: 'Module 21 · 本地确定性衍生品实验室（按 1 股标的计价；标准美股期权合约乘数为 ×100）· 零实盘连接 / 零 Holdout 触碰',
+      ft_right: 'Quant Ecosystem Studio · Swiss Editorial Flagship v2 · 100% 离线运行'
+    },
+    en: {
+      nav_studio: '← Studio Hub',
+      nav_lego: '↗ Options Lego',
+      brand_tag: 'MODULE 21 · DELTA-HEDGING & SVI',
+      trust_chip: '24/7 DETERMINISTIC BSM · ZERO CDN',
+      hero_eyebrow: 'QUANTITATIVE DERIVATIVES DESK · VOLATILITY TRADING & SURFACE ARBITRAGE',
+      hero_title: 'Dynamic Delta-Hedging, Gamma Scalping & SVI No-Arbitrage Lab',
+      hero_sub: 'EXACT BSM GREEKS · WHALLEY–WILMOTT DELTA-BAND · FUNDAMENTAL THEOREM ½ΓS²(σ²_real − σ²_imp)Δt · DURRLEMAN BUTTERFLY g(k) ≥ 0',
+      b_parity: 'Python ↔ JS Bit-Exact < 1e-10',
+      b_mc: '200-Path Seeded Monte Carlo',
+      int_tag: 'PLAIN-ENGLISH INTUITION',
+      int_lead: "Market makers don't bet on direction — they trade Realized Vol vs Implied Vol!",
+      int_toggle: 'Expand / Collapse ▾',
+      int_body: '<strong>Institutional desks stay direction-neutral:</strong> buying an option and dynamically delta-hedging with shares turns the trade into a pure bet on whether <strong>Realized Volatility σ_real beats the Implied Volatility σ_imp paid upfront</strong> — <strong>Gamma harvests swings while Theta charges daily rent!</strong> Flipping to a <strong>Short Straddle</strong> turns you into the landlord collecting Theta rent, exposed to Gamma explosions and price jumps. Under trading fees, a <strong>Whalley–Wilmott Delta-Band (rebalance only when |Δ_net| &gt; band)</strong> cuts turnover ~30% while tightening hedging error vs mechanical daily schedules. Panel 04 audits <strong>Gatheral raw SVI</strong>: even a visually smooth smile leaks free-money butterfly arbitrage whenever Durrleman density <strong>g(k) &lt; 0</strong>.',
+      k_pnl: 'REALIZED NET P&L',
+      k_theo: 'THEO VOL-SPREAD',
+      k_gt: 'GAMMA (+) / THETA (−)',
+      k_rebal: 'REBALANCES & TX COST',
+      k_mc: '200-PATH BAND VS DAILY',
+      k_mc_tag: 'STD EDGE',
+      k_svi: 'SVI ARBITRAGE AUDIT',
+      lbl_pos: 'POSITION',
+      pos_call: 'Long Call',
+      pos_lstr: 'Long Straddle',
+      pos_sstr: 'Short Straddle',
+      lbl_hedge: 'HEDGE RULE',
+      m_4h: '4h (2×/d)',
+      m_daily: 'Daily',
+      m_weekly: 'Weekly',
+      m_band: 'Delta-Band',
+      lbl_preset: 'SCENARIO',
+      sc_scalp: 'Gamma Scalping',
+      sc_sell: 'Vol Selling',
+      sc_jump: 'Jump Shock',
+      sc_fair: 'Fair Vol Parity',
+      sl_simp: 'Implied Vol σ_imp',
+      h_simp: 'Option Pricing Vol',
+      sl_sreal: 'Realized Vol σ_real',
+      h_sreal: 'Path True Volatility',
+      sl_tdays: 'Maturity T (days)',
+      h_tdays: '252d = 1 Year',
+      sl_band: 'Delta Band |Δ|',
+      h_band: 'Whalley–Wilmott',
+      sl_tx: 'TxCost (bps)',
+      h_tx: 'Slippage + Fees',
+      sl_jump: 'Jump Intensity λ',
+      h_jump: 'Merton Jumps / yr',
+      sl_seed: 'Seed',
+      h_seed: '100% Deterministic',
+      p1_title: 'Underlying Spot Path & Dynamic Stock Hedge Shares (−Δ)',
+      p1_sub: 'UNDERLYING SPOT S(t) · STRIKE K=$100 · REBALANCE PINS · DYNAMIC HEDGE SHARES (−Δ)',
+      lg_spot: 'Spot S(t)',
+      lg_rebal: 'Rebalance Pin',
+      lg_hedge: 'Hedge Shares h(t)=−Δ',
+      lg_optd: 'Option Δ(t)',
+      p2_title: 'Cumulative Hedged P&L Decomposition & Fundamental Theorem',
+      p2_sub: 'REALIZED NET P&L VS THEORETICAL ½ΓS²(σ²_real − σ²_imp)Δt · GAMMA · THETA · TXCOST',
+      lg_net: 'Realized Net P&L',
+      lg_theo: 'Theo ½ΓS²Δσ²dt',
+      p3_title: '200-Path Hedging Error Distribution: Daily vs Delta-Band vs Weekly',
+      p3_sub: 'MONTE CARLO HEDGING ERROR HISTOGRAM · COST VS VARIANCE TRADEOFF (200 SHARED PATHS)',
+      lg_mc_daily: 'Daily',
+      lg_mc_band: 'Delta-Band',
+      lg_mc_weekly: 'Weekly',
+      th_pol: 'POLICY',
+      th_mean: 'MEAN P&L',
+      th_std: 'STD DEV σ',
+      th_tx: 'AVG TXCOST',
+      th_reb: 'AVG REBALS',
+      th_p05: 'P05 / P95',
+      p4_title: 'Gatheral SVI Implied Vol Slice & Durrleman Butterfly Density g(k)',
+      p4_sub: 'RAW SVI w(k) = a + b(ρ(k−m) + √((k−m)² + σ²)) · BUTTERFLY g(k) ≥ 0 · CALENDAR ∂w/∂T ≥ 0',
+      svi_lbl_preset: 'STRESS PRESET',
+      svi_clean: 'Clean Arbitrage-Free',
+      svi_bfly: 'Broken Butterfly Arb',
+      svi_cal: 'Broken Calendar Arb',
+      ft_left: 'Module 21 · Deterministic Derivatives Lab (Per 1-Share Unit; ×100 for Standard US Equity Contract) · Zero Live Feed / Zero Holdout Access',
+      ft_right: 'Quant Ecosystem Studio · Swiss Editorial Flagship v2 · 100% Offline Execution'
+    }
+  };
+
+  const SCENARIOS = {
+    scalp:   { position: 'long_straddle',  sigma_imp: 0.22, sigma_real: 0.30, T_days: 60, hedge_mode: 'daily',      delta_band: 0.08, tx_cost_bps: 2.0, jump_intensity: 0.0, seed: 42 },
+    volsell: { position: 'short_straddle', sigma_imp: 0.28, sigma_real: 0.18, T_days: 60, hedge_mode: 'delta_band', delta_band: 0.08, tx_cost_bps: 2.0, jump_intensity: 0.0, seed: 77 },
+    jump:    { position: 'short_straddle', sigma_imp: 0.22, sigma_real: 0.24, T_days: 60, hedge_mode: 'daily',      delta_band: 0.08, tx_cost_bps: 2.0, jump_intensity: 4.0, seed: 108 },
+    fair:    { position: 'long_call',      sigma_imp: 0.25, sigma_real: 0.25, T_days: 60, hedge_mode: 'daily',      delta_band: 0.08, tx_cost_bps: 0.0, jump_intensity: 0.0, seed: 42 }
+  };
+
+  const state = {
+    position: 'long_straddle',
+    hedge_mode: 'daily',
+    sigma_imp: 0.22,
+    sigma_real: 0.30,
+    T_days: 60,
+    delta_band: 0.08,
+    tx_cost_bps: 2.0,
+    jump_intensity: 0.0,
+    seed: 42,
+    sviPreset: 'clean',
+    sviFront: Object.assign({}, E.SVI_PRESETS.clean.front),
+    sviBack: Object.assign({}, E.SVI_PRESETS.clean.back)
+  };
+
+  let lastSingle = null;
+  let lastMC = null;
+  let lastSVI = null;
+
+  const cvPath = el('cv-path');
+  const cvPnl = el('cv-pnl');
+  const cvMc = el('cv-mc');
+  const cvSvi = el('cv-svi');
+  const CANVAS_SPECS = [
+    { canvas: cvPath, height: 312 },
+    { canvas: cvPnl,  height: 252 },
+    { canvas: cvMc,   height: 230 },
+    { canvas: cvSvi,  height: 248 }
+  ];
+
+  // Cached palette — zero getComputedStyle() during redraws!
+  const palette = {};
+  function refreshPalette() {
+    const cs = getComputedStyle(document.documentElement);
+    const g = (k) => cs.getPropertyValue(k).trim();
+    palette.bgInset = g('--bg-inset') || '#05070b';
+    palette.bg2 = g('--bg-2') || '#101521';
+    palette.grid = g('--grid') || 'rgba(226,232,240,0.065)';
+    palette.axis = g('--axis') || 'rgba(226,232,240,0.24)';
+    palette.rule = g('--rule') || 'rgba(226,232,240,0.11)';
+    palette.ink0 = g('--ink-0') || '#f3f5f8';
+    palette.ink1 = g('--ink-1') || '#a4b0c2';
+    palette.ink2 = g('--ink-2') || '#68758a';
+    palette.accent = g('--accent') || '#38bdf8';
+    palette.accentDim = g('--accent-dim') || 'rgba(56,189,248,0.13)';
+    palette.amber = g('--amber') || '#e5a93c';
+    palette.amberDim = g('--amber-dim') || 'rgba(229,169,60,0.14)';
+    palette.bull = g('--bull') || '#10b981';
+    palette.bear = g('--bear') || '#f43f5e';
+    palette.violet = g('--violet') || '#a78bfa';
+    palette.sviOk = g('--svi-ok') || '#10b981';
+    palette.sviOkFill = g('--svi-ok-fill') || 'rgba(16,185,129,0.18)';
+    palette.sviArb = g('--svi-arb') || '#f43f5e';
+    palette.sviArbFill = g('--svi-arb-fill') || 'rgba(244,63,94,0.24)';
+  }
+
+  // Flicker-free cached canvas backing sizes
+  const canvasCache = new WeakMap();
+  function syncCanvasSize(canvas, cssHeight) {
+    const parent = canvas.parentElement;
+    const w = Math.max(260, Math.round(parent ? parent.clientWidth : 600));
+    const h = cssHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const newW = Math.round(w * dpr);
+    const newH = Math.round(h * dpr);
+    const prev = canvasCache.get(canvas);
+    if (!prev || Math.abs(newW - prev.backW) > 2 || Math.abs(newH - prev.backH) > 2 || prev.dpr !== dpr) {
+      canvas.width = newW;
+      canvas.height = newH;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      const ctx = prev ? prev.ctx : canvas.getContext('2d');
+      canvasCache.set(canvas, { ctx, w, h, dpr, backW: newW, backH: newH });
+      return true;
+    }
+    return false;
+  }
+
+  function syncAllCanvasSizes() {
+    let changed = false;
+    for (let i = 0; i < CANVAS_SPECS.length; i++) {
+      if (syncCanvasSize(CANVAS_SPECS[i].canvas, CANVAS_SPECS[i].height)) changed = true;
+    }
+    return changed;
+  }
+
+  function getSurface(canvas, cssHeight) {
+    let m = canvasCache.get(canvas);
+    if (!m) {
+      syncCanvasSize(canvas, cssHeight);
+      m = canvasCache.get(canvas);
+    }
+    m.ctx.setTransform(m.dpr, 0, 0, m.dpr, 0, 0);
+    return { ctx: m.ctx, w: m.w, h: m.h };
+  }
+
+  function getLang() {
+    return document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'zh';
+  }
+
+  function applyI18n() {
+    const lang = getLang();
+    const dict = I18N[lang];
+    document.querySelectorAll('[data-i18n]').forEach((node) => {
+      const k = node.getAttribute('data-i18n');
+      if (dict[k] != null) node.textContent = dict[k];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach((node) => {
+      const k = node.getAttribute('data-i18n-html');
+      if (dict[k] != null) node.innerHTML = dict[k];
+    });
+    const root = document.documentElement;
+    el('btn-lang').textContent = lang === 'en' ? 'EN / 中文' : '中文 / EN';
+    el('btn-market').textContent = (root.getAttribute('data-market') || 'us').toUpperCase();
+    el('btn-theme').textContent = (root.getAttribute('data-theme') || 'dark').toUpperCase();
+  }
+
+  function fmtSigned(v, digits) {
+    const d = digits == null ? 2 : digits;
+    return (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(d);
+  }
+
+  function syncControlsToState() {
+    el('sl-simp').value = state.sigma_imp.toFixed(2);
+    el('sl-sreal').value = state.sigma_real.toFixed(2);
+    el('sl-tdays').value = String(state.T_days);
+    el('sl-band').value = state.delta_band.toFixed(2);
+    el('sl-tx').value = state.tx_cost_bps.toFixed(1);
+    el('sl-jump').value = state.jump_intensity.toFixed(1);
+    el('in-seed').value = String(state.seed);
+
+    el('val-simp').textContent = (state.sigma_imp * 100).toFixed(1) + '%';
+    el('val-sreal').textContent = (state.sigma_real * 100).toFixed(1) + '%';
+    el('val-tdays').textContent = state.T_days + ' d';
+    el('val-band').textContent = state.delta_band.toFixed(2);
+    el('val-tx').textContent = state.tx_cost_bps.toFixed(1) + ' bps';
+    el('val-jump').textContent = state.jump_intensity.toFixed(1);
+    el('val-seed').textContent = '#' + state.seed;
+
+    document.querySelectorAll('#pos-group button[data-pos]').forEach((b) => {
+      b.classList.toggle('is-on', b.dataset.pos === state.position);
+    });
+    document.querySelectorAll('#mode-group button[data-mode]').forEach((b) => {
+      b.classList.toggle('is-on', b.dataset.mode === state.hedge_mode);
+    });
+
+    el('svi-a').value = state.sviFront.a.toFixed(3);
+    el('svi-b').value = state.sviFront.b.toFixed(3);
+    el('svi-rho').value = state.sviFront.rho.toFixed(2);
+    el('svi-sig').value = state.sviFront.sigma.toFixed(3);
+    el('svi-a2').value = state.sviBack.a.toFixed(3);
+    el('svi-v-a').textContent = state.sviFront.a.toFixed(3);
+    el('svi-v-b').textContent = state.sviFront.b.toFixed(3);
+    el('svi-v-rho').textContent = state.sviFront.rho.toFixed(2);
+    el('svi-v-sig').textContent = state.sviFront.sigma.toFixed(3);
+    el('svi-v-a2').textContent = state.sviBack.a.toFixed(3);
+    document.querySelectorAll('#svi-preset-group button[data-svi]').forEach((b) => {
+      b.classList.toggle('is-on', b.dataset.svi === state.sviPreset);
+    });
+  }
+
+  function recomputeHedging() {
+    lastSingle = E.simulateDeltaHedge({
+      position: state.position,
+      S0: 100.0,
+      K: 100.0,
+      r: 0.0,
+      mu: 0.0,
+      sigma_imp: state.sigma_imp,
+      sigma_real: state.sigma_real,
+      T_days: state.T_days,
+      steps_per_day: 2,
+      hedge_mode: state.hedge_mode,
+      delta_band: state.delta_band,
+      tx_cost_bps: state.tx_cost_bps,
+      seed: state.seed,
+      jump_intensity: state.jump_intensity,
+      include_series: true
+    });
+    lastMC = E.runMonteCarlo({
+      position: state.position,
+      S0: 100.0,
+      K: 100.0,
+      r: 0.0,
+      mu: 0.0,
+      sigma_imp: state.sigma_imp,
+      sigma_real: state.sigma_real,
+      T_days: state.T_days,
+      steps_per_day: 2,
+      delta_band: state.delta_band,
+      tx_cost_bps: state.tx_cost_bps,
+      base_seed: state.seed,
+      n_paths: 200,
+      jump_intensity: state.jump_intensity,
+      n_bins: 24
+    });
+    window.__lastHedgingRun = { single: lastSingle.summary, mc: lastMC };
+  }
+
+  function recomputeSVI() {
+    lastSVI = E.evaluateSviSurface(state.sviFront, state.sviBack, -0.60, 0.60, 121);
+    window.__lastSviAudit = lastSVI;
+  }
+
+  function updateKPIsAndTables() {
+    const s = lastSingle.summary;
+    const mc = lastMC.strategies;
+    const lang = getLang();
+
+    const netEl = el('kpi-net-pnl');
+    netEl.textContent = fmtSigned(s.realized_pnl, 2);
+    netEl.className = 'kpi-val ' + (s.realized_pnl >= 0 ? 'c-bull' : 'c-bear');
+    el('kpi-rec-err').textContent = 'Δ ' + s.reconcile_err.toExponential(1);
+    el('badge-reconcile').textContent = 'P&L Reconcile Δ ' + s.reconcile_err.toExponential(1);
+    el('kpi-net-sub').textContent = `Opt0 $${s.initial_option_price.toFixed(2)} · S_T $${s.final_spot.toFixed(2)}`;
+
+    const theoEl = el('kpi-theo-pnl');
+    theoEl.textContent = fmtSigned(s.theo_pnl, 2);
+    theoEl.className = 'kpi-val ' + (s.theo_pnl >= 0 ? 'c-bull' : 'c-bear');
+    el('kpi-rvol').textContent = `σ_r ${(s.realized_vol_ann * 100).toFixed(1)}%`;
+    el('kpi-theo-sub').textContent = `σ_imp ${(s.sigma_imp * 100).toFixed(0)}% vs path ${(s.realized_vol_ann * 100).toFixed(1)}%`;
+
+    const gamEl = el('kpi-gamma-val');
+    gamEl.textContent = fmtSigned(s.gamma_pnl, 2);
+    gamEl.className = 'kpi-val ' + (s.gamma_pnl >= 0 ? 'c-bull' : 'c-bear');
+    el('kpi-pos-tag').textContent = state.position === 'short_straddle' ? 'SHORT Γ' : 'LONG Γ';
+    el('kpi-theta-sub').textContent = `Theta ${fmtSigned(s.theta_pnl, 2)} · ΔRes ${fmtSigned(s.delta_residual_pnl, 2)}`;
+
+    el('kpi-rebal-cnt').textContent = String(s.rebalance_count);
+    el('kpi-bps-tag').textContent = s.tx_cost_bps.toFixed(1) + ' bps';
+    el('kpi-tx-sub').textContent = `Tx −$${s.cum_tx_cost.toFixed(3)} · Max|Δ| ${s.max_abs_net_delta.toFixed(2)}`;
+
+    const bandStd = mc.delta_band.std_pnl;
+    const dailyStd = mc.daily.std_pnl;
+    el('kpi-mc-std').textContent = `σ $${bandStd.toFixed(2)}`;
+    el('kpi-mc-sub').textContent = `Band ${mc.delta_band.mean_rebalances.toFixed(0)}r vs Daily ${mc.daily.mean_rebalances.toFixed(0)}r · Dσ $${dailyStd.toFixed(2)}`;
+
+    // Attribution strip
+    el('at-gamma').textContent = fmtSigned(s.gamma_pnl, 3);
+    el('at-gamma').className = s.gamma_pnl >= 0 ? 'c-bull' : 'c-bear';
+    el('at-theta').textContent = fmtSigned(s.theta_pnl, 3);
+    el('at-theta').className = s.theta_pnl >= 0 ? 'c-bull' : 'c-bear';
+    el('at-dres').textContent = fmtSigned(s.delta_residual_pnl, 3);
+    el('at-hres').textContent = fmtSigned(s.vega_jump_residual_pnl, 3);
+    el('at-tx').textContent = '-$' + s.cum_tx_cost.toFixed(3);
+    el('at-tx').className = 'c-amber';
+    el('at-net').textContent = fmtSigned(s.realized_pnl, 3);
+    el('at-net').className = s.realized_pnl >= 0 ? 'c-bull' : 'c-bear';
+
+    // MC table
+    const rows = [
+      { key: 'daily',      label: lang === 'en' ? 'Daily (1×/d)' : 'Daily 日频', color: palette.accent },
+      { key: 'delta_band', label: lang === 'en' ? `Delta-Band (${state.delta_band.toFixed(2)})` : `Delta-Band (${state.delta_band.toFixed(2)})`, color: palette.amber },
+      { key: 'weekly',     label: lang === 'en' ? 'Weekly (5d)' : 'Weekly 周频', color: palette.violet }
+    ];
+    let html = '';
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const st = mc[r.key];
+      const isCur = state.hedge_mode === r.key;
+      html += `<tr${isCur ? ' style="background:var(--bg-2);"' : ''}>` +
+        `<td style="color:var(--ink-0);font-weight:${isCur ? '680' : '500'};"><span class="strat-dot" style="background:${r.color};"></span>${r.label}</td>` +
+        `<td class="${st.mean_pnl >= 0 ? 'c-bull' : 'c-bear'}">${fmtSigned(st.mean_pnl, 2)}</td>` +
+        `<td style="color:var(--ink-0);font-weight:600;">$${st.std_pnl.toFixed(2)}</td>` +
+        `<td>$${st.mean_tx_cost.toFixed(3)}</td>` +
+        `<td>${st.mean_rebalances.toFixed(1)}</td>` +
+        `<td>${fmtSigned(st.p05_pnl, 1)} / ${fmtSigned(st.p95_pnl, 1)}</td>` +
+      `</tr>`;
+    }
+    el('mc-table-body').innerHTML = html;
+
+    // SVI Audit KPI & Banner
+    const sv = lastSVI;
+    const ok = sv.overall_arb_free;
+    const sviValEl = el('kpi-svi-ming');
+    sviValEl.textContent = `g ${(sv.min_g >= 0 ? '+' : '') + sv.min_g.toFixed(3)}`;
+    sviValEl.className = 'kpi-val ' + (ok ? 'c-svi-ok' : 'c-svi-arb');
+    el('kpi-svi-badge').textContent = ok ? 'PASS' : 'ARB!';
+    el('kpi-svi-badge').className = ok ? 'c-svi-ok' : 'c-svi-arb';
+    el('kpi-svi-sub').textContent = `∂w/∂T ${(sv.min_dw_dT >= 0 ? '+' : '') + sv.min_dw_dT.toFixed(3)} · Lee ${sv.lee_slope.toFixed(2)}`;
+
+    const banner = el('svi-audit-banner');
+    banner.className = 'svi-audit-banner ' + (ok ? 'svi-audit-banner--ok' : 'svi-audit-banner--arb');
+    let msg;
+    if (ok) {
+      msg = lang === 'en'
+        ? 'NO-ARBITRAGE PASS · Durrleman g(k) ≥ 0, Calendar ∂w/∂T ≥ 0, Lee Wing ≤ 2'
+        : '无套利体检通过 · Durrleman 蝴蝶密度 g(k) ≥ 0 且日历单调 ∂w/∂T ≥ 0';
+    } else {
+      const reasons = [];
+      if (!sv.butterfly_arb_free) {
+        reasons.push(lang === 'en'
+          ? `BUTTERFLY ARB (${sv.butterfly_arb_count} pts, min g=${sv.min_g.toFixed(4)} @ k=${sv.min_g_k.toFixed(2)})`
+          : `蝴蝶套利警报 (${sv.butterfly_arb_count} 点 g<0, 最低 ${sv.min_g.toFixed(4)} @ k=${sv.min_g_k.toFixed(2)})`);
+      }
+      if (!sv.calendar_arb_free) {
+        reasons.push(lang === 'en'
+          ? `CALENDAR ARB (${sv.calendar_arb_count} pts, min ∂w/∂T=${sv.min_dw_dT.toFixed(4)})`
+          : `日历套利警报 (${sv.calendar_arb_count} 点倒挂, 最低 ∂w/∂T=${sv.min_dw_dT.toFixed(4)})`);
+      }
+      msg = '⚠ ' + reasons.join(' · ');
+    }
+    el('svi-status-msg').textContent = msg;
+    el('svi-status-nums').textContent = `min w=${sv.min_w.toFixed(4)} · Lee=${sv.lee_slope.toFixed(2)}≤2`;
+  }
+
+  // ==================== CHART 1: SPOT PATH & DYNAMIC HEDGE SHARES ====================
+  function drawPathCanvas() {
+    const { ctx, w, h } = getSurface(cvPath, 312);
+    const ser = lastSingle.series;
+    const n = ser.day.length;
+    ctx.fillStyle = palette.bgInset;
+    ctx.fillRect(0, 0, w, h);
+    if (n < 2) return;
+
+    const padL = 52, padR = 14, padT = 16, padB = 22;
+    const cw = w - padL - padR;
+    const topH = 154, gapH = 22;
+    const botTop = padT + topH + gapH;
+    const botH = h - botTop - padB;
+    const xOf = (i) => padL + (i / (n - 1)) * cw;
+
+    // Spot bounds
+    let sMin = 100.0, sMax = 100.0;
+    for (let i = 0; i < n; i++) {
+      if (ser.spot[i] < sMin) sMin = ser.spot[i];
+      if (ser.spot[i] > sMax) sMax = ser.spot[i];
+    }
+    const sSpan = Math.max(4.0, sMax - sMin);
+    sMin -= sSpan * 0.14;
+    sMax += sSpan * 0.14;
+    const ySpot = (v) => padT + (1 - (v - sMin) / (sMax - sMin)) * topH;
+
+    // Upper grid
+    ctx.font = '10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let g = 0; g <= 4; g++) {
+      const f = g / 4;
+      const y = Math.round(padT + f * topH) + 0.5;
+      const val = sMax - f * (sMax - sMin);
+      ctx.strokeStyle = palette.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      ctx.fillStyle = palette.ink2;
+      ctx.fillText('$' + val.toFixed(1), padL - 6, y);
+    }
+
+    // Strike K=$100 line
+    const yK = Math.round(ySpot(100.0)) + 0.5;
+    ctx.save();
+    ctx.strokeStyle = palette.axis;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(padL, yK); ctx.lineTo(w - padR, yK); ctx.stroke();
+    ctx.fillStyle = palette.ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText('K=$100', padL + 4, yK - 7);
+    ctx.restore();
+
+    // Jump vertical bands if any
+    for (let i = 1; i < n; i++) {
+      if (ser.jump_flag[i] > 0) {
+        const x = xOf(i);
+        ctx.save();
+        ctx.strokeStyle = palette.sviArb;
+        ctx.globalAlpha = 0.55;
+        ctx.setLineDash([3, 2]);
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + topH); ctx.stroke();
+        ctx.fillStyle = palette.sviArb;
+        ctx.textAlign = 'center';
+        ctx.fillText('⚡JUMP', x, padT + 8);
+        ctx.restore();
+      }
+    }
+
+    // Spot path stroke
+    ctx.strokeStyle = palette.ink0;
+    ctx.lineWidth = 1.85;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const x = xOf(i), y = ySpot(ser.spot[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Rebalance pins on spot curve
+    ctx.fillStyle = palette.amber;
+    for (let i = 1; i < n; i++) {
+      if (ser.rebalanced[i]) {
+        ctx.beginPath();
+        ctx.arc(xOf(i), ySpot(ser.spot[i]), 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Lower Panel: Hedge Shares h(t) = -Δ vs Option Delta Δ(t)
+    ctx.fillStyle = palette.ink2;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(`STOCK HEDGE SHARES h(t) = −Δ  [${state.hedge_mode.toUpperCase()}${state.hedge_mode === 'delta_band' ? ' ±' + state.delta_band.toFixed(2) : ''}]`, padL, botTop - 4);
+
+    const dMin = -1.12, dMax = 1.12;
+    const yDel = (v) => botTop + (1 - (v - dMin) / (dMax - dMin)) * botH;
+    const yD0 = Math.round(yDel(0)) + 0.5;
+
+    ctx.strokeStyle = palette.grid;
+    ctx.lineWidth = 1;
+    [-1, 0, 1].forEach((lv) => {
+      const y = Math.round(yDel(lv)) + 0.5;
+      ctx.strokeStyle = lv === 0 ? palette.axis : palette.grid;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      ctx.fillStyle = palette.ink2;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText((lv > 0 ? '+' : '') + lv.toFixed(1), padL - 6, y);
+    });
+
+    // If delta_band mode, shade ±band around -option_delta
+    if (state.hedge_mode === 'delta_band') {
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const x = xOf(i), y = yDel(Math.min(dMax, -ser.option_delta[i] + state.delta_band));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      for (let i = n - 1; i >= 0; i--) {
+        ctx.lineTo(xOf(i), yDel(Math.max(dMin, -ser.option_delta[i] - state.delta_band)));
+      }
+      ctx.closePath();
+      ctx.fillStyle = palette.amberDim;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Option Delta Δ(t) dashed violet
+    ctx.save();
+    ctx.strokeStyle = palette.violet;
+    ctx.lineWidth = 1.25;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const x = xOf(i), y = yDel(ser.option_delta[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Actual Stock Hedge h(t) step curve (solid accent)
+    ctx.strokeStyle = palette.accent;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const x = xOf(i), y = yDel(ser.hedge_shares[i]);
+      if (i === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, yDel(ser.hedge_shares[i - 1]));
+        ctx.lineTo(x, y);
+      }
+    }
+    ctx.stroke();
+
+    // X-axis Day ticks
+    ctx.fillStyle = palette.ink2;
+    ctx.textBaseline = 'top';
+    for (let k = 0; k <= 4; k++) {
+      const idx = Math.floor((k / 4) * (n - 1));
+      ctx.textAlign = k === 0 ? 'left' : (k === 4 ? 'right' : 'center');
+      ctx.fillText('D' + Math.round(ser.day[idx]), xOf(idx), h - padB + 6);
+    }
+  }
+
+  // ==================== CHART 2: CUMULATIVE HEDGED P&L DECOMPOSITION ====================
+  function drawPnlCanvas() {
+    const { ctx, w, h } = getSurface(cvPnl, 252);
+    const ser = lastSingle.series;
+    const n = ser.day.length;
+    ctx.fillStyle = palette.bgInset;
+    ctx.fillRect(0, 0, w, h);
+    if (n < 2) return;
+
+    const padL = 54, padR = 14, padT = 16, padB = 24;
+    const cw = w - padL - padR;
+    const ch = h - padT - padB;
+    const xOf = (i) => padL + (i / (n - 1)) * cw;
+
+    let yMin = -0.5, yMax = 0.5;
+    for (let i = 0; i < n; i++) {
+      const vals = [ser.realized_pnl[i], ser.theo_pnl[i], ser.gamma_pnl[i], ser.theta_pnl[i], -ser.cum_tx_cost[i]];
+      for (let k = 0; k < vals.length; k++) {
+        if (vals[k] < yMin) yMin = vals[k];
+        if (vals[k] > yMax) yMax = vals[k];
+      }
+    }
+    const span = Math.max(1.0, yMax - yMin);
+    yMin -= span * 0.12;
+    yMax += span * 0.12;
+    const yOf = (v) => padT + (1 - (v - yMin) / (yMax - yMin)) * ch;
+
+    ctx.font = '10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let g = 0; g <= 4; g++) {
+      const f = g / 4;
+      const y = Math.round(padT + f * ch) + 0.5;
+      const val = yMax - f * (yMax - yMin);
+      ctx.strokeStyle = palette.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      ctx.fillStyle = palette.ink2;
+      ctx.fillText((val >= 0 ? '+$' : '-$') + Math.abs(val).toFixed(1), padL - 6, y);
+    }
+
+    if (yMin < 0 && yMax > 0) {
+      const y0 = Math.round(yOf(0)) + 0.5;
+      ctx.strokeStyle = palette.axis;
+      ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(w - padR, y0); ctx.stroke();
+    }
+
+    function strokeArr(arr, color, width, dashed, negate) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      if (dashed) ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const x = xOf(i), y = yOf(negate ? -arr[i] : arr[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    strokeArr(ser.cum_tx_cost, palette.violet, 1.35, false, true);
+    strokeArr(ser.gamma_pnl, palette.bull, 1.5, false, false);
+    strokeArr(ser.theta_pnl, palette.bear, 1.5, false, false);
+    strokeArr(ser.theo_pnl, palette.amber, 1.75, true, false);
+    strokeArr(ser.realized_pnl, palette.ink0, 2.3, false, false);
+
+    // End-of-line marker dot on Realized Net P&L
+    const lastNet = ser.realized_pnl[n - 1];
+    ctx.fillStyle = lastNet >= 0 ? palette.bull : palette.bear;
+    ctx.beginPath();
+    ctx.arc(xOf(n - 1), yOf(lastNet), 3.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // X-axis Day ticks
+    ctx.fillStyle = palette.ink2;
+    ctx.textBaseline = 'top';
+    for (let k = 0; k <= 4; k++) {
+      const idx = Math.floor((k / 4) * (n - 1));
+      ctx.textAlign = k === 0 ? 'left' : (k === 4 ? 'right' : 'center');
+      ctx.fillText('D' + Math.round(ser.day[idx]), xOf(idx), h - padB + 6);
+    }
+  }
+
+  // ==================== CHART 3: 200-PATH MONTE CARLO HISTOGRAM ====================
+  function drawMcCanvas() {
+    const { ctx, w, h } = getSurface(cvMc, 230);
+    ctx.fillStyle = palette.bgInset;
+    ctx.fillRect(0, 0, w, h);
+    if (!lastMC) return;
+
+    const edges = lastMC.bin_edges;
+    const nBins = edges.length - 1;
+    const lo = edges[0], hi = edges[nBins];
+    const strats = [
+      { key: 'weekly',     color: palette.violet, alpha: 0.22 },
+      { key: 'daily',      color: palette.accent, alpha: 0.30 },
+      { key: 'delta_band', color: palette.amber,  alpha: 0.36 }
+    ];
+
+    let maxCnt = 1;
+    for (let s = 0; s < strats.length; s++) {
+      const cnts = lastMC.strategies[strats[s].key].hist_counts;
+      for (let i = 0; i < cnts.length; i++) if (cnts[i] > maxCnt) maxCnt = cnts[i];
+    }
+
+    const padL = 42, padR = 14, padT = 18, padB = 26;
+    const cw = w - padL - padR;
+    const ch = h - padT - padB;
+    const xOf = (v) => padL + ((v - lo) / Math.max(1e-6, hi - lo)) * cw;
+    const yOf = (c) => padT + (1 - c / (maxCnt * 1.12)) * ch;
+
+    ctx.font = '10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let g = 0; g <= 3; g++) {
+      const f = g / 3;
+      const y = Math.round(padT + f * ch) + 0.5;
+      const cnt = Math.round((1 - f) * maxCnt * 1.12);
+      ctx.strokeStyle = palette.grid;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      ctx.fillStyle = palette.ink2;
+      ctx.fillText(String(cnt), padL - 6, y);
+    }
+
+    // Zero P&L vertical axis
+    if (lo < 0 && hi > 0) {
+      const x0 = Math.round(xOf(0)) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = palette.axis;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(x0, padT); ctx.lineTo(x0, h - padB); ctx.stroke();
+      ctx.restore();
+    }
+
+    const barW = cw / nBins;
+    for (let s = 0; s < strats.length; s++) {
+      const st = strats[s];
+      const cnts = lastMC.strategies[st.key].hist_counts;
+      // Filled translucent bars
+      ctx.save();
+      ctx.fillStyle = st.color;
+      ctx.globalAlpha = st.alpha;
+      for (let i = 0; i < nBins; i++) {
+        if (cnts[i] === 0) continue;
+        const x = padL + i * barW;
+        const y = yOf(cnts[i]);
+        ctx.fillRect(x + 0.5, y, Math.max(1, barW - 1), (h - padB) - y);
+      }
+      ctx.restore();
+
+      // Crisp step outline
+      ctx.save();
+      ctx.strokeStyle = st.color;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i < nBins; i++) {
+        const x0 = padL + i * barW;
+        const x1 = x0 + barW;
+        const y = yOf(cnts[i]);
+        if (i === 0) ctx.moveTo(x0, h - padB);
+        ctx.lineTo(x0, y);
+        ctx.lineTo(x1, y);
+      }
+      ctx.lineTo(padL + cw, h - padB);
+      ctx.stroke();
+      ctx.restore();
+
+      // Mean dashed marker
+      const meanV = lastMC.strategies[st.key].mean_pnl;
+      const xm = xOf(meanV);
+      ctx.save();
+      ctx.strokeStyle = st.color;
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath(); ctx.moveTo(xm, padT); ctx.lineTo(xm, h - padB); ctx.stroke();
+      ctx.restore();
+    }
+
+    // X-axis P&L ticks
+    ctx.fillStyle = palette.ink2;
+    ctx.textBaseline = 'top';
+    for (let k = 0; k <= 4; k++) {
+      const v = lo + (k / 4) * (hi - lo);
+      ctx.textAlign = k === 0 ? 'left' : (k === 4 ? 'right' : 'center');
+      ctx.fillText((v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(1), xOf(v), h - padB + 6);
+    }
+  }
+
+  // ==================== CHART 4: SVI IMPLIED VOL SLICE & DURRLEMAN g(k) ====================
+  function drawSviCanvas() {
+    const { ctx, w, h } = getSurface(cvSvi, 248);
+    ctx.fillStyle = palette.bgInset;
+    ctx.fillRect(0, 0, w, h);
+    if (!lastSVI) return;
+
+    const pts = lastSVI.points;
+    const n = pts.length;
+    const padL = 50, padR = 16, padT = 14, padB = 22;
+    const cw = w - padL - padR;
+    const topH = 92, gapH = 22;
+    const botTop = padT + topH + gapH;
+    const botH = h - botTop - padB;
+    const kMin = pts[0].k, kMax = pts[n - 1].k;
+    const xOf = (k) => padL + ((k - kMin) / (kMax - kMin)) * cw;
+
+    // Top panel: IV slices (Front 3M vs Back 6M)
+    let ivMin = Infinity, ivMax = -Infinity;
+    for (let i = 0; i < n; i++) {
+      if (pts[i].iv < ivMin) ivMin = pts[i].iv;
+      if (pts[i].iv > ivMax) ivMax = pts[i].iv;
+      if (pts[i].iv_back != null) {
+        if (pts[i].iv_back < ivMin) ivMin = pts[i].iv_back;
+        if (pts[i].iv_back > ivMax) ivMax = pts[i].iv_back;
+      }
+    }
+    const ivSpan = Math.max(0.08, ivMax - ivMin);
+    ivMin = Math.max(0, ivMin - ivSpan * 0.12);
+    ivMax = ivMax + ivSpan * 0.14;
+    const yIv = (v) => padT + (1 - (v - ivMin) / (ivMax - ivMin)) * topH;
+
+    ctx.font = '9.5px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let g = 0; g <= 2; g++) {
+      const f = g / 2;
+      const y = Math.round(padT + f * topH) + 0.5;
+      const val = ivMax - f * (ivMax - ivMin);
+      ctx.strokeStyle = palette.grid;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      ctx.fillStyle = palette.ink2;
+      ctx.fillText((val * 100).toFixed(0) + '%', padL - 6, y);
+    }
+
+    // Highlight calendar arbitrage columns (w_back < w_front)
+    for (let i = 0; i < n - 1; i++) {
+      if (pts[i].dw_dT != null && pts[i].dw_dT < -1e-12) {
+        ctx.fillStyle = palette.sviArbFill;
+        const x0 = xOf(pts[i].k), x1 = xOf(pts[i + 1].k);
+        ctx.fillRect(x0, padT, Math.max(1.5, x1 - x0), topH);
+      }
+    }
+
+    // Back 6M IV slice (dashed)
+    ctx.save();
+    ctx.strokeStyle = palette.ink2;
+    ctx.lineWidth = 1.3;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const x = xOf(pts[i].k), y = yIv(pts[i].iv_back);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Front 3M IV slice (solid)
+    ctx.strokeStyle = lastSVI.overall_arb_free ? palette.accent : palette.amber;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const x = xOf(pts[i].k), y = yIv(pts[i].iv);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = palette.ink2;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('IV(k) 3M solid / 6M dashed', padL + 5, padT + 2);
+
+    // Bottom panel: Durrleman Butterfly Density g(k) vs 0
+    ctx.fillStyle = palette.ink2;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('DURRLEMAN BUTTERFLY DENSITY g(k)  [ARB IF g(k) < 0]', padL, botTop - 3);
+
+    let gMin = Math.min(-0.35, lastSVI.min_g - 0.20);
+    let gMax = 1.25;
+    for (let i = 0; i < n; i++) {
+      if (pts[i].g > gMax) gMax = Math.min(2.5, pts[i].g * 1.08);
+    }
+    const yG = (v) => {
+      const cl = Math.max(gMin, Math.min(gMax, v));
+      return botTop + (1 - (cl - gMin) / (gMax - gMin)) * botH;
+    };
+    const yG0 = Math.round(yG(0)) + 0.5;
+
+    // Red shaded forbidden zone below g(k)=0
+    ctx.fillStyle = palette.sviArbFill;
+    ctx.globalAlpha = 0.35;
+    ctx.fillRect(padL, yG0, cw, (botTop + botH) - yG0);
+    ctx.globalAlpha = 1.0;
+
+    // g=0 floor line
+    ctx.strokeStyle = palette.axis;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(padL, yG0); ctx.lineTo(w - padR, yG0); ctx.stroke();
+
+    // Fill positive (green) and negative (bold red) segments
+    for (let i = 0; i < n - 1; i++) {
+      const x0 = xOf(pts[i].k), x1 = xOf(pts[i + 1].k);
+      const y0 = yG(pts[i].g), y1 = yG(pts[i + 1].g);
+      const isNeg = pts[i].g < 0 || pts[i + 1].g < 0;
+      ctx.fillStyle = isNeg ? palette.sviArbFill : palette.sviOkFill;
+      ctx.beginPath();
+      ctx.moveTo(x0, yG0); ctx.lineTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x1, yG0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = isNeg ? palette.sviArb : palette.sviOk;
+      ctx.lineWidth = isNeg ? 2.4 : 1.7;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    }
+
+    // Annotate min g(k) point if violating
+    if (lastSVI.min_g < 0) {
+      const mx = xOf(lastSVI.min_g_k);
+      const my = yG(lastSVI.min_g);
+      ctx.fillStyle = palette.sviArb;
+      ctx.beginPath(); ctx.arc(mx, my, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.font = 'bold 9.5px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.textAlign = mx > w * 0.60 ? 'right' : 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(`ARB min g=${lastSVI.min_g.toFixed(3)} @ k=${lastSVI.min_g_k.toFixed(2)}`, mx + (mx > w * 0.60 ? -7 : 7), yG0 - 6);
+      ctx.font = '9.5px "SF Mono", ui-monospace, Menlo, monospace';
+    }
+
+    // Y labels for g(k) (guarded against vertical label collision)
+    ctx.fillStyle = palette.ink2;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(gMax.toFixed(1), padL - 6, botTop + 5);
+    ctx.fillText('0.0', padL - 6, yG0);
+    if ((botTop + botH - 4) - yG0 >= 12) {
+      ctx.fillText(gMin.toFixed(2), padL - 6, botTop + botH - 4);
+    }
+
+    // X-axis log-moneyness k labels
+    ctx.textBaseline = 'top';
+    const kTicks = [-0.6, -0.3, 0.0, 0.3, 0.6];
+    kTicks.forEach((kv, idx) => {
+      ctx.textAlign = idx === 0 ? 'left' : (idx === kTicks.length - 1 ? 'right' : 'center');
+      ctx.fillText('k=' + (kv > 0 ? '+' : '') + kv.toFixed(1), xOf(kv), h - padB + 5);
+    });
+  }
+
+  function renderAll() {
+    updateKPIsAndTables();
+    drawPathCanvas();
+    drawPnlCanvas();
+    drawMcCanvas();
+    drawSviCanvas();
+  }
+
+  function updateHedgingAndRender() {
+    syncControlsToState();
+    recomputeHedging();
+    renderAll();
+  }
+
+  function updateSviAndRender() {
+    syncControlsToState();
+    recomputeSVI();
+    updateKPIsAndTables();
+    drawSviCanvas();
+  }
+
+  // ==================== EVENT BINDINGS ====================
+  el('pos-group').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-pos]');
+    if (!btn) return;
+    state.position = btn.dataset.pos;
+    document.querySelectorAll('#scenario-group button').forEach((b) => b.classList.remove('is-on'));
+    updateHedgingAndRender();
+  });
+
+  el('mode-group').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-mode]');
+    if (!btn) return;
+    state.hedge_mode = btn.dataset.mode;
+    document.querySelectorAll('#scenario-group button').forEach((b) => b.classList.remove('is-on'));
+    updateHedgingAndRender();
+  });
+
+  el('scenario-group').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-scen]');
+    if (!btn) return;
+    const sc = SCENARIOS[btn.dataset.scen];
+    if (!sc) return;
+    Object.assign(state, sc);
+    document.querySelectorAll('#scenario-group button').forEach((b) => {
+      b.classList.toggle('is-on', b === btn);
+    });
+    updateHedgingAndRender();
+  });
+
+  const bindSlider = (id, key, parser) => {
+    el(id).addEventListener('input', () => {
+      state[key] = parser(el(id).value);
+      document.querySelectorAll('#scenario-group button').forEach((b) => b.classList.remove('is-on'));
+      updateHedgingAndRender();
+    });
+  };
+  bindSlider('sl-simp', 'sigma_imp', parseFloat);
+  bindSlider('sl-sreal', 'sigma_real', parseFloat);
+  bindSlider('sl-tdays', 'T_days', (v) => parseInt(v, 10));
+  bindSlider('sl-band', 'delta_band', parseFloat);
+  bindSlider('sl-tx', 'tx_cost_bps', parseFloat);
+  bindSlider('sl-jump', 'jump_intensity', parseFloat);
+
+  el('in-seed').addEventListener('change', () => {
+    const v = parseInt(el('in-seed').value, 10);
+    state.seed = Number.isFinite(v) && v >= 1 ? v : 42;
+    updateHedgingAndRender();
+  });
+  el('btn-rand-seed').addEventListener('click', () => {
+    state.seed = ((state.seed * 1664525 + 1013904223) >>> 0) % 9999 + 1;
+    updateHedgingAndRender();
+  });
+
+  // SVI Presets & Sliders
+  el('svi-preset-group').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-svi]');
+    if (!btn) return;
+    const pr = E.SVI_PRESETS[btn.dataset.svi];
+    if (!pr) return;
+    state.sviPreset = btn.dataset.svi;
+    state.sviFront = Object.assign({}, pr.front);
+    state.sviBack = Object.assign({}, pr.back);
+    updateSviAndRender();
+  });
+
+  const bindSviSlider = (id, target, key) => {
+    el(id).addEventListener('input', () => {
+      state[target][key] = parseFloat(el(id).value);
+      state.sviPreset = '';
+      updateSviAndRender();
+    });
+  };
+  bindSviSlider('svi-a', 'sviFront', 'a');
+  bindSviSlider('svi-b', 'sviFront', 'b');
+  bindSviSlider('svi-rho', 'sviFront', 'rho');
+  bindSviSlider('svi-sig', 'sviFront', 'sigma');
+  bindSviSlider('svi-a2', 'sviBack', 'a');
+
+  // Theme / Market / Language toggles + postMessage sync
+  function redrawChrome() {
+    refreshPalette();
+    applyI18n();
+    renderAll();
+  }
+  el('btn-lang').addEventListener('click', () => {
+    const next = getLang() === 'en' ? 'zh' : 'en';
+    document.documentElement.setAttribute('data-lang', next);
+    document.documentElement.setAttribute('lang', next === 'en' ? 'en' : 'zh-CN');
+    try { localStorage.setItem('studio-lang', next); } catch (e) {}
+    redrawChrome();
+  });
+  el('btn-market').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-market') === 'cn' ? 'us' : 'cn';
+    document.documentElement.setAttribute('data-market', next);
+    try { localStorage.setItem('studio-market', next); } catch (e) {}
+    redrawChrome();
+  });
+  el('btn-theme').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('studio-theme', next); } catch (e) {}
+    redrawChrome();
+  });
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.type === 'studio-theme') {
+      if (d.theme === 'light' || d.theme === 'dark') document.documentElement.setAttribute('data-theme', d.theme);
+      if (d.market === 'cn' || d.market === 'us') document.documentElement.setAttribute('data-market', d.market);
+      if (d.lang === 'en' || d.lang === 'zh') document.documentElement.setAttribute('data-lang', d.lang);
+      redrawChrome();
+    } else if (d.type === 'studio-market' && (d.market === 'cn' || d.market === 'us')) {
+      document.documentElement.setAttribute('data-market', d.market);
+      redrawChrome();
+    } else if (d.type === 'studio-lang' && (d.lang === 'en' || d.lang === 'zh')) {
+      document.documentElement.setAttribute('data-lang', d.lang);
+      redrawChrome();
+    }
+  });
+
+  // Debounced ResizeObserver + window resize
+  let resizeTimer = null;
+  function scheduleResizeSync() {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      resizeTimer = null;
+      if (syncAllCanvasSizes() && lastSingle) {
+        drawPathCanvas();
+        drawPnlCanvas();
+        drawMcCanvas();
+        drawSviCanvas();
+      }
+    }, 90);
+  }
+  window.addEventListener('resize', scheduleResizeSync, { passive: true });
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(scheduleResizeSync);
+    for (let i = 0; i < CANVAS_SPECS.length; i++) {
+      if (CANVAS_SPECS[i].canvas && CANVAS_SPECS[i].canvas.parentElement) {
+        ro.observe(CANVAS_SPECS[i].canvas.parentElement);
+      }
+    }
+  }
+
+  // Boot
+  refreshPalette();
+  syncAllCanvasSizes();
+  applyI18n();
+  syncControlsToState();
+  recomputeHedging();
+  recomputeSVI();
+  renderAll();
+})();
+</script>
+</body>
+</html>

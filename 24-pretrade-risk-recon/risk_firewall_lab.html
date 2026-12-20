@@ -1,0 +1,2726 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-market="us" data-lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark light" />
+<meta name="referrer" content="no-referrer" />
+<title>Pre-Trade Risk Firewall, Margin Stress &amp; T+1 Recon Lab · Quant Ecosystem Studio</title>
+<link rel="icon" type="image/svg+xml" href="../design-system/favicon.svg" />
+<script>
+(function () {
+  var root = document.documentElement;
+  try {
+    var t = localStorage.getItem('studio-theme');
+    if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+    var m = localStorage.getItem('studio-market');
+    if (m === 'cn' || m === 'us') root.setAttribute('data-market', m);
+    var l = localStorage.getItem('studio-lang');
+    if (l === 'en' || l === 'zh') {
+      root.setAttribute('data-lang', l);
+      root.setAttribute('lang', l === 'en' ? 'en' : 'zh-CN');
+    }
+  } catch (e) {}
+})();
+</script>
+<style>
+:root, html[data-theme="dark"] {
+  --bg-0: #07090e;
+  --bg-1: #0b0e16;
+  --bg-2: #101521;
+  --bg-3: #161d2d;
+  --bg-inset: #05070b;
+  --mast-bg: rgba(7, 9, 14, 0.90);
+  --rule: rgba(226, 232, 240, 0.11);
+  --rule-strong: rgba(226, 232, 240, 0.24);
+  --grid: rgba(226, 232, 240, 0.065);
+  --axis: rgba(226, 232, 240, 0.24);
+  --ink-0: #f3f5f8;
+  --ink-1: #a4b0c2;
+  --ink-2: #68758a;
+  --accent: #38bdf8;
+  --accent-dim: rgba(56, 189, 248, 0.13);
+  --accent-line: rgba(56, 189, 248, 0.36);
+  --amber: #e5a93c;
+  --amber-dim: rgba(229, 169, 60, 0.14);
+  --amber-line: rgba(229, 169, 60, 0.38);
+  --bull: #10b981;
+  --bull-dim: rgba(16, 185, 129, 0.14);
+  --bull-line: rgba(16, 185, 129, 0.38);
+  --bear: #f43f5e;
+  --bear-dim: rgba(244, 63, 94, 0.14);
+  --bear-line: rgba(244, 63, 94, 0.40);
+  --ok: #10b981;
+  --ok-dim: rgba(16, 185, 129, 0.15);
+  --ok-line: rgba(16, 185, 129, 0.40);
+  --danger: #f43f5e;
+  --danger-dim: rgba(244, 63, 94, 0.16);
+  --danger-line: rgba(244, 63, 94, 0.44);
+  --violet: #a78bfa;
+  --violet-dim: rgba(167, 139, 250, 0.14);
+  --font-sans: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html[data-theme="light"] {
+  --bg-0: #f6f5f0;
+  --bg-1: #fcfbf7;
+  --bg-2: #eeede6;
+  --bg-3: #e5e3da;
+  --bg-inset: #eae8df;
+  --mast-bg: rgba(246, 245, 240, 0.93);
+  --rule: rgba(14, 19, 27, 0.13);
+  --rule-strong: rgba(14, 19, 27, 0.30);
+  --grid: rgba(14, 19, 27, 0.07);
+  --axis: rgba(14, 19, 27, 0.28);
+  --ink-0: #0e131b;
+  --ink-1: #414d5e;
+  --ink-2: #6d798b;
+  --accent: #0369a1;
+  --accent-dim: rgba(3, 105, 161, 0.10);
+  --accent-line: rgba(3, 105, 161, 0.34);
+  --amber: #b45309;
+  --amber-dim: rgba(180, 83, 9, 0.11);
+  --amber-line: rgba(180, 83, 9, 0.34);
+  --bull: #059669;
+  --bull-dim: rgba(5, 150, 105, 0.11);
+  --bull-line: rgba(5, 150, 105, 0.34);
+  --bear: #dc2626;
+  --bear-dim: rgba(220, 38, 38, 0.10);
+  --bear-line: rgba(220, 38, 38, 0.34);
+  --ok: #059669;
+  --ok-dim: rgba(5, 150, 105, 0.12);
+  --ok-line: rgba(5, 150, 105, 0.34);
+  --danger: #dc2626;
+  --danger-dim: rgba(220, 38, 38, 0.11);
+  --danger-line: rgba(220, 38, 38, 0.38);
+  --violet: #7c3aed;
+  --violet-dim: rgba(124, 58, 237, 0.12);
+}
+
+html[data-market="cn"] {
+  --bull: #f43f5e;
+  --bull-dim: rgba(244, 63, 94, 0.14);
+  --bull-line: rgba(244, 63, 94, 0.40);
+  --bear: #10b981;
+  --bear-dim: rgba(16, 185, 129, 0.14);
+  --bear-line: rgba(16, 185, 129, 0.38);
+}
+html[data-theme="light"][data-market="cn"] {
+  --bull: #dc2626;
+  --bull-dim: rgba(220, 38, 38, 0.10);
+  --bull-line: rgba(220, 38, 38, 0.34);
+  --bear: #059669;
+  --bear-dim: rgba(5, 150, 105, 0.11);
+  --bear-line: rgba(5, 150, 105, 0.34);
+}
+
+html {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  background: var(--bg-0);
+  color: var(--ink-0);
+  scroll-behavior: smooth;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg-0);
+  color: var(--ink-0);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ==================== MASTHEAD ==================== */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: 52px;
+  background: var(--mast-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule);
+}
+.masthead-inner {
+  max-width: 1460px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mast-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: nowrap; }
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  color: var(--ink-1);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  transition: border-color 0.14s, color 0.14s, background 0.14s;
+}
+.back-link:hover { color: var(--ink-0); border-color: var(--rule-strong); background: var(--bg-2); }
+.back-link--sib { border-color: var(--accent-line); color: var(--accent); background: var(--accent-dim); }
+.back-link--sib:hover { background: var(--bg-2); color: var(--ink-0); }
+.mast-sep { width: 1px; height: 14px; background: var(--rule-strong); flex-shrink: 0; }
+.brand-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--ink-0);
+  white-space: nowrap;
+}
+.brand-sq { width: 7px; height: 7px; background: var(--accent); display: inline-block; }
+.mast-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.trust-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--ok-line);
+  background: var(--ok-dim);
+  color: var(--ok);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.trust-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.mast-controls {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.mast-btn {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  height: 28px;
+  padding: 0 10px;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s;
+  white-space: nowrap;
+}
+.mast-btn:last-child { border-right: 0; }
+.mast-btn:hover { background: var(--bg-2); color: var(--ink-0); }
+
+/* ==================== MAIN SHELL ==================== */
+.shell {
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 18px 22px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ==================== HERO & INTUITION ==================== */
+.hero-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.hero-title {
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 27px);
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink-0);
+}
+.hero-sub {
+  margin: 5px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  letter-spacing: 0.04em;
+}
+.hero-badges { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--rule);
+  background: var(--bg-1);
+  color: var(--ink-1);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.badge--accent { border-color: var(--accent-line); background: var(--accent-dim); color: var(--accent); }
+.badge--ok { border-color: var(--ok-line); background: var(--ok-dim); color: var(--ok); }
+.badge--amber { border-color: var(--amber-line); background: var(--amber-dim); color: var(--amber); }
+.badge--danger { border-color: var(--danger-line); background: var(--danger-dim); color: var(--danger); }
+
+.intuition-card {
+  background: var(--bg-1);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--amber);
+  border-radius: 2px;
+}
+.intuition-card summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  user-select: none;
+}
+.intuition-card summary::-webkit-details-marker { display: none; }
+.intuition-sum-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.intuition-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  color: var(--amber);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.intuition-lead { font-size: 12.5px; font-weight: 600; color: var(--ink-0); }
+.intuition-toggle { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-2); }
+.intuition-body {
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 960px) { .intuition-body { grid-template-columns: 1fr; } }
+.intuition-copy { margin: 0; font-size: 13px; color: var(--ink-1); line-height: 1.65; }
+.intuition-copy strong { color: var(--ink-0); font-weight: 620; }
+.intuition-formula {
+  background: var(--bg-inset);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 9px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.62;
+  color: var(--ink-1);
+}
+.intuition-formula .eq-hi { color: var(--accent); font-weight: 650; }
+.intuition-formula .eq-am { color: var(--amber); font-weight: 650; }
+.intuition-formula .eq-dn { color: var(--danger); font-weight: 650; }
+
+/* ==================== KPI STRIP ==================== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 1260px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi {
+  background: var(--bg-1);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 10px 12px;
+  min-height: 82px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+}
+.kpi-head {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.kpi-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-0);
+  white-space: nowrap;
+}
+.kpi-sub {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  line-height: 15px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.c-ok { color: var(--ok) !important; }
+.c-danger { color: var(--danger) !important; }
+.c-amber { color: var(--amber) !important; }
+.c-accent { color: var(--accent) !important; }
+.c-bull { color: var(--bull) !important; }
+.c-bear { color: var(--bear) !important; }
+
+/* ==================== SECTION PANELS ==================== */
+.gate-section {
+  background: var(--bg-1);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.gate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg-2);
+}
+.gate-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gate-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  padding: 2px 7px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-dim);
+  color: var(--accent);
+  border-radius: 2px;
+}
+.gate-title { margin: 0; font-size: 14.5px; font-weight: 680; letter-spacing: -0.01em; color: var(--ink-0); }
+.gate-sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-2); }
+
+.verdict-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 25px;
+  padding: 0 10px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.verdict-pill--ok { border: 1px solid var(--ok-line); background: var(--ok-dim); color: var(--ok); }
+.verdict-pill--danger { border: 1px solid var(--danger-line); background: var(--danger-dim); color: var(--danger); }
+.verdict-pill--amber { border: 1px solid var(--amber-line); background: var(--amber-dim); color: var(--amber); }
+
+.control-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg-1);
+}
+.bar-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.bar-lbl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  color: var(--ink-2);
+  text-transform: uppercase;
+}
+.pill-row { display: inline-flex; flex-wrap: wrap; gap: 5px; }
+.pill {
+  appearance: none;
+  border: 1px solid var(--rule);
+  background: var(--bg-2);
+  color: var(--ink-1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  height: 27px;
+  padding: 0 9px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.13s ease;
+  white-space: nowrap;
+}
+.pill:hover { color: var(--ink-0); border-color: var(--rule-strong); background: var(--bg-3); }
+.pill.is-on { color: var(--ink-0); border-color: var(--accent); background: var(--accent-dim); font-weight: 600; }
+.pill--ok.is-on { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); }
+.pill--danger.is-on { border-color: var(--danger); background: var(--danger-dim); color: var(--danger); }
+.pill--amber.is-on { border-color: var(--amber); background: var(--amber-dim); color: var(--amber); }
+
+.kill-btn {
+  appearance: none;
+  border: 1px solid var(--danger-line);
+  background: var(--bg-2);
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  height: 27px;
+  padding: 0 11px;
+  border-radius: 2px;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.14s ease;
+}
+.kill-btn.is-tripped {
+  background: var(--danger);
+  color: #ffffff;
+  border-color: var(--danger);
+}
+
+/* ==================== INPUT GRIDS ==================== */
+.param-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-bottom: 1px solid var(--rule);
+}
+.param-grid--7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.param-grid--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1220px) {
+  .param-grid, .param-grid--7, .param-grid--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .param-grid, .param-grid--7, .param-grid--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.p-cell {
+  padding: 8px 11px;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.p-cell:last-child { border-right: 0; }
+.p-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.p-lbl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-2);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.p-val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 680;
+  color: var(--ink-0);
+  white-space: nowrap;
+}
+.p-input, .p-select {
+  width: 100%;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--bg-inset);
+  color: var(--ink-0);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.p-input:focus, .p-select:focus { outline: none; border-color: var(--accent); }
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 2px 0 0;
+}
+
+/* ==================== SPLIT VISUAL + TABLE ==================== */
+.split-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+}
+@media (max-width: 1120px) { .split-grid { grid-template-columns: 1fr; } }
+.split-pane {
+  padding: 12px 14px;
+  min-width: 0;
+}
+.split-pane--left { border-right: 1px solid var(--rule); }
+@media (max-width: 1120px) { .split-pane--left { border-right: 0; border-bottom: 1px solid var(--rule); } }
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.pane-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  color: var(--ink-1);
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pane-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.no-upper { text-transform: none !important; }
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 290px;
+  background: var(--bg-inset);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+.canvas-wrap--tall { height: 310px; }
+.canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+
+/* ==================== TABLES ==================== */
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 2px; background: var(--bg-inset); }
+.data-tbl { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+.data-tbl th {
+  text-align: left;
+  padding: 6px 8px;
+  background: var(--bg-2);
+  color: var(--ink-2);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+.data-tbl th.r, .data-tbl td.r { text-align: right; }
+.data-tbl td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-1);
+  white-space: nowrap;
+}
+.data-tbl tbody tr:last-child td { border-bottom: 0; }
+.data-tbl tbody tr.row-bad td { background: var(--danger-dim); color: var(--ink-0); }
+.data-tbl tbody tr.row-warn td { background: var(--amber-dim); color: var(--ink-0); }
+
+.tag-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.tag-pass { background: var(--ok-dim); color: var(--ok); border: 1px solid var(--ok-line); }
+.tag-fail { background: var(--danger-dim); color: var(--danger); border: 1px solid var(--danger-line); }
+.tag-warn { background: var(--amber-dim); color: var(--amber); border: 1px solid var(--amber-line); }
+
+.diag-box {
+  margin: 10px 14px 0;
+  padding: 9px 12px;
+  border-radius: 2px;
+  border: 1px solid var(--rule);
+  background: var(--bg-inset);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-0);
+}
+.diag-box--ok { border-left: 3px solid var(--ok); background: var(--ok-dim); }
+.diag-box--warn { border-left: 3px solid var(--amber); background: var(--amber-dim); }
+.diag-box--danger { border-left: 3px solid var(--danger); background: var(--danger-dim); }
+
+.mini-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+@media (max-width: 720px) { .mini-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mini-card {
+  background: var(--bg-inset);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 7px 9px;
+}
+.mini-k { font-family: var(--font-mono); font-size: 10px; color: var(--ink-2); }
+.mini-v { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--ink-0); margin-top: 2px; }
+
+.recon-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+
+.foot {
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="mast-left">
+      <a class="back-link" href="../index.html" data-i18n="back_studio">← 返回工作室</a>
+      <a class="back-link back-link--sib" href="../12-public-demos/quant_desk_demo.html" data-i18n="back_desk">↗ Quant Desk 演示</a>
+      <span class="mast-sep" aria-hidden="true"></span>
+      <span class="brand-id"><span class="brand-sq"></span><span data-i18n="mod_tag">MOD 24 · PRE-TRADE FIREWALL &amp; T+1 RECON</span></span>
+    </div>
+    <div class="mast-right">
+      <span class="trust-chip"><span class="trust-dot"></span><span data-i18n="trust_badge">100% STATIC · ZERO REAL ACCOUNTS</span></span>
+      <div class="mast-controls">
+        <button id="btn-lang" class="mast-btn" type="button" title="Toggle Language">EN / 中文</button>
+        <button id="btn-market" class="mast-btn" type="button" title="Toggle US / CN Color Polarity">US</button>
+        <button id="btn-theme" class="mast-btn" type="button" title="Toggle Dark / Light Theme">DARK</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="hero-head">
+    <div>
+      <div class="eyebrow" data-i18n="eyebrow">PRODUCTION SAFETY SANDBOX · GATE A / GATE B / GATE C</div>
+      <h1 class="hero-title" data-i18n="hero_title">盘前风控防火墙、保证金爆仓压力与 T+1 三方对账实验室</h1>
+      <p class="hero-sub" data-i18n="hero_sub">7-Rule Pre-Trade Risk Firewall &amp; Kill-Switch · Reg-T / Portfolio Margin Liquidation Cliff · Strategy ↔ Broker ↔ Custody Recon</p>
+    </div>
+    <div class="hero-badges">
+      <span class="badge badge--accent" data-i18n="b_parity">PYTHON ↔ JS &lt; 1e-10</span>
+      <span class="badge badge--ok" data-i18n="b_readonly">SYNTHETIC SANDBOX · READ-ONLY</span>
+      <span class="badge badge--amber" data-i18n="b_config">CONFIGURABLE LIMITS</span>
+    </div>
+  </section>
+
+  <details class="intuition-card" open>
+    <summary>
+      <div class="intuition-sum-left">
+        <span class="intuition-tag" data-i18n="int_tag">人话导读 / PLAIN-ENGLISH INTUITION</span>
+        <span class="intuition-lead" data-i18n="int_lead">真钱上场前必过的三道保命铁门：事前拦错单、事中算爆仓、事后核每一分钱</span>
+      </div>
+      <span class="intuition-toggle" data-i18n="int_toggle">折叠 / 展开 ▾</span>
+    </summary>
+    <div class="intuition-body">
+      <p class="intuition-copy" data-i18n-html="int_body">
+        真钱上场前必过的三道保命铁门：<strong>① 盘前风控闸门</strong>（防胖手指错价、防砸穿流动性 ADV、防停牌强卖、防杠杆越界以及日内大跌一键熔断）；<strong>② 保证金爆仓线计算</strong>（精确算清 Reg-T 25% 与组合保证金 15% 下，连跌几天会触发券商 Margin Call 以及必须强平多少美元才能恢复合规）；<strong>③ T+1 账实三方对账</strong>（把策略目标、券商成交回报、托管现金账本三方逐笔核对，哪怕只差 <strong>1 股幽灵成交</strong>或 <strong>1 美分股息预扣税</strong>都自动亮红灯并给出根因）。
+      </p>
+      <div class="intuition-formula">
+        <div><span class="eq-hi">Gate A</span> : 7 rules · KILL_SWITCH → <span class="eq-dn">REJECT_ALL</span> · HALTED → delta=0</div>
+        <div><span class="eq-am">Gate B</span> : d_call = (E − m·MV) / ((1 − m)·MV)</div>
+        <div><span class="eq-am">Forced</span> : S_liq = (m·MV_shock − E_shock) / m &nbsp;(multiplier 1/m)</div>
+        <div><span class="eq-hi">Gate C</span> : Target ↔ Broker ↔ Custody · ΔSh = 0 &amp; ΔCash = $0.00</div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6-KPI TELEMETRY STRIP -->
+  <section class="kpi-grid" aria-label="Telemetry Summary">
+    <div class="kpi">
+      <div class="kpi-head"><span data-i18n="k1_h">GATE A · 盘前裁定</span><span class="mono" id="kpi-fw-action">—</span></div>
+      <div class="kpi-val" id="kpi-fw-verdict">—</div>
+      <div class="kpi-sub" id="kpi-fw-sub">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-head"><span data-i18n="k2_h">交易后总杠杆 / 耗时</span><span class="mono" id="kpi-fw-lat">—</span></div>
+      <div class="kpi-val" id="kpi-fw-lev">—</div>
+      <div class="kpi-sub" id="kpi-fw-conc">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-head"><span data-i18n="k3_h">GATE B · 触发强平跌幅</span><span class="mono" id="kpi-mg-reg">—</span></div>
+      <div class="kpi-val" id="kpi-mg-dcall">—</div>
+      <div class="kpi-sub" id="kpi-mg-el">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-head"><span data-i18n="k4_h">3日连跌强平金额</span><span class="mono" id="kpi-mg-day">—</span></div>
+      <div class="kpi-val" id="kpi-mg-sell">—</div>
+      <div class="kpi-sub" id="kpi-mg-wipe">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-head"><span data-i18n="k5_h">GATE C · T+1 对账评级</span><span class="mono" id="kpi-rc-cnt">—</span></div>
+      <div class="kpi-val" id="kpi-rc-sev">—</div>
+      <div class="kpi-sub" id="kpi-rc-pos">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-head"><span data-i18n="k6_h">账实差额 (股 / 现金)</span><span class="mono" id="kpi-rc-bps">—</span></div>
+      <div class="kpi-val" id="kpi-rc-cash">—</div>
+      <div class="kpi-sub" id="kpi-rc-sh">—</div>
+    </div>
+  </section>
+
+  <!-- ==================== GATE A · 7-RULE PRE-TRADE RISK FIREWALL ==================== -->
+  <section class="gate-section" id="sec-gate-a">
+    <div class="gate-head">
+      <div class="gate-title-wrap">
+        <span class="gate-num">GATE A</span>
+        <h2 class="gate-title" data-i18n="ga_title">7 条盘前风控防火墙与一键熔断演练</h2>
+        <span class="gate-sub" data-i18n="ga_sub">Deterministic Microsecond Pre-Trade Risk Gate · Configurable Institutional Limits</span>
+      </div>
+      <span id="ga-verdict-pill" class="verdict-pill verdict-pill--ok">APPROVED</span>
+    </div>
+
+    <div class="control-strip">
+      <div class="bar-group">
+        <span class="bar-lbl" data-i18n="ga_attacks">演练攻击单</span>
+        <div class="pill-row" id="ga-preset-row">
+          <button class="pill is-on" type="button" data-attack="clean_order" data-i18n="atk_clean">合规常规单</button>
+          <button class="pill" type="button" data-attack="fat_finger" data-i18n="atk_fat">胖手指 +18% 错价</button>
+          <button class="pill" type="button" data-attack="adv_whale" data-i18n="atk_adv">鲸鱼砸盘 9.5% ADV</button>
+          <button class="pill" type="button" data-attack="halted_breach" data-i18n="atk_halt">停牌票越界</button>
+          <button class="pill" type="button" data-attack="leverage_breach" data-i18n="atk_lev">杠杆 2.8x 越界</button>
+          <button class="pill" type="button" data-attack="kill_switch_trip" data-i18n="atk_kill">盘中 -4.2% 自动熔断</button>
+        </div>
+      </div>
+      <div class="bar-group">
+        <button id="btn-kill-switch" class="kill-btn" type="button" data-i18n="btn_kill">⚡ 手动熔断 KILL SWITCH: OFF</button>
+      </div>
+    </div>
+
+    <div class="param-grid param-grid--7">
+      <div class="p-cell">
+        <div class="p-top"><span class="p-lbl" data-i18n="p_sym">代码 / 方向</span><span class="p-val" id="lbl-fw-notional">—</span></div>
+        <div style="display:flex;gap:4px;">
+          <input id="fw-sym" class="p-input" type="text" value="NVDA" maxlength="10" style="width:55%;" />
+          <select id="fw-side" class="p-select" style="width:45%;"><option value="BUY">BUY</option><option value="SELL">SELL</option></select>
+        </div>
+      </div>
+      <div class="p-cell">
+        <div class="p-top"><span class="p-lbl" data-i18n="p_qty">数量 Qty</span><span class="p-val" id="lbl-fw-qty">300</span></div>
+        <input id="fw-qty" class="p-input" type="number" min="1" step="10" value="300" />
+      </div>
+      <div class="p-cell">
+        <div class="p-top"><span class="p-lbl" data-i18n="p_lpx">限价 / 参考价 ($)</span><span class="p-val" id="lbl-fw-collar">+0.37%</span></div>
+        <div style="display:flex;gap:4px;">
+          <input id="fw-lpx" class="p-input" type="number" min="0.01" step="0.1" value="135.50" />
+          <input id="fw-rpx" class="p-input" type="number" min="0.01" step="0.1" value="135.00" />
+        </div>
+      </div>
+      <div class="p-cell">
+        <div class="p-top"><span class="p-lbl" data-i18n="p_adv">日均量 ADV / 停牌</span><span class="p-val" id="lbl-fw-adv">0.00%</span></div>
+        <div style="display:flex;gap:4px;align-items:center;">
+          <input id="fw-adv" class="p-input" type="number" min="1000" step="50000" value="45000000" style="width:68%;" />
+          <label class="mono" style="font-size:10px;display:inline-flex;align-items:center;gap:3px;cursor:pointer;color:var(--ink-1);">
+            <input id="fw-halted" type="checkbox" /> <span data-i18n="p_halt">停牌</span>
+          </label>
+        </div>
+      </div>
+      <div class="p-cell">
+        <div class="p-top"><span class="p-lbl" data-i18n="p_dd">日内回撤 / 熔断线</span><span class="p-val" id="lbl-fw-dd">-0.35% / -3.0%</span></div>
+        <div style="display:flex;gap:4px;">
+          <input id="fw-dd" class="p-input" type="number" min="-20" max="5" step="0.1" value="-0.35" />
+          <input id="fw-dd-lim" class="p-input" type="number" min="0.5" max="15" step="0.5" value="3.0" />
+        </div>
+      </div>
+      <div class="p-cell">
+        <div class="p-top"><span class="p-lbl" data-i18n="p_caps">笼子% / ADV% / 单笔$k</span><span class="p-val" id="lbl-fw-caps">3% / 2% / 120k</span></div>
+        <div style="display:flex;gap:4px;">
+          <input id="fw-collar-lim" class="p-input" type="number" min="0.5" max="20" step="0.5" value="3.0" />
+          <input id="fw-adv-lim" class="p-input" type="number" min="0.2" max="20" step="0.5" value="2.0" />
+          <input id="fw-order-lim" class="p-input" type="number" min="10" max="2000" step="10" value="120" />
+        </div>
+      </div>
+      <div class="p-cell">
+        <div class="p-top"><span class="p-lbl" data-i18n="p_lev">单票上限% / 总杠杆x</span><span class="p-val" id="lbl-fw-lev">10% / 2.0x</span></div>
+        <div style="display:flex;gap:4px;">
+          <input id="fw-wmax-lim" class="p-input" type="number" min="1" max="50" step="1" value="10" />
+          <input id="fw-glev-lim" class="p-input" type="number" min="1.0" max="6.0" step="0.1" value="2.0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <div class="split-pane split-pane--left">
+        <div class="pane-head">
+          <span class="pane-title" data-i18n="c1_title">CHART 1 · 7-RULE GATE UTILIZATION &amp; BREACH PIPELINE</span>
+          <span class="pane-meta" id="ga-desc">—</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="cv-firewall"></canvas></div>
+      </div>
+      <div class="split-pane">
+        <div class="pane-head">
+          <span class="pane-title" data-i18n="t1_title">DETERMINISTIC RULE TRACE (MICROSECOND AUDIT)</span>
+          <span class="pane-meta mono" id="ga-trace-meta">—</span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="th_rule">规则代码</th>
+                <th data-i18n="th_obs">实测 / 限额</th>
+                <th data-i18n="th_stat">状态</th>
+                <th class="r no-upper">µs</th>
+              </tr>
+            </thead>
+            <tbody id="ga-trace-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GATE B · REG-T & PORTFOLIO MARGIN STRESS ==================== -->
+  <section class="gate-section" id="sec-gate-b">
+    <div class="gate-head">
+      <div class="gate-title-wrap">
+        <span class="gate-num">GATE B</span>
+        <h2 class="gate-title" data-i18n="gb_title">Reg-T 与组合保证金 (PM) 爆仓线及 3 日连跌强平测算</h2>
+        <span class="gate-sub" data-i18n="gb_sub">Exact Analytical Drop-to-Margin-Call &amp; Sequential Crash Liquidation Calculator</span>
+      </div>
+      <span id="gb-status-pill" class="verdict-pill verdict-pill--ok">SAFE</span>
+    </div>
+
+    <div class="control-strip">
+      <div class="bar-group">
+        <span class="bar-lbl" data-i18n="gb_regime">保证金制度</span>
+        <div class="pill-row">
+          <button class="pill is-on" type="button" data-regime="reg_t" data-i18n="reg_regt">Reg-T (50% Init / 25% Maint)</button>
+          <button class="pill" type="button" data-regime="portfolio_margin" data-i18n="reg_pm">Portfolio Margin (15% TIMS)</button>
+        </div>
+      </div>
+      <div class="bar-group">
+        <span class="bar-lbl" data-i18n="gb_presets">快速场景</span>
+        <div class="pill-row">
+          <button class="pill" type="button" data-mgpreset="regt_2x">Reg-T 2.0x</button>
+          <button class="pill" type="button" data-mgpreset="regt_15x">Reg-T 1.5x</button>
+          <button class="pill" type="button" data-mgpreset="pm_4x">PM 4.0x</button>
+          <button class="pill" type="button" data-mgpreset="pm_55x">PM 5.5x Crash</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="param-grid">
+      <div class="p-cell">
+        <div class="p-top"><span class="p-lbl" data-i18n="mg_eq">初始权益 Equity E</span><span class="p-val" id="lbl-mg-eq">$100,000</span></div>
+        <input id="mg-eq" type="range" min="25000" max="500000" step="5000" value="100000" />
+      </div>
+      <div class="p-cell">
+        <div class="p-top"><span class="p-lbl" data-i18n="mg_lev">初始杠杆 MV / E</span><span class="p-val" id="lbl-mg-lev">2.00x ($200k)</span></div>
+        <input id="mg-lev" type="range" min="1.0" max="6.5" step="0.1" value="2.0" />
+      </div>
+      <div class="p-cell">
+        <div class="p-top"><span class="p-lbl" data-i18n="mg_maint">维持保证金 m_maint</span><span class="p-val" id="lbl-mg-maint">25.0%</span></div>
+        <input id="mg-maint" type="range" min="10" max="45" step="1" value="25" />
+      </div>
+      <div class="p-cell">
+        <div class="p-top"><span class="p-lbl" data-i18n="mg_s1">Day 1 暴跌幅度</span><span class="p-val" id="lbl-mg-s1">-12.0%</span></div>
+        <input id="mg-s1" type="range" min="-25" max="0" step="1" value="-12" />
+      </div>
+      <div class="p-cell">
+        <div class="p-top"><span class="p-lbl" data-i18n="mg_s2">Day 2 暴跌幅度</span><span class="p-val" id="lbl-mg-s2">-14.0%</span></div>
+        <input id="mg-s2" type="range" min="-25" max="0" step="1" value="-14" />
+      </div>
+      <div class="p-cell">
+        <div class="p-top"><span class="p-lbl" data-i18n="mg_s3">Day 3 暴跌幅度</span><span class="p-val" id="lbl-mg-s3">-12.0%</span></div>
+        <input id="mg-s3" type="range" min="-25" max="0" step="1" value="-12" />
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <div class="split-pane split-pane--left">
+        <div class="pane-head">
+          <span class="pane-title" data-i18n="c2_title">CHART 2 · REG-T VS PM SHOCK CURVE &amp; LIQUIDATION CLIFF</span>
+          <span class="pane-meta mono" id="gb-formula-meta">—</span>
+        </div>
+        <div class="canvas-wrap canvas-wrap--tall"><canvas id="cv-margin"></canvas></div>
+      </div>
+      <div class="split-pane">
+        <div class="pane-head">
+          <span class="pane-title" data-i18n="t2_title">3-DAY SEQUENTIAL CRASH &amp; FORCED LIQUIDATION PATH</span>
+          <span class="pane-meta mono" id="gb-mult-meta">—</span>
+        </div>
+        <div class="mini-stats" id="gb-mini-stats"></div>
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th data-i18n="th_day">日期</th>
+                <th class="r" data-i18n="th_shk">单日/累计</th>
+                <th class="r" data-i18n="th_mv">市值 MV</th>
+                <th class="r" data-i18n="th_eq">权益 E</th>
+                <th class="r" data-i18n="th_er">权益率</th>
+                <th class="r" data-i18n="th_fs">强平卖出 $</th>
+                <th data-i18n="th_st">状态</th>
+              </tr>
+            </thead>
+            <tbody id="gb-stress-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GATE C · T+1 THREE-WAY RECONCILIATION ==================== -->
+  <section class="gate-section" id="sec-gate-c">
+    <div class="gate-head">
+      <div class="gate-title-wrap">
+        <span class="gate-num">GATE C</span>
+        <h2 class="gate-title" data-i18n="gc_title">T+1 账实三方对账引擎 (Strategy Target ↔ Broker Fills ↔ Custody Ledger)</h2>
+        <span class="gate-sub" data-i18n="gc_sub">10-Position Synthetic Portfolio + Cash + Net Dividends · Fault Injection &amp; Root-Cause Auditor</span>
+      </div>
+      <span id="gc-sev-pill" class="verdict-pill verdict-pill--ok">CLEAN</span>
+    </div>
+
+    <div class="control-strip">
+      <div class="bar-group">
+        <span class="bar-lbl" data-i18n="gc_scen">故障注入演练</span>
+        <div class="pill-row" id="gc-scen-row">
+          <button class="pill pill--ok is-on" type="button" data-recon="clean" data-i18n="rc_clean">零差错完美对平</button>
+          <button class="pill pill--danger" type="button" data-recon="ghost_fill" data-i18n="rc_ghost">1 股幽灵成交断点</button>
+          <button class="pill pill--amber" type="button" data-recon="dividend_tax" data-i18n="rc_div">$0.01 股息预扣税差</button>
+          <button class="pill pill--danger" type="button" data-recon="phantom_position" data-i18n="rc_phantom">幽灵持仓与现金漂移</button>
+        </div>
+      </div>
+      <div class="bar-group">
+        <span class="pane-meta mono" id="gc-nav-meta">—</span>
+      </div>
+    </div>
+
+    <div id="gc-diag-box" class="diag-box diag-box--ok">—</div>
+
+    <div class="recon-body">
+      <div>
+        <div class="pane-head">
+          <span class="pane-title" data-i18n="c3_title">CHART 3 · THREE-WAY RECON DISCREPANCY MATRIX &amp; T+1 CASH BRIDGE</span>
+          <span class="pane-meta mono" id="gc-bridge-meta">—</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="cv-recon"></canvas></div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="data-tbl">
+          <thead>
+            <tr>
+              <th data-i18n="th_sym">代码</th>
+              <th class="r" data-i18n="th_tsh">策略目标</th>
+              <th class="r" data-i18n="th_bsh">券商成交</th>
+              <th class="r" data-i18n="th_csh">托管交割</th>
+              <th class="r" data-i18n="th_dsh">股数差</th>
+              <th class="r" data-i18n="th_mpx">盯市价</th>
+              <th class="r" data-i18n="th_ediv">预期净息</th>
+              <th class="r" data-i18n="th_cdiv">托管实收</th>
+              <th data-i18n="th_rsev">级别</th>
+              <th data-i18n="th_note">诊断备注</th>
+            </tr>
+          </thead>
+          <tbody id="gc-recon-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span data-i18n="foot_l">Quant Ecosystem Studio · Module 24 · Pre-Trade Risk Firewall, Margin Stress &amp; T+1 Reconciliation Sandbox</span>
+    <span data-i18n="foot_r">Zero CDN · Zero Private Paths · Zero Real Accounts · Pure Synthetic Verification Sandbox</span>
+  </footer>
+</main>
+
+<!-- ==================== PURE DETERMINISTIC ENGINE (PYTHON ↔ JS PARITY < 1e-10) ==================== -->
+<script id="risk-firewall-engine">
+(function (root) {
+  'use strict';
+
+  var DEFAULT_FIREWALL_LIMITS = {
+    kill_switch_manual: false,
+    daily_dd_limit_pct: 3.0,
+    max_collar_pct: 3.0,
+    max_adv_pct: 2.0,
+    max_order_usd: 120000.0,
+    w_max_pct: 10.0,
+    max_gross_lev: 2.0,
+    max_net_lev: 2.0
+  };
+
+  var BASE_PORTFOLIO = {
+    nav_usd: 1000000.0,
+    gross_notional_usd: 1150000.0,
+    net_notional_usd: 820000.0,
+    intraday_dd_pct: -0.35,
+    positions: {
+      NVDA: 35000.0,
+      MSFT: 72000.0,
+      PEP: 60000.0,
+      CALM: 45000.0,
+      SPY: 180000.0,
+      AAPL: 68000.0
+    }
+  };
+
+  var RULE_LATENCY_US = {
+    KILL_SWITCH: 0.8,
+    HALTED_SYMBOL: 1.2,
+    PRICE_COLLAR: 1.4,
+    ADV_PARTICIPATION: 1.8,
+    ORDER_NOTIONAL_CAP: 0.9,
+    SINGLE_NAME_CONCENTRATION: 2.1,
+    GROSS_NET_LEVERAGE: 2.4
+  };
+
+  var ATTACK_PRESETS = {
+    clean_order: {
+      id: 'clean_order',
+      label_en: 'Clean Order',
+      label_zh: '合规常规单',
+      desc_en: 'BUY 300 NVDA @ $135.50 (+0.37% collar, 0.0007% ADV, 7.57% post weight) — clears all 7 gates.',
+      desc_zh: '买入 300 股 NVDA @ $135.50（偏离 +0.37%、ADV 0.0007%、单票 7.57%）—— 全票通过 7 道闸门。',
+      order: { symbol: 'NVDA', side: 'BUY', qty: 300, limit_px: 135.50, ref_px: 135.00, adv_shares: 45000000.0, halted: false },
+      portfolio_override: { gross_notional_usd: 1150000.0, net_notional_usd: 820000.0, intraday_dd_pct: -0.35 },
+      kill_switch_manual: false
+    },
+    fat_finger: {
+      id: 'fat_finger',
+      label_en: 'Fat-Finger +18% Price',
+      label_zh: '胖手指 +18% 错价',
+      desc_en: 'BUY 250 NVDA @ $159.30 vs $135.00 ref (+18.00% deviation) — blocked by PRICE_COLLAR.',
+      desc_zh: '买入 250 股 NVDA 限价 $159.30 vs 参考价 $135.00（偏离 +18.00%）—— 触发 PRICE_COLLAR 拦截。',
+      order: { symbol: 'NVDA', side: 'BUY', qty: 250, limit_px: 159.30, ref_px: 135.00, adv_shares: 45000000.0, halted: false },
+      portfolio_override: { gross_notional_usd: 1150000.0, net_notional_usd: 820000.0, intraday_dd_pct: -0.35 },
+      kill_switch_manual: false
+    },
+    adv_whale: {
+      id: 'adv_whale',
+      label_en: 'ADV 9.5% Whale Dump',
+      label_zh: '鲸鱼砸盘 9.5% ADV',
+      desc_en: 'SELL 19,000 CALM (ADV 200k -> 9.50% ADV) — blocked by ADV_PARTICIPATION liquidity gate.',
+      desc_zh: '卖出 19,000 股 CALM（日均量 20 万股 -> 占 9.50% ADV）—— 触发 ADV_PARTICIPATION 流动性闸门拦截。',
+      order: { symbol: 'CALM', side: 'SELL', qty: 19000, limit_px: 4.80, ref_px: 4.82, adv_shares: 200000.0, halted: false },
+      portfolio_override: { gross_notional_usd: 1150000.0, net_notional_usd: 820000.0, intraday_dd_pct: -0.35 },
+      kill_switch_manual: false
+    },
+    halted_breach: {
+      id: 'halted_breach',
+      label_en: 'Halted Ticker Breach',
+      label_zh: '停牌票强卖越界',
+      desc_en: 'SELL 400 PEP while ticker is exchange-halted — blocked by HALTED_SYMBOL (frozen_weight iron rule).',
+      desc_zh: '试图卖出 400 股交易所停牌标的 PEP —— 触发 HALTED_SYMBOL（严守 frozen_weight 停牌冻结铁律）。',
+      order: { symbol: 'PEP', side: 'SELL', qty: 400, limit_px: 140.00, ref_px: 140.00, adv_shares: 5200000.0, halted: true },
+      portfolio_override: { gross_notional_usd: 1150000.0, net_notional_usd: 820000.0, intraday_dd_pct: -0.35 },
+      kill_switch_manual: false
+    },
+    leverage_breach: {
+      id: 'leverage_breach',
+      label_en: 'Leverage 2.8x Breach',
+      label_zh: '杠杆飙至 2.8x 越界',
+      desc_en: 'BUY 1,500 SPY @ $600 ($900k) on 1.90x pre-gross book -> 2.80x post gross leverage breach.',
+      desc_zh: '已有 1.90x 总杠杆时再买 1,500 股 SPY（$90 万）-> 交易后总杠杆飙升至 2.80x，多道防线联动拦截。',
+      order: { symbol: 'SPY', side: 'BUY', qty: 1500, limit_px: 600.00, ref_px: 599.50, adv_shares: 65000000.0, halted: false },
+      portfolio_override: { gross_notional_usd: 1900000.0, net_notional_usd: 1450000.0, intraday_dd_pct: -0.60 },
+      kill_switch_manual: false
+    },
+    kill_switch_trip: {
+      id: 'kill_switch_trip',
+      label_en: 'Intraday -4.2% Kill-Switch Trip',
+      label_zh: '盘中 -4.2% 自动熔断',
+      desc_en: 'Clean MSFT order submitted during -4.20% intraday drawdown (limit -3.00%) -> instant REJECT_ALL.',
+      desc_zh: '合规 MSFT 订单在日内回撤 -4.20%（熔断线 -3.00%）时送单 -> 全局熔断触发 REJECT_ALL。',
+      order: { symbol: 'MSFT', side: 'BUY', qty: 60, limit_px: 420.00, ref_px: 420.50, adv_shares: 22000000.0, halted: false },
+      portfolio_override: { gross_notional_usd: 1150000.0, net_notional_usd: 820000.0, intraday_dd_pct: -4.20 },
+      kill_switch_manual: false
+    }
+  };
+
+  function round2(x) {
+    return Math.round((x + Number.EPSILON) * 100) / 100;
+  }
+
+  function evaluatePretradeFirewall(order, portfolio, limits) {
+    var port = Object.assign({}, BASE_PORTFOLIO, { positions: Object.assign({}, BASE_PORTFOLIO.positions) });
+    if (portfolio) {
+      Object.keys(portfolio).forEach(function (k) {
+        if (k === 'positions' && portfolio.positions) {
+          port.positions = Object.assign({}, port.positions, portfolio.positions);
+        } else {
+          port[k] = portfolio[k];
+        }
+      });
+    }
+    var lim = Object.assign({}, DEFAULT_FIREWALL_LIMITS, limits || {});
+
+    var symbol = String((order && order.symbol) || 'UNKNOWN').trim().toUpperCase() || 'UNKNOWN';
+    var side = String((order && order.side) || 'BUY').trim().toUpperCase() === 'SELL' ? 'SELL' : 'BUY';
+    var qty = Math.max(0.0, Number(order && order.qty != null ? order.qty : 0.0));
+    var limitPx = Math.max(1e-9, Number(order && order.limit_px != null ? order.limit_px : 0.0));
+    var refPx = Math.max(1e-9, Number(order && order.ref_px != null ? order.ref_px : limitPx));
+    var advShares = Math.max(1.0, Number(order && order.adv_shares != null ? order.adv_shares : 1.0));
+    var halted = Boolean(order && order.halted);
+
+    var orderNotional = (order && order.order_notional != null)
+      ? Math.abs(Number(order.order_notional))
+      : qty * limitPx;
+
+    var navUsd = Math.max(1.0, Number(port.nav_usd != null ? port.nav_usd : 1000000.0));
+    var preGross = Math.max(0.0, Number(port.gross_notional_usd != null ? port.gross_notional_usd : 0.0));
+    var preNet = Number(port.net_notional_usd != null ? port.net_notional_usd : 0.0);
+    var intradayDdPct = Number(port.intraday_dd_pct != null ? port.intraday_dd_pct : 0.0);
+    var prePos = Number(port.positions && port.positions[symbol] != null ? port.positions[symbol] : 0.0);
+
+    var signedDelta = side === 'BUY' ? orderNotional : -orderNotional;
+    var postPos = prePos + signedDelta;
+    var postGross = Math.max(0.0, preGross - Math.abs(prePos) + Math.abs(postPos));
+    var postNet = preNet + signedDelta;
+
+    var collarDevPct = Math.abs(limitPx - refPx) / refPx * 100.0;
+    var advPartPct = (qty / advShares) * 100.0;
+    var postSingleWeightPct = (Math.abs(postPos) / navUsd) * 100.0;
+    var postGrossLev = postGross / navUsd;
+    var postNetLev = postNet / navUsd;
+    var preGrossLev = preGross / navUsd;
+    var preNetLev = preNet / navUsd;
+
+    var killManual = Boolean(lim.kill_switch_manual);
+    var dailyDdLimitPct = Math.max(0.1, Math.abs(Number(lim.daily_dd_limit_pct != null ? lim.daily_dd_limit_pct : 3.0)));
+    var maxCollarPct = Math.max(0.01, Math.abs(Number(lim.max_collar_pct != null ? lim.max_collar_pct : 3.0)));
+    var maxAdvPct = Math.max(0.01, Math.abs(Number(lim.max_adv_pct != null ? lim.max_adv_pct : 2.0)));
+    var maxOrderUsd = Math.max(1.0, Number(lim.max_order_usd != null ? lim.max_order_usd : 120000.0));
+    var wMaxPct = Math.max(0.1, Number(lim.w_max_pct != null ? lim.w_max_pct : 10.0));
+    var maxGrossLev = Math.max(0.1, Number(lim.max_gross_lev != null ? lim.max_gross_lev : 2.0));
+    var maxNetLev = Math.max(0.1, Number(lim.max_net_lev != null ? lim.max_net_lev : maxGrossLev));
+
+    var ddAutoTripped = intradayDdPct <= (-dailyDdLimitPct + 1e-12);
+    var killTripped = Boolean(killManual || ddAutoTripped);
+    var ddUtilPct = (Math.max(0.0, -intradayDdPct) / dailyDdLimitPct) * 100.0;
+    if (killManual && ddUtilPct < 100.0) ddUtilPct = 100.0;
+
+    var rules = [];
+
+    rules.push({
+      index: 1,
+      code: 'KILL_SWITCH',
+      name_en: 'Global Kill-Switch',
+      name_zh: '全局熔断开关',
+      passed: !killTripped,
+      observed: intradayDdPct,
+      threshold: -dailyDdLimitPct,
+      unit: '%',
+      utilization_pct: ddUtilPct,
+      latency_us: RULE_LATENCY_US.KILL_SWITCH,
+      detail_en: killManual
+        ? 'MANUAL kill-switch engaged -> instant REJECT_ALL'
+        : (ddAutoTripped
+          ? ('Auto-tripped: intraday DD ' + intradayDdPct.toFixed(2) + '% <= -' + dailyDdLimitPct.toFixed(2) + '% -> REJECT_ALL')
+          : ('Armed & clear (DD ' + intradayDdPct.toFixed(2) + '% > -' + dailyDdLimitPct.toFixed(2) + '%)')),
+      detail_zh: killManual
+        ? '人工紧急熔断已开启 -> 立即 REJECT_ALL'
+        : (ddAutoTripped
+          ? ('日内回撤 ' + intradayDdPct.toFixed(2) + '% <= -' + dailyDdLimitPct.toFixed(2) + '% 触发自动熔断 -> REJECT_ALL')
+          : ('全局熔断待命正常（日内回撤 ' + intradayDdPct.toFixed(2) + '% > -' + dailyDdLimitPct.toFixed(2) + '%）'))
+    });
+
+    rules.push({
+      index: 2,
+      code: 'HALTED_SYMBOL',
+      name_en: 'Halted / Frozen Ticker',
+      name_zh: '停牌/冻结标的校验',
+      passed: !halted,
+      observed: halted ? 1.0 : 0.0,
+      threshold: 0.0,
+      unit: 'flag',
+      utilization_pct: halted ? 100.0 : 0.0,
+      latency_us: RULE_LATENCY_US.HALTED_SYMBOL,
+      detail_en: halted ? (symbol + ' is HALTED -> frozen_weight iron rule enforces delta_shares = 0') : (symbol + ' trading active (not halted)'),
+      detail_zh: halted ? (symbol + ' 处于停牌冻结状态 -> 严守 frozen_weight 铁律（禁止交易，delta_shares = 0）') : (symbol + ' 正常交易中（未停牌）')
+    });
+
+    var collarPass = collarDevPct <= (maxCollarPct + 1e-12);
+    rules.push({
+      index: 3,
+      code: 'PRICE_COLLAR',
+      name_en: 'Fat-Finger Price Collar',
+      name_zh: '胖手指价格笼子',
+      passed: collarPass,
+      observed: collarDevPct,
+      threshold: maxCollarPct,
+      unit: '%',
+      utilization_pct: (collarDevPct / maxCollarPct) * 100.0,
+      latency_us: RULE_LATENCY_US.PRICE_COLLAR,
+      detail_en: '|$' + limitPx.toFixed(2) + ' - $' + refPx.toFixed(2) + '| / $' + refPx.toFixed(2) + ' = ' + collarDevPct.toFixed(2) + '% vs ' + maxCollarPct.toFixed(2) + '% cap',
+      detail_zh: '限价偏离参考价 ' + collarDevPct.toFixed(2) + '%（上限 ' + maxCollarPct.toFixed(2) + '%）'
+    });
+
+    var advPass = advPartPct <= (maxAdvPct + 1e-12);
+    rules.push({
+      index: 4,
+      code: 'ADV_PARTICIPATION',
+      name_en: 'ADV Liquidity Cap',
+      name_zh: '日均成交量占比上限',
+      passed: advPass,
+      observed: advPartPct,
+      threshold: maxAdvPct,
+      unit: '%',
+      utilization_pct: (advPartPct / maxAdvPct) * 100.0,
+      latency_us: RULE_LATENCY_US.ADV_PARTICIPATION,
+      detail_en: qty.toLocaleString('en-US') + ' / ' + advShares.toLocaleString('en-US') + ' ADV = ' + advPartPct.toFixed(3) + '% vs ' + maxAdvPct.toFixed(2) + '% cap',
+      detail_zh: '委托占日均量 ' + advPartPct.toFixed(3) + '%（上限 ' + maxAdvPct.toFixed(2) + '%）'
+    });
+
+    var notionalPass = orderNotional <= (maxOrderUsd + 1e-9);
+    rules.push({
+      index: 5,
+      code: 'ORDER_NOTIONAL_CAP',
+      name_en: 'Single-Order Notional Cap',
+      name_zh: '单笔委托金额上限',
+      passed: notionalPass,
+      observed: orderNotional,
+      threshold: maxOrderUsd,
+      unit: 'USD',
+      utilization_pct: (orderNotional / maxOrderUsd) * 100.0,
+      latency_us: RULE_LATENCY_US.ORDER_NOTIONAL_CAP,
+      detail_en: '$' + orderNotional.toFixed(2) + ' vs $' + maxOrderUsd.toFixed(0) + ' single-order cap',
+      detail_zh: '单笔金额 $' + orderNotional.toFixed(2) + '（上限 $' + maxOrderUsd.toFixed(0) + '）'
+    });
+
+    var concPass = postSingleWeightPct <= (wMaxPct + 1e-12);
+    rules.push({
+      index: 6,
+      code: 'SINGLE_NAME_CONCENTRATION',
+      name_en: 'Single-Name Weight Cap',
+      name_zh: '单票集中度上限',
+      passed: concPass,
+      observed: postSingleWeightPct,
+      threshold: wMaxPct,
+      unit: '%',
+      utilization_pct: (postSingleWeightPct / wMaxPct) * 100.0,
+      latency_us: RULE_LATENCY_US.SINGLE_NAME_CONCENTRATION,
+      detail_en: 'Post-trade |' + symbol + '| = ' + postSingleWeightPct.toFixed(2) + '% of NAV vs ' + wMaxPct.toFixed(2) + '% w_max',
+      detail_zh: '交易后 ' + symbol + ' 权重 ' + postSingleWeightPct.toFixed(2) + '%（上限 ' + wMaxPct.toFixed(2) + '%）'
+    });
+
+    var levPass = (postGrossLev <= (maxGrossLev + 1e-12)) && (Math.abs(postNetLev) <= (maxNetLev + 1e-12));
+    var grossUtil = (postGrossLev / maxGrossLev) * 100.0;
+    var netUtil = (Math.abs(postNetLev) / maxNetLev) * 100.0;
+    rules.push({
+      index: 7,
+      code: 'GROSS_NET_LEVERAGE',
+      name_en: 'Gross / Net Leverage Cap',
+      name_zh: '总杠杆与净杠杆上限',
+      passed: levPass,
+      observed: postGrossLev,
+      threshold: maxGrossLev,
+      unit: 'x',
+      utilization_pct: Math.max(grossUtil, netUtil),
+      latency_us: RULE_LATENCY_US.GROSS_NET_LEVERAGE,
+      detail_en: 'Post Gross ' + postGrossLev.toFixed(2) + 'x (cap ' + maxGrossLev.toFixed(2) + 'x) · Net ' + (postNetLev >= 0 ? '+' : '') + postNetLev.toFixed(2) + 'x',
+      detail_zh: '交易后总杠杆 ' + postGrossLev.toFixed(2) + 'x（上限 ' + maxGrossLev.toFixed(2) + 'x）· 净杠杆 ' + (postNetLev >= 0 ? '+' : '') + postNetLev.toFixed(2) + 'x'
+    });
+
+    var triggered = rules.filter(function (r) { return !r.passed; }).map(function (r) { return r.code; });
+    var approved = triggered.length === 0;
+    var actionCode = killTripped ? 'REJECT_ALL' : (!approved ? 'REJECT_ORDER' : 'ROUTE_TO_VENUE');
+    var totalLatencyUs = rules.reduce(function (acc, r) { return acc + r.latency_us; }, 0.0);
+
+    return {
+      verdict: approved ? 'APPROVED' : 'REJECTED',
+      action_code: actionCode,
+      kill_switch_tripped: killTripped,
+      triggered_rules: triggered,
+      passed_count: 7 - triggered.length,
+      failed_count: triggered.length,
+      total_latency_us: totalLatencyUs,
+      order: {
+        symbol: symbol, side: side, qty: qty, limit_px: limitPx,
+        ref_px: refPx, adv_shares: advShares, halted: halted, order_notional: orderNotional
+      },
+      metrics: {
+        nav_usd: navUsd, pre_pos_usd: prePos, post_pos_usd: postPos,
+        pre_gross_lev: preGrossLev, post_gross_lev: postGrossLev,
+        pre_net_lev: preNetLev, post_net_lev: postNetLev,
+        collar_dev_pct: collarDevPct, adv_part_pct: advPartPct,
+        post_single_weight_pct: postSingleWeightPct, intraday_dd_pct: intradayDdPct
+      },
+      limits: {
+        kill_switch_manual: killManual, daily_dd_limit_pct: dailyDdLimitPct,
+        max_collar_pct: maxCollarPct, max_adv_pct: maxAdvPct,
+        max_order_usd: maxOrderUsd, w_max_pct: wMaxPct,
+        max_gross_lev: maxGrossLev, max_net_lev: maxNetLev
+      },
+      rules: rules
+    };
+  }
+
+  // ---- GATE B: Reg-T & Portfolio Margin ----
+  var MARGIN_REGIMES = {
+    reg_t: { id: 'reg_t', m_init: 0.50, m_maint_default: 0.25, max_init_lev: 2.0 },
+    portfolio_margin: { id: 'portfolio_margin', m_init: 0.15, m_maint_default: 0.15, max_init_lev: 6.666666666666667 }
+  };
+
+  function computeDropToMarginCall(equityUsd, marketValueUsd, mMaint) {
+    if (marketValueUsd <= 0.0) return 1.0;
+    var denom = (1.0 - mMaint) * marketValueUsd;
+    if (denom <= 0.0) return 0.0;
+    return (equityUsd - mMaint * marketValueUsd) / denom;
+  }
+
+  function computeForcedLiquidation(mvShock, eqShock, mMaint) {
+    var excessLiq = eqShock - mMaint * mvShock;
+    if (excessLiq >= -1e-9) {
+      return {
+        status: 'OK',
+        excess_liq_usd: excessLiq,
+        margin_deficit_usd: 0.0,
+        forced_sell_usd: 0.0,
+        post_liq_mv_usd: mvShock,
+        post_liq_eq_ratio_pct: mvShock > 0.0 ? (eqShock / mvShock * 100.0) : 100.0
+      };
+    }
+    if (eqShock <= 0.0) {
+      return {
+        status: 'WIPEOUT',
+        excess_liq_usd: excessLiq,
+        margin_deficit_usd: Math.max(0.0, -excessLiq),
+        forced_sell_usd: mvShock,
+        post_liq_mv_usd: 0.0,
+        post_liq_eq_ratio_pct: 0.0
+      };
+    }
+    var deficit = mMaint * mvShock - eqShock;
+    var forcedSell = Math.min(mvShock, deficit / mMaint);
+    var postMv = Math.max(0.0, mvShock - forcedSell);
+    var postRatio = postMv > 1e-9 ? (eqShock / postMv * 100.0) : 0.0;
+    return {
+      status: 'MARGIN_CALL',
+      excess_liq_usd: excessLiq,
+      margin_deficit_usd: deficit,
+      forced_sell_usd: forcedSell,
+      post_liq_mv_usd: postMv,
+      post_liq_eq_ratio_pct: postRatio
+    };
+  }
+
+  function evaluateMarginStress(opts) {
+    var o = opts || {};
+    var regKey = o.regime === 'portfolio_margin' ? 'portfolio_margin' : 'reg_t';
+    var reg = MARGIN_REGIMES[regKey];
+    var mInit = reg.m_init;
+    var mMaint = o.m_maint_override != null ? Number(o.m_maint_override) : reg.m_maint_default;
+    mMaint = Math.max(0.05, Math.min(0.80, mMaint));
+
+    var E0 = Math.max(1.0, Number(o.equity_usd != null ? o.equity_usd : 100000.0));
+    var MV0 = Math.max(1.0, Number(o.market_value_usd != null ? o.market_value_usd : 200000.0));
+    var L0 = MV0 - E0;
+    var unlevered = L0 <= 1e-9;
+    var leverage = MV0 / E0;
+    var eqRatioPct = (E0 / MV0) * 100.0;
+    var excessLiq = E0 - mMaint * MV0;
+    var initMarginExcess = E0 - mInit * MV0;
+    var alreadyInCall = excessLiq < -1e-9;
+
+    var rawDCall = computeDropToMarginCall(E0, MV0, mMaint);
+    var dCallFrac = unlevered ? 1.0 : Math.max(0.0, Math.min(1.0, rawDCall));
+    var dWipeFrac = unlevered ? 1.0 : Math.max(0.0, Math.min(1.0, E0 / MV0));
+    var dCallRegtFrac = unlevered ? 1.0 : Math.max(0.0, Math.min(1.0, computeDropToMarginCall(E0, MV0, 0.25)));
+    var dCallPmFrac = unlevered ? 1.0 : Math.max(0.0, Math.min(1.0, computeDropToMarginCall(E0, MV0, 0.15)));
+
+    var shocks = Array.isArray(o.daily_shocks_pct) ? o.daily_shocks_pct.slice(0, 3) : [-8.0, -10.0, -9.0];
+    while (shocks.length < 3) shocks.push(-5.0);
+    shocks = shocks.map(Number);
+
+    var days = [];
+    var d0Liq = computeForcedLiquidation(MV0, E0, mMaint);
+    days.push({
+      day: 0, shock_pct: 0.0, cum_drop_pct: 0.0,
+      mv_usd: MV0, loan_usd: L0, equity_usd: E0, eq_ratio_pct: eqRatioPct,
+      excess_liq_usd: d0Liq.excess_liq_usd, margin_deficit_usd: d0Liq.margin_deficit_usd,
+      forced_sell_usd: d0Liq.forced_sell_usd, post_liq_mv_usd: d0Liq.post_liq_mv_usd,
+      status: d0Liq.status
+    });
+
+    var mvCur = MV0;
+    var firstCallDay = (d0Liq.status === 'MARGIN_CALL' || d0Liq.status === 'WIPEOUT') ? 0 : null;
+    var wipeoutDay = d0Liq.status === 'WIPEOUT' ? 0 : null;
+
+    for (var i = 0; i < 3; i++) {
+      var sh = shocks[i];
+      mvCur = Math.max(0.0, mvCur * (1.0 + sh / 100.0));
+      var eqCur = mvCur - L0;
+      var cumDropPct = (1.0 - mvCur / MV0) * 100.0;
+      var eqRat = mvCur > 1e-9 ? (eqCur / mvCur * 100.0) : 0.0;
+      var liq = computeForcedLiquidation(mvCur, eqCur, mMaint);
+      if (firstCallDay === null && (liq.status === 'MARGIN_CALL' || liq.status === 'WIPEOUT')) firstCallDay = i + 1;
+      if (wipeoutDay === null && liq.status === 'WIPEOUT') wipeoutDay = i + 1;
+      days.push({
+        day: i + 1, shock_pct: sh, cum_drop_pct: cumDropPct,
+        mv_usd: mvCur, loan_usd: L0, equity_usd: eqCur, eq_ratio_pct: eqRat,
+        excess_liq_usd: liq.excess_liq_usd, margin_deficit_usd: liq.margin_deficit_usd,
+        forced_sell_usd: liq.forced_sell_usd, post_liq_mv_usd: liq.post_liq_mv_usd,
+        status: liq.status
+      });
+    }
+
+    var shockCurve = [];
+    for (var dp = 0; dp <= 50; dp++) {
+      var d = dp / 100.0;
+      var mvS = MV0 * (1.0 - d);
+      var eqS = mvS - L0;
+      var eqR = mvS > 1e-9 ? (eqS / mvS * 100.0) : 0.0;
+      var liqAct = computeForcedLiquidation(mvS, eqS, mMaint);
+      var liqRt = computeForcedLiquidation(mvS, eqS, 0.25);
+      var liqPm = computeForcedLiquidation(mvS, eqS, 0.15);
+      shockCurve.push({
+        drop_pct: dp,
+        mv_usd: mvS,
+        equity_usd: eqS,
+        eq_ratio_pct: eqR,
+        forced_sell_active_usd: liqAct.forced_sell_usd,
+        forced_sell_regt_usd: liqRt.forced_sell_usd,
+        forced_sell_pm_usd: liqPm.forced_sell_usd
+      });
+    }
+
+    return {
+      regime: regKey,
+      m_init: mInit,
+      m_maint: mMaint,
+      equity_usd: E0,
+      market_value_usd: MV0,
+      margin_loan_usd: L0,
+      leverage: leverage,
+      equity_ratio_pct: eqRatioPct,
+      excess_liquidity_usd: excessLiq,
+      init_margin_excess_usd: initMarginExcess,
+      init_margin_compliant: initMarginExcess >= -1e-9,
+      unlevered: unlevered,
+      already_in_call: alreadyInCall,
+      raw_drop_to_margin_call_pct: rawDCall * 100.0,
+      drop_to_margin_call_pct: dCallFrac * 100.0,
+      drop_to_wipeout_pct: dWipeFrac * 100.0,
+      drop_to_call_regt_pct: dCallRegtFrac * 100.0,
+      drop_to_call_pm_pct: dCallPmFrac * 100.0,
+      liquidation_multiplier: 1.0 / mMaint,
+      first_margin_call_day: firstCallDay,
+      wipeout_day: wipeoutDay,
+      daily_shocks_pct: shocks,
+      stress_days: days,
+      shock_curve: shockCurve
+    };
+  }
+
+  // ---- GATE C: T+1 Three-Way Reconciliation ----
+  var RECON_START_CASH_USD = 500000.00;
+  var RECON_BASE_POSITIONS = [
+    { symbol: 'AAPL', shares: 210, fill_px: 228.50, mark_px: 230.10, commission: 1.05, div_net: 52.50 },
+    { symbol: 'MSFT', shares: 115, fill_px: 418.00, mark_px: 421.40, commission: 1.00, div_net: 0.00 },
+    { symbol: 'NVDA', shares: 360, fill_px: 135.00, mark_px: 137.40, commission: 1.80, div_net: 0.00 },
+    { symbol: 'JPM',  shares: 190, fill_px: 236.00, mark_px: 237.20, commission: 1.00, div_net: 199.50 },
+    { symbol: 'XOM',  shares: 380, fill_px: 118.50, mark_px: 117.90, commission: 1.90, div_net: 323.00 },
+    { symbol: 'JNJ',  shares: 280, fill_px: 154.00, mark_px: 154.60, commission: 1.40, div_net: 0.00 },
+    { symbol: 'COST', shares: 45,  fill_px: 942.00, mark_px: 946.50, commission: 1.00, div_net: 0.00 },
+    { symbol: 'WMT',  shares: 460, fill_px: 92.50,  mark_px: 93.10,  commission: 2.30, div_net: 0.00 },
+    { symbol: 'PEP',  shares: 300, fill_px: 148.00, mark_px: 147.50, commission: 1.50, div_net: 344.25 },
+    { symbol: 'TLT',  shares: 520, fill_px: 91.20,  mark_px: 91.60,  commission: 2.60, div_net: 0.00 }
+  ];
+
+  function evaluateT1Reconciliation(scenario) {
+    var scen = (scenario === 'ghost_fill' || scenario === 'dividend_tax' || scenario === 'phantom_position') ? scenario : 'clean';
+    var tradeOutflow = 0.0;
+    var commissionsTotal = 0.0;
+    var expectedDivTotal = 0.0;
+    var targetMvTotal = 0.0;
+    var rows = [];
+
+    for (var i = 0; i < RECON_BASE_POSITIONS.length; i++) {
+      var b = RECON_BASE_POSITIONS[i];
+      var sym = b.symbol;
+      var sh = b.shares;
+      var fpx = b.fill_px;
+      var mpx = b.mark_px;
+      var comm = b.commission;
+      var divExp = b.div_net;
+
+      tradeOutflow += sh * fpx;
+      commissionsTotal += comm;
+      expectedDivTotal += divExp;
+      targetMvTotal += sh * mpx;
+
+      var brokerSh = sh;
+      var custodySh = sh;
+      var custodyDiv = divExp;
+      var noteEn = 'Matched 3-way';
+      var noteZh = '三方对平';
+
+      if (scen === 'ghost_fill' && sym === 'NVDA') {
+        brokerSh = sh + 1;
+        noteEn = 'Broker FIX duplicate fill (+1 sh) absent in Target & Custody';
+        noteZh = '券商 FIX 重复回报（+1 股），策略与托管均无此股';
+      } else if (scen === 'dividend_tax' && sym === 'PEP') {
+        custodyDiv = round2(divExp - 0.01);
+        noteEn = 'Custody withholding tax rounding -$0.01 ($344.24 vs $344.25)';
+        noteZh = '托管股息预扣税舍入差 -$0.01（$344.24 vs $344.25）';
+      }
+
+      var shDiffTb = brokerSh - sh;
+      var shDiffBc = brokerSh - custodySh;
+      var shDiffTc = custodySh - sh;
+      var maxShDiff = Math.max(Math.abs(shDiffTb), Math.abs(shDiffBc), Math.abs(shDiffTc));
+      var divDiff = round2(custodyDiv - divExp);
+      var mvDiffUsd = round2((Math.max(brokerSh, custodySh) - Math.min(sh, brokerSh, custodySh)) * mpx);
+      var rowSev = maxShDiff > 0 ? 'CRITICAL' : (Math.abs(divDiff) > 1e-9 ? 'WARN' : 'CLEAN');
+
+      rows.push({
+        symbol: sym,
+        target_shares: sh,
+        broker_shares: brokerSh,
+        custody_shares: custodySh,
+        share_diff_tb: shDiffTb,
+        share_diff_bc: shDiffBc,
+        share_diff_tc: shDiffTc,
+        max_abs_share_diff: maxShDiff,
+        fill_px: fpx,
+        mark_px: mpx,
+        commission_usd: comm,
+        expected_div_usd: divExp,
+        custody_div_usd: custodyDiv,
+        div_diff_usd: divDiff,
+        mv_diff_usd: mvDiffUsd,
+        severity: rowSev,
+        note_en: noteEn,
+        note_zh: noteZh
+      });
+    }
+
+    if (scen === 'phantom_position') {
+      var phantomSh = 15;
+      var phantomPx = 68.40;
+      var phantomMv = round2(phantomSh * phantomPx);
+      rows.push({
+        symbol: 'SOLV',
+        target_shares: 0,
+        broker_shares: 0,
+        custody_shares: phantomSh,
+        share_diff_tb: 0,
+        share_diff_bc: -phantomSh,
+        share_diff_tc: phantomSh,
+        max_abs_share_diff: phantomSh,
+        fill_px: 0.0,
+        mark_px: phantomPx,
+        commission_usd: 0.0,
+        expected_div_usd: 0.0,
+        custody_div_usd: 0.0,
+        div_diff_usd: 0.0,
+        mv_diff_usd: phantomMv,
+        severity: 'CRITICAL',
+        note_en: 'Phantom unreported corporate spin-off in Custody (15 sh @ $68.40)',
+        note_zh: '托管账本出现未上报分拆幽灵持仓 SOLV（15 股 @ $68.40）'
+      });
+    }
+
+    var expectedEndingCash = round2(RECON_START_CASH_USD - tradeOutflow - commissionsTotal + expectedDivTotal);
+    var brokerEndingCash = expectedEndingCash;
+    var custodyEndingCash = expectedEndingCash;
+    var custodyDivTotal = round2(rows.reduce(function (a, r) { return a + r.custody_div_usd; }, 0.0));
+
+    if (scen === 'ghost_fill') brokerEndingCash = round2(expectedEndingCash - 135.00);
+    else if (scen === 'dividend_tax') custodyEndingCash = round2(expectedEndingCash - 0.01);
+    else if (scen === 'phantom_position') custodyEndingCash = round2(expectedEndingCash - 412.50);
+
+    var targetNav = round2(targetMvTotal + expectedEndingCash);
+    var brokerMvTotal = round2(rows.reduce(function (a, r) { return a + r.broker_shares * r.mark_px; }, 0.0));
+    var custodyMvTotal = round2(rows.reduce(function (a, r) { return a + r.custody_shares * r.mark_px; }, 0.0));
+    var brokerNav = round2(brokerMvTotal + brokerEndingCash);
+    var custodyNav = round2(custodyMvTotal + custodyEndingCash);
+
+    var cashDiffBc = round2(brokerEndingCash - custodyEndingCash);
+    var cashDiffCt = round2(custodyEndingCash - expectedEndingCash);
+    var cashDiffUsd = Math.abs(cashDiffCt) >= Math.abs(cashDiffBc) ? cashDiffCt : cashDiffBc;
+
+    var navDiffCt = round2(custodyNav - targetNav);
+    var navDiffBc = round2(brokerNav - custodyNav);
+    var navDiffUsd = Math.abs(navDiffCt) >= Math.abs(navDiffBc) ? navDiffCt : navDiffBc;
+    var navDiffBps = targetNav > 0.0 ? (navDiffUsd / targetNav) * 10000.0 : 0.0;
+
+    var shareDiffTotal = rows.reduce(function (a, r) { return a + r.max_abs_share_diff; }, 0);
+
+    var breaks = [];
+    rows.forEach(function (r) {
+      if (r.severity !== 'CLEAN') {
+        breaks.push({
+          type: r.max_abs_share_diff > 0 ? 'SHARE_BREAK' : 'DIVIDEND_BREAK',
+          symbol: r.symbol,
+          severity: r.severity,
+          share_diff: r.max_abs_share_diff,
+          cash_impact_usd: r.max_abs_share_diff === 0 ? r.div_diff_usd : (scen === 'ghost_fill' ? -135.00 : r.mv_diff_usd),
+          detail_en: r.note_en,
+          detail_zh: r.note_zh
+        });
+      }
+    });
+    if (scen === 'phantom_position') {
+      breaks.push({
+        type: 'CASH_DRIFT',
+        symbol: 'USD_CASH',
+        severity: 'CRITICAL',
+        share_diff: 0,
+        cash_impact_usd: -412.50,
+        detail_en: 'Unbooked -$412.50 custody wire / margin-interest sweep',
+        detail_zh: '托管现金存在 -$412.50 未入账划转/融资利息漂移'
+      });
+    }
+
+    var overallSev = (shareDiffTotal > 0 || Math.abs(cashDiffUsd) >= 10.0)
+      ? 'CRITICAL'
+      : ((Math.abs(cashDiffUsd) > 1e-9 || breaks.length > 0) ? 'WARN' : 'CLEAN');
+
+    var diagMap = {
+      clean: [
+        'Zero breaks detected across all 10 equities, commissions ($15.55), net dividends ($919.25), and ending cash. Ready for T+1 NAV sign-off.',
+        '10 只持仓、佣金 ($15.55)、净股息 ($919.25) 与期末现金在策略/券商/托管三方完全对平（误差 $0.00），可放行 T+1 净值签核。'
+      ],
+      ghost_fill: [
+        'CRITICAL SHARE BREAK on NVDA: Broker FIX drop-copy booked +1 ghost share (-$135.00 broker cash, +$2.40 MTM NAV gap) while DTCC Custody & Strategy Target agree on 360 shares. Halt automated rebalance and request broker execution bust/correction.',
+        '严重股数断点 (NVDA)：券商 FIX 回报多出 1 股幽灵成交（券商现金少 $135.00，盯市净值差 +$2.40），而策略目标与托管交割一致为 360 股。立即暂停自动调仓并联系券商核销错报。'
+      ],
+      dividend_tax: [
+        'WARN PENNY BREAK on PEP dividend: Custody credited $344.24 vs expected $344.25 (-$0.01, -0.0002 bps) due to withholding tax rounding. Book $0.01 tax-adjustment journal entry; no trading freeze required.',
+        '预警级 1 美分断点 (PEP 股息)：托管实收净股息 $344.24 vs 预期 $344.25（差 -$0.01 / -0.0002 bps），源于预扣税尾差舍入。补录 $0.01 税务调账凭证即可，无需锁仓。'
+      ],
+      phantom_position: [
+        'CRITICAL PHANTOM POSITION + CASH DRIFT: Custody holds 15 unreported shares of SOLV ($1,026.00 spin-off) absent from Strategy/Broker ledgers plus -$412.50 unbooked custody fee/wire sweep (net NAV drift +$613.50 / +12.16 bps). Freeze T+1 order generation until corporate-action & cash ledgers reconcile.',
+        '严重幽灵持仓与现金漂移：托管账本多出 15 股未上报分拆股 SOLV（市值 $1,026.00），并存在 -$412.50 未入账费用/划转（净值偏离 +$613.50 / +12.16 bps）。须冻结次日下单，先补齐公司行动与现金台账。'
+      ]
+    };
+
+    return {
+      scenario: scen,
+      severity: overallSev,
+      position_count: rows.length,
+      break_count: breaks.length,
+      share_diff_total: shareDiffTotal,
+      cash_diff_usd: cashDiffUsd,
+      nav_diff_usd: navDiffUsd,
+      nav_diff_bps: navDiffBps,
+      target_nav_usd: targetNav,
+      broker_nav_usd: brokerNav,
+      custody_nav_usd: custodyNav,
+      cash_bridge: {
+        start_cash_usd: RECON_START_CASH_USD,
+        trade_outflow_usd: round2(tradeOutflow),
+        commissions_usd: round2(commissionsTotal),
+        expected_div_usd: round2(expectedDivTotal),
+        custody_div_usd: custodyDivTotal,
+        expected_ending_cash_usd: expectedEndingCash,
+        broker_ending_cash_usd: brokerEndingCash,
+        custody_ending_cash_usd: custodyEndingCash
+      },
+      breaks: breaks,
+      rows: rows,
+      diagnosis_en: diagMap[scen][0],
+      diagnosis_zh: diagMap[scen][1]
+    };
+  }
+
+  root.RiskFirewallEngine = {
+    DEFAULT_FIREWALL_LIMITS: DEFAULT_FIREWALL_LIMITS,
+    BASE_PORTFOLIO: BASE_PORTFOLIO,
+    ATTACK_PRESETS: ATTACK_PRESETS,
+    MARGIN_REGIMES: MARGIN_REGIMES,
+    RECON_BASE_POSITIONS: RECON_BASE_POSITIONS,
+    evaluatePretradeFirewall: evaluatePretradeFirewall,
+    computeDropToMarginCall: computeDropToMarginCall,
+    computeForcedLiquidation: computeForcedLiquidation,
+    evaluateMarginStress: evaluateMarginStress,
+    evaluateT1Reconciliation: evaluateT1Reconciliation
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+
+<!-- ==================== INTERACTIVE UI & HIDPI CANVAS RENDERER ==================== -->
+<script>
+(function () {
+  'use strict';
+
+  var E = window.RiskFirewallEngine;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.from(document.querySelectorAll(s)); };
+
+  var I18N = {
+    zh: {
+      back_studio: '← 返回工作室',
+      back_desk: '↗ Quant Desk 演示',
+      mod_tag: 'MOD 24 · 盘前风控防火墙与 T+1 对账',
+      trust_badge: '100% 纯静态 · 零真实账户',
+      eyebrow: '生产级安全沙盒 · GATE A / GATE B / GATE C',
+      hero_title: '盘前风控防火墙、保证金爆仓压力与 T+1 三方对账实验室',
+      hero_sub: '7-Rule Pre-Trade Risk Firewall & Kill-Switch · Reg-T / Portfolio Margin Liquidation Cliff · Strategy ↔ Broker ↔ Custody Recon',
+      b_parity: 'PYTHON ↔ JS 误差 < 1e-10',
+      b_readonly: '纯合成演练 · 零下单风险',
+      b_config: '全参数可配置（无写死常数）',
+      int_tag: '人话导读 / PLAIN-ENGLISH INTUITION',
+      int_lead: '真钱上场前必过的三道保命铁门：事前拦错单、事中算爆仓、事后核每一分钱',
+      int_toggle: '折叠 / 展开 ▾',
+      int_body: '真钱上场前必过的三道保命铁门：<strong>① 盘前风控闸门</strong>（防胖手指错价、防砸穿流动性 ADV、防停牌强卖、防杠杆越界以及日内大跌一键熔断）；<strong>② 保证金爆仓线计算</strong>（精确算清 Reg-T 25% 与组合保证金 15% 下，连跌几天会触发券商 Margin Call 以及必须强平多少美元才能恢复合规）；<strong>③ T+1 账实三方对账</strong>（把策略目标、券商成交回报、托管现金账本三方逐笔核对，哪怕只差 <strong>1 股幽灵成交</strong>或 <strong>1 美分股息预扣税</strong>都自动亮红灯并给出根因）。',
+      k1_h: 'GATE A · 盘前裁定',
+      k2_h: '交易后总杠杆 / 耗时',
+      k3_h: 'GATE B · 触发强平跌幅',
+      k4_h: '3日连跌强平金额',
+      k5_h: 'GATE C · T+1 对账评级',
+      k6_h: '账实差额 (股 / 现金)',
+      ga_title: '7 条盘前风控防火墙与一键熔断演练',
+      ga_sub: '确定性微秒级盘前闸门 · 机构级可配置风控限额',
+      ga_attacks: '演练攻击单',
+      atk_clean: '合规常规单',
+      atk_fat: '胖手指 +18% 错价',
+      atk_adv: '鲸鱼砸盘 9.5% ADV',
+      atk_halt: '停牌票越界',
+      atk_lev: '杠杆 2.8x 越界',
+      atk_kill: '盘中 -4.2% 自动熔断',
+      p_sym: '代码 / 方向',
+      p_qty: '数量 Qty',
+      p_lpx: '限价 / 参考价 ($)',
+      p_adv: '日均量 ADV / 停牌',
+      p_halt: '停牌',
+      p_dd: '日内回撤 / 熔断线%',
+      p_caps: '笼子% / ADV% / 单笔$k',
+      p_lev: '单票上限% / 总杠杆x',
+      c1_title: '图 1 · 7 条盘前闸门限额占用与拦截管线',
+      t1_title: '确定性微秒级风控审计轨迹',
+      th_rule: '规则代码',
+      th_obs: '实测 / 限额',
+      th_stat: '状态',
+      gb_title: 'Reg-T 与组合保证金 (PM) 爆仓线及 3 日连跌强平测算',
+      gb_sub: '解析精确 Margin Call 跌幅公式与连续暴跌强平金额路径',
+      gb_regime: '保证金制度',
+      reg_regt: 'Reg-T (初始 50% / 维持 25%)',
+      reg_pm: '组合保证金 PM (15% TIMS)',
+      gb_presets: '快速场景',
+      mg_eq: '初始权益 Equity E',
+      mg_lev: '初始杠杆 MV / E',
+      mg_maint: '维持保证金 m_maint',
+      mg_s1: 'Day 1 暴跌幅度',
+      mg_s2: 'Day 2 暴跌幅度',
+      mg_s3: 'Day 3 暴跌幅度',
+      c2_title: '图 2 · Reg-T vs PM 跌幅权益曲线与强平悬崖',
+      t2_title: '3 日连续暴跌路径与强平恢复测算',
+      th_day: '日期',
+      th_shk: '单日/累计',
+      th_mv: '市值 MV',
+      th_eq: '权益 E',
+      th_er: '权益率',
+      th_fs: '强平卖出 $',
+      th_st: '状态',
+      gc_title: 'T+1 账实三方对账引擎 (策略目标 ↔ 券商成交 ↔ 托管账本)',
+      gc_sub: '10 持仓合成组合 + 现金 + 净股息 · 故障注入与根因定位',
+      gc_scen: '故障注入演练',
+      rc_clean: '零差错完美对平',
+      rc_ghost: '1 股幽灵成交断点',
+      rc_div: '$0.01 股息预扣税差',
+      rc_phantom: '幽灵持仓与现金漂移',
+      c3_title: '图 3 · 三方账实断点矩阵与 T+1 现金桥瀑布',
+      th_sym: '代码',
+      th_tsh: '策略目标',
+      th_bsh: '券商成交',
+      th_csh: '托管交割',
+      th_dsh: '股数差',
+      th_mpx: '盯市价',
+      th_ediv: '预期净息',
+      th_cdiv: '托管实收',
+      th_rsev: '级别',
+      th_note: '诊断备注',
+      foot_l: 'Quant Ecosystem Studio · Module 24 · 盘前风控防火墙、保证金压力与 T+1 对账沙盒',
+      foot_r: '零外链 CDN · 零私有路径 · 零真实账户 · 确定性教学与风控验算沙盒'
+    },
+    en: {
+      back_studio: '← Studio Home',
+      back_desk: '↗ Quant Desk Demo',
+      mod_tag: 'MOD 24 · PRE-TRADE FIREWALL & T+1 RECON',
+      trust_badge: '100% STATIC · ZERO REAL ACCOUNTS',
+      eyebrow: 'PRODUCTION SAFETY SANDBOX · GATE A / GATE B / GATE C',
+      hero_title: 'Pre-Trade Risk Firewall, Margin Stress & T+1 Reconciliation Lab',
+      hero_sub: '7-Rule Pre-Trade Risk Firewall & Kill-Switch · Reg-T / Portfolio Margin Liquidation Cliff · Strategy ↔ Broker ↔ Custody Recon',
+      b_parity: 'PYTHON ↔ JS < 1e-10',
+      b_readonly: 'SYNTHETIC SANDBOX · ZERO LIVE ROUTING',
+      b_config: 'CONFIGURABLE LIMITS',
+      int_tag: 'PLAIN-ENGLISH INTUITION',
+      int_lead: 'Three mandatory survival gates before live capital: block bad orders pre-trade, quantify forced liquidation mid-crash, reconcile every share & penny T+1',
+      int_toggle: 'Collapse / Expand ▾',
+      int_body: 'Three institutional safety gates before real capital touches a venue: <strong>(1) Pre-Trade Risk Firewall</strong> (blocks fat-finger prices, >ADV whale dumps, halted tickers under frozen_weight, leverage breaches, and triggers instant REJECT_ALL on Kill-Switch); <strong>(2) Margin Liquidation Calculator</strong> (exact analytical drop-to-margin-call and 3-day sequential crash forced-liquidation dollars under Reg-T 25% vs Portfolio Margin 15%); <strong>(3) T+1 Three-Way Reconciliation</strong> (matches Strategy Target, Broker Fills, and Custody Ledger so even a <strong>1-share ghost fill</strong> or <strong>$0.01 dividend withholding mismatch</strong> raises an immediate alert with root-cause diagnosis).',
+      k1_h: 'GATE A · VERDICT',
+      k2_h: 'POST GROSS LEV / TRACE',
+      k3_h: 'GATE B · DROP TO CALL',
+      k4_h: '3-DAY MAX FORCED SELL',
+      k5_h: 'GATE C · T+1 RECON',
+      k6_h: 'RECON BREAK (SH / CASH)',
+      ga_title: '7-Rule Pre-Trade Risk Firewall & Global Kill-Switch',
+      ga_sub: 'Deterministic Microsecond Pre-Trade Risk Gate · Configurable Institutional Limits',
+      ga_attacks: 'TEST ATTACKS',
+      atk_clean: 'Clean Order',
+      atk_fat: 'Fat-Finger +18% Price',
+      atk_adv: 'ADV 9.5% Whale Dump',
+      atk_halt: 'Halted Ticker Breach',
+      atk_lev: 'Leverage 2.8x Breach',
+      atk_kill: 'Intraday -4.2% Kill-Switch',
+      p_sym: 'Symbol / Side',
+      p_qty: 'Order Qty',
+      p_lpx: 'Limit / Ref Px ($)',
+      p_adv: 'ADV Shares / Halted',
+      p_halt: 'Halted',
+      p_dd: 'Intraday DD / Limit %',
+      p_caps: 'Collar% / ADV% / Cap$k',
+      p_lev: 'w_max% / GrossLev x',
+      c1_title: 'CHART 1 · 7-RULE GATE UTILIZATION & BREACH PIPELINE',
+      t1_title: 'DETERMINISTIC RULE TRACE (MICROSECOND AUDIT)',
+      th_rule: 'Rule Code',
+      th_obs: 'Observed / Limit',
+      th_stat: 'Status',
+      gb_title: 'Reg-T & Portfolio Margin Liquidation Calculator',
+      gb_sub: 'Exact Analytical Drop-to-Margin-Call & 3-Day Sequential Crash Forced Liquidation',
+      gb_regime: 'MARGIN REGIME',
+      reg_regt: 'Reg-T (50% Init / 25% Maint)',
+      reg_pm: 'Portfolio Margin (15% TIMS)',
+      gb_presets: 'PRESETS',
+      mg_eq: 'Starting Equity E',
+      mg_lev: 'Starting Leverage MV/E',
+      mg_maint: 'Maint. Margin m_maint',
+      mg_s1: 'Day 1 Crash Shock',
+      mg_s2: 'Day 2 Crash Shock',
+      mg_s3: 'Day 3 Crash Shock',
+      c2_title: 'CHART 2 · REG-T VS PM SHOCK CURVE & LIQUIDATION CLIFF',
+      t2_title: '3-DAY SEQUENTIAL CRASH & FORCED LIQUIDATION PATH',
+      th_day: 'Day',
+      th_shk: 'Day / Cum',
+      th_mv: 'Market Val',
+      th_eq: 'Equity E',
+      th_er: 'Eq Ratio',
+      th_fs: 'Forced Sell $',
+      th_st: 'Status',
+      gc_title: 'T+1 Three-Way Reconciliation Engine (Target ↔ Broker ↔ Custody)',
+      gc_sub: '10-Position Portfolio + Cash + Net Dividends · Fault Injection & Root-Cause Auditor',
+      gc_scen: 'FAULT INJECTION',
+      rc_clean: 'Clean Zero-Break',
+      rc_ghost: '1-Share Ghost Fill',
+      rc_div: '$0.01 Dividend Tax Gap',
+      rc_phantom: 'Phantom Pos / Cash Drift',
+      c3_title: 'CHART 3 · THREE-WAY RECON DISCREPANCY MATRIX & T+1 CASH BRIDGE',
+      th_sym: 'Symbol',
+      th_tsh: 'Target',
+      th_bsh: 'Broker',
+      th_csh: 'Custody',
+      th_dsh: 'ΔShares',
+      th_mpx: 'Mark Px',
+      th_ediv: 'Exp Div',
+      th_cdiv: 'Cust Div',
+      th_rsev: 'Severity',
+      th_note: 'Diagnosis',
+      foot_l: 'Quant Ecosystem Studio · Module 24 · Pre-Trade Risk Firewall, Margin Stress & T+1 Reconciliation Sandbox',
+      foot_r: 'Zero CDN · Zero Private Paths · Zero Real Accounts · Deterministic Production Safety Sandbox'
+    }
+  };
+
+  var state = {
+    lang: document.documentElement.getAttribute('data-lang') || 'zh',
+    theme: document.documentElement.getAttribute('data-theme') || 'dark',
+    market: document.documentElement.getAttribute('data-market') || 'us',
+    attackId: 'clean_order',
+    killManual: false,
+    portOverride: { gross_notional_usd: 1150000.0, net_notional_usd: 820000.0 },
+    mgRegime: 'reg_t',
+    reconScenario: 'clean'
+  };
+
+  // Cached palette invalidated ONLY on theme or market polarity change (zero flicker)
+  var paletteCache = null;
+  function getPalette() {
+    if (paletteCache) return paletteCache;
+    var cs = getComputedStyle(document.documentElement);
+    var v = function (k, fb) { return (cs.getPropertyValue(k) || '').trim() || fb; };
+    paletteCache = {
+      bg0: v('--bg-0', '#07090e'),
+      bg1: v('--bg-1', '#0b0e16'),
+      bg2: v('--bg-2', '#101521'),
+      inset: v('--bg-inset', '#05070b'),
+      rule: v('--rule', 'rgba(226,232,240,0.11)'),
+      grid: v('--grid', 'rgba(226,232,240,0.065)'),
+      axis: v('--axis', 'rgba(226,232,240,0.24)'),
+      ink0: v('--ink-0', '#f3f5f8'),
+      ink1: v('--ink-1', '#a4b0c2'),
+      ink2: v('--ink-2', '#68758a'),
+      accent: v('--accent', '#38bdf8'),
+      accentDim: v('--accent-dim', 'rgba(56,189,248,0.14)'),
+      amber: v('--amber', '#e5a93c'),
+      amberDim: v('--amber-dim', 'rgba(229,169,60,0.15)'),
+      ok: v('--ok', '#10b981'),
+      okDim: v('--ok-dim', 'rgba(16,185,129,0.16)'),
+      danger: v('--danger', '#f43f5e'),
+      dangerDim: v('--danger-dim', 'rgba(244,63,94,0.18)'),
+      violet: v('--violet', '#a78bfa')
+    };
+    return paletteCache;
+  }
+
+  function fmtUsd(v, dec) {
+    var d = dec === undefined ? 0 : dec;
+    var neg = v < 0;
+    var abs = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    return (neg ? '-$' : '$') + abs;
+  }
+
+  function fmtSignedUsd(v, dec) {
+    var d = dec === undefined ? 2 : dec;
+    var abs = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    return (v > 0 ? '+$' : (v < 0 ? '-$' : '$')) + abs;
+  }
+
+  function applyI18n() {
+    var dict = I18N[state.lang] || I18N.zh;
+    $$('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (dict[k] != null) el.textContent = dict[k];
+    });
+    $$('[data-i18n-html]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-html');
+      if (dict[k] != null) el.innerHTML = dict[k];
+    });
+    $('#btn-lang').textContent = state.lang === 'zh' ? 'EN / 中文' : '中文 / EN';
+    $('#btn-market').textContent = state.market.toUpperCase();
+    $('#btn-theme').textContent = state.theme.toUpperCase();
+    updateKillBtnLabel();
+  }
+
+  function updateKillBtnLabel() {
+    var btn = $('#btn-kill-switch');
+    btn.classList.toggle('is-tripped', state.killManual);
+    if (state.lang === 'en') {
+      btn.textContent = state.killManual ? '⚡ KILL SWITCH: ENGAGED (REJECT_ALL)' : '⚡ MANUAL KILL SWITCH: OFF';
+    } else {
+      btn.textContent = state.killManual ? '⚡ 手动熔断已触发: REJECT_ALL' : '⚡ 手动熔断 KILL SWITCH: OFF';
+    }
+  }
+
+  function setupCanvas(canvas) {
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(260, Math.floor(rect.width || 600));
+    var h = Math.max(200, Math.floor(rect.height || 290));
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    var tw = Math.round(w * dpr);
+    var th = Math.round(h * dpr);
+    if (canvas.width !== tw || canvas.height !== th) {
+      canvas.width = tw;
+      canvas.height = th;
+    }
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var p = getPalette();
+    ctx.fillStyle = p.inset;
+    ctx.fillRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h, p: p };
+  }
+
+  /* ==================== CHART 1: 7-RULE FIREWALL UTILIZATION PIPELINE ==================== */
+  function drawFirewallChart(fw) {
+    var cv = setupCanvas($('#cv-firewall'));
+    var ctx = cv.ctx, w = cv.w, h = cv.h, p = cv.p;
+    var padL = 202, padR = 68, padT = 26, padB = 28;
+    var plotW = Math.max(80, w - padL - padR);
+    var plotH = Math.max(80, h - padT - padB);
+    var maxPct = 160;
+    fw.rules.forEach(function (r) {
+      if (r.utilization_pct > maxPct - 15) maxPct = Math.min(400, Math.ceil(r.utilization_pct / 40) * 40 + 20);
+    });
+
+    var xOf = function (pct) { return padL + (Math.min(pct, maxPct) / maxPct) * plotW; };
+
+    // Grid lines
+    var ticks = [0, 50, 100, maxPct];
+    ctx.font = '10px "SF Mono", ui-monospace, Menlo, monospace';
+    ticks.forEach(function (tv) {
+      var x = Math.round(xOf(tv)) + 0.5;
+      ctx.strokeStyle = tv === 100 ? p.danger : p.grid;
+      ctx.lineWidth = tv === 100 ? 1.5 : 1;
+      ctx.setLineDash(tv === 100 ? [4, 3] : []);
+      ctx.beginPath();
+      ctx.moveTo(x, padT - 4);
+      ctx.lineTo(x, padT + plotH + 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = tv === 100 ? p.danger : p.ink2;
+      ctx.textAlign = 'center';
+      ctx.fillText(tv === 100 ? '100% LIMIT' : (tv + '%'), x, padT + plotH + 16);
+    });
+
+    // Shaded breach zone (>100%)
+    var x100 = xOf(100);
+    ctx.fillStyle = p.dangerDim;
+    ctx.fillRect(x100, padT - 4, padL + plotW - x100, plotH + 6);
+
+    var n = fw.rules.length;
+    var rowH = plotH / n;
+    var barH = Math.max(12, Math.min(20, rowH * 0.54));
+
+    fw.rules.forEach(function (r, idx) {
+      var cy = padT + rowH * (idx + 0.5);
+      var y = cy - barH / 2;
+
+      // Label
+      ctx.fillStyle = r.passed ? p.ink1 : p.danger;
+      ctx.font = (r.passed ? '500 ' : '700 ') + '10.5px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(r.index + '. ' + r.code, padL - 10, cy);
+
+      // Track
+      ctx.fillStyle = p.bg2;
+      ctx.fillRect(padL, y, plotW, barH);
+
+      // Fill bar
+      var util = Math.max(0, r.utilization_pct);
+      var fillW = Math.max(r.passed ? 3 : 8, (Math.min(util, maxPct) / maxPct) * plotW);
+      ctx.fillStyle = !r.passed ? p.danger : (util >= 75 ? p.amber : p.ok);
+      ctx.fillRect(padL, y, fillW, barH);
+
+      // Status text on right
+      ctx.fillStyle = r.passed ? p.ok : p.danger;
+      ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'left';
+      var valStr = r.code === 'HALTED_SYMBOL'
+        ? (r.passed ? 'ACTIVE' : 'HALTED')
+        : (util.toFixed(0) + '%');
+      ctx.fillText((r.passed ? '✓ ' : '✗ ') + valStr, padL + plotW + 8, cy);
+    });
+
+    // Header stamp
+    ctx.fillStyle = fw.verdict === 'APPROVED' ? p.ok : p.danger;
+    ctx.font = '700 10.5px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(
+      'VERDICT: ' + fw.verdict + ' (' + fw.action_code + ') · ' + fw.passed_count + '/7 PASSED',
+      padL, 7
+    );
+  }
+
+  /* ==================== CHART 2: REG-T VS PM MARGIN SHOCK CURVE ==================== */
+  function drawMarginChart(mg) {
+    var cv = setupCanvas($('#cv-margin'));
+    var ctx = cv.ctx, w = cv.w, h = cv.h, p = cv.p;
+    var padL = 54, padR = 24, padT = 28, padB = 34;
+    var plotW = Math.max(80, w - padL - padR);
+    var plotH = Math.max(80, h - padT - padB);
+
+    var maxDrop = 50;
+    var minY = -20;
+    var maxY = Math.max(60, Math.min(100, Math.ceil(mg.equity_ratio_pct / 10) * 10 + 10));
+
+    var xOf = function (d) { return padL + (Math.max(0, Math.min(maxDrop, d)) / maxDrop) * plotW; };
+    var yOf = function (eqr) { return padT + (1 - (Math.max(minY, Math.min(maxY, eqr)) - minY) / (maxY - minY)) * plotH; };
+
+    // Shaded wipeout zone (< 0%)
+    var y0 = yOf(0);
+    ctx.fillStyle = p.dangerDim;
+    ctx.fillRect(padL, y0, plotW, padT + plotH - y0);
+
+    // Shaded maintenance margin call zone (0% .. m_maint)
+    var ym = yOf(mg.m_maint * 100);
+    ctx.fillStyle = p.amberDim;
+    ctx.fillRect(padL, ym, plotW, Math.max(0, y0 - ym));
+
+    // Horizontal grid
+    ctx.font = '10px "SF Mono", ui-monospace, Menlo, monospace';
+    for (var gy = Math.ceil(minY / 20) * 20; gy <= maxY; gy += 20) {
+      var y = Math.round(yOf(gy)) + 0.5;
+      ctx.strokeStyle = gy === 0 ? p.danger : p.grid;
+      ctx.lineWidth = gy === 0 ? 1.2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + plotW, y);
+      ctx.stroke();
+      ctx.fillStyle = gy === 0 ? p.danger : p.ink2;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(gy + '%', padL - 7, y);
+    }
+
+    // Vertical grid (drop %)
+    for (var gx = 0; gx <= 50; gx += 10) {
+      var x = Math.round(xOf(gx)) + 0.5;
+      ctx.strokeStyle = p.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, padT);
+      ctx.lineTo(x, padT + plotH);
+      ctx.stroke();
+      ctx.fillStyle = p.ink2;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('-' + gx + '%', x, padT + plotH + 8);
+    }
+
+    // Reference threshold lines: Reg-T 25% & PM 15% & active m_maint
+    var drawHRef = function (pct, label, color, dashed) {
+      var y = Math.round(yOf(pct)) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = dashed ? 1.2 : 1.7;
+      if (dashed) ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + plotW, y);
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.font = '600 9.5px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(label, padL + plotW - 4, y - 2);
+      ctx.restore();
+    };
+    drawHRef(25, 'Reg-T 25%', p.amber, mg.regime !== 'reg_t');
+    drawHRef(15, 'PM 15%', p.violet, mg.regime !== 'portfolio_margin');
+    if (Math.abs(mg.m_maint * 100 - 25) > 0.4 && Math.abs(mg.m_maint * 100 - 15) > 0.4) {
+      drawHRef(mg.m_maint * 100, 'Maint ' + (mg.m_maint * 100).toFixed(0) + '%', p.accent, false);
+    }
+
+    // Equity Ratio curve E(d)/MV(d)
+    ctx.strokeStyle = p.accent;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    mg.shock_curve.forEach(function (pt, idx) {
+      var px = xOf(pt.drop_pct);
+      var py = yOf(pt.eq_ratio_pct);
+      if (idx === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    // Analytical Drop-to-Margin-Call vertical cliff
+    if (!mg.unlevered && mg.drop_to_margin_call_pct <= maxDrop) {
+      var xc = Math.round(xOf(mg.drop_to_margin_call_pct)) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = p.danger;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      ctx.moveTo(xc, padT);
+      ctx.lineTo(xc, padT + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = p.danger;
+      ctx.beginPath();
+      ctx.arc(xc, ym, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.textAlign = xc > padL + plotW * 0.65 ? 'right' : 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(
+        'CALL CLIFF -' + mg.drop_to_margin_call_pct.toFixed(1) + '%',
+        xc + (xc > padL + plotW * 0.65 ? -6 : 6),
+        padT + 3
+      );
+      ctx.restore();
+    }
+
+    // 3-Day Crash Waypoints (D1, D2, D3)
+    mg.stress_days.slice(1).forEach(function (d) {
+      if (d.cum_drop_pct > maxDrop) return;
+      var dx = xOf(d.cum_drop_pct);
+      var dy = yOf(d.eq_ratio_pct);
+      var col = d.status === 'WIPEOUT' ? p.danger : (d.status === 'MARGIN_CALL' ? p.amber : p.ok);
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(dx, dy, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = p.inset;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.font = '700 9.5px "SF Mono", ui-monospace, Menlo, monospace';
+      var nearCliff = !mg.unlevered && Math.abs(d.cum_drop_pct - mg.drop_to_margin_call_pct) < 3.0;
+      ctx.textAlign = nearCliff ? 'left' : 'center';
+      ctx.textBaseline = nearCliff ? 'middle' : 'bottom';
+      ctx.fillText('D' + d.day, nearCliff ? (dx + 8) : dx, nearCliff ? (dy - 4) : (dy - 7));
+    });
+
+    // Top legend
+    ctx.font = '600 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = p.ink1;
+    ctx.fillText(
+      'E/MV Curve (' + mg.leverage.toFixed(2) + 'x) · Call -' + mg.drop_to_margin_call_pct.toFixed(1) + '% · Wipeout -' + mg.drop_to_wipeout_pct.toFixed(1) + '%',
+      padL, 7
+    );
+  }
+
+  /* ==================== CHART 3: THREE-WAY MATRIX + T+1 CASH BRIDGE ==================== */
+  function drawReconChart(rc) {
+    var cv = setupCanvas($('#cv-recon'));
+    var ctx = cv.ctx, w = cv.w, h = cv.h, p = cv.p;
+
+    var splitX = Math.floor(w * 0.54);
+    ctx.strokeStyle = p.rule;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(splitX + 0.5, 10);
+    ctx.lineTo(splitX + 0.5, h - 10);
+    ctx.stroke();
+
+    // LEFT: 3-Way Position Reconciliation Matrix
+    var cols = ['T↔B', 'B↔C', 'T↔C', 'DIV'];
+    var mL = 62, mT = 34, mR = splitX - 16, mB = h - 16;
+    var rows = rc.rows;
+    var colW = (mR - mL) / cols.length;
+    var rowH = Math.min(22, (mB - mT) / Math.max(1, rows.length));
+
+    ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = p.ink1;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(state.lang === 'zh' ? '三方持仓对账矩阵' : '3-WAY POSITION MATRIX', 14, 10);
+
+    cols.forEach(function (c, ci) {
+      ctx.fillStyle = p.ink2;
+      ctx.textAlign = 'center';
+      ctx.fillText(c, mL + colW * (ci + 0.5), 21);
+    });
+
+    rows.forEach(function (r, ri) {
+      var y = mT + ri * rowH;
+      ctx.fillStyle = r.severity === 'CLEAN' ? p.ink1 : (r.severity === 'WARN' ? p.amber : p.danger);
+      ctx.font = (r.severity === 'CLEAN' ? '500 ' : '700 ') + '10px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(r.symbol, mL - 8, y + rowH / 2);
+
+      var states = [
+        r.share_diff_tb === 0 ? 'OK' : 'CRIT',
+        r.share_diff_bc === 0 ? 'OK' : 'CRIT',
+        r.share_diff_tc === 0 ? 'OK' : 'CRIT',
+        Math.abs(r.div_diff_usd) < 1e-9 ? 'OK' : 'WARN'
+      ];
+      var vals = [
+        r.share_diff_tb === 0 ? '0' : ((r.share_diff_tb > 0 ? '+' : '') + r.share_diff_tb),
+        r.share_diff_bc === 0 ? '0' : ((r.share_diff_bc > 0 ? '+' : '') + r.share_diff_bc),
+        r.share_diff_tc === 0 ? '0' : ((r.share_diff_tc > 0 ? '+' : '') + r.share_diff_tc),
+        Math.abs(r.div_diff_usd) < 1e-9 ? '0.00' : r.div_diff_usd.toFixed(2)
+      ];
+
+      states.forEach(function (st, ci) {
+        var cx = mL + ci * colW + 2;
+        var cw = colW - 4;
+        var ch = Math.max(12, rowH - 3);
+        ctx.fillStyle = st === 'OK' ? p.okDim : (st === 'WARN' ? p.amberDim : p.dangerDim);
+        ctx.fillRect(cx, y + 1.5, cw, ch);
+        ctx.strokeStyle = st === 'OK' ? p.ok : (st === 'WARN' ? p.amber : p.danger);
+        ctx.lineWidth = st === 'OK' ? 0.6 : 1.3;
+        ctx.strokeRect(cx + 0.5, y + 2, cw - 1, ch - 1);
+        ctx.fillStyle = st === 'OK' ? p.ok : (st === 'WARN' ? p.amber : p.danger);
+        ctx.font = (st === 'OK' ? '500 ' : '700 ') + '9.5px "SF Mono", ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(vals[ci], cx + cw / 2, y + 1.5 + ch / 2);
+      });
+    });
+
+    // RIGHT: T+1 Cash Bridge Bars
+    var bL = splitX + 18, bR = w - 18, bT = 36, bB = h - 38;
+    var bW = Math.max(80, bR - bL);
+    var bH = Math.max(80, bB - bT);
+    var cb = rc.cash_bridge;
+
+    ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = p.ink1;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(state.lang === 'zh' ? 'T+1 现金对账桥 ($)' : 'T+1 CASH BRIDGE ($)', bL, 10);
+
+    var bars = [
+      { lbl: 'Start', val: cb.start_cash_usd, col: p.accent },
+      { lbl: 'Trades', val: -cb.trade_outflow_usd, col: p.violet },
+      { lbl: 'ExpCash', val: cb.expected_ending_cash_usd, col: p.ok },
+      { lbl: 'BrkCash', val: cb.broker_ending_cash_usd, col: Math.abs(cb.broker_ending_cash_usd - cb.expected_ending_cash_usd) > 1e-9 ? p.danger : p.ok },
+      { lbl: 'CusCash', val: cb.custody_ending_cash_usd, col: Math.abs(cb.custody_ending_cash_usd - cb.expected_ending_cash_usd) > 1e-9 ? (rc.severity === 'WARN' ? p.amber : p.danger) : p.ok }
+    ];
+
+    var maxAbs = Math.max(500000, ...bars.map(function (b) { return Math.abs(b.val); }));
+    var slotW = bW / bars.length;
+    var barW = Math.min(44, slotW * 0.56);
+
+    bars.forEach(function (b, idx) {
+      var cx = bL + slotW * (idx + 0.5);
+      var bh = Math.max(6, (Math.abs(b.val) / maxAbs) * (bH - 18));
+      var by = bB - bh;
+      ctx.fillStyle = b.col;
+      ctx.fillRect(cx - barW / 2, by, barW, bh);
+
+      ctx.fillStyle = p.ink0;
+      ctx.font = '600 9.5px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      var kVal = (b.val < 0 ? '-' : '') + '$' + (Math.abs(b.val) / 1000).toFixed(1) + 'k';
+      ctx.fillText(kVal, cx, by - 3);
+
+      ctx.fillStyle = p.ink2;
+      ctx.textBaseline = 'top';
+      ctx.fillText(b.lbl, cx, bB + 6);
+    });
+
+    // Bottom delta callout
+    ctx.fillStyle = rc.severity === 'CLEAN' ? p.ok : (rc.severity === 'WARN' ? p.amber : p.danger);
+    ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    ctx.fillText('ΔCash: ' + fmtSignedUsd(rc.cash_diff_usd, 2) + ' · ΔNAV: ' + (rc.nav_diff_bps >= 0 ? '+' : '') + rc.nav_diff_bps.toFixed(4) + ' bps', bR, 10);
+  }
+
+  /* ==================== LOAD PRESET INTO CONTROLS ==================== */
+  function loadAttackPreset(id) {
+    var preset = E.ATTACK_PRESETS[id] || E.ATTACK_PRESETS.clean_order;
+    state.attackId = preset.id;
+    state.killManual = Boolean(preset.kill_switch_manual);
+    state.portOverride = Object.assign({}, preset.portfolio_override);
+
+    $('#fw-sym').value = preset.order.symbol;
+    $('#fw-side').value = preset.order.side;
+    $('#fw-qty').value = String(preset.order.qty);
+    $('#fw-lpx').value = String(preset.order.limit_px);
+    $('#fw-rpx').value = String(preset.order.ref_px);
+    $('#fw-adv').value = String(preset.order.adv_shares);
+    $('#fw-halted').checked = Boolean(preset.order.halted);
+    $('#fw-dd').value = String(preset.portfolio_override.intraday_dd_pct);
+
+    $$('#ga-preset-row button').forEach(function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-attack') === preset.id);
+    });
+    updateKillBtnLabel();
+  }
+
+  /* ==================== MASTER RECOMPUTE & RENDER ==================== */
+  function renderAll() {
+    // Gate A inputs
+    var order = {
+      symbol: $('#fw-sym').value || 'NVDA',
+      side: $('#fw-side').value || 'BUY',
+      qty: parseFloat($('#fw-qty').value) || 0,
+      limit_px: parseFloat($('#fw-lpx').value) || 1,
+      ref_px: parseFloat($('#fw-rpx').value) || 1,
+      adv_shares: parseFloat($('#fw-adv').value) || 1000000,
+      halted: $('#fw-halted').checked
+    };
+    var port = {
+      nav_usd: 1000000.0,
+      gross_notional_usd: state.portOverride.gross_notional_usd,
+      net_notional_usd: state.portOverride.net_notional_usd,
+      intraday_dd_pct: parseFloat($('#fw-dd').value)
+    };
+    if (!Number.isFinite(port.intraday_dd_pct)) port.intraday_dd_pct = -0.35;
+
+    var limits = {
+      kill_switch_manual: state.killManual,
+      daily_dd_limit_pct: parseFloat($('#fw-dd-lim').value) || 3.0,
+      max_collar_pct: parseFloat($('#fw-collar-lim').value) || 3.0,
+      max_adv_pct: parseFloat($('#fw-adv-lim').value) || 2.0,
+      max_order_usd: (parseFloat($('#fw-order-lim').value) || 120) * 1000.0,
+      w_max_pct: parseFloat($('#fw-wmax-lim').value) || 10.0,
+      max_gross_lev: parseFloat($('#fw-glev-lim').value) || 2.0,
+      max_net_lev: parseFloat($('#fw-glev-lim').value) || 2.0
+    };
+    var fw = E.evaluatePretradeFirewall(order, port, limits);
+
+    // Gate A labels & KPIs
+    $('#lbl-fw-notional').textContent = fmtUsd(fw.order.order_notional, 0);
+    $('#lbl-fw-qty').textContent = fw.order.qty.toLocaleString('en-US');
+    $('#lbl-fw-collar').textContent = fw.metrics.collar_dev_pct.toFixed(2) + '%';
+    $('#lbl-fw-adv').textContent = fw.metrics.adv_part_pct.toFixed(3) + '%';
+    $('#lbl-fw-dd').textContent = fw.metrics.intraday_dd_pct.toFixed(2) + '%';
+    $('#lbl-fw-caps').textContent = fw.limits.max_collar_pct.toFixed(0) + '%/' + fw.limits.max_adv_pct.toFixed(0) + '%/' + (fw.limits.max_order_usd / 1000).toFixed(0) + 'k';
+    $('#lbl-fw-lev').textContent = fw.limits.w_max_pct.toFixed(0) + '% / ' + fw.limits.max_gross_lev.toFixed(1) + 'x';
+
+    var gaPill = $('#ga-verdict-pill');
+    gaPill.textContent = fw.verdict + ' · ' + fw.action_code;
+    gaPill.className = 'verdict-pill ' + (fw.verdict === 'APPROVED' ? 'verdict-pill--ok' : 'verdict-pill--danger');
+    var atkPreset = E.ATTACK_PRESETS[state.attackId];
+    $('#ga-desc').textContent = atkPreset ? (state.lang === 'zh' ? atkPreset.desc_zh : atkPreset.desc_en) : '';
+    $('#ga-trace-meta').textContent = fw.passed_count + '/7 PASS · ' + fw.total_latency_us.toFixed(1) + ' µs';
+
+    $('#kpi-fw-action').textContent = fw.action_code;
+    $('#kpi-fw-verdict').textContent = fw.verdict;
+    $('#kpi-fw-verdict').className = 'kpi-val ' + (fw.verdict === 'APPROVED' ? 'c-ok' : 'c-danger');
+    $('#kpi-fw-sub').textContent = fw.triggered_rules.length ? ('Blocked: ' + fw.triggered_rules.join(', ')) : (state.lang === 'zh' ? '7/7 全部通过放行' : 'All 7 gates cleared');
+
+    $('#kpi-fw-lat').textContent = fw.total_latency_us.toFixed(1) + ' µs';
+    $('#kpi-fw-lev').textContent = fw.metrics.post_gross_lev.toFixed(2) + 'x';
+    $('#kpi-fw-lev').className = 'kpi-val ' + (fw.metrics.post_gross_lev > fw.limits.max_gross_lev ? 'c-danger' : 'c-accent');
+    $('#kpi-fw-conc').textContent = fw.order.symbol + ' ' + fw.metrics.post_single_weight_pct.toFixed(2) + '% · Net ' + fw.metrics.post_net_lev.toFixed(2) + 'x';
+
+    // Rule trace table
+    var tbA = $('#ga-trace-body');
+    tbA.innerHTML = '';
+    fw.rules.forEach(function (r) {
+      var tr = document.createElement('tr');
+      if (!r.passed) tr.className = 'row-bad';
+      var obsTxt = '';
+      if (r.code === 'KILL_SWITCH') obsTxt = r.observed.toFixed(2) + '% vs ' + r.threshold.toFixed(1) + '%';
+      else if (r.code === 'HALTED_SYMBOL') obsTxt = r.passed ? 'ACTIVE' : 'HALTED (frozen)';
+      else if (r.code === 'ORDER_NOTIONAL_CAP') obsTxt = fmtUsd(r.observed, 0) + ' / ' + fmtUsd(r.threshold, 0);
+      else if (r.code === 'GROSS_NET_LEVERAGE') obsTxt = r.observed.toFixed(2) + 'x / ' + r.threshold.toFixed(2) + 'x';
+      else if (r.code === 'ADV_PARTICIPATION') obsTxt = r.observed.toFixed(3) + '% / ' + r.threshold.toFixed(1) + '%';
+      else obsTxt = r.observed.toFixed(2) + '% / ' + r.threshold.toFixed(1) + '%';
+
+      tr.innerHTML =
+        '<td>' + r.index + '</td>' +
+        '<td><strong>' + r.code + '</strong></td>' +
+        '<td>' + obsTxt + '</td>' +
+        '<td><span class="tag-pill ' + (r.passed ? 'tag-pass' : 'tag-fail') + '">' + (r.passed ? 'PASS' : 'BLOCK') + '</span></td>' +
+        '<td class="r">' + r.latency_us.toFixed(1) + '</td>';
+      tbA.appendChild(tr);
+    });
+    drawFirewallChart(fw);
+
+    // Gate B inputs
+    var eqUsd = parseFloat($('#mg-eq').value) || 100000;
+    var lev = parseFloat($('#mg-lev').value) || 2.0;
+    var mvUsd = eqUsd * lev;
+    var mMaint = (parseFloat($('#mg-maint').value) || 25) / 100.0;
+    var s1 = parseFloat($('#mg-s1').value);
+    var s2 = parseFloat($('#mg-s2').value);
+    var s3 = parseFloat($('#mg-s3').value);
+
+    $('#lbl-mg-eq').textContent = fmtUsd(eqUsd, 0);
+    $('#lbl-mg-lev').textContent = lev.toFixed(2) + 'x (' + fmtUsd(mvUsd, 0) + ')';
+    $('#lbl-mg-maint').textContent = (mMaint * 100).toFixed(1) + '%';
+    $('#lbl-mg-s1').textContent = s1.toFixed(1) + '%';
+    $('#lbl-mg-s2').textContent = s2.toFixed(1) + '%';
+    $('#lbl-mg-s3').textContent = s3.toFixed(1) + '%';
+
+    var mg = E.evaluateMarginStress({
+      equity_usd: eqUsd,
+      market_value_usd: mvUsd,
+      regime: state.mgRegime,
+      m_maint_override: mMaint,
+      daily_shocks_pct: [s1, s2, s3]
+    });
+
+    var worstDay = mg.stress_days[3];
+    var gbPill = $('#gb-status-pill');
+    gbPill.textContent = worstDay.status === 'WIPEOUT' ? 'WIPEOUT' : (worstDay.status === 'MARGIN_CALL' ? ('MARGIN CALL · D' + mg.first_margin_call_day) : 'SURVIVED 3D');
+    gbPill.className = 'verdict-pill ' + (worstDay.status === 'WIPEOUT' ? 'verdict-pill--danger' : (worstDay.status === 'MARGIN_CALL' ? 'verdict-pill--amber' : 'verdict-pill--ok'));
+    $('#gb-formula-meta').textContent = 'd_call = -' + mg.drop_to_margin_call_pct.toFixed(2) + '% · Reg-T -' + mg.drop_to_call_regt_pct.toFixed(1) + '% vs PM -' + mg.drop_to_call_pm_pct.toFixed(1) + '%';
+    $('#gb-mult-meta').textContent = '1/m_maint = ' + mg.liquidation_multiplier.toFixed(2) + 'x · Loan ' + fmtUsd(mg.margin_loan_usd, 0);
+
+    $('#kpi-mg-reg').textContent = mg.regime === 'reg_t' ? 'REG-T' : 'PORT. MARGIN';
+    $('#kpi-mg-dcall').textContent = mg.unlevered ? 'N/A (1.0x)' : ('-' + mg.drop_to_margin_call_pct.toFixed(2) + '%');
+    $('#kpi-mg-dcall').className = 'kpi-val ' + (mg.drop_to_margin_call_pct < 12 ? 'c-danger' : (mg.drop_to_margin_call_pct < 25 ? 'c-amber' : 'c-ok'));
+    $('#kpi-mg-el').textContent = 'Excess Liq ' + fmtUsd(mg.excess_liquidity_usd, 0) + ' · Maint ' + (mg.m_maint * 100).toFixed(0) + '%';
+
+    $('#kpi-mg-day').textContent = mg.first_margin_call_day !== null ? ('CALL DAY ' + mg.first_margin_call_day) : 'NO CALL';
+    $('#kpi-mg-sell').textContent = fmtUsd(worstDay.forced_sell_usd, 0);
+    $('#kpi-mg-sell').className = 'kpi-val ' + (worstDay.forced_sell_usd > 0 ? 'c-danger' : 'c-ok');
+    $('#kpi-mg-wipe').textContent = 'Wipeout -' + mg.drop_to_wipeout_pct.toFixed(1) + '% · D3 Cum -' + worstDay.cum_drop_pct.toFixed(1) + '%';
+
+    $('#gb-mini-stats').innerHTML =
+      '<div class="mini-card"><div class="mini-k">MARGIN LOAN L</div><div class="mini-v">' + fmtUsd(mg.margin_loan_usd, 0) + '</div></div>' +
+      '<div class="mini-card"><div class="mini-k">EXCESS LIQUIDITY</div><div class="mini-v ' + (mg.excess_liquidity_usd < 0 ? 'c-danger' : 'c-ok') + '">' + fmtUsd(mg.excess_liquidity_usd, 0) + '</div></div>' +
+      '<div class="mini-card"><div class="mini-k">DROP TO CALL</div><div class="mini-v c-amber">-' + mg.drop_to_margin_call_pct.toFixed(2) + '%</div></div>' +
+      '<div class="mini-card"><div class="mini-k">LIQ. MULTIPLIER</div><div class="mini-v c-accent">' + mg.liquidation_multiplier.toFixed(2) + 'x</div></div>';
+
+    var tbB = $('#gb-stress-body');
+    tbB.innerHTML = '';
+    mg.stress_days.forEach(function (d) {
+      var tr = document.createElement('tr');
+      if (d.status === 'WIPEOUT') tr.className = 'row-bad';
+      else if (d.status === 'MARGIN_CALL') tr.className = 'row-warn';
+      var stCls = d.status === 'OK' ? 'tag-pass' : (d.status === 'MARGIN_CALL' ? 'tag-warn' : 'tag-fail');
+      tr.innerHTML =
+        '<td><strong>Day ' + d.day + '</strong></td>' +
+        '<td class="r">' + (d.day === 0 ? '0.0% / 0.0%' : (d.shock_pct.toFixed(1) + '% / -' + d.cum_drop_pct.toFixed(1) + '%')) + '</td>' +
+        '<td class="r">' + fmtUsd(d.mv_usd, 0) + '</td>' +
+        '<td class="r">' + fmtUsd(d.equity_usd, 0) + '</td>' +
+        '<td class="r">' + d.eq_ratio_pct.toFixed(1) + '%</td>' +
+        '<td class="r"><strong>' + fmtUsd(d.forced_sell_usd, 0) + '</strong></td>' +
+        '<td><span class="tag-pill ' + stCls + '">' + d.status + '</span></td>';
+      tbB.appendChild(tr);
+    });
+    drawMarginChart(mg);
+
+    // Gate C T+1 Reconciliation
+    var rc = E.evaluateT1Reconciliation(state.reconScenario);
+    var gcPill = $('#gc-sev-pill');
+    gcPill.textContent = rc.severity + ' · ' + rc.break_count + ' BREAK' + (rc.break_count === 1 ? '' : 'S');
+    gcPill.className = 'verdict-pill ' + (rc.severity === 'CLEAN' ? 'verdict-pill--ok' : (rc.severity === 'WARN' ? 'verdict-pill--amber' : 'verdict-pill--danger'));
+    $('#gc-nav-meta').textContent = 'Target ' + fmtUsd(rc.target_nav_usd, 2) + ' · Broker ' + fmtUsd(rc.broker_nav_usd, 2) + ' · Custody ' + fmtUsd(rc.custody_nav_usd, 2);
+    $('#gc-bridge-meta').textContent = 'Start $500,000 → ExpCash ' + fmtUsd(rc.cash_bridge.expected_ending_cash_usd, 2) + ' · CusCash ' + fmtUsd(rc.cash_bridge.custody_ending_cash_usd, 2);
+
+    var diagBox = $('#gc-diag-box');
+    diagBox.className = 'diag-box ' + (rc.severity === 'CLEAN' ? 'diag-box--ok' : (rc.severity === 'WARN' ? 'diag-box--warn' : 'diag-box--danger'));
+    diagBox.textContent = state.lang === 'zh' ? rc.diagnosis_zh : rc.diagnosis_en;
+
+    $('#kpi-rc-cnt').textContent = rc.break_count + ' BREAKS';
+    $('#kpi-rc-sev').textContent = rc.severity;
+    $('#kpi-rc-sev').className = 'kpi-val ' + (rc.severity === 'CLEAN' ? 'c-ok' : (rc.severity === 'WARN' ? 'c-amber' : 'c-danger'));
+    $('#kpi-rc-pos').textContent = rc.position_count + ' positions · 3-way matched';
+
+    $('#kpi-rc-bps').textContent = (rc.nav_diff_bps >= 0 ? '+' : '') + rc.nav_diff_bps.toFixed(4) + ' bps';
+    $('#kpi-rc-cash').textContent = fmtSignedUsd(rc.cash_diff_usd, 2);
+    $('#kpi-rc-cash').className = 'kpi-val ' + (rc.severity === 'CLEAN' ? 'c-ok' : (rc.severity === 'WARN' ? 'c-amber' : 'c-danger'));
+    $('#kpi-rc-sh').textContent = 'ΔShares ' + rc.share_diff_total + ' · ΔNAV ' + fmtSignedUsd(rc.nav_diff_usd, 2);
+
+    var tbC = $('#gc-recon-body');
+    tbC.innerHTML = '';
+    rc.rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      if (r.severity === 'CRITICAL') tr.className = 'row-bad';
+      else if (r.severity === 'WARN') tr.className = 'row-warn';
+      var sevCls = r.severity === 'CLEAN' ? 'tag-pass' : (r.severity === 'WARN' ? 'tag-warn' : 'tag-fail');
+      tr.innerHTML =
+        '<td><strong>' + r.symbol + '</strong></td>' +
+        '<td class="r">' + r.target_shares + '</td>' +
+        '<td class="r">' + r.broker_shares + '</td>' +
+        '<td class="r">' + r.custody_shares + '</td>' +
+        '<td class="r"><strong>' + r.max_abs_share_diff + '</strong></td>' +
+        '<td class="r">' + fmtUsd(r.mark_px, 2) + '</td>' +
+        '<td class="r">' + fmtUsd(r.expected_div_usd, 2) + '</td>' +
+        '<td class="r">' + fmtUsd(r.custody_div_usd, 2) + '</td>' +
+        '<td><span class="tag-pill ' + sevCls + '">' + r.severity + '</span></td>' +
+        '<td>' + (state.lang === 'zh' ? r.note_zh : r.note_en) + '</td>';
+      tbC.appendChild(tr);
+    });
+    drawReconChart(rc);
+
+    window.__lastFirewallState = { firewall: fw, margin: mg, recon: rc };
+  }
+
+  /* ==================== EVENT BINDINGS ==================== */
+  $('#btn-lang').addEventListener('click', function () {
+    state.lang = state.lang === 'zh' ? 'en' : 'zh';
+    document.documentElement.setAttribute('data-lang', state.lang);
+    document.documentElement.setAttribute('lang', state.lang === 'en' ? 'en' : 'zh-CN');
+    try { localStorage.setItem('studio-lang', state.lang); } catch (e) {}
+    applyI18n();
+    renderAll();
+  });
+
+  $('#btn-theme').addEventListener('click', function () {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    try { localStorage.setItem('studio-theme', state.theme); } catch (e) {}
+    paletteCache = null;
+    applyI18n();
+    renderAll();
+  });
+
+  $('#btn-market').addEventListener('click', function () {
+    state.market = state.market === 'us' ? 'cn' : 'us';
+    document.documentElement.setAttribute('data-market', state.market);
+    try { localStorage.setItem('studio-market', state.market); } catch (e) {}
+    paletteCache = null;
+    applyI18n();
+    renderAll();
+  });
+
+  $$('#ga-preset-row button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      loadAttackPreset(btn.getAttribute('data-attack'));
+      renderAll();
+    });
+  });
+
+  $('#btn-kill-switch').addEventListener('click', function () {
+    state.killManual = !state.killManual;
+    updateKillBtnLabel();
+    renderAll();
+  });
+
+  ['#fw-sym', '#fw-side', '#fw-qty', '#fw-lpx', '#fw-rpx', '#fw-adv', '#fw-halted', '#fw-dd',
+   '#fw-dd-lim', '#fw-collar-lim', '#fw-adv-lim', '#fw-order-lim', '#fw-wmax-lim', '#fw-glev-lim',
+   '#mg-eq', '#mg-lev', '#mg-maint', '#mg-s1', '#mg-s2', '#mg-s3'].forEach(function (sel) {
+    var node = $(sel);
+    if (!node) return;
+    node.addEventListener('input', renderAll);
+    node.addEventListener('change', renderAll);
+  });
+
+  $$('[data-regime]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.mgRegime = btn.getAttribute('data-regime');
+      $$('[data-regime]').forEach(function (b) { b.classList.toggle('is-on', b === btn); });
+      $('#mg-maint').value = state.mgRegime === 'portfolio_margin' ? '15' : '25';
+      renderAll();
+    });
+  });
+
+  $$('[data-mgpreset]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var k = btn.getAttribute('data-mgpreset');
+      if (k === 'regt_2x') {
+        state.mgRegime = 'reg_t'; $('#mg-lev').value = '2.0'; $('#mg-maint').value = '25';
+        $('#mg-s1').value = '-12'; $('#mg-s2').value = '-14'; $('#mg-s3').value = '-12';
+      } else if (k === 'regt_15x') {
+        state.mgRegime = 'reg_t'; $('#mg-lev').value = '1.5'; $('#mg-maint').value = '25';
+        $('#mg-s1').value = '-10'; $('#mg-s2').value = '-10'; $('#mg-s3').value = '-10';
+      } else if (k === 'pm_4x') {
+        state.mgRegime = 'portfolio_margin'; $('#mg-lev').value = '4.0'; $('#mg-maint').value = '15';
+        $('#mg-s1').value = '-6'; $('#mg-s2').value = '-8'; $('#mg-s3').value = '-7';
+      } else if (k === 'pm_55x') {
+        state.mgRegime = 'portfolio_margin'; $('#mg-lev').value = '5.5'; $('#mg-maint').value = '15';
+        $('#mg-s1').value = '-6'; $('#mg-s2').value = '-7'; $('#mg-s3').value = '-8';
+      }
+      $$('[data-regime]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-regime') === state.mgRegime); });
+      renderAll();
+    });
+  });
+
+  $$('#gc-scen-row button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.reconScenario = btn.getAttribute('data-recon');
+      $$('#gc-scen-row button').forEach(function (b) { b.classList.toggle('is-on', b === btn); });
+      renderAll();
+    });
+  });
+
+  // ResizeObserver for crisp HiDPI redraws without flicker
+  if (window.ResizeObserver) {
+    var roTimer = null;
+    var ro = new ResizeObserver(function () {
+      if (roTimer) cancelAnimationFrame(roTimer);
+      roTimer = requestAnimationFrame(renderAll);
+    });
+    ['#cv-firewall', '#cv-margin', '#cv-recon'].forEach(function (sel) {
+      var n = $(sel);
+      if (n && n.parentElement) ro.observe(n.parentElement);
+    });
+  }
+
+  loadAttackPreset('clean_order');
+  applyI18n();
+  renderAll();
+})();
+</script>
+</body>
+</html>

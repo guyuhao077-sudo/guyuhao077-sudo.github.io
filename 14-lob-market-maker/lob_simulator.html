@@ -93,6 +93,10 @@
       --lob-naive: #7c3aed;
     }
 
+    html {
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
+    }
     * { box-sizing: border-box; }
     body.lob-body {
       margin: 0;
@@ -171,6 +175,17 @@
       background: var(--qs-bull-soft);
       color: var(--qs-bull);
     }
+    .lob-pill--paused {
+      border-color: var(--qs-warn-line);
+      background: var(--qs-warn-soft);
+      color: var(--qs-warn);
+    }
+    .lob-pill--status {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      line-height: 16px;
+      min-height: 22px;
+    }
     .lob-pulse {
       width: 6px;
       height: 6px;
@@ -215,12 +230,16 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-height: 78px;
       position: relative;
       overflow: hidden;
     }
     .lob-kpi__label {
       font-family: var(--qs-font-mono);
+      font-variant-numeric: tabular-nums;
       font-size: 10px;
+      line-height: 14px;
+      min-height: 14px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--qs-text-3);
@@ -228,6 +247,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
     }
     .lob-kpi__val {
       font-family: var(--qs-font-mono);
@@ -236,12 +256,16 @@
       font-weight: 650;
       letter-spacing: -0.02em;
       color: var(--qs-text-1);
-      line-height: 1.15;
+      line-height: 22px;
+      min-height: 22px;
+      white-space: nowrap;
     }
     .lob-kpi__sub {
       font-family: var(--qs-font-mono);
       font-variant-numeric: tabular-nums;
       font-size: 11px;
+      line-height: 16px;
+      min-height: 16px;
       color: var(--qs-text-3);
       white-space: nowrap;
       overflow: hidden;
@@ -251,6 +275,39 @@
     .val-bear { color: var(--qs-bear) !important; }
     .val-warn { color: var(--qs-warn) !important; }
     .val-accent { color: var(--qs-accent) !important; }
+
+    /* Synthetic 24/7 Market Provenance Notice */
+    .lob-sim-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--qs-info-soft);
+      border: 1px solid var(--qs-info-line);
+      color: var(--qs-text-2);
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .lob-sim-banner__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      background: var(--qs-info);
+    }
+    .lob-sim-banner strong {
+      color: var(--qs-text-1);
+      font-weight: 620;
+    }
+    .lob-sim-banner code {
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      color: var(--qs-info);
+      background: var(--qs-surface-inset);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
 
     /* Control Deck */
     .lob-controls {
@@ -398,8 +455,17 @@
       font-family: var(--qs-font-mono);
       font-variant-numeric: tabular-nums;
       font-size: 10.5px;
-      line-height: 1.5;
+      line-height: 17px;
+      min-height: 50px;
       color: var(--qs-text-2);
+      overflow: hidden;
+    }
+    .lob-formula-card > div {
+      height: 17px;
+      line-height: 17px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .lob-formula-card .f-hi { color: var(--qs-warn); font-weight: 600; }
     .lob-formula-card .f-acc { color: var(--qs-accent); font-weight: 600; }
@@ -538,8 +604,14 @@
     }
 
     /* Mini fill tape */
+    .lob-tape-wrap {
+      min-height: 178px;
+      height: 178px;
+      overflow: hidden;
+    }
     .lob-tape {
       width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
       font-family: var(--qs-font-mono);
       font-variant-numeric: tabular-nums;
@@ -552,13 +624,23 @@
       text-transform: uppercase;
       color: var(--qs-text-3);
       padding: 4px 6px;
+      height: 24px;
+      line-height: 16px;
       border-bottom: 1px solid var(--qs-line-1);
       font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .lob-tape td {
       padding: 4px 6px;
+      height: 25px;
+      line-height: 16px;
       border-bottom: 1px solid var(--qs-line-1);
       color: var(--qs-text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .lob-tape tr:last-child td { border-bottom: none; }
     .lob-tag {
@@ -625,7 +707,7 @@
       </div>
     </div>
     <div class="lob-topbar-actions">
-      <span class="lob-pill lob-pill--live" id="status-pill"><span class="lob-pulse"></span><span id="status-text">LIVE · STEP 0</span></span>
+      <span class="lob-pill lob-pill--live lob-pill--status" id="status-pill"><span class="lob-pulse"></span><span id="status-text">SIMULATED 模拟撮合 · STEP 0</span></span>
       <button class="lob-btn lob-btn--mono" id="btn-market" title="切换盈亏红绿配色（订单簿买卖盘始终保持独立语义色）">市场: US 绿涨红跌</button>
       <button class="lob-btn lob-btn--mono" id="btn-theme" title="切换明暗主题">主题: Dark</button>
     </div>
@@ -668,6 +750,10 @@
 
     <!-- Playback, Presets, Flash Crash Shock & Parameter Sliders -->
     <section class="lob-controls" aria-label="仿真控制台">
+      <div class="lob-sim-banner" id="sim-provenance-banner" role="note">
+        <span class="lob-sim-banner__dot" aria-hidden="true"></span>
+        <span><strong>24/7 本地合成盘口</strong>（泊松随机订单流 + GBM，基准价 <code>$100</code>）· 不连接真实交易所，周末/休市也能随时演练做市算法</span>
+      </div>
       <div class="lob-controls-row">
         <div class="lob-btn-group">
           <button class="lob-btn lob-btn--primary" id="btn-play">⏸ 暂停 <span class="lob-kbd" style="color:rgba(255,255,255,0.85);border-color:rgba(255,255,255,0.28);background:rgba(0,0,0,0.18);">Space</span></button>
@@ -736,7 +822,7 @@
               <span class="lob-leg-item"><span style="color:var(--qs-bull);">●</span>买方主动 / <span style="color:var(--qs-bear);">●</span>卖方主动 / <span style="color:var(--qs-warn);">◎</span>毒流狙击</span>
             </div>
           </div>
-          <div class="lob-canvas-wrap">
+          <div class="lob-canvas-wrap" style="height:320px;">
             <canvas id="cv-price" height="320"></canvas>
           </div>
         </article>
@@ -754,7 +840,7 @@
               <span class="lob-leg-item"><span class="lob-swatch lob-swatch--dashed" style="color:var(--lob-naive);"></span>Naive 对称做市基准</span>
             </div>
           </div>
-          <div class="lob-canvas-wrap">
+          <div class="lob-canvas-wrap" style="height:310px;">
             <canvas id="cv-pnl" height="310"></canvas>
           </div>
         </article>
@@ -787,17 +873,26 @@
             <div class="lob-obi-bid" id="obi-bar-bid" style="width:50%;"></div>
             <div class="lob-obi-ask" id="obi-bar-ask" style="width:50%;"></div>
           </div>
-          <div class="lob-canvas-wrap">
+          <div class="lob-canvas-wrap" style="height:395px;">
             <canvas id="cv-depth" height="395"></canvas>
           </div>
-          <table class="lob-tape" aria-label="近期做市商成交明细">
-            <thead>
-              <tr><th>Step</th><th>动作</th><th>成交价</th><th>量</th><th>对手盘类型</th></tr>
-            </thead>
-            <tbody id="fill-tape-body">
-              <tr><td colspan="5" style="text-align:center;color:var(--qs-text-4);">等待撮合成交…</td></tr>
-            </tbody>
-          </table>
+          <div class="lob-tape-wrap">
+            <table class="lob-tape" aria-label="近期做市商成交明细">
+              <colgroup>
+                <col style="width:16%;">
+                <col style="width:20%;">
+                <col style="width:18%;">
+                <col style="width:11%;">
+                <col style="width:35%;">
+              </colgroup>
+              <thead>
+                <tr><th>Step</th><th>动作</th><th>成交价</th><th>量</th><th>对手盘类型</th></tr>
+              </thead>
+              <tbody id="fill-tape-body">
+                <tr><td colspan="5" style="text-align:center;color:var(--qs-text-4);">等待撮合成交…</td></tr>
+              </tbody>
+            </table>
+          </div>
         </article>
 
         <article class="lob-panel">
@@ -808,7 +903,7 @@
             </div>
             <button class="lob-btn lob-btn--primary lob-btn--mono" id="btn-bench-100k">实测 100,000 笔撮合吞吐</button>
           </div>
-          <div class="lob-canvas-wrap">
+          <div class="lob-canvas-wrap" style="height:162px;">
             <canvas id="cv-bench" height="162"></canvas>
           </div>
           <div class="lob-bench-meta" id="bench-readout">
@@ -1749,8 +1844,85 @@
     const cvDepth = el('cv-depth');
     const cvBench = el('cv-bench');
 
-    function cssVar(name) {
-      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const CANVAS_SPECS = [
+      { canvas: cvPrice, height: 320 },
+      { canvas: cvPnl,   height: 310 },
+      { canvas: cvDepth, height: 395 },
+      { canvas: cvBench, height: 162 }
+    ];
+
+    // Cached palette — refreshed ONLY on boot and theme/market toggle (zero getComputedStyle in rAF!)
+    const palette = {};
+    function refreshPalette() {
+      const cs = getComputedStyle(document.documentElement);
+      const g = (name) => cs.getPropertyValue(name).trim();
+      palette.bg = g('--qs-bg') || '#0b0c10';
+      palette.surface2 = g('--qs-surface-2') || '#13151b';
+      palette.surface3 = g('--qs-surface-3') || '#181b22';
+      palette.line1 = g('--qs-line-1') || 'rgba(255,255,255,0.06)';
+      palette.grid = g('--qs-grid') || 'rgba(255,255,255,0.055)';
+      palette.axis = g('--qs-axis') || 'rgba(255,255,255,0.18)';
+      palette.text1 = g('--qs-text-1') || '#eceef2';
+      palette.text2 = g('--qs-text-2') || '#b4bac5';
+      palette.text3 = g('--qs-text-3') || '#8a919e';
+      palette.accent = g('--qs-accent') || '#8b93ff';
+      palette.bull = g('--qs-bull') || '#34d399';
+      palette.bear = g('--qs-bear') || '#ff6b7a';
+      palette.warn = g('--qs-warn') || '#f7b955';
+      palette.info = g('--qs-info') || '#5cb8ff';
+      palette.bid = g('--lob-bid') || '#22c58b';
+      palette.bidBar = g('--lob-bid-bar') || 'rgba(34,197,139,0.24)';
+      palette.bidWall = g('--lob-bid-wall') || 'rgba(34,197,139,0.085)';
+      palette.ask = g('--lob-ask') || '#f25c6e';
+      palette.askBar = g('--lob-ask-bar') || 'rgba(242,92,110,0.24)';
+      palette.askWall = g('--lob-ask-wall') || 'rgba(242,92,110,0.085)';
+      palette.mmGlow = g('--lob-mm-glow') || 'rgba(247,185,85,0.20)';
+      palette.mmStroke = g('--lob-mm-stroke') || '#f7b955';
+      palette.naive = g('--lob-naive') || '#a78bfa';
+    }
+
+    // Exponentially smoothed L2 depth X-axis scale (prevents depth bar strobing)
+    let smoothMaxCum = 0;
+    let smoothMaxLvl = 0;
+
+    // Flicker-free cached canvas backing sizes (updated ONLY via boot / debounced ResizeObserver / window resize)
+    const canvasCache = new WeakMap();
+    function syncCanvasSize(canvas, cssHeight) {
+      const parent = canvas.parentElement;
+      const w = Math.max(260, Math.round(parent ? parent.clientWidth : 600));
+      const h = cssHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const newW = Math.round(w * dpr);
+      const newH = Math.round(h * dpr);
+      const prev = canvasCache.get(canvas);
+      if (!prev || Math.abs(newW - prev.backW) > 2 || Math.abs(newH - prev.backH) > 2 || prev.dpr !== dpr) {
+        canvas.width = newW;
+        canvas.height = newH;
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        const ctx = prev ? prev.ctx : canvas.getContext('2d');
+        canvasCache.set(canvas, { ctx, w, h, dpr, backW: newW, backH: newH });
+        return true;
+      }
+      return false;
+    }
+
+    function syncAllCanvasSizes() {
+      let changed = false;
+      for (let i = 0; i < CANVAS_SPECS.length; i++) {
+        if (syncCanvasSize(CANVAS_SPECS[i].canvas, CANVAS_SPECS[i].height)) changed = true;
+      }
+      return changed;
+    }
+
+    function setupCanvas(canvas, cssHeight) {
+      let m = canvasCache.get(canvas);
+      if (!m) {
+        syncCanvasSize(canvas, cssHeight);
+        m = canvasCache.get(canvas);
+      }
+      m.ctx.setTransform(m.dpr, 0, 0, m.dpr, 0, 0);
+      return { ctx: m.ctx, w: m.w, h: m.h };
     }
 
     function readSliders() {
@@ -1829,6 +2001,8 @@
       sim = new E.LobSimulator(cfg);
       history = [];
       crashSteps = [];
+      smoothMaxCum = 0;
+      smoothMaxLvl = 0;
       pushHistoryPoint();
 
       const nPrime = typeof primeSteps === 'number' ? primeSteps : 200;
@@ -1842,22 +2016,6 @@
         pushHistoryPoint();
       }
       updateUI();
-    }
-
-    function setupCanvas(canvas, cssHeight) {
-      const parent = canvas.parentElement;
-      const w = Math.max(260, parent ? parent.clientWidth : 600);
-      const h = cssHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        canvas.style.width = w + 'px';
-        canvas.style.height = h + 'px';
-      }
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      return { ctx, w, h };
     }
 
     function fmtSignedDollar(v, digits) {
@@ -1914,7 +2072,7 @@
       el('l2-micro').textContent = '$' + micro.toFixed(3);
       const obiEl = el('l2-obi');
       obiEl.textContent = (obi >= 0 ? '+' : '') + (obi * 100).toFixed(1) + '%';
-      obiEl.style.color = obi >= 0 ? cssVar('--lob-bid') : cssVar('--lob-ask');
+      obiEl.style.color = obi >= 0 ? palette.bid : palette.ask;
       const bidPct = Math.max(4, Math.min(96, 50 + obi * 50));
       el('obi-bar-bid').style.width = bidPct.toFixed(1) + '%';
       el('obi-bar-ask').style.width = (100 - bidPct).toFixed(1) + '%';
@@ -1925,8 +2083,11 @@
         `<div>r(t) = ${mid.toFixed(2)} − (${sim.mm.q})·${varTerm.toFixed(4)} = <span class="f-hi">$${sim.mm.lastReservation.toFixed(3)}</span></div>` +
         `<div>δ = ${varTerm.toFixed(3)} + ${(sim.mm.lastOptimalSpread - varTerm).toFixed(3)} = <span class="f-acc">$${sim.mm.lastOptimalSpread.toFixed(3)}</span> (${(sim.mm.lastOptimalSpread * 100).toFixed(1)}t)</div>`;
 
-      // Status pill
-      el('status-text').textContent = `${running ? 'LIVE' : 'PAUSED'} · STEP ${sim.stepCount}`;
+      // Status pill (explicit simulated market provenance)
+      el('status-text').textContent = `${running ? 'SIMULATED 模拟撮合' : 'PAUSED 已暂停'} · STEP ${sim.stepCount}`;
+      const pillEl = el('status-pill');
+      pillEl.classList.toggle('lob-pill--live', running);
+      pillEl.classList.toggle('lob-pill--paused', !running);
 
       // Fill tape (last 6 fills)
       const tbody = el('fill-tape-body');
@@ -1953,15 +2114,15 @@
     // Canvas 1: Price & Avellaneda–Stoikov Quote Stream
     function drawPriceCanvas() {
       const { ctx, w, h } = setupCanvas(cvPrice, 320);
-      const bg = cssVar('--qs-bg');
-      const gridC = cssVar('--qs-grid');
-      const text3 = cssVar('--qs-text-3');
-      const text1 = cssVar('--qs-text-1');
-      const infoC = cssVar('--qs-info');
-      const warnC = cssVar('--qs-warn');
-      const accC = cssVar('--qs-accent');
-      const bullC = cssVar('--qs-bull');
-      const bearC = cssVar('--qs-bear');
+      const bg = palette.bg;
+      const gridC = palette.grid;
+      const text3 = palette.text3;
+      const text1 = palette.text1;
+      const infoC = palette.info;
+      const warnC = palette.warn;
+      const accC = palette.accent;
+      const bullC = palette.bull;
+      const bearC = palette.bear;
 
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
@@ -2152,19 +2313,19 @@
     // Canvas 2: Live L2 Order Book Depth Ladder + Cumulative Depth Wall
     function drawDepthCanvas() {
       const { ctx, w, h } = setupCanvas(cvDepth, 395);
-      const bg = cssVar('--qs-bg');
-      const line1 = cssVar('--qs-line-1');
-      const text1 = cssVar('--qs-text-1');
-      const text2 = cssVar('--qs-text-2');
-      const text3 = cssVar('--qs-text-3');
-      const bidC = cssVar('--lob-bid');
-      const bidBar = cssVar('--lob-bid-bar');
-      const bidWall = cssVar('--lob-bid-wall');
-      const askC = cssVar('--lob-ask');
-      const askBar = cssVar('--lob-ask-bar');
-      const askWall = cssVar('--lob-ask-wall');
-      const mmGlow = cssVar('--lob-mm-glow');
-      const mmStroke = cssVar('--lob-mm-stroke');
+      const bg = palette.bg;
+      const line1 = palette.line1;
+      const text1 = palette.text1;
+      const text2 = palette.text2;
+      const text3 = palette.text3;
+      const bidC = palette.bid;
+      const bidBar = palette.bidBar;
+      const bidWall = palette.bidWall;
+      const askC = palette.ask;
+      const askBar = palette.askBar;
+      const askWall = palette.askWall;
+      const mmGlow = palette.mmGlow;
+      const mmStroke = palette.mmStroke;
 
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
@@ -2182,10 +2343,14 @@
       let sumB = 0;
       for (let i = 0; i < bids.length; i++) { sumB += bids[i].volume; bidCum.push(sumB); }
 
-      const maxCum = Math.max(10, sumA, sumB);
-      let maxLvl = 5;
-      for (let i = 0; i < asks.length; i++) if (asks[i].volume > maxLvl) maxLvl = asks[i].volume;
-      for (let i = 0; i < bids.length; i++) if (bids[i].volume > maxLvl) maxLvl = bids[i].volume;
+      const curCum = Math.max(10, sumA, sumB);
+      let curLvl = 5;
+      for (let i = 0; i < asks.length; i++) if (asks[i].volume > curLvl) curLvl = asks[i].volume;
+      for (let i = 0; i < bids.length; i++) if (bids[i].volume > curLvl) curLvl = bids[i].volume;
+      smoothMaxCum = smoothMaxCum > 0 ? Math.max(curCum, smoothMaxCum * 0.96) : curCum;
+      smoothMaxLvl = smoothMaxLvl > 0 ? Math.max(curLvl, smoothMaxLvl * 0.96) : curLvl;
+      const maxCum = smoothMaxCum;
+      const maxLvl = smoothMaxLvl;
 
       const headerH = 22;
       const midBandH = 26;
@@ -2259,7 +2424,7 @@
 
       // Mid / Spread / Reservation Divider Band
       const midY = headerH + halfH;
-      ctx.fillStyle = cssVar('--qs-surface-2');
+      ctx.fillStyle = palette.surface2;
       ctx.fillRect(0, midY, w, midBandH);
       ctx.strokeStyle = line1;
       ctx.beginPath();
@@ -2331,15 +2496,15 @@
     // Canvas 3: Cumulative P&L Attribution (+ Naive Baseline) & Synchronized Inventory q(t)
     function drawPnlCanvas() {
       const { ctx, w, h } = setupCanvas(cvPnl, 310);
-      const bg = cssVar('--qs-bg');
-      const gridC = cssVar('--qs-grid');
-      const axisC = cssVar('--qs-axis');
-      const text1 = cssVar('--qs-text-1');
-      const text3 = cssVar('--qs-text-3');
-      const bullC = cssVar('--qs-bull');
-      const bearC = cssVar('--qs-bear');
-      const warnC = cssVar('--qs-warn');
-      const naiveC = cssVar('--lob-naive');
+      const bg = palette.bg;
+      const gridC = palette.grid;
+      const axisC = palette.axis;
+      const text1 = palette.text1;
+      const text3 = palette.text3;
+      const bullC = palette.bull;
+      const bearC = palette.bear;
+      const warnC = palette.warn;
+      const naiveC = palette.naive;
 
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
@@ -2505,15 +2670,15 @@
     // Canvas 4: Throughput Benchmark Bar (Rust Native vs Live Browser TypedArray)
     function drawBenchCanvas() {
       const { ctx, w, h } = setupCanvas(cvBench, 162);
-      const bg = cssVar('--qs-bg');
-      const surface3 = cssVar('--qs-surface-3');
-      const line1 = cssVar('--qs-line-1');
-      const text1 = cssVar('--qs-text-1');
-      const text2 = cssVar('--qs-text-2');
-      const text3 = cssVar('--qs-text-3');
-      const accC = cssVar('--qs-accent');
-      const bullC = cssVar('--qs-bull');
-      const warnC = cssVar('--qs-warn');
+      const bg = palette.bg;
+      const surface3 = palette.surface3;
+      const line1 = palette.line1;
+      const text1 = palette.text1;
+      const text2 = palette.text2;
+      const text3 = palette.text3;
+      const accC = palette.accent;
+      const bullC = palette.bull;
+      const warnC = palette.warn;
 
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
@@ -2614,12 +2779,19 @@
       drawPriceCanvas();
       drawDepthCanvas();
       drawPnlCanvas();
-      drawBenchCanvas();
+    }
+
+    function redrawStaticAndDynamic() {
+      if (sim) {
+        updateUI();
+        drawBenchCanvas();
+      }
     }
 
     window.__lobRedrawAll = function () {
+      refreshPalette();
       updateThemeButtons();
-      if (sim) updateUI();
+      redrawStaticAndDynamic();
     };
 
     function runBrowserBenchmark(numEvents) {
@@ -2714,8 +2886,9 @@
       const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       root.setAttribute('data-theme', next);
       try { localStorage.setItem('studio-theme', next); } catch (e) {}
+      refreshPalette();
       updateThemeButtons();
-      updateUI();
+      redrawStaticAndDynamic();
     });
 
     el('btn-market').addEventListener('click', () => {
@@ -2723,8 +2896,9 @@
       const next = root.getAttribute('data-market') === 'cn' ? 'us' : 'cn';
       root.setAttribute('data-market', next);
       try { localStorage.setItem('studio-market', next); } catch (e) {}
+      refreshPalette();
       updateThemeButtons();
-      updateUI();
+      redrawStaticAndDynamic();
     });
 
     window.addEventListener('keydown', (e) => {
@@ -2737,16 +2911,28 @@
       }
     });
 
-    window.addEventListener('resize', () => {
-      if (sim) {
-        drawPriceCanvas();
-        drawDepthCanvas();
-        drawPnlCanvas();
-        drawBenchCanvas();
+    // Debounced resize via ResizeObserver + window.resize (never mutates canvas.width inside rAF)
+    let resizeTimer = null;
+    function scheduleResizeSync() {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        resizeTimer = null;
+        if (syncAllCanvasSizes() && sim) {
+          redrawStaticAndDynamic();
+        }
+      }, 90);
+    }
+    window.addEventListener('resize', scheduleResizeSync, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(scheduleResizeSync);
+      for (let i = 0; i < CANVAS_SPECS.length; i++) {
+        if (CANVAS_SPECS[i].canvas && CANVAS_SPECS[i].canvas.parentElement) {
+          ro.observe(CANVAS_SPECS[i].canvas.parentElement);
+        }
       }
-    });
+    }
 
-    // Animation loop (~30 FPS throttled for crisp readability at 1x/5x/20x/50x)
+    // Animation loop (~22 FPS throttled for crisp readability at 1x/5x/20x/50x)
     let lastTickMs = 0;
     function frame(ts) {
       if (running && sim && (ts - lastTickMs >= 45)) {
@@ -2762,6 +2948,8 @@
     }
 
     // Boot
+    refreshPalette();
+    syncAllCanvasSizes();
     updateThemeButtons();
     resetSimulation('calm', 200);
     // Run an initial fast 25,000-op sample so Canvas 4 starts populated immediately; clicking the button runs full 100,000!
