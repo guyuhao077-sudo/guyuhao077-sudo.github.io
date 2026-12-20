@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Interactive Technical Essays · Quantitative Systems &amp; Market Microstructure</title>
-<meta name="description" content="Distill.pub-style interactive technical essays covering Point-in-Time AST auditing, Deflated Sharpe Ratio, LOB & Almgren-Chriss microstructure, Whole-Share MILP & ERC optimization, EVT-GPD tail risk, and Brinson-Perold forensic attribution." />
+<title>Interactive Technical Essays · Vol. I–VIII · Quantitative Systems &amp; Market Microstructure</title>
+<meta name="description" content="Distill.pub-style interactive technical essays (Vol. I–VIII) covering PIT AST auditing, DSR, LOB & Almgren-Chriss execution, Whole-Share MILP & ERC, EVT-GPD & Brinson-Perold attribution, Dynamic Delta-Hedging & SVI No-Arbitrage, Barra Constrained QP, CPCV PBO & Causal HMM, and Pre-Trade Risk Firewall & Margin Cliff." />
 <style>
 :root {
   --bg-0: #080b11;
@@ -295,12 +295,12 @@ html[data-depth="math"] .callout-intuition.manual-open .callout-body { display: 
   border: 0;
   background: var(--bg-1);
   color: var(--ink-1);
-  padding: 13px 16px;
+  padding: 10px 14px;
   text-align: left;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   position: relative;
   transition: background 0.15s ease, color 0.15s ease;
 }
@@ -343,9 +343,9 @@ html[data-depth="math"] .callout-intuition.manual-open .callout-body { display: 
 .ribbon-tab.active .rt-top strong { color: var(--accent); }
 
 .rt-title {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 650;
-  line-height: 1.32;
+  line-height: 1.3;
   color: var(--ink-0);
 }
 
@@ -1202,8 +1202,8 @@ input[type="range"].distill-range::-moz-range-thumb {
       <div class="mast-pub">
         <span class="mast-sq" aria-hidden="true"></span>
         <span class="mast-title">
-          <span class="t-en">DISTILL TECHNICAL ESSAYS · VOL. I–IV</span>
-          <span class="t-zh">交互式量化技术深潜 · 卷一至卷四</span>
+          <span class="t-en">DISTILL TECHNICAL ESSAYS · VOL. I–VIII</span>
+          <span class="t-zh">交互式量化技术深潜 · 卷一至卷八</span>
         </span>
       </div>
     </div>
@@ -1280,6 +1280,54 @@ input[type="range"].distill-range::-moz-range-thumb {
       <div class="rt-sub">
         <span class="t-en">EVT-GPD · MaxDD -52.3%→-23.3% · +4.42% α</span>
         <span class="t-zh">EVT-GPD · 回撤腰斩 · Newey-West Alpha</span>
+      </div>
+    </button>
+
+    <button class="ribbon-tab" data-essay-tab="essay5" role="tab" aria-selected="false" type="button">
+      <div class="rt-top"><strong>ESSAY V</strong><span>DELTA-BAND × SVI</span></div>
+      <div class="rt-title">
+        <span class="t-en">Volatility Rent &amp; Gamma</span>
+        <span class="t-zh">动态 Delta 对冲与 SVI 无套利</span>
+      </div>
+      <div class="rt-sub">
+        <span class="t-en">Std −19% · Rebals −29% · Durrleman g(k)</span>
+        <span class="t-zh">方差降 19% · 调仓省 29% · 蝶式无套利</span>
+      </div>
+    </button>
+
+    <button class="ribbon-tab" data-essay-tab="essay6" role="tab" aria-selected="false" type="button">
+      <div class="rt-top"><strong>ESSAY VI</strong><span>IC × BARRA QP</span></div>
+      <div class="rt-title">
+        <span class="t-en">Alpha vs. Expensive Beta</span>
+        <span class="t-zh">因子体检与 Barra 约束凸优化</span>
+      </div>
+      <div class="rt-sub">
+        <span class="t-en">Factor Risk 17.4%→0.4% · L1 Deadband</span>
+        <span class="t-zh">因子风险 17.4%→0.4% · L1 换手死区</span>
+      </div>
+    </button>
+
+    <button class="ribbon-tab" data-essay-tab="essay7" role="tab" aria-selected="false" type="button">
+      <div class="rt-top"><strong>ESSAY VII</strong><span>CPCV × CAUSAL HMM</span></div>
+      <div class="rt-title">
+        <span class="t-en">Catching the Time Traveler</span>
+        <span class="t-zh">CPCV 过拟合、因果 HMM 与脏数据</span>
+      </div>
+      <div class="rt-sub">
+        <span class="t-en">PBO 71.4%→97.1% · Δ=0.0 vs +31d · +810bp</span>
+        <span class="t-zh">PBO 97.1% · 零泄露 vs 偷看 31 天 · +810bp</span>
+      </div>
+    </button>
+
+    <button class="ribbon-tab" data-essay-tab="essay8" role="tab" aria-selected="false" type="button">
+      <div class="rt-top"><strong>ESSAY VIII</strong><span>FIREWALL × MARGIN</span></div>
+      <div class="rt-title">
+        <span class="t-en">Three Iron Doors Before Cash</span>
+        <span class="t-zh">盘前防火墙、保证金强平与 T+1 对账</span>
+      </div>
+      <div class="rt-sub">
+        <span class="t-en">7-Gate · Reg-T 25% vs PM 15% · 5.55e-17</span>
+        <span class="t-zh">7 道硬闸门 · 强平悬崖公式 · 三方对账</span>
       </div>
     </button>
   </div>
@@ -2235,6 +2283,895 @@ input[type="range"].distill-range::-moz-range-thumb {
             <span class="en-k"><span class="t-en">← PREVIOUS ESSAY</span><span class="t-zh">← 上一篇</span></span>
             <span class="en-t"><span class="t-en">III · The Small-Account Tax: Whole-Share MILP</span><span class="t-zh">卷三 · 小资金隐形税与整股 MILP</span></span>
           </button>
+          <button class="essay-nav-btn essay-nav-btn--next" data-jump-essay="essay5" type="button">
+            <span class="en-k"><span class="t-en">NEXT ESSAY →</span><span class="t-zh">下一篇 →</span></span>
+            <span class="en-t"><span class="t-en">V · Volatility Is the Only Free Lunch You Pay Rent For</span><span class="t-zh">卷五 · 动态 Delta 对冲与 SVI 无套利</span></span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===================================================================== -->
+    <!-- ESSAY V: DYNAMIC DELTA-HEDGING, GAMMA SCALPING & SVI NO-ARBITRAGE     -->
+    <!-- ===================================================================== -->
+    <article class="essay-panel" id="essay5" data-essay-id="essay5">
+      <header class="article-header">
+        <div class="art-kicker">
+          <span class="t-en">ESSAY V · OPTIONS MICROPHYSICS &amp; VOLATILITY SURFACE INTEGRITY</span>
+          <span class="t-zh">卷五 · 期权动态对冲物理学与波动率曲面无套利审计</span>
+        </div>
+        <h1 class="art-title">
+          <span class="t-en">Volatility Is the Only Free Lunch You Pay Rent For</span>
+          <span class="t-zh">波动率是唯一要交租金的免费午餐：动态 Delta 对冲与 SVI 无套利</span>
+        </h1>
+        <p class="art-deck">
+          <span class="t-en">A delta-hedged option removes direction, leaving pure exposure to realized versus implied variance. Yet discrete hedging costs, Whalley–Wilmott no-trade bands, and subtle butterfly arbitrage on an innocent-looking smile decide whether a vol desk compounds or bleeds out.</span>
+          <span class="t-zh">动态 Delta 对冲把方向性涨跌从期权头寸里剥离出来，只留下“真实波动与隐含波动的价差”——每天靠 Gamma 收割波动、靠 Theta 支付时间租金。但离散对冲手续费、带宽阈值与曲面暗藏的蝶式套利漏洞，才是决定波动率交易台生死的真正分水岭。</span>
+        </p>
+        <div class="byline-grid">
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">DELTA-BAND STD</span><span class="t-zh">带宽对冲降方差</span></div>
+            <div class="byline-val">−19% vs Daily (200 Paths)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">REBALANCE CUT</span><span class="t-zh">调仓次数降幅</span></div>
+            <div class="byline-val">−29% Turnover</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">PY ↔ JS PARITY</span><span class="t-zh">跨语言精度误差</span></div>
+            <div class="byline-val">6.57e-14</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">SVI AUDIT</span><span class="t-zh">曲面无套利门禁</span></div>
+            <div class="byline-val">Durrleman g(k) ≥ 0</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="essay-body">
+        <h2 id="e5-s1">
+          <span class="t-en">1. The Rent-vs-Harvest Equation &amp; Why Smiles Hide Arbitrage</span>
+          <span class="t-zh">1. 租金与收割恒等式，以及平滑微笑背后的隐性套利</span>
+        </h2>
+
+        <p class="drop-cap">
+          <span class="t-en">Buy an at-the-money call option and continuously hedge away its stock sensitivity Δ, and something magical happens: you no longer care whether the stock rallies or crashes—only <em>how violently</em> it moves each day. Every day the underlying stays flat, Theta silently collects rent from your option premium. Every time the underlying jumps, positive Gamma automatically makes you long more shares into rallies and short more into selloffs, locking in "buy low, sell high" scalping profits.<span class="fn-ref">[1]</span></span>
+          <span class="t-zh">买入一张平值看涨期权并持续对冲掉它的股票敏感度 Δ，神奇的事情就会发生：你不再关心标的涨还是跌，只在乎它每天<strong>晃得多剧烈</strong>。市场风平浪静时，Theta 每天准时从权利金里扣掉时间租金；而只要价格大幅波动，正 Gamma 就会让你在下跌时被动买低、上涨时被动卖高，把每一次震荡折现成真实利润。<span class="fn-ref">[1]</span></span>
+        </p>
+
+        <div class="dual-callouts">
+          <div class="callout callout-intuition">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">PLAIN-LANGUAGE INTUITION · VOLATILITY RENT &amp; BANDS</span><span class="t-zh">白话直觉 · 交租收割与防过度换手</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">Think of owning a delta-hedged option like renting a tollbooth on a mountain highway. You pay fixed daily rent (<strong>implied volatility σ<sub>imp</sub></strong>) and earn tolls every time cars swerve across lanes (<strong>realized volatility σ<sub>real</sub></strong>). If you adjust your toll lanes mechanically every single day regardless of traffic, transaction fees eat your profit. A <strong>Whalley–Wilmott Delta-Band</strong> waits until net exposure |Δ| actually drifts past a cost-aware threshold—in our 200-path Monte Carlo audit, that single change cuts hedging standard deviation by <strong>−19%</strong> while eliminating <strong>−29%</strong> of unnecessary rebalances.<span class="fn-ref">[2]</span></span>
+                <span class="t-zh">把做多 Delta 对冲期权想象成租下一座高速公路收费站：你每天交一笔固定租金（<strong>隐含波动率 σ<sub>imp</sub></strong>），车流来回变道越多你收的过路费越高（<strong>真实波动率 σ<sub>real</sub></strong>）。如果每天机械微调车道，手续费会把利润啃光；改用 <strong>Whalley–Wilmott 带宽对冲（Delta-Band）</strong>——只有净敞口 |Δ| 真正偏出安全带才动手——在 200 条同源蒙特卡洛路径审计中，不仅砍掉 <strong>−29%</strong> 无效调仓，还把对冲误差标准差顺手压低 <strong>−19%</strong>。<span class="fn-ref">[2]</span></span>
+              </p>
+            </div>
+          </div>
+
+          <div class="callout callout-math">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">FORMAL MATH · FUNDAMENTAL VOLATILITY THEOREM &amp; DURRLEMAN g(k)</span><span class="t-zh">数理推导 · 波动率差价基本定理与 Durrleman 蝴蝶密度</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">Under Black–Scholes–Merton hedged at implied volatility σ<sub>imp</sub> while the asset evolves at realized volatility σ<sub>real</sub>, the instantaneous hedged PnL over Δt collapses to the exact second-order Gamma–Theta spread:</span>
+                <span class="t-zh">当交易员按隐含波动率 σ<sub>imp</sub> 计算 Delta 并对冲，而标的按真实波动率 σ<sub>real</sub> 演化时，单步对冲净盈亏在二阶展开下坍缩为精确的 Gamma−Theta 波动率差价定理：</span>
+              </p>
+              <div class="math-block">
+                ΔPnL<sub>hedged</sub> ≈ ½ Γ S² · ( (ΔS / S)² − σ<sub>imp</sub>² Δt ) = ½ Γ S² · (σ<sub>real</sub>² − σ<sub>imp</sub>²) Δt − c · |Δh| · S
+                <span class="m-note">Positive when σ<sub>real</sub> &gt; σ<sub>imp</sub> (Long Gamma wins); negative when σ<sub>real</sub> &lt; σ<sub>imp</sub> (Theta rent exceeds scalp) · Verified Py↔JS error: 6.57e-14</span>
+              </div>
+              <p>
+                <span class="t-en">Before quoting any strike on a Gatheral Raw SVI slice <code>w(k) = a + b(ρ(k−m) + √((k−m)² + σ²))</code>, a quant desk must audit static no-arbitrage. Even when total variance <code>w(k) &gt; 0</code> everywhere, excessive smile curvature violates convex call prices (negative risk-neutral density) wherever the <strong>Durrleman butterfly function</strong> dips negative:<span class="fn-ref">[3]</span></span>
+                <span class="t-zh">而在任何 Gatheral Raw SVI 微笑曲线 <code>w(k) = a + b(ρ(k−m) + √((k−m)² + σ²))</code> 上报价前，都必须执行静态无套利审计：哪怕总方差 <code>w(k) &gt; 0</code> 处处为正，只要局部曲率过大导致 <strong>Durrleman 蝴蝶函数 g(k) &lt; 0</strong>，即隐含负风险中性概率密度，套利者可通过蝶式价差无风险抽干做市商：<span class="fn-ref">[3]</span></span>
+              </p>
+              <div class="math-block">
+                g(k) = ( 1 − <span class="math-frac"><span class="num-part">k · w'(k)</span><span class="den-part">2 w(k)</span></span> )² − <span class="math-frac"><span class="num-part">w'(k)²</span><span class="den-part">4</span></span> ( <span class="math-frac"><span class="num-part">1</span><span class="den-part">w(k)</span></span> + ¼ ) + <span class="math-frac"><span class="num-part">w''(k)</span><span class="den-part">2</span></span> ≥ 0 &nbsp;&nbsp;&amp;&nbsp;&nbsp; ∂w / ∂T ≥ 0
+                <span class="m-note">Butterfly no-arbitrage requires g(k) ≥ 0 across all log-moneyness k; Calendar no-arbitrage requires non-decreasing total variance ∂w/∂T ≥ 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><span class="t-en">AUDIT DIMENSION</span><span class="t-zh">审计维度</span></th>
+                <th><span class="t-en">MODULE 21 VERIFIED RESULT</span><span class="t-zh">模块 21 实测结果</span></th>
+                <th><span class="t-en">ENGINEERING IMPLICATION</span><span class="t-zh">工程意义</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">Delta-Band vs Daily</td>
+                <td class="good">Std −19% · Rebals −29%</td>
+                <td><span class="t-en">Identical 200-path MC proves band hedging dominates fixed daily clock under transaction costs</span><span class="t-zh">200 条同源路径证实带宽对冲在成本-方差前沿严格占优机械日频</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Py ↔ JS Parity</td>
+                <td class="good">6.57e-14</td>
+                <td><span class="t-en">Zero-drift bit-level agreement across BSM Greeks, 4 regimes, 200-path MC, and 3 SVI presets</span><span class="t-zh">Python 与浏览器 JS 引擎在希腊字母、4 种对冲与 SVI 审计上误差仅 6.57e-14</span></td>
+              </tr>
+              <tr>
+                <td class="mono">BSM PDE &amp; Telescopic</td>
+                <td class="good">&lt; 1.0e-12</td>
+                <td><span class="t-en">Exact Put-Call parity, Theta+rSΔ+½σ²S²Γ−rV = 0, and exact second-order PnL reconciliation</span><span class="t-zh">平价恒等式、BSM 偏微分方程与逐日二阶归因加总误差均低于 1e-12</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Durrleman SVI Gate</td>
+                <td class="warn">g(k) &lt; 0 Caught</td>
+                <td><span class="t-en">Flags smooth smiles with w(k)&gt;0 that still hide negative butterfly density or calendar inversion</span><span class="t-zh">精准拦截肉眼光滑、w(k)&gt;0 但暗藏负概率密度或日历倒挂的违规曲面</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="e5-s2">
+          <span class="t-en">2. Interactive Lab: Live Gamma−Theta PnL &amp; Durrleman SVI Auditor</span>
+          <span class="t-zh">2. 实时交互实验：Gamma−Theta 对冲损益与 Durrleman 蝶式审计</span>
+        </h2>
+
+        <p>
+          <span class="t-en">Drag <strong>Realized Vol σ<sub>real</sub></strong> across the <strong>22% Implied Vol σ<sub>imp</sub></strong> breakeven line and watch cumulative Gamma−Theta hedged PnL flip from negative bleed to positive harvest in real time. Toggle <strong>Daily</strong> vs <strong>Delta-Band</strong> to see rebalancing count drop while net PnL improves—and toggle the <strong>SVI Smile</strong> to inspect a smooth curve that secretly violates <code>g(k) ≥ 0</code>.</span>
+          <span class="t-zh">拖动<strong>真实波动率 σ<sub>real</sub></strong> 跨过 <strong>22% 隐含波动率 σ<sub>imp</sub></strong> 盈亏平衡线，实时观察累积 Gamma−Theta 净盈亏如何由负转正；切换 <strong>Daily 日频</strong>与 <strong>Delta-Band 带宽对冲</strong>对比调仓次数与交易成本；并在右侧切换 SVI 微笑预设，亲眼捕获隐含负概率密度的红区漏洞 <code>g(k) &lt; 0</code>。</span>
+        </p>
+
+        <!-- INTERACTIVE TOY #5 -->
+        <figure class="interactive-figure" id="toy5Figure">
+          <div class="fig-header">
+            <span class="fig-badge">INTERACTIVE TOY 05 · LIVE BSM DELTA-HEDGING &amp; SVI BUTTERFLY AUDITOR</span>
+            <span class="fig-title">
+              <span class="t-en">Realized vs. Implied Vol Scalping Path &amp; Durrleman g(k) No-Arbitrage Scan</span>
+              <span class="t-zh">真实 vs 隐含波动率对冲路径与 Durrleman g(k) 无套利扫描</span>
+            </span>
+          </div>
+          <div class="fig-controls">
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t5SigmaReal"><span class="t-en">Realized Vol σ<sub>real</sub></span><span class="t-zh">真实波动率 σ<sub>real</sub></span></label>
+                <output id="t5SigmaRealOut">30%</output>
+              </div>
+              <input class="distill-range" id="t5SigmaReal" type="range" min="10" max="50" step="1" value="30" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t5SigmaImp"><span class="t-en">Implied Vol σ<sub>imp</sub></span><span class="t-zh">隐含波动率 σ<sub>imp</sub></span></label>
+                <output id="t5SigmaImpOut">22%</output>
+              </div>
+              <input class="distill-range" id="t5SigmaImp" type="range" min="12" max="40" step="1" value="22" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label><span class="t-en">Hedge Discipline</span><span class="t-zh">对冲机制</span></label>
+              </div>
+              <div class="ctrl-btn-row">
+                <button class="toy-btn active" id="t5ModeDaily" type="button"><span class="t-en">Daily Clock</span><span class="t-zh">机械日频 Daily</span></button>
+                <button class="toy-btn" id="t5ModeBand" type="button"><span class="t-en">Delta-Band</span><span class="t-zh">带宽 Delta-Band</span></button>
+              </div>
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label><span class="t-en">SVI Smile Audit</span><span class="t-zh">SVI 微笑切片</span></label>
+              </div>
+              <div class="ctrl-btn-row">
+                <button class="toy-btn active" id="t5SviClean" type="button"><span class="t-en">Clean g(k)≥0</span><span class="t-zh">合规曲面</span></button>
+                <button class="toy-btn" id="t5SviArb" type="button"><span class="t-en">Broken g(k)&lt;0</span><span class="t-zh">蝶式套利漏洞</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="fig-kpis">
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">NET HEDGED PNL</span><span class="t-zh">对冲净盈亏</span></div>
+              <div class="kpi-val" id="t5KpiPnl">—</div>
+              <div class="kpi-sub" id="t5KpiPnlSub">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">VOL SPREAD (σ<sub>r</sub>−σ<sub>i</sub>)</span><span class="t-zh">波动率价差</span></div>
+              <div class="kpi-val" id="t5KpiSpread">—</div>
+              <div class="kpi-sub"><span class="t-en">Long 100 ATM 60d Calls</span><span class="t-zh">做多 100 张 60 日平值看涨</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">HEDGE REBALANCES</span><span class="t-zh">调仓次数 / 成本</span></div>
+              <div class="kpi-val" id="t5KpiRebals">—</div>
+              <div class="kpi-sub" id="t5KpiCost">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">MIN DURRLEMAN g(k)</span><span class="t-zh">最小蝴蝶密度 g(k)</span></div>
+              <div class="kpi-val" id="t5KpiSvi">—</div>
+              <div class="kpi-sub" id="t5KpiSviSub">—</div>
+            </div>
+          </div>
+          <div class="fig-canvas-wrap">
+            <canvas id="toy5Canvas" aria-label="Dynamic Delta-Hedging Cumulative Gamma-Theta PnL and SVI Durrleman Butterfly Density"></canvas>
+          </div>
+          <figcaption class="fig-caption">
+            <span class="t-en"><strong>Figure 5.</strong> Left: 60-session cumulative Gamma−Theta hedged PnL comparing Daily clock vs Whalley–Wilmott Delta-Band (2 bps transaction cost, S₀=K=100, r=2%). Dragging σ<sub>real</sub> below σ<sub>imp</sub> flips the PnL sign cleanly across zero. Right: Gatheral Raw SVI smile implied vol and Durrleman butterfly density g(k); red shaded breach marks negative risk-neutral probability density.</span>
+            <span class="t-zh"><strong>图 5.</strong> 左图：60 个交易日累积 Gamma−Theta 对冲净盈亏，对比机械日频与 Delta-Band 带宽对冲（2 bps 滑点，S₀=K=100）；将 σ<sub>real</sub> 拖至 σ<sub>imp</sub> 下方即可看到净盈亏实时翻负。右图：Gatheral SVI 微笑与 Durrleman 蝴蝶密度 g(k)，红色阴影直观标出负概率密度套利漏洞。</span>
+          </figcaption>
+        </figure>
+
+        <div class="essay-lab-footer">
+          <div class="elf-text">
+            <span class="elf-kicker"><span class="t-en">RUN THE FULL 200-PATH VOL DESK</span><span class="t-zh">体验完整 200 路径波动率对冲工作台</span></span>
+            <span class="elf-title"><span class="t-en">Dynamic Delta-Hedging, Gamma Scalping &amp; SVI Arbitrage Lab (Module 21)</span><span class="t-zh">动态 Delta 对冲、Gamma Scalping 与 SVI 无套利台（模块 21）</span></span>
+          </div>
+          <div class="elf-actions">
+            <a class="btn-lab" href="../21-dynamic-delta-hedging/delta_hedging_lab.html">
+              <span class="t-en">Launch Delta-Hedging Lab →</span><span class="t-zh">打开动态对冲台 →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="essay-nav-row">
+          <button class="essay-nav-btn" data-jump-essay="essay4" type="button">
+            <span class="en-k"><span class="t-en">← PREVIOUS ESSAY</span><span class="t-zh">← 上一篇</span></span>
+            <span class="en-t"><span class="t-en">IV · Fat Tails &amp; Forensic Alpha</span><span class="t-zh">卷四 · 肥尾极值、因果风控与法证归因</span></span>
+          </button>
+          <button class="essay-nav-btn essay-nav-btn--next" data-jump-essay="essay6" type="button">
+            <span class="en-k"><span class="t-en">NEXT ESSAY →</span><span class="t-zh">下一篇 →</span></span>
+            <span class="en-t"><span class="t-en">VI · Alpha Without Neutrality Is Just Expensive Beta</span><span class="t-zh">卷六 · 因子体检与 Barra 约束凸优化</span></span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===================================================================== -->
+    <!-- ESSAY VI: ALPHALENS IC & BARRA CONSTRAINED CONVEX QP                  -->
+    <!-- ===================================================================== -->
+    <article class="essay-panel" id="essay6" data-essay-id="essay6">
+      <header class="article-header">
+        <div class="art-kicker">
+          <span class="t-en">ESSAY VI · CROSS-SECTIONAL ALPHA PURITY &amp; CONVEX PORTFOLIO CONSTRUCTION</span>
+          <span class="t-zh">卷六 · 跨截面因子体检与 Barra 约束凸优化</span>
+        </div>
+        <h1 class="art-title">
+          <span class="t-en">Alpha Without Neutrality Is Just Expensive Beta</span>
+          <span class="t-zh">没有中性的 Alpha 只是昂贵的 Beta：因子体检与 Barra 凸优化</span>
+        </h1>
+        <p class="art-deck">
+          <span class="t-en">A raw momentum or value ranking almost always hides massive unintended sector and market-beta tilts. Turning noisy cross-sectional forecasts into pure idiosyncratic return requires exact Barra factor neutralization and an L1 turnover deadband that stops small noise from churning the book.</span>
+          <span class="t-zh">裸跑动量或价值排序，往往在不知不觉中押注了巨额行业与大盘 Beta 敞口。把充满噪音的截面预测提纯成真正的特质超额收益，必须靠严格的 Barra 风险因子中性化与 L1 换手惩罚死区——让微小噪音原地锁仓，只为高确信度信号付费交易。</span>
+        </p>
+        <div class="byline-grid">
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">PRE-2020 UNIVERSE</span><span class="t-zh">真实美股截面</span></div>
+            <div class="byline-val">52 Stocks × 7 Sectors</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">FACTOR RISK CUT</span><span class="t-zh">因子风险占比骤降</span></div>
+            <div class="byline-val">17.4% → 0.4% (99.6% Idio)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">ADMM ↔ SCIPY GAP</span><span class="t-zh">凸优化全局误差</span></div>
+            <div class="byline-val">4.04e-09</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">CAUSAL LEAK AUDIT</span><span class="t-zh">未来扰动泄露</span></div>
+            <div class="byline-val">0.0 (Strict t−1)</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="essay-body">
+        <h2 id="e6-s1">
+          <span class="t-en">1. Why Raw Factor Deciles Lie Without a Risk Model</span>
+          <span class="t-zh">1. 为什么裸排序分层收益会误把行业轮动当选股能力</span>
+        </h2>
+
+        <p class="drop-cap">
+          <span class="t-en">Rank 52 liquid US equities by 12-1 month momentum on Pre-2020 data, go long the top quintile and short the bottom quintile, and you will see an attractive equity curve—until a sudden Tech-to-Energy rotation wipes out six months of gains in four days. Why? Because unconstrained sorting silently packed long Tech and short Utilities into your "alpha" portfolio, leaving <strong>17.4%</strong> of total portfolio variance driven by common market and sector factors you never intended to bet on.<span class="fn-ref">[1]</span></span>
+          <span class="t-zh">在 Pre-2020 的 52 只真实美股龙头上直接按 12-1 月动量做多头部、做空尾部，回测曲线看似漂亮——直到一次突如其来的“科技切能源”风格切换在 4 天内抹掉半年收益。原因很简单：裸排序悄悄把“做多高 Beta 科技、做空公用事业”伪装成了选股 Alpha，导致组合总方差中高达 <strong>17.4%</strong> 其实来自你根本不想赌的共同因子风险。<span class="fn-ref">[1]</span></span>
+        </p>
+
+        <div class="dual-callouts">
+          <div class="callout callout-intuition">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">PLAIN-LANGUAGE INTUITION · THE SURGICAL FILTER &amp; L1 DEADBAND</span><span class="t-zh">白话直觉 · 手术级中性剥离与 L1 锁仓死区</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">A Barra constrained optimizer acts like a studio noise-canceling mixer. First, equality constraints force <strong>net Beta = 0</strong> and <strong>every sector's long weight = its short weight</strong>, collapsing factor risk share from <strong>17.4% down to 0.4%</strong> so <strong>99.6%</strong> of your risk budget backs genuine stock-selection alpha. Second, an <strong>L1 turnover penalty κ‖w − w<sub>prev</sub>‖₁</strong> creates a sharp mathematical <em>no-trade deadband</em>: unless a stock's marginal alpha exceeds the round-trip transaction hurdle κ, the optimizer freezes its weight identically at <code>w<sub>prev</sub></code> instead of churning pennies every rebalance.<span class="fn-ref">[2]</span></span>
+                <span class="t-zh">Barra 约束凸优化器就像录音棚里的精准降噪台。第一步，等式约束强制<strong>组合净 Beta = 0</strong> 且<strong>7 大行业各自内部多空抵消</strong>，把系统性因子风险占比从 <strong>17.4% 直接压到 0.4%</strong>，让 <strong>99.6%</strong> 的风险预算纯粹押注个股 Alpha；第二步，引入 <strong>L1 换手惩罚 κ‖w − w<sub>prev</sub>‖₁</strong> 形成锋利的<em>锁仓死区</em>：只要某只股票的边际预期超额没覆盖交易摩擦 κ，求解器就会将其权重原封不动锁在 <code>w<sub>prev</sub></code>，彻底杜绝无意义的微调磨损。<span class="fn-ref">[2]</span></span>
+              </p>
+            </div>
+          </div>
+
+          <div class="callout callout-math">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">FORMAL MATH · BARRA FACTOR COVARIANCE &amp; ADMM SOFT-THRESHOLDING</span><span class="t-zh">数理推导 · Barra 因子协方差与 ADMM 软阈值锁仓</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">Decompose return covariance into low-rank common factors <code>B F Bᵀ</code> (Market Beta, 7 Sectors, Style) plus diagonal idiosyncratic variance <code>D</code>, and solve the strictly convex QP with non-smooth L1 turnover friction:</span>
+                <span class="t-zh">将资产协方差矩阵分解为低秩共同因子 <code>B F Bᵀ</code>（市场 Beta、7 大行业、风格）加对角特质方差 <code>D</code>，在浏览器内通过 ADMM 求解带非光滑 L1 换手摩擦的严格凸二次规划：</span>
+              </p>
+              <div class="math-block">
+                max<sub>w</sub> &nbsp; αᵀ w − ½ λ · wᵀ (B F Bᵀ + D) w − κ · ‖w − w<sub>prev</sub>‖₁ &nbsp;&nbsp; s.t. &nbsp; 1ᵀw = 0, &nbsp; βᵀw = 0, &nbsp; Sᵀw = 0, &nbsp; |w<sub>i</sub>| ≤ w<sub>max</sub>
+                <span class="m-note">ADMM z-update applies exact soft-thresholding S<sub>κ/ρ</sub>(w + u − w<sub>prev</sub>) · Browser ADMM vs SciPy SLSQP gap: 4.04e-09</span>
+              </div>
+              <p>
+                <span class="t-en">By KKT subdifferential optimality, any asset <code>i</code> whose net marginal utility satisfies <code>|α<sub>i</sub> − λ(Σw)<sub>i</sub> − (Aᵀν)<sub>i</sub>| ≤ κ</code> stays <strong>exactly frozen</strong> at <code>w<sub>i</sub> = w<sub>prev,i</sub></code>—a sparsity property quadratic L2 penalties cannot achieve.<span class="fn-ref">[3]</span></span>
+                <span class="t-zh">由 KKT 次梯度最优性条件可知，凡是边际净效用满足 <code>|α<sub>i</sub> − λ(Σw)<sub>i</sub> − (Aᵀν)<sub>i</sub>| ≤ κ</code> 的标的都会<strong>精确锁死</strong>在 <code>w<sub>i</sub> = w<sub>prev,i</sub></code>——这是传统二次 L2 换手惩罚永远无法产生的零换手稀疏解。<span class="fn-ref">[3]</span></span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><span class="t-en">AUDIT BENCHMARK</span><span class="t-zh">审计项目</span></th>
+                <th><span class="t-en">MODULE 22 VERIFIED METRIC</span><span class="t-zh">模块 22 实测指标</span></th>
+                <th><span class="t-en">CROSS-CHECK VERIFICATION</span><span class="t-zh">独立复核证据</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">Pre-2020 Dataset</td>
+                <td class="mono">52 US Stocks × 7 Sectors</td>
+                <td><span class="t-en">2008-01-02 .. 2019-12-31, SHA-256 locked, zero 2020+ holdout contamination</span><span class="t-zh">2008–2019 真实全周期龙头股，SHA-256 锁定，严格零 2020+ 泄露</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Factor Neutralization</td>
+                <td class="good">17.4% → 0.4% Factor Share</td>
+                <td><span class="t-en">99.6% idiosyncratic risk purity; Beta &amp; 7-sector constraint violation &lt; 1e-5</span><span class="t-zh">特质风险纯度达 99.6%；Beta 与 7 行业等式违约严格低于 1e-5</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Solver Optimality</td>
+                <td class="good">4.04e-09 vs SciPy SLSQP</td>
+                <td><span class="t-en">Pure browser ADMM matches independent SciPy SLSQP global optimum in ~20 ms</span><span class="t-zh">浏览器纯 JS ADMM 约 20ms 收敛，与 SciPy SLSQP 全局解误差 4.04e-09</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Causality Perturb</td>
+                <td class="good">Max Diff = 0.0</td>
+                <td><span class="t-en"><code>_perturb_after</code> across 5 cut dates confirms zero lookahead in factor signals</span><span class="t-zh">5 个切点未来扰动检验最大差异严格为 0.0，100% 满足 t−1 因果</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="e6-s2">
+          <span class="t-en">2. Interactive Lab: L1 Turnover Deadband &amp; Barra Neutrality Toggle</span>
+          <span class="t-zh">2. 实时交互实验：L1 换手惩罚死区与 Barra 中性化开关</span>
+        </h2>
+
+        <p>
+          <span class="t-en">Drag the <strong>L1 Turnover Penalty κ</strong> from <code>0</code> to <code>150 bps</code> and watch small noisy trades snap shut into frozen amber deadband locks in real time. Flip <strong>Beta/Sector Neutral</strong> between <code>OFF</code> and <code>ON</code> to watch systematic factor risk share collapse from <code>~17.4%</code> down to <code>~0.4%</code> (<code>99.6%</code> idiosyncratic alpha) directly inside our live browser ADMM solver.</span>
+          <span class="t-zh">拖动 <strong>L1 换手惩罚 κ</strong>（<code>0..150 bps</code>），观察右侧微小调仓如何在软阈值死区内逐个原地冻结为琥珀色锁仓标记；点击切换 <strong>Beta/行业中性</strong>开关，亲眼见证系统性因子风险占比从 <code>~17.4%</code> 断崖式压降至 <code>~0.4%</code>（<code>99.6%</code> 纯特质 Alpha）。</span>
+        </p>
+
+        <!-- INTERACTIVE TOY #6 -->
+        <figure class="interactive-figure" id="toy6Figure">
+          <div class="fig-header">
+            <span class="fig-badge">INTERACTIVE TOY 06 · LIVE IN-BROWSER BARRA ADMM QP &amp; L1 DEADBAND</span>
+            <span class="fig-title">
+              <span class="t-en">Factor Risk Purification (17.4% → 0.4%) &amp; Soft-Thresholding No-Trade Zone</span>
+              <span class="t-zh">因子风险提纯（17.4% → 0.4%）与 L1 软阈值锁仓死区</span>
+            </span>
+          </div>
+          <div class="fig-controls">
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t6Kappa"><span class="t-en">Turnover Penalty κ (bps)</span><span class="t-zh">L1 换手惩罚 κ (bps)</span></label>
+                <output id="t6KappaOut">35 bps</output>
+              </div>
+              <input class="distill-range" id="t6Kappa" type="range" min="0" max="150" step="5" value="35" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t6Lambda"><span class="t-en">Risk Aversion λ</span><span class="t-zh">风险厌恶系数 λ</span></label>
+                <output id="t6LambdaOut">3.5</output>
+              </div>
+              <input class="distill-range" id="t6Lambda" type="range" min="1.0" max="10.0" step="0.5" value="3.5" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label><span class="t-en">Beta &amp; 7-Sector Neutral</span><span class="t-zh">Beta 与 7 行业中性</span></label>
+              </div>
+              <div class="ctrl-btn-row">
+                <button class="toy-btn active" id="t6NeutralOn" type="button"><span class="t-en">Neutral ON</span><span class="t-zh">开启严格中性</span></button>
+                <button class="toy-btn" id="t6NeutralOff" type="button"><span class="t-en">Unconstrained</span><span class="t-zh">裸跑不中性</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="fig-kpis">
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">FACTOR RISK SHARE</span><span class="t-zh">共同因子风险占比</span></div>
+              <div class="kpi-val" id="t6KpiFactor">—</div>
+              <div class="kpi-sub" id="t6KpiIdio">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">PORTFOLIO BETA</span><span class="t-zh">组合净 Beta</span></div>
+              <div class="kpi-val" id="t6KpiBeta">—</div>
+              <div class="kpi-sub" id="t6KpiSec">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">ONE-WAY TURNOVER</span><span class="t-zh">单边换手率</span></div>
+              <div class="kpi-val" id="t6KpiTurn">—</div>
+              <div class="kpi-sub"><span class="t-en">½ Σ |w<sub>opt</sub> − w<sub>prev</sub>|</span><span class="t-zh">半额绝对权重变动</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">L1 DEADBAND FROZEN</span><span class="t-zh">L1 死区锁仓只数</span></div>
+              <div class="kpi-val" id="t6KpiFrozen">—</div>
+              <div class="kpi-sub"><span class="t-en">Zero-trade exact locks</span><span class="t-zh">w<sub>opt</sub> = w<sub>prev</sub> 零换手</span></div>
+            </div>
+          </div>
+          <div class="fig-canvas-wrap">
+            <canvas id="toy6Canvas" aria-label="Barra Constrained QP Optimal Weights L1 Deadband and Factor Risk Decomposition"></canvas>
+          </div>
+          <figcaption class="fig-caption">
+            <span class="t-en"><strong>Figure 6.</strong> Left: 14-asset × 7-sector real-time browser ADMM optimal weights w<sub>opt</sub> (cyan/emerald) vs prior holdings w<sub>prev</sub> (tick mark); amber locks highlight stocks frozen identically inside the L1 turnover deadband. Right: Barra variance split (Common Factor vs Idiosyncratic Alpha) plus turnover suppression across κ ∈ [0, 150 bps].</span>
+            <span class="t-zh"><strong>图 6.</strong> 左图：14 标的 × 7 行业浏览器实时 ADMM 最优权重 w<sub>opt</sub> 与上期持仓 w<sub>prev</sub> 对比，琥珀色锁标代表被 L1 换手惩罚精确冻结的原地持仓。右图：Barra 风险拆解（共同因子 vs 特质 Alpha）与不同 κ 下的单边换手压缩曲线。</span>
+          </figcaption>
+        </figure>
+
+        <div class="essay-lab-footer">
+          <div class="elf-text">
+            <span class="elf-kicker"><span class="t-en">EXPLORE THE FULL 52-STOCK BARRA BENCH</span><span class="t-zh">亲测完整 52 股 Alphalens 与 Barra 凸优化台</span></span>
+            <span class="elf-title"><span class="t-en">Alphalens Factor Diagnostics &amp; Barra Constrained QP Lab (Module 22)</span><span class="t-zh">跨截面因子体检与 Barra 约束凸优化台（模块 22）</span></span>
+          </div>
+          <div class="elf-actions">
+            <a class="btn-lab" href="../22-factor-barra-optimizer/factor_barra_lab.html">
+              <span class="t-en">Launch Factor &amp; Barra Lab →</span><span class="t-zh">打开因子与 Barra 台 →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="essay-nav-row">
+          <button class="essay-nav-btn" data-jump-essay="essay5" type="button">
+            <span class="en-k"><span class="t-en">← PREVIOUS ESSAY</span><span class="t-zh">← 上一篇</span></span>
+            <span class="en-t"><span class="t-en">V · Volatility Is the Only Free Lunch You Pay Rent For</span><span class="t-zh">卷五 · 动态 Delta 对冲与 SVI 无套利</span></span>
+          </button>
+          <button class="essay-nav-btn essay-nav-btn--next" data-jump-essay="essay7" type="button">
+            <span class="en-k"><span class="t-en">NEXT ESSAY →</span><span class="t-zh">下一篇 →</span></span>
+            <span class="en-t"><span class="t-en">VII · Catching the Time Traveler: CPCV &amp; Causal HMM</span><span class="t-zh">卷七 · CPCV 过拟合、因果 HMM 与脏数据</span></span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===================================================================== -->
+    <!-- ESSAY VII: CPCV OVERFITTING PBO, CAUSAL t-1 HMM & DIRTY-DATA MIRAGES  -->
+    <!-- ===================================================================== -->
+    <article class="essay-panel" id="essay7" data-essay-id="essay7">
+      <header class="article-header">
+        <div class="art-kicker">
+          <span class="t-en">ESSAY VII · RESEARCH FORENSICS, REGIME CAUSALITY &amp; DATA HYGIENE</span>
+          <span class="t-zh">卷七 · 策略过拟合审计、严格因果隐马尔可夫与脏数据解毒</span>
+        </div>
+        <h1 class="art-title">
+          <span class="t-en">Catching the Time Traveler</span>
+          <span class="t-zh">抓捕时间旅行者：CPCV 过拟合概率、因果 HMM 与脏数据幻影</span>
+        </h1>
+        <p class="art-deck">
+          <span class="t-en">Even when a backtest has zero shift(-1) bugs, three stealthier time travelers still fabricate alpha: picking the best of 60 random variants (PBO 97.1%), fitting a two-sided HMM smoother that peeks +31 days ahead of Lehman's collapse, and backtesting on survivor-only restated databases (+810 bp/yr mirage).</span>
+          <span class="t-zh">即便代码里找不到一行 <code>shift(-1)</code>，仍有三位更隐蔽的“时间旅行者”在源源不断伪造超额：在 60 组随机策略里挑冠军（CPCV 过拟合概率飙至 97.1%）、误用全样本双向 HMM 平滑器提前 31 天“预知”2008 崩盘，以及在含幸存者偏差与财报重述的脏数据上凭空捏造 +810 bp/年 虚假年化。</span>
+        </p>
+        <div class="byline-grid">
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">CPCV PBO SURGE</span><span class="t-zh">CPCV 过拟合飙升</span></div>
+            <div class="byline-val">71.4% → 97.1% (N=5..60)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">CAUSAL HMM AUDIT</span><span class="t-zh">因果 HMM 风险区分</span></div>
+            <div class="byline-val">ES5 3.53× · Vol 3.68×</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">SMOOTHER CHEAT</span><span class="t-zh">事后平滑偷看天数</span></div>
+            <div class="byline-val">Δ=0.0 vs +31d Cheat</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">DIRTY-DATA MIRAGE</span><span class="t-zh">脏数据虚高年化</span></div>
+            <div class="byline-val">+810 bp/yr · 3.11e-15</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="essay-body">
+        <h2 id="e7-s1">
+          <span class="t-en">1. Three Stealth Time Travelers Inside Institutional Research</span>
+          <span class="t-zh">1. 潜伏在量化研究管线里的三位隐形时间旅行者</span>
+        </h2>
+
+        <p class="drop-cap">
+          <span class="t-en">Ask ten researchers to test a regime-switching momentum model on Pre-2020 SPY, and nine will accidentally invite a time traveler into the pipeline. The first time traveler is <strong>Combinatorial Selection Bias</strong>: test <code>N = 60</code> parameter variants across a single train/test split and the in-sample champion looks unstoppable, yet Combinatorially Purged Cross-Validation (CPCV) reveals a <strong>97.1% Probability of Backtest Overfitting (PBO)</strong>—meaning the in-sample winner lands in the bottom half out-of-sample nearly every time.<span class="fn-ref">[1]</span></span>
+          <span class="t-zh">让十位研究员在 Pre-2020 标普数据上测试一套状态切换策略，往往有九套会悄悄放进“时间旅行者”。第一位是<strong>组合选择偏差</strong>：在单一划分上试跑 <code>N = 60</code> 组参数，样本内冠军看似无敌，但组合净化交叉验证（CPCV）测出的<strong>回测过拟合概率 PBO 高达 97.1%</strong>——几乎注定样本外跌破中位数。<span class="fn-ref">[1]</span></span>
+        </p>
+
+        <div class="dual-callouts">
+          <div class="callout callout-intuition">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">PLAIN-LANGUAGE INTUITION · FORWARD FILTER VS HINDSIGHT SMOOTHER</span><span class="t-zh">白话直觉 · 实时过滤 vs 事后诸葛亮平滑</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">The second time traveler hides inside standard libraries like <code>hmmlearn.predict_proba()</code>, which runs a <strong>two-sided forward-backward smoother</strong> using the entire dataset through 2019 to label whether August 2008 was a "crisis." In our real SPY audit, that hindsight smoother miraculously exits <strong>+31 trading days before</strong> the Lehman shock! By contrast, a strictly causal <code>t−1</code> forward filter passes our <code>_perturb_after</code> zero-leak test (<strong>Δ = 0.0</strong>) and still separates real Crisis vs Calm regimes cleanly (<strong>ES5 3.53×</strong>, <strong>Vol 3.68×</strong>). The third time traveler is dirty data—dropping delisted losers and using restated earnings backdated to quarter-end inflates CAGR by a phantom <strong>+810 bp/yr</strong>.<span class="fn-ref">[2]</span></span>
+                <span class="t-zh">第二位时间旅行者藏在常见开源库的默认调用里：<code>hmmlearn.predict_proba()</code> 默认跑的是<strong>全样本前后向平滑（Smoother）</strong>，它拿着一直到 2019 年的未来行情去给 2008 年 8 月打“危机标签”，在我们真实 SPY 实证里竟然提前 <strong>+31 个交易日</strong>未卜先知逃顶！相反，严格只用历史信息的 <code>t−1</code> 前向滤波在未来扰动检验下泄露严格为 <strong>Δ = 0.0</strong>，依然真实区分出高危与平静状态（<strong>ES5 3.53×</strong>、<strong>波动率 3.68×</strong>）。第三位则是脏数据：剔除退市输家叠加财报发布滞后穿越，单凭数据污染就能凭空捏造 <strong>+810 bp/年</strong> 的海市蜃楼。<span class="fn-ref">[2]</span></span>
+              </p>
+            </div>
+          </div>
+
+          <div class="callout callout-math">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">FORMAL MATH · CPCV LOGIT RANK &amp; CAUSAL HMM FORWARD RECURSION</span><span class="t-zh">数理推导 · CPCV 对数秩概率与因果 HMM 前向递推</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">Partition the timeline into <code>S</code> contiguous blocks with purge + embargo gaps. Over all <code>C(S, S/2)</code> splits, let <code>n*</code> be the in-sample best strategy and <code>r̄<sub>c</sub> ∈ (0,1)</code> its out-of-sample relative rank; the Probability of Backtest Overfitting is the mass of negative rank logits:</span>
+                <span class="t-zh">将时间轴切分为 <code>S</code> 个含净化（Purge）与禁闭（Embargo）隔离带的区块，遍历全部 <code>C(S, S/2)</code> 组合切分，取样本内最优策略 <code>n*</code> 在样本外的相对分位秩 <code>r̄<sub>c</sub></code>，其过拟合概率 PBO 定义为对数秩小于零的比例：</span>
+              </p>
+              <div class="math-block">
+                ω<sub>c</sub> = ln ( <span class="math-frac"><span class="num-part">r̄<sub>c</sub></span><span class="den-part">1 − r̄<sub>c</sub></span></span> ), &nbsp;&nbsp;&nbsp; PBO = P(ω<sub>c</sub> &lt; 0) = <span class="math-frac"><span class="num-part">1</span><span class="den-part">C(S, S/2)</span></span> Σ<sub>c</sub> 𝟙(r̄<sub>c</sub> &lt; 0.5)
+                <span class="m-note">Bailey, Borwein, López de Prado &amp; Zhu (2017) · On N=5..60 noise variants, PBO surges 71.4% → 97.1%</span>
+              </div>
+              <p>
+                <span class="t-en">For trading day <code>t</code>, a causal regime allocator may consume only the filtered posterior <code>α<sub>t−1</sub>(k) = P(z<sub>t−1</sub> = k | r<sub>1:t−1</sub>; θ<sub>t−1</sub>)</code> propagated strictly forward—never the two-sided smoothed posterior <code>γ<sub>t</sub>(k) = P(z<sub>t</sub> = k | r<sub>1:T</sub>)</code>:<span class="fn-ref">[3]</span></span>
+                <span class="t-zh">在交易日 <code>t</code> 做仓位决策时，系统只能读取严格前向递推的滤波后验 <code>α<sub>t−1</sub>(k) = P(z<sub>t−1</sub> = k | r<sub>1:t−1</sub>; θ<sub>t−1</sub>)</code>，绝不可使用依赖全样本 <code>r<sub>1:T</sub></code> 的双向平滑概率 <code>γ<sub>t</sub>(k)</code>：<span class="fn-ref">[3]</span></span>
+              </p>
+              <div class="math-block">
+                α<sub>t</sub>(j) ∝ p(r<sub>t</sub> | z<sub>t</sub> = j) · Σ<sub>i</sub> α<sub>t−1</sub>(i) A<sub>ij</sub> &nbsp;&nbsp; (Δ<sub>perturb_after</sub> = 0.0) &nbsp;&nbsp; ≠ &nbsp;&nbsp; γ<sub>t</sub>(j) ∝ α<sub>t</sub>(j) · β<sub>t</sub>(j) &nbsp; (Future Leak!)
+                <span class="m-note">Pre-2020 SPY audit: Causal Crisis ES5 = 3.53× Calm, Vol = 3.68× Calm · Py↔JS parity: 3.11e-15</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><span class="t-en">FORENSIC TRAP</span><span class="t-zh">法证陷阱</span></th>
+                <th><span class="t-en">MODULE 23 MEASURED IMPACT</span><span class="t-zh">模块 23 实测结果</span></th>
+                <th><span class="t-en">CAUSAL DEFENSE</span><span class="t-zh">工程防线</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">CPCV Overfitting PBO</td>
+                <td class="bad">71.4% → 97.1%</td>
+                <td><span class="t-en">Across N=5..60 noise strategies; purge + embargo blocks expose selection mirages</span><span class="t-zh">候选数 N 从 5 增至 60 时过拟合概率直冲 97.1%，净化隔离带戳破假冠军</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Causal t−1 HMM</td>
+                <td class="good">ES5 3.53× · Vol 3.68×</td>
+                <td><span class="t-en"><code>_perturb_after</code> leak Δ = 0.0 vs Leaky Smoother's illegal +31d 2008 hindsight</span><span class="t-zh">未来扰动泄露严格 Δ=0.0，对比双向平滑器非法偷看 2008 暴跌前 31 天</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Dirty-Data Mirage</td>
+                <td class="bad">+810 bp/yr Inflation</td>
+                <td><span class="t-en">Survivorship/delisting + 292 bp restatement lag − 73 bp unadjusted split combined bias</span><span class="t-zh">退市剔除 + 292bp 财报滞后穿越 − 73bp 未复权拆股合成 +810bp/年幻影收益</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Py ↔ JS Parity</td>
+                <td class="good">3.11e-15</td>
+                <td><span class="t-en">Exact bit-verified agreement between Python research engine and interactive browser lab</span><span class="t-zh">Python 研究引擎与浏览器交互台跨语言最大误差仅 3.11e-15</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="e7-s2">
+          <span class="t-en">2. Interactive Lab: CPCV PBO Gauge, Causal vs. Leaky HMM &amp; +810 bp Mirage</span>
+          <span class="t-zh">2. 实时交互实验：CPCV 过拟合仪、因果 vs 偷看 HMM 与 +810 bp 脏数据剖析</span>
+        </h2>
+
+        <p>
+          <span class="t-en">Drag <strong>Candidate Strategies N</strong> from <code>5</code> to <code>60</code> and watch the CPCV PBO gauge climb relentlessly from <code>71.4%</code> to <code>97.1%</code> under zero true skill. Toggle <strong>Causal t−1 Filter (Δ=0.0)</strong> against <strong>Leaky Smoother (+31d Cheat)</strong> on the right to witness how a two-sided smoother secretly fires a month before the 2008 Lehman crisis—paired with the <code>+810 bp/yr</code> dirty-data inflation waterfall below it.</span>
+          <span class="t-zh">拖动<strong>候选策略数量 N</strong>（<code>5..60</code>），观察无真实超额前提下 CPCV 过拟合概率如何一路飙升（<code>71.4% → 97.1%</code>）；右侧一键切换<strong>因果 t−1 滤波（Δ=0.0）</strong>与<strong>泄露双向平滑（+31 天偷看）</strong>，对比 2008 雷曼前夕的危机预警时点，并在右下方拆解 <code>+810 bp/年</code> 脏数据幻影来源。</span>
+        </p>
+
+        <!-- INTERACTIVE TOY #7 -->
+        <figure class="interactive-figure" id="toy7Figure">
+          <div class="fig-header">
+            <span class="fig-badge">INTERACTIVE TOY 07 · LIVE CPCV PBO GAUGE × CAUSAL HMM × DIRTY-DATA WATERFALL</span>
+            <span class="fig-title">
+              <span class="t-en">Overfitting Surge (N=5..60), 2008 Causal vs. Leaky HMM, and +810 bp/yr Mirage</span>
+              <span class="t-zh">过拟合概率飙升（N=5..60）、2008 因果 vs 偷看 HMM 与 +810 bp/年 脏数据瀑布</span>
+            </span>
+          </div>
+          <div class="fig-controls">
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t7Trials"><span class="t-en">Candidate Strategies N</span><span class="t-zh">候选策略数量 N</span></label>
+                <output id="t7TrialsOut">20</output>
+              </div>
+              <input class="distill-range" id="t7Trials" type="range" min="5" max="60" step="1" value="20" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t7Edge"><span class="t-en">True Alpha Edge (SR)</span><span class="t-zh">真实超额能力 (SR)</span></label>
+                <output id="t7EdgeOut">0.00</output>
+              </div>
+              <input class="distill-range" id="t7Edge" type="range" min="0.00" max="0.80" step="0.05" value="0.00" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label><span class="t-en">2008 HMM Inference Mode</span><span class="t-zh">2008 HMM 推断模式</span></label>
+              </div>
+              <div class="ctrl-btn-row">
+                <button class="toy-btn active" id="t7HmmCausal" type="button"><span class="t-en">Causal t−1 (Δ=0.0)</span><span class="t-zh">因果滤波 Δ=0.0</span></button>
+                <button class="toy-btn" id="t7HmmLeaky" type="button"><span class="t-en">Leaky Smoother (+31d)</span><span class="t-zh">事后平滑 +31d</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="fig-kpis">
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">CPCV PBO RISK</span><span class="t-zh">CPCV 过拟合概率</span></div>
+              <div class="kpi-val" id="t7KpiPbo">—</div>
+              <div class="kpi-sub" id="t7KpiPboSub">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">OOS MEDIAN RANK</span><span class="t-zh">样本外预期分位</span></div>
+              <div class="kpi-val" id="t7KpiRank">—</div>
+              <div class="kpi-sub"><span class="t-en">&lt; 50% = Overfit loser</span><span class="t-zh">&lt; 50% 即样本外跑输中位数</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">HMM CAUSAL AUDIT</span><span class="t-zh">HMM 因果泄露检测</span></div>
+              <div class="kpi-val" id="t7KpiHmm">—</div>
+              <div class="kpi-sub" id="t7KpiHmmSub">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">DIRTY-DATA MIRAGE</span><span class="t-zh">脏数据年化虚高</span></div>
+              <div class="kpi-val" id="t7KpiMirage">+810 bp/yr</div>
+              <div class="kpi-sub"><span class="t-en">ES5 3.53× · Vol 3.68×</span><span class="t-zh">危机 ES5 3.53× · Vol 3.68×</span></div>
+            </div>
+          </div>
+          <div class="fig-canvas-wrap">
+            <canvas id="toy7Canvas" aria-label="CPCV PBO Overfitting Curve, 2008 Causal vs Leaky HMM Regime Probability, and +810bp Dirty-Data Mirage"></canvas>
+          </div>
+          <figcaption class="fig-caption">
+            <span class="t-en"><strong>Figure 7.</strong> Left: CPCV PBO(N) curve and live gauge showing pure-noise overfitting surge from 71.4% (N=5) to 97.1% (N=60). Right-Top: 2008 Lehman crisis regime probability P(Crisis) comparing strictly causal t−1 forward filtering (Δ=0.0) vs illegal forward-backward smoothing (+31d hindsight cheat). Right-Bottom: Dirty-data CAGR illusion breakdown totaling +810 bp/yr.</span>
+            <span class="t-zh"><strong>图 7.</strong> 左图：CPCV 过拟合概率 PBO(N) 曲线与实时刻度，零超额下随 N 从 5 增至 60 飙升（71.4% → 97.1%）。右上：2008 危机概率对比严格因果 t−1 前向滤波（Δ=0.0）与违规事后双向平滑（提前 +31 天偷看未来）。右下：脏数据年化虚高瀑布分解，合计 +810 bp/年。</span>
+          </figcaption>
+        </figure>
+
+        <div class="essay-lab-footer">
+          <div class="elf-text">
+            <span class="elf-kicker"><span class="t-en">AUDIT REAL PRE-2020 SPY DATA</span><span class="t-zh">在真实 Pre-2020 SPY 上亲测三大防过拟合工具</span></span>
+            <span class="elf-title"><span class="t-en">CPCV PBO, Causal t−1 HMM &amp; Dirty-Data Traps Lab (Module 23)</span><span class="t-zh">CPCV 过拟合、因果 HMM 与脏数据陷阱台（模块 23）</span></span>
+          </div>
+          <div class="elf-actions">
+            <a class="btn-lab" href="../23-cpcv-hmm-validation/cpcv_hmm_lab.html">
+              <span class="t-en">Launch CPCV &amp; HMM Lab →</span><span class="t-zh">打开 CPCV 与 HMM 台 →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="essay-nav-row">
+          <button class="essay-nav-btn" data-jump-essay="essay6" type="button">
+            <span class="en-k"><span class="t-en">← PREVIOUS ESSAY</span><span class="t-zh">← 上一篇</span></span>
+            <span class="en-t"><span class="t-en">VI · Alpha Without Neutrality Is Just Expensive Beta</span><span class="t-zh">卷六 · 因子体检与 Barra 约束凸优化</span></span>
+          </button>
+          <button class="essay-nav-btn essay-nav-btn--next" data-jump-essay="essay8" type="button">
+            <span class="en-k"><span class="t-en">NEXT ESSAY →</span><span class="t-zh">下一篇 →</span></span>
+            <span class="en-t"><span class="t-en">VIII · The Three Iron Doors Before Real Money</span><span class="t-zh">卷八 · 盘前防火墙、保证金强平与 T+1 对账</span></span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===================================================================== -->
+    <!-- ESSAY VIII: PRE-TRADE FIREWALL, REG-T MARGIN CLIFF & T+1 RECON        -->
+    <!-- ===================================================================== -->
+    <article class="essay-panel" id="essay8" data-essay-id="essay8">
+      <header class="article-header">
+        <div class="art-kicker">
+          <span class="t-en">ESSAY VIII · PRODUCTION ORDER SAFETY, MARGIN PHYSICS &amp; LEDGER RECONCILIATION</span>
+          <span class="t-zh">卷八 · 实盘交易安全铁门、保证金强平物理学与三方对账</span>
+        </div>
+        <h1 class="art-title">
+          <span class="t-en">The Three Iron Doors Before Real Money</span>
+          <span class="t-zh">真金白银前的三道铁门：盘前防火墙、Reg-T 强平悬崖与 T+1 对账</span>
+        </h1>
+        <p class="art-deck">
+          <span class="t-en">A brilliant alpha model can lose 440 million dollars in 45 minutes if one unguarded order reaches the exchange. Institutional production lives behind three unforgiving iron doors: a deterministic 7-gate pre-trade firewall, exact Reg-T vs. Portfolio Margin liquidation math, and penny-accurate T+1 three-way reconciliation.</span>
+          <span class="t-zh">再惊艳的 Alpha 模型，只要放出一笔失控订单，45 分钟就能亏掉 4.4 亿美元。机构实盘的生命线不是更复杂的神经网络，而是真金白银前的三道铁门：确定性 7 道盘前硬闸门、精确到机器精度的 Reg-T / 组合保证金强平悬崖数学，以及精确到一分钱的 T+1 策略/券商/托管三方逐笔对账。</span>
+        </p>
+        <div class="byline-grid">
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">PRE-TRADE GATES</span><span class="t-zh">盘前硬闸门</span></div>
+            <div class="byline-val">7-Gate + Kill-Switch</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">MARGIN CLIFFS</span><span class="t-zh">维持保证金红线</span></div>
+            <div class="byline-val">Reg-T 25% vs PM 15%</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">MARGIN IDENTITY</span><span class="t-zh">强平恒等式误差</span></div>
+            <div class="byline-val">5.55e-17</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">PY ↔ JS PARITY</span><span class="t-zh">跨语言数值误差</span></div>
+            <div class="byline-val">0.00e+00</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="essay-body">
+        <h2 id="e8-s1">
+          <span class="t-en">1. Why Leverage Has a Cliff—Not a Gentle Slope</span>
+          <span class="t-zh">1. 为什么杠杆面对的不是缓坡，而是四倍放大的强平悬崖</span>
+        </h2>
+
+        <p class="drop-cap">
+          <span class="t-en">Before any signal touches a broker API, <strong>Iron Door #1</strong> forces every order through a <strong>7-gate pre-trade risk firewall</strong>: Fat-Finger quantity cap, Max Order Notional, Price Collar away from NBBO, ADV participation ceiling, Short Locate verification, Single-Name Concentration cap, and Daily Loss / Instant Kill-Switch. Fail even one gate and the order dies deterministically before a socket byte leaves the machine.<span class="fn-ref">[1]</span></span>
+          <span class="t-zh">在任何策略信号触碰券商 API 之前，<strong>第一道铁门</strong>强制每笔委托通过 <strong>7 道盘前风控硬闸门</strong>：乌龙指股数上限、单笔名义金额上限、偏离盘口价格保护笼、日均成交量 ADV 占比上限、融券券源校验、单票集中度上限，以及日内亏损与一键物理熔断（Kill-Switch）。任意一关未过，订单在字节离开网卡前即被确定性拦截。<span class="fn-ref">[1]</span></span>
+        </p>
+
+        <div class="dual-callouts">
+          <div class="callout callout-intuition">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">PLAIN-LANGUAGE INTUITION · THE 4× FORCED-LIQUIDATION MULTIPLIER</span><span class="t-zh">白话直觉 · 缺 1 块卖 4 块的雪崩杠杆</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en"><strong>Iron Door #2</strong> is margin physics. Suppose you hold $2M of stock on $1M equity (2.0× leverage, $1M debt) under <strong>Reg-T (25% maintenance)</strong>. You might think you can survive a 50% crash because equity hits zero at −50%. Wrong: the margin call slams shut at exactly <strong>−33.33%</strong>. Worse yet, every $1 of equity shortfall below the 25% line forces the broker to liquidate <strong>$4.00 of stock</strong> (<code>1 / 0.25 = 4×</code>)—and under <strong>Portfolio Margin (15%)</strong>, every $1 shortfall triggers <strong>$6.67 of forced selling</strong> (<code>1 / 0.15 = 6.67×</code>)! Finally, <strong>Iron Door #3</strong> runs T+1 three-way reconciliation across Strategy, Broker, and Custodian ledgers so a single 1-share ghost fill or $0.01 dividend withholding tax drift never corrupts tomorrow's positions.<span class="fn-ref">[2]</span></span>
+                <span class="t-zh"><strong>第二道铁门</strong>是残酷的保证金物理。假设你用 100 万本金借 100 万买入 200 万股票（2.0 倍杠杆），在 <strong>Reg-T（25% 维持保证金）</strong> 下，很多人误以为跌 50% 才会爆仓；实际上跌到 <strong>−33.33%</strong> 时券商就会立刻拉响追保警报。更致命的是，每跌破维持线 1 美元，券商就必须强平卖出 <strong>4.00 美元股票</strong>（<code>1 / 0.25 = 4×</code>）才能把权益率拉回 25%；若是 <strong>Portfolio Margin（15%）</strong>，每缺 1 美元就要强平 <strong>6.67 美元</strong>！而<strong>第三道铁门</strong>则是 T+1 策略/券商/托管三方逐笔对账，确保哪怕 1 股幽灵成交或 $0.01 股息预扣税误差都不会滚雪球污染次日持仓。<span class="fn-ref">[2]</span></span>
+              </p>
+            </div>
+          </div>
+
+          <div class="callout callout-math">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">FORMAL MATH · EXACT MARGIN CALL CLIFF &amp; FORCED LIQUIDATION IDENTITY</span><span class="t-zh">数理推导 · 强平悬崖闭式解与精确恢复恒等式</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">Given initial equity <code>E</code>, gross market value <code>MV = L · E</code>, fixed margin debt <code>D = MV − E</code>, and maintenance requirement <code>m ∈ {0.25, 0.15}</code>, setting post-shock equity ratio <code>(MV(1−d) − D) / (MV(1−d)) = m</code> yields the exact Margin Call Cliff <code>d<sub>call</sub></code>:</span>
+                <span class="t-zh">给定初始净权益 <code>E</code>、总市值 <code>MV = L · E</code>、固定融资负债 <code>D = MV − E</code> 与维持保证金比例 <code>m ∈ {0.25, 0.15}</code>，令冲击后权益率 <code>(MV(1−d) − D) / (MV(1−d)) = m</code> 即可闭式解出精确追保跌幅悬崖 <code>d<sub>call</sub></code>：</span>
+              </p>
+              <div class="math-block">
+                d<sub>call</sub> = <span class="math-frac"><span class="num-part">E − m · MV</span><span class="den-part">(1 − m) · MV</span></span> = <span class="math-frac"><span class="num-part">1 − m · L</span><span class="den-part">(1 − m) · L</span></span> &nbsp;&nbsp;&nbsp;&amp;&nbsp;&nbsp;&nbsp; S<sub>liq</sub> = <span class="math-frac"><span class="num-part">m · MV<sub>post</sub> − E<sub>post</sub></span><span class="den-part">m</span></span>
+                <span class="m-note">Selling S<sub>liq</sub> reduces both MV and Debt by S<sub>liq</sub>, restoring E<sub>post</sub> / (MV<sub>post</sub> − S<sub>liq</sub>) ≡ m · Identity error: 5.55e-17 · Py↔JS parity: 0.00e+00</span>
+              </div>
+              <p>
+                <span class="t-en">Notice the asymmetry: at <code>L = 3.0×</code>, Reg-T (25%) triggers a margin call after only an <strong>−11.11%</strong> market drop, while wipeout (<code>E = 0</code>) arrives at <code>d<sub>zero</sub> = 1/L = −33.33%</code>.<span class="fn-ref">[3]</span></span>
+                <span class="t-zh">看清其中的非线性悬崖：当杠杆升至 <code>L = 3.0×</code>，Reg-T (25%) 在市场仅下跌 <strong>−11.11%</strong> 时就会直接触发追保强平，而彻底穿仓归零（<code>E = 0</code>）只需下跌 <code>1/L = −33.33%</code>。<span class="fn-ref">[3]</span></span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><span class="t-en">IRON DOOR LAYER</span><span class="t-zh">铁门层级</span></th>
+                <th><span class="t-en">MODULE 24 VERIFIED AUDIT</span><span class="t-zh">模块 24 实证结果</span></th>
+                <th><span class="t-en">FAIL-CLOSED GUARANTEE</span><span class="t-zh">故障闭锁保障</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">Door 1 · Pre-Trade</td>
+                <td class="good">7-Gate Firewall + Kill-Switch</td>
+                <td><span class="t-en">Blocks all 6 institutional attack presets (Fat-Finger, Collar, ADV, Short Locate, Concentration, Kill-Switch)</span><span class="t-zh">全量拦截 6 大典型实盘事故（乌龙指、偏价、超 ADV、无券卖空、超集中度、熔断）</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Door 2 · Margin Cliff</td>
+                <td class="good">Identity Error 5.55e-17</td>
+                <td><span class="t-en">Exact Reg-T (25%, 4× liq) vs PM (15%, 6.67× liq) cliff &amp; restoration verified to machine epsilon</span><span class="t-zh">Reg-T 25% 与组合保证金 15% 强平悬崖及清仓恢复恒等式达机器精度 5.55e-17</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Door 3 · T+1 Recon</td>
+                <td class="warn">1-Share &amp; $0.01 Caught</td>
+                <td><span class="t-en">Detects Strategy↔Broker↔Custodian ghost fills, phantom positions, and dividend tax penny drift</span><span class="t-zh">三方逐笔对账精准捕获 1 股幽灵成交、幽灵持仓与 $0.01 股息预扣税偏差</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Py ↔ JS Parity</td>
+                <td class="good">0.00e+00</td>
+                <td><span class="t-en">Exact bit-identical 0.00e+00 parity across firewall, margin stress, and T+1 reconciliation engines</span><span class="t-zh">风控闸门、保证金压力与三方对账全引擎 Python↔JS 误差严格为 0.00e+00</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="e8-s2">
+          <span class="t-en">2. Interactive Lab: Reg-T (25%) vs. Portfolio Margin (15%) Cliff &amp; Forced Liquidation</span>
+          <span class="t-zh">2. 实时交互实验：Reg-T (25%) vs 组合保证金 (15%) 强平悬崖与强平金额计数器</span>
+        </h2>
+
+        <p>
+          <span class="t-en">Drag <strong>Initial Leverage</strong> (<code>1.0×..4.0×</code> on a <code>$1,000,000</code> equity account) and <strong>Market Drop %</strong> (<code>0%..60%</code>) to watch the post-shock equity ratio plunge across both the <strong>Reg-T 25%</strong> and <strong>Portfolio Margin 15%</strong> horizontal cliff lines. As soon as your drop crosses <code>d<sub>call</sub></code>, the right-hand Forced Liquidation Dollar Counter computes the exact dollar sale <code>S<sub>liq</sub></code> needed to survive the call.</span>
+          <span class="t-zh">拖动<strong>初始杠杆倍数</strong>（基于 <code>$1,000,000</code> 初始本金，<code>1.0×..4.0×</code>）与<strong>市场暴跌幅度 %</strong>（<code>0%..60%</code>），实时观察账户权益率如何俯冲跌穿 <strong>Reg-T 25%</strong> 与 <strong>Portfolio Margin 15%</strong> 两条维持保证金悬崖，并在右侧即时读取必须强平抛售的精确美元金额 <code>S<sub>liq</sub></code>。</span>
+        </p>
+
+        <!-- INTERACTIVE TOY #8 -->
+        <figure class="interactive-figure" id="toy8Figure">
+          <div class="fig-header">
+            <span class="fig-badge">INTERACTIVE TOY 08 · LIVE MARGIN CLIFF &amp; FORCED LIQUIDATION ENGINE</span>
+            <span class="fig-title">
+              <span class="t-en">Exact Margin Call Cliff d<sub>call</sub> = (E − m·MV) / ((1 − m)·MV) &amp; Liquidation Counter</span>
+              <span class="t-zh">保证金强平悬崖 d<sub>call</sub> 闭式曲线与强平金额实时计数器</span>
+            </span>
+          </div>
+          <div class="fig-controls">
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t8Lev"><span class="t-en">Initial Leverage L</span><span class="t-zh">初始杠杆倍数 L</span></label>
+                <output id="t8LevOut">2.0×</output>
+              </div>
+              <input class="distill-range" id="t8Lev" type="range" min="1.0" max="4.0" step="0.1" value="2.0" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t8Drop"><span class="t-en">Market Drop Shock d (%)</span><span class="t-zh">市场暴跌冲击 d (%)</span></label>
+                <output id="t8DropOut">25%</output>
+              </div>
+              <input class="distill-range" id="t8Drop" type="range" min="0" max="60" step="1" value="25" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label><span class="t-en">Active Margin Regime</span><span class="t-zh">当前审计保证金制度</span></label>
+              </div>
+              <div class="ctrl-btn-row">
+                <button class="toy-btn active" id="t8RegRegT" type="button"><span class="t-en">Reg-T (25%)</span><span class="t-zh">Reg-T (25%)</span></button>
+                <button class="toy-btn" id="t8RegPM" type="button"><span class="t-en">Portfolio Margin (15%)</span><span class="t-zh">组合保证金 (15%)</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="fig-kpis">
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">POST-SHOCK EQUITY RATIO</span><span class="t-zh">冲击后权益率</span></div>
+              <div class="kpi-val" id="t8KpiEqRatio">—</div>
+              <div class="kpi-sub" id="t8KpiEqDol">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">EXACT CALL CLIFF d<sub>call</sub></span><span class="t-zh">精确追保跌幅悬崖</span></div>
+              <div class="kpi-val" id="t8KpiCliff">—</div>
+              <div class="kpi-sub" id="t8KpiCliffAlt">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">FORCED LIQUIDATION $S</span><span class="t-zh">强制平仓抛售额</span></div>
+              <div class="kpi-val" id="t8KpiForced">—</div>
+              <div class="kpi-sub" id="t8KpiMult">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">FIREWALL MARGIN STATE</span><span class="t-zh">账户保证金状态</span></div>
+              <div class="kpi-val" id="t8KpiStatus">—</div>
+              <div class="kpi-sub"><span class="t-en">E₀ = $1,000,000 Base</span><span class="t-zh">初始净权益 $1,000,000</span></div>
+            </div>
+          </div>
+          <div class="fig-canvas-wrap">
+            <canvas id="toy8Canvas" aria-label="Reg-T 25% vs Portfolio Margin 15% Equity Ratio Curve and Forced Liquidation Dollar Counter"></canvas>
+          </div>
+          <figcaption class="fig-caption">
+            <span class="t-en"><strong>Figure 8.</strong> Left: Post-shock equity ratio E(d)/MV(d) plotted against market drop d (0%..60%) showing exact Margin Call cliffs for Reg-T (25%, amber) and Portfolio Margin (15%, violet) plus zero-equity insolvency. Right: Live forced-liquidation dollar counter S<sub>liq</sub> and post-shock balance sheet (Equity vs Margin Debt vs Forced Sale).</span>
+            <span class="t-zh"><strong>图 8.</strong> 左图：不同市场暴跌幅度 d (0%..60%) 下的账户权益率 E(d)/MV(d) 曲线，同步标出 Reg-T (25%，琥珀色) 与组合保证金 (15%，紫色) 的精确追保悬崖及穿仓归零线。右图：实时强制平仓美元计数器 S<sub>liq</sub> 与冲击后资产负债结构拆解。</span>
+          </figcaption>
+        </figure>
+
+        <div class="essay-lab-footer">
+          <div class="elf-text">
+            <span class="elf-kicker"><span class="t-en">STRESS-TEST ALL THREE IRON DOORS</span><span class="t-zh">亲测实盘三道铁门全流程演练台</span></span>
+            <span class="elf-title"><span class="t-en">Pre-Trade Risk Firewall, Reg-T Margin &amp; T+1 Reconciliation Lab (Module 24)</span><span class="t-zh">盘前风控防火墙、保证金强平与 T+1 对账台（模块 24）</span></span>
+          </div>
+          <div class="elf-actions">
+            <a class="btn-lab" href="../24-pretrade-risk-recon/risk_firewall_lab.html">
+              <span class="t-en">Launch Risk Firewall Lab →</span><span class="t-zh">打开风控对账台 →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="essay-nav-row">
+          <button class="essay-nav-btn" data-jump-essay="essay7" type="button">
+            <span class="en-k"><span class="t-en">← PREVIOUS ESSAY</span><span class="t-zh">← 上一篇</span></span>
+            <span class="en-t"><span class="t-en">VII · Catching the Time Traveler: CPCV &amp; Causal HMM</span><span class="t-zh">卷七 · CPCV 过拟合、因果 HMM 与脏数据</span></span>
+          </button>
           <button class="essay-nav-btn essay-nav-btn--next" data-jump-essay="essay1" type="button">
             <span class="en-k"><span class="t-en">BACK TO VOL. I →</span><span class="t-zh">回到卷一 →</span></span>
             <span class="en-t"><span class="t-en">I · Why Your Backtest Is Lying to You</span><span class="t-zh">卷一 · 为什么你的回测在骗你</span></span>
@@ -2283,7 +3220,11 @@ input[type="range"].distill-range::-moz-range-thumb {
     t1: { trials: 80, sharpe: 1.80, years: 3.0, mode: 'leaky' },
     t2: { inv: 10, gamma: 0.15, logLambda: -6.0, vol: 2.5 },
     t3: { budget: 25000, basket: 'stocks5' },
-    t4: { xi: 0.1557, beta: 1.007, volTarget: 12.0 }
+    t4: { xi: 0.1557, beta: 1.007, volTarget: 12.0 },
+    t5: { sigmaReal: 30, sigmaImp: 22, mode: 'daily', svi: 'clean' },
+    t6: { kappaBps: 35, lambda: 3.5, neutral: true },
+    t7: { trials: 20, edge: 0.0, hmmMode: 'causal' },
+    t8: { lev: 2.0, drop: 25, regime: 'regt' }
   };
 
   function getCss(name) {
@@ -2453,6 +3394,162 @@ input[type="range"].distill-range::-moz-range-thumb {
           titleZh: 'Perold (1988) 与 Carino (1999)',
           en: 'Carino logarithmic linking makes multi-period Brinson allocation/selection/interaction sum exactly to cumulative active return (err 2.11e-15), while Perold reconciles paper-to-realized return to 2.78e-17.',
           zh: 'Carino 对数链接使多期 Brinson 配置/选股/交互严格相加等于累计主动收益（误差 2.11e-15）；Perold 瀑布将纸面收益到真实净收益精准对账至 2.78e-17。'
+        }
+      ]
+    },
+    essay5: {
+      toc: [
+        { id: 'e5-s1', en: '1. Rent-vs-Harvest & SVI Arbitrage', zh: '1. 波动率租金与 SVI 无套利' },
+        { id: 'e5-s2', en: '2. Interactive Delta-Band & SVI Toy', zh: '2. 实时对冲与蝶式审计实验' }
+      ],
+      evidence: [
+        { en: 'Delta-Band Std Cut', zh: '带宽对冲降方差', val: '−19% (200 Paths)', cls: 'c-bull' },
+        { en: 'Rebalance Reduction', zh: '调仓次数降幅', val: '−29% vs Daily', cls: 'c-bull' },
+        { en: 'Py ↔ JS Parity', zh: '跨语言数值误差', val: '6.57e-14', cls: 'c-accent' },
+        { en: 'BSM PDE / Recon', zh: 'PDE 与二阶归因', val: '< 1.0e-12', cls: 'c-accent' },
+        { en: 'Static Arb Gate', zh: '静态无套利门禁', val: 'g(k) ≥ 0 & ∂w/∂T ≥ 0', cls: 'c-amber' }
+      ],
+      labs: [
+        { href: '../21-dynamic-delta-hedging/delta_hedging_lab.html', en: '21 · Delta-Hedging & SVI Lab →', zh: '21 · 动态对冲与 SVI 台 →', ext: false }
+      ],
+      marginalia: [
+        {
+          idx: '[1]',
+          titleEn: 'Fundamental Theorem of Vol Trading',
+          titleZh: '波动率交易基本定理',
+          en: 'When hedged at implied volatility σ_imp, a long option accrues pathwise PnL proportional to ½ Γ S² (σ_real² − σ_imp²) Δt—turning realized variance excess directly into cash.',
+          zh: '按隐含波动率 σ_imp 动态对冲时，多头期权的逐日路径盈亏正比于 ½ Γ S² (σ_real² − σ_imp²) Δt，将真实与隐含方差差价直接变现。'
+        },
+        {
+          idx: '[2]',
+          titleEn: 'Whalley & Wilmott (1997)',
+          titleZh: 'Whalley & Wilmott (1997) 带宽定理',
+          en: 'Under proportional transaction costs, optimal hedging defines a no-trade delta band around exact BSM delta. Rebalancing only on boundary hits cuts both turnover (−29%) and PnL std (−19%).',
+          zh: '存在比例手续费时，最优对冲并非机械定时调仓，而是围绕 BSM Delta 设立无交易带；仅触碰边界才动手可同时降换手 29%、降标准差 19%。'
+        },
+        {
+          idx: '[3]',
+          titleEn: 'Gatheral & Jacquier (2014)',
+          titleZh: 'Gatheral & Jacquier (2014) SVI',
+          en: 'Positive total variance w(k) > 0 is not sufficient for arbitrage-free option pricing. Durrleman butterfly density g(k) < 0 implies negative risk-neutral probability density and exploitable butterfly spreads.',
+          zh: '总方差 w(k) > 0 并不保证期权曲面无套利；只要 Durrleman 蝴蝶密度 g(k) < 0 即隐含负概率密度，存在无风险蝶式套利漏洞。'
+        }
+      ]
+    },
+    essay6: {
+      toc: [
+        { id: 'e6-s1', en: '1. Why Raw Deciles Hide Beta', zh: '1. 裸排序如何掩盖因子敞口' },
+        { id: 'e6-s2', en: '2. Interactive Barra ADMM & L1 Toy', zh: '2. 实时 Barra QP 与 L1 死区实验' }
+      ],
+      evidence: [
+        { en: 'Pre-2020 Universe', zh: '真实美股截面', val: '52 Stocks × 7 Sectors', cls: '' },
+        { en: 'Factor Risk Share', zh: '因子风险占比', val: '17.4% → 0.4%', cls: 'c-bull' },
+        { en: 'Idiosyncratic Purity', zh: '特质 Alpha 纯度', val: '99.6%', cls: 'c-bull' },
+        { en: 'ADMM ↔ SciPy Gap', zh: '全局凸优化误差', val: '4.04e-09', cls: 'c-accent' },
+        { en: 'Causal Perturb Leak', zh: '未来扰动泄露', val: '0.0 (Strict t−1)', cls: 'c-accent' }
+      ],
+      labs: [
+        { href: '../22-factor-barra-optimizer/factor_barra_lab.html', en: '22 · Factor & Barra QP Lab →', zh: '22 · 因子与 Barra 凸优化台 →', ext: false }
+      ],
+      marginalia: [
+        {
+          idx: '[1]',
+          titleEn: 'Grinold & Kahn (1999)',
+          titleZh: 'Grinold & Kahn 主动管理定律',
+          en: 'Unconstrained factor portfolios routinely burn 15–25% of risk budget on unrewarded market beta and sector tilts. Factor neutralization isolates stock-specific breadth.',
+          zh: '不加约束的截面选股组合往往把 15–25% 风险浪费在无超额回报的大盘 Beta 与行业偏离上；因子中性化才能释放个股广度。'
+        },
+        {
+          idx: '[2]',
+          titleEn: 'Boyd et al. (2011) ADMM',
+          titleZh: 'Boyd et al. (2011) ADMM 分裂',
+          en: 'Splitting smooth quadratic risk from non-smooth L1 turnover via ADMM turns soft-thresholding into an exact closed-form step, matching SciPy SLSQP to 4.04e-09 inside the browser.',
+          zh: 'ADMM 将光滑二次风险项与非光滑 L1 换手项解耦，软阈值锁仓一步闭式求解，在浏览器内与 SciPy SLSQP 全局解一致至 4.04e-09。'
+        },
+        {
+          idx: '[3]',
+          titleEn: 'Strict Pre-2020 Firewall',
+          titleZh: 'Pre-2020 严格数据边界',
+          en: 'All 52 real equities and 7 GICS sectors are locked to ≤ 2019-12-31 with SHA-256 verification and zero 2020+ holdout leakage (perturb_after max diff = 0.0).',
+          zh: '52 只真实美股与 7 大行业严格锁定 ≤ 2019-12-31 并附 SHA-256 校验，未来扰动检验差异严格为 0.0。'
+        }
+      ]
+    },
+    essay7: {
+      toc: [
+        { id: 'e7-s1', en: '1. Three Stealth Time Travelers', zh: '1. 三位隐形时间旅行者' },
+        { id: 'e7-s2', en: '2. Interactive PBO, HMM & Mirage', zh: '2. 实时 PBO、HMM 与脏数据实验' }
+      ],
+      evidence: [
+        { en: 'CPCV PBO Surge', zh: 'CPCV 过拟合概率', val: '71.4% → 97.1%', cls: 'c-amber' },
+        { en: 'Causal HMM Leak', zh: '因果 HMM 泄露', val: 'Δ = 0.0 vs +31d', cls: 'c-bull' },
+        { en: 'Crisis ES5 / Vol', zh: '危机风险区分度', val: 'ES5 3.53× · Vol 3.68×', cls: 'c-bull' },
+        { en: 'Dirty-Data Mirage', zh: '脏数据年化虚高', val: '+810 bp/yr', cls: 'c-amber' },
+        { en: 'Py ↔ JS Parity', zh: '跨语言精度误差', val: '3.11e-15', cls: 'c-accent' }
+      ],
+      labs: [
+        { href: '../23-cpcv-hmm-validation/cpcv_hmm_lab.html', en: '23 · CPCV & Causal HMM Lab →', zh: '23 · CPCV 与因果 HMM 台 →', ext: false }
+      ],
+      marginalia: [
+        {
+          idx: '[1]',
+          titleEn: 'Bailey, Borwein, López de Prado & Zhu (2017)',
+          titleZh: 'CPCV 组合净化交叉验证 (2017)',
+          en: 'CPCV tests all C(S, S/2) train/test combinations with purge and embargo zones so serial return autocorrelation cannot leak across split boundaries.',
+          zh: 'CPCV 遍历全部 C(S, S/2) 组合切分并加入净化与禁闭隔离带，防止跨边界序列自相关泄露，精准衡量回测过拟合概率 PBO。'
+        },
+        {
+          idx: '[2]',
+          titleEn: 'Forward Filter vs. Baum–Welch Smoother',
+          titleZh: '前向滤波 vs 全样本双向平滑',
+          en: 'Standard HMM libraries return smoothed posteriors γ_t = P(z_t | r_1:T) by default, leaking future crash volatility backward +31 trading days before Lehman Brothers collapsed.',
+          zh: '常见 HMM 库默认输出全样本平滑概率 γ_t = P(z_t | r_1:T)，会把未来暴跌信息倒灌回 2008 雷曼崩盘前 31 个交易日，制造非法逃顶。'
+        },
+        {
+          idx: '[3]',
+          titleEn: 'Compound Dirty-Data Inflation',
+          titleZh: '脏数据叠加幻影 (+810 bp/yr)',
+          en: 'Dropping delisted bankruptcies, backdating restated filings (+292 bp), and neglecting split adjustments (−73 bp) fabricate +810 bp/yr of non-existent CAGR.',
+          zh: '剔除退市破产股、财报重述提前穿越（+292 bp）与未复权拆股（−73 bp）叠加后凭空制造 +810 bp/年 虚假年化。'
+        }
+      ]
+    },
+    essay8: {
+      toc: [
+        { id: 'e8-s1', en: '1. Leverage Cliffs & 7 Hard Gates', zh: '1. 7 道硬闸门与强平悬崖' },
+        { id: 'e8-s2', en: '2. Interactive Margin Cliff Toy', zh: '2. 实时保证金强平计数器' }
+      ],
+      evidence: [
+        { en: 'Pre-Trade Firewall', zh: '盘前风控硬闸门', val: '7-Gate + Kill-Switch', cls: 'c-bull' },
+        { en: 'Maint. Thresholds', zh: '维持保证金红线', val: 'Reg-T 25% · PM 15%', cls: 'c-amber' },
+        { en: 'Margin Identity', zh: '强平恒等式误差', val: '5.55e-17', cls: 'c-accent' },
+        { en: 'Py ↔ JS Parity', zh: '跨语言数值误差', val: '0.00e+00', cls: 'c-accent' },
+        { en: 'T+1 3-Way Recon', zh: 'T+1 三方对账灵敏度', val: '1-Share · $0.01', cls: 'c-bull' }
+      ],
+      labs: [
+        { href: '../24-pretrade-risk-recon/risk_firewall_lab.html', en: '24 · Pre-Trade Risk & Recon Lab →', zh: '24 · 风控防火墙与对账台 →', ext: false }
+      ],
+      marginalia: [
+        {
+          idx: '[1]',
+          titleEn: 'SEC Rule 15c3-5 Market Access',
+          titleZh: 'SEC 15c3-5 盘前风控合规铁律',
+          en: 'Direct market access requires pre-trade credit, notional, fat-finger, and erroneous-price collars enforced synchronously before order transmission—never asynchronously post-fill.',
+          zh: '直连交易所必须在订单发出前同步执行额度、乌龙指、偏价保护笼与熔断校验，绝不能事后异步补救。'
+        },
+        {
+          idx: '[2]',
+          titleEn: 'The 1/m Liquidation Multiplier',
+          titleZh: '1/m 强制平仓放大系数',
+          en: 'Because selling $1 of stock reduces Debt and Market Value equally while leaving Equity unchanged, curing a $1 deficit at m = 25% demands $4.00 of sales—and $6.67 at m = 15%.',
+          zh: '卖出 1 美元股票只减少市值与负债、不增加净权益，因此 Reg-T (25%) 下每缺 1 美元需强平 4 美元股票，组合保证金 (15%) 更放大至 6.67 倍。'
+        },
+        {
+          idx: '[3]',
+          titleEn: 'Three-Way Ledger Integrity',
+          titleZh: '策略 / 券商 / 托管三方对账',
+          en: 'Reconciling Strategy OMS against Broker executions and Custodian settles every T+1 catches 1-share ghost fills and $0.01 dividend withholding mismatches before next-day sizing.',
+          zh: '每个 T+1 日执行策略 OMS、券商回报与托管结算三方逐笔核对，可在次日下单前拦截 1 股幽灵成交与 $0.01 股息预扣税误差。'
         }
       ]
     }
@@ -3527,6 +4624,1010 @@ input[type="range"].distill-range::-moz-range-thumb {
     });
   }
 
+  /* ==================== TOY #5: DYNAMIC DELTA-HEDGING & SVI NO-ARBITRAGE ==================== */
+  function bsmCall(S, K, T, r, sigma) {
+    if (T <= 1e-9 || sigma <= 1e-9) {
+      const intr = Math.max(0, S - K * Math.exp(-r * Math.max(0, T)));
+      return { price: intr, delta: S > K ? 1.0 : 0.0, gamma: 0.0 };
+    }
+    const sqT = Math.sqrt(T);
+    const d1 = (Math.log(S / K) + (r + 0.5 * sigma * sigma) * T) / (sigma * sqT);
+    const d2 = d1 - sigma * sqT;
+    const nd1 = normCdf(d1);
+    const nd2 = normCdf(d2);
+    const pdf1 = Math.exp(-0.5 * d1 * d1) / Math.sqrt(2 * Math.PI);
+    return {
+      price: S * nd1 - K * Math.exp(-r * T) * nd2,
+      delta: nd1,
+      gamma: pdf1 / (S * sigma * sqT)
+    };
+  }
+
+  // Deterministic unit-variance 60-step innovation path so realized RMS vol matches slider cleanly
+  const T5_UNIT_Z = (function () {
+    let s = 20260521;
+    function rn() {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      const u1 = Math.max(1e-7, s / 4294967296);
+      s = (s * 1664525 + 1013904223) >>> 0;
+      const u2 = s / 4294967296;
+      return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    }
+    const raw = [];
+    for (let i = 0; i < 60; i++) raw.push(rn());
+    const mean = raw.reduce((a, b) => a + b, 0) / raw.length;
+    const centered = raw.map((x) => x - mean);
+    const rms = Math.sqrt(centered.reduce((a, b) => a + b * b, 0) / centered.length);
+    return centered.map((x) => x / Math.max(1e-9, rms));
+  })();
+
+  function simulateToy5Hedge(sigmaRealPct, sigmaImpPct, useBand) {
+    const N = 60, dt = 1 / 252, T0 = N * dt, S0 = 100.0, K = 100.0, r = 0.02, mult = 100;
+    const sr = sigmaRealPct / 100.0;
+    const si = sigmaImpPct / 100.0;
+    const tcRate = 0.0002; // 2 bps hedge transaction cost
+    const bandWidth = 0.048;
+
+    const spot = [S0];
+    for (let i = 0; i < N; i++) {
+      spot.push(spot[i] * Math.exp((r - 0.5 * sr * sr) * dt + sr * Math.sqrt(dt) * T5_UNIT_Z[i]));
+    }
+
+    const opt0 = bsmCall(S0, K, T0, r, si);
+    let hedgeShares = opt0.delta * mult; // short hedgeShares of stock against long mult calls
+    let cash = -opt0.price * mult + hedgeShares * S0 - Math.abs(hedgeShares) * S0 * tcRate;
+    let totalCost = Math.abs(hedgeShares) * S0 * tcRate;
+    let rebals = 1;
+    const pnlCurve = [0.0];
+
+    for (let i = 1; i <= N; i++) {
+      cash *= Math.exp(r * dt);
+      const tau = Math.max(0, T0 - i * dt);
+      const S = spot[i];
+      const opt = bsmCall(S, K, tau, r, si);
+      const targetHedge = (i === N) ? 0.0 : (opt.delta * mult);
+      const deltaDiff = Math.abs(targetHedge - hedgeShares) / mult;
+
+      if (i === N || !useBand || deltaDiff >= bandWidth) {
+        const trade = targetHedge - hedgeShares; // positive means sell more stock
+        const cost = Math.abs(trade) * S * tcRate;
+        cash += trade * S - cost;
+        totalCost += cost;
+        hedgeShares = targetHedge;
+        if (i < N && Math.abs(trade) > 1e-6) rebals += 1;
+      }
+      const mtm = opt.price * mult - hedgeShares * S + cash;
+      pnlCurve.push(mtm);
+    }
+    return { pnlCurve: pnlCurve, finalPnl: pnlCurve[pnlCurve.length - 1], rebals: rebals, totalCost: totalCost };
+  }
+
+  function evalSviSlice(preset) {
+    // Clean arbitrage-free vs broken butterfly (w(k) > 0 everywhere, but g(k) < 0!)
+    const p = preset === 'arb'
+      ? { a: 0.012, b: 0.38, rho: -0.86, m: 0.04, sig: 0.045, T: 0.25 }
+      : { a: 0.040, b: 0.14, rho: -0.45, m: 0.00, sig: 0.220, T: 0.25 };
+    const ks = [], ivs = [], gs = [];
+    let minG = Infinity;
+    for (let i = 0; i <= 80; i++) {
+      const k = -0.55 + (i / 80) * 1.10;
+      const dx = k - p.m;
+      const rad = Math.sqrt(dx * dx + p.sig * p.sig);
+      const w = Math.max(1e-6, p.a + p.b * (p.rho * dx + rad));
+      const wp = p.b * (p.rho + dx / rad);
+      const wpp = (p.b * p.sig * p.sig) / (rad * rad * rad);
+      const term1 = 1.0 - (k * wp) / (2.0 * w);
+      const g = term1 * term1 - (wp * wp / 4.0) * (1.0 / w + 0.25) + 0.5 * wpp;
+      ks.push(k);
+      ivs.push(Math.sqrt(w / p.T) * 100.0);
+      gs.push(g);
+      if (g < minG) minG = g;
+    }
+    return { ks: ks, ivs: ivs, gs: gs, minG: minG };
+  }
+
+  function renderToy5() {
+    const { sigmaReal, sigmaImp, mode, svi } = STATE.t5;
+    const daily = simulateToy5Hedge(sigmaReal, sigmaImp, false);
+    const band = simulateToy5Hedge(sigmaReal, sigmaImp, true);
+    const active = mode === 'band' ? band : daily;
+    const sviRes = evalSviSlice(svi);
+
+    document.getElementById('t5SigmaRealOut').textContent = sigmaReal + '%';
+    document.getElementById('t5SigmaImpOut').textContent = sigmaImp + '%';
+
+    const pnlEl = document.getElementById('t5KpiPnl');
+    pnlEl.textContent = (active.finalPnl >= 0 ? '+$' : '−$') + Math.abs(active.finalPnl).toFixed(0);
+    pnlEl.style.color = active.finalPnl >= 0 ? getCss('--bull') : getCss('--bear');
+    document.getElementById('t5KpiPnlSub').textContent = active.finalPnl >= 0
+      ? (STATE.lang === 'zh' ? 'Gamma 收割 > Theta 租金' : 'Gamma Harvest > Theta Rent')
+      : (STATE.lang === 'zh' ? 'Theta 时间租金消耗占优' : 'Theta Rent Bleed Dominates');
+
+    const sp = sigmaReal - sigmaImp;
+    const spEl = document.getElementById('t5KpiSpread');
+    spEl.textContent = (sp >= 0 ? '+' : '−') + Math.abs(sp) + ' vol pts';
+    spEl.style.color = sp > 0 ? getCss('--bull') : (sp < 0 ? getCss('--bear') : getCss('--amber'));
+
+    const cutPct = Math.round((1 - band.rebals / Math.max(1, daily.rebals)) * 100);
+    document.getElementById('t5KpiRebals').textContent = active.rebals + (STATE.lang === 'zh' ? ' 次' : ' rebals');
+    document.getElementById('t5KpiCost').textContent = (mode === 'band'
+      ? ((STATE.lang === 'zh' ? '较日频省 ' : 'vs Daily: −') + cutPct + '% · $' + active.totalCost.toFixed(1))
+      : ((STATE.lang === 'zh' ? '交易摩擦 $' : 'Hedge Cost $') + active.totalCost.toFixed(1)));
+
+    const sviEl = document.getElementById('t5KpiSvi');
+    sviEl.textContent = (sviRes.minG >= 0 ? '+' : '') + sviRes.minG.toFixed(3);
+    sviEl.style.color = sviRes.minG >= 0 ? getCss('--bull') : getCss('--bear');
+    document.getElementById('t5KpiSviSub').textContent = sviRes.minG >= 0
+      ? (STATE.lang === 'zh' ? 'PASS · 无蝶式套利' : 'PASS · Arbitrage-Free')
+      : (STATE.lang === 'zh' ? 'FAIL · 负概率密度漏洞' : 'FAIL · Butterfly Arb Breach');
+
+    const cv = setupCanvas('toy5Canvas');
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
+          ink2 = getCss('--ink-2'), accent = getCss('--accent'), bull = getCss('--bull'),
+          bear = getCss('--bear'), amber = getCss('--amber');
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const splitX = Math.floor(w * 0.54);
+    ctx.strokeStyle = rule;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(splitX + 0.5, 0); ctx.lineTo(splitX + 0.5, h); ctx.stroke();
+
+    /* Left Panel: Cumulative Gamma-Theta Hedged PnL (Daily vs Delta-Band) */
+    const lpL = 52, lpR = splitX - 18, lpT = 30, lpB = h - 32;
+    ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? '累积 Gamma−Theta 对冲净盈亏 ($)' : 'CUMULATIVE GAMMA−THETA HEDGED PNL ($)', lpL, 17);
+
+    let minP = 0, maxP = 0;
+    for (let i = 0; i < daily.pnlCurve.length; i++) {
+      minP = Math.min(minP, daily.pnlCurve[i], band.pnlCurve[i]);
+      maxP = Math.max(maxP, daily.pnlCurve[i], band.pnlCurve[i]);
+    }
+    const pad = Math.max(60, (maxP - minP) * 0.16);
+    minP -= pad; maxP += pad;
+
+    const mapTX = (i) => lpL + (i / 60) * (lpR - lpL);
+    const mapPY = (v) => lpB - ((v - minP) / Math.max(1, maxP - minP)) * (lpB - lpT);
+
+    for (let g = 0; g <= 4; g++) {
+      const val = minP + (g / 4) * (maxP - minP);
+      const y = mapPY(val);
+      ctx.strokeStyle = rule;
+      ctx.beginPath(); ctx.moveTo(lpL, y); ctx.lineTo(lpR, y); ctx.stroke();
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'right';
+      ctx.fillText((val >= 0 ? '+' : '−') + '$' + Math.abs(val).toFixed(0), lpL - 6, y + 3);
+    }
+
+    // Zero breakeven dashed line
+    const y0 = mapPY(0);
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = ink2;
+    ctx.beginPath(); ctx.moveTo(lpL, y0); ctx.lineTo(lpR, y0); ctx.stroke();
+    ctx.restore();
+
+    // Active PnL area fill
+    ctx.beginPath();
+    ctx.moveTo(lpL, y0);
+    for (let i = 0; i < active.pnlCurve.length; i++) {
+      ctx.lineTo(mapTX(i), mapPY(active.pnlCurve[i]));
+    }
+    ctx.lineTo(lpR, y0);
+    ctx.closePath();
+    ctx.fillStyle = active.finalPnl >= 0 ? bull : bear;
+    ctx.globalAlpha = 0.14;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Daily curve
+    ctx.beginPath();
+    for (let i = 0; i < daily.pnlCurve.length; i++) {
+      const x = mapTX(i), y = mapPY(daily.pnlCurve[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = mode === 'daily' ? 2.4 : 1.3;
+    ctx.globalAlpha = mode === 'daily' ? 1.0 : 0.45;
+    ctx.stroke();
+
+    // Delta-Band curve
+    ctx.beginPath();
+    for (let i = 0; i < band.pnlCurve.length; i++) {
+      const x = mapTX(i), y = mapPY(band.pnlCurve[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = amber;
+    ctx.lineWidth = mode === 'band' ? 2.4 : 1.5;
+    ctx.globalAlpha = mode === 'band' ? 1.0 : 0.55;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Legend
+    ctx.fillStyle = accent; ctx.textAlign = 'left'; ctx.fillText('— DAILY (' + daily.rebals + ')', lpL, h - 12);
+    ctx.fillStyle = amber; ctx.fillText('— DELTA-BAND (' + band.rebals + ')', lpL + 106, h - 12);
+    ctx.fillStyle = ink2; ctx.textAlign = 'right'; ctx.fillText('60d ATM', lpR, h - 12);
+
+    /* Right Panel: Durrleman Butterfly Density g(k) & SVI Smile */
+    const rpL = splitX + 46, rpR = w - 18, rpT = 30, rpB = h - 32;
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? 'SVI Durrleman 蝴蝶密度 g(k) 审计' : 'SVI DURRLEMAN BUTTERFLY DENSITY g(k)', rpL, 17);
+
+    const gMin = Math.min(-0.8, sviRes.minG * 1.15);
+    const gMax = Math.max(1.8, Math.max.apply(null, sviRes.gs) * 1.08);
+    const mapKX = (k) => rpL + ((k + 0.55) / 1.10) * (rpR - rpL);
+    const mapGY = (g) => rpB - ((g - gMin) / Math.max(0.1, gMax - gMin)) * (rpB - rpT);
+
+    // Negative arbitrage danger zone below g(k) = 0
+    const yG0 = mapGY(0);
+    ctx.fillStyle = bear;
+    ctx.globalAlpha = 0.13;
+    ctx.fillRect(rpL, yG0, rpR - rpL, rpB - yG0);
+    ctx.globalAlpha = 1;
+
+    [gMin, 0, gMax * 0.5, gMax].forEach(function (gv) {
+      const y = mapGY(gv);
+      ctx.strokeStyle = gv === 0 ? bear : rule;
+      ctx.lineWidth = gv === 0 ? 1.3 : 1;
+      ctx.beginPath(); ctx.moveTo(rpL, y); ctx.lineTo(rpR, y); ctx.stroke();
+      ctx.fillStyle = gv === 0 ? bear : ink2;
+      ctx.textAlign = 'right';
+      ctx.fillText(gv.toFixed(1), rpL - 6, y + 3);
+    });
+
+    // Plot g(k) curve
+    ctx.beginPath();
+    for (let i = 0; i < sviRes.ks.length; i++) {
+      const x = mapKX(sviRes.ks[i]), y = mapGY(sviRes.gs[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = sviRes.minG >= 0 ? bull : bear;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Label breach or clean status
+    ctx.fillStyle = sviRes.minG >= 0 ? bull : bear;
+    ctx.textAlign = 'right';
+    ctx.fillText(
+      sviRes.minG >= 0 ? 'g(k) ≥ 0 · NO ARB' : 'g(k) < 0 · BUTTERFLY ARB!',
+      rpR - 4, rpT + 14
+    );
+    [-0.5, 0.0, 0.5].forEach(function (k) {
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'center';
+      ctx.fillText('k=' + k.toFixed(1), mapKX(k), h - 12);
+    });
+  }
+
+  /* ==================== TOY #6: BARRA CONSTRAINED QP & L1 DEADBAND ==================== */
+  const T6_ASSETS = [
+    { sym: 'NVDA', sec: 0, beta: 1.42, style:  0.80, alpha:  0.026, wPrev:  0.0350 },
+    { sym: 'MSFT', sec: 0, beta: 1.12, style:  0.40, alpha:  0.014, wPrev: -0.0350 },
+    { sym: 'JPM',  sec: 1, beta: 1.20, style:  0.30, alpha:  0.018, wPrev:  0.0250 },
+    { sym: 'BAC',  sec: 1, beta: 1.35, style:  0.22, alpha:  0.009, wPrev: -0.0250 },
+    { sym: 'LLY',  sec: 2, beta: 0.78, style:  0.42, alpha:  0.015, wPrev:  0.0300 },
+    { sym: 'JNJ',  sec: 2, beta: 0.64, style: -0.35, alpha: -0.006, wPrev: -0.0300 },
+    { sym: 'AMZN', sec: 3, beta: 1.30, style:  0.55, alpha:  0.023, wPrev:  0.0100 },
+    { sym: 'PG',   sec: 3, beta: 0.60, style: -0.50, alpha: -0.017, wPrev: -0.0100 },
+    { sym: 'CAT',  sec: 4, beta: 1.24, style:  0.18, alpha:  0.008, wPrev: -0.0500 },
+    { sym: 'UNP',  sec: 4, beta: 0.94, style: -0.10, alpha: -0.004, wPrev:  0.0500 },
+    { sym: 'XOM',  sec: 5, beta: 0.90, style: -0.22, alpha: -0.014, wPrev: -0.0200 },
+    { sym: 'CVX',  sec: 5, beta: 1.00, style: -0.18, alpha: -0.006, wPrev:  0.0200 },
+    { sym: 'NEE',  sec: 6, beta: 0.72, style: -0.45, alpha: -0.018, wPrev: -0.0247 },
+    { sym: 'DUK',  sec: 6, beta: 0.52, style: -0.60, alpha: -0.022, wPrev:  0.0247 }
+  ];
+
+  function solveLinearSystem(A, b) {
+    const n = b.length;
+    const M = A.map((row, i) => row.concat([b[i]]));
+    for (let col = 0; col < n; col++) {
+      let piv = col;
+      for (let r = col + 1; r < n; r++) {
+        if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+      }
+      const tmp = M[col]; M[col] = M[piv]; M[piv] = tmp;
+      const diag = M[col][col];
+      if (Math.abs(diag) < 1e-12) continue;
+      for (let j = col; j <= n; j++) M[col][j] /= diag;
+      for (let r = 0; r < n; r++) {
+        if (r === col) continue;
+        const f = M[r][col];
+        if (f === 0) continue;
+        for (let j = col; j <= n; j++) M[r][j] -= f * M[col][j];
+      }
+    }
+    return M.map((row) => row[n]);
+  }
+
+  function solveToy6Barra(kappaBps, lambda, neutral) {
+    const n = T6_ASSETS.length;
+    const nSec = 7;
+    const kappa = kappaBps / 10000.0;
+    const wMax = 0.14;
+    // Barra covariance: Market Beta (0.105), 7 Sectors (0.058), Residual Style (0.044), Idio (0.255)
+    const varMkt = 0.105 * 0.105;
+    const varSec = 0.058 * 0.058;
+    const varSty = 0.044 * 0.044;
+    const varIdio = 0.255 * 0.255;
+
+    const Sigma = Array.from({ length: n }, () => new Array(n).fill(0));
+    const FacMat = Array.from({ length: n }, () => new Array(n).fill(0));
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        let f = T6_ASSETS[i].beta * T6_ASSETS[j].beta * varMkt +
+                T6_ASSETS[i].style * T6_ASSETS[j].style * varSty +
+                (T6_ASSETS[i].sec === T6_ASSETS[j].sec ? varSec : 0);
+        FacMat[i][j] = f;
+        Sigma[i][j] = f + (i === j ? varIdio : 0);
+      }
+    }
+
+    // Build equality constraints A w = 0
+    // Unconstrained: dollar-neutral (1 row); Neutral: 7 sector rows (implies dollar-neutral) + 1 beta row = 8 rows
+    const eqRows = [];
+    if (neutral) {
+      for (let s = 0; s < nSec; s++) {
+        eqRows.push(T6_ASSETS.map((a) => (a.sec === s ? 1.0 : 0.0)));
+      }
+      eqRows.push(T6_ASSETS.map((a) => a.beta));
+    } else {
+      eqRows.push(new Array(n).fill(1.0));
+    }
+    const mEq = eqRows.length;
+    const rho = 0.35;
+
+    // Build KKT matrix once: [[lambda*Sigma + rho*I, A^T], [A, 0]]
+    const dim = n + mEq;
+    const KKT = Array.from({ length: dim }, () => new Array(dim).fill(0));
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        KKT[i][j] = lambda * Sigma[i][j] + (i === j ? rho : 0);
+      }
+      for (let c = 0; c < mEq; c++) {
+        KKT[i][n + c] = eqRows[c][i];
+        KKT[n + c][i] = eqRows[c][i];
+      }
+    }
+
+    let w = T6_ASSETS.map((a) => a.wPrev);
+    let z = w.slice();
+    let u = new Array(n).fill(0);
+
+    for (let it = 0; it < 75; it++) {
+      const rhs = new Array(dim).fill(0);
+      for (let i = 0; i < n; i++) rhs[i] = T6_ASSETS[i].alpha + rho * (z[i] - u[i]);
+      const sol = solveLinearSystem(KKT, rhs);
+      for (let i = 0; i < n; i++) w[i] = sol[i];
+      // z-update: exact soft-thresholding around wPrev + box clamp
+      for (let i = 0; i < n; i++) {
+        const v = w[i] + u[i];
+        const d = v - T6_ASSETS[i].wPrev;
+        const thr = kappa / rho;
+        let shrunk = 0;
+        if (d > thr) shrunk = d - thr;
+        else if (d < -thr) shrunk = d + thr;
+        z[i] = Math.max(-wMax, Math.min(wMax, T6_ASSETS[i].wPrev + shrunk));
+        u[i] += w[i] - z[i];
+      }
+    }
+
+    // Use z for exact L1 sparsity & risk metrics
+    const wOpt = z;
+    let varTot = 0, varFac = 0, betaNet = 0, turnover = 0, frozen = 0;
+    const secSums = new Array(nSec).fill(0);
+    for (let i = 0; i < n; i++) {
+      betaNet += wOpt[i] * T6_ASSETS[i].beta;
+      secSums[T6_ASSETS[i].sec] += wOpt[i];
+      const dw = Math.abs(wOpt[i] - T6_ASSETS[i].wPrev);
+      turnover += 0.5 * dw;
+      if (dw < 5e-4) frozen += 1;
+      for (let j = 0; j < n; j++) {
+        varTot += wOpt[i] * Sigma[i][j] * wOpt[j];
+        varFac += wOpt[i] * FacMat[i][j] * wOpt[j];
+      }
+    }
+    const maxSec = Math.max.apply(null, secSums.map(Math.abs));
+    const facShare = varTot > 1e-12 ? (varFac / varTot) * 100.0 : 0.0;
+    return {
+      wOpt: wOpt,
+      facShare: facShare,
+      idioShare: Math.max(0, 100.0 - facShare),
+      betaNet: betaNet,
+      maxSec: maxSec * 100.0,
+      turnoverPct: turnover * 100.0,
+      frozen: frozen
+    };
+  }
+
+  function renderToy6() {
+    const { kappaBps, lambda, neutral } = STATE.t6;
+    const res = solveToy6Barra(kappaBps, lambda, neutral);
+
+    document.getElementById('t6KappaOut').textContent = kappaBps + ' bps';
+    document.getElementById('t6LambdaOut').textContent = lambda.toFixed(1);
+
+    const facEl = document.getElementById('t6KpiFactor');
+    facEl.textContent = res.facShare.toFixed(1) + '%';
+    facEl.style.color = res.facShare < 3.0 ? getCss('--bull') : getCss('--bear');
+    document.getElementById('t6KpiIdio').textContent = (STATE.lang === 'zh' ? '特质 Alpha 占比 ' : 'Idiosyncratic: ') + res.idioShare.toFixed(1) + '%';
+
+    const betaEl = document.getElementById('t6KpiBeta');
+    betaEl.textContent = (res.betaNet >= 0 ? '+' : '−') + Math.abs(res.betaNet).toFixed(3);
+    betaEl.style.color = Math.abs(res.betaNet) < 0.02 ? getCss('--bull') : getCss('--amber');
+    document.getElementById('t6KpiSec').textContent = (STATE.lang === 'zh' ? '最大行业偏离 ' : 'Max Sector Tilt ') + res.maxSec.toFixed(2) + '%';
+
+    document.getElementById('t6KpiTurn').textContent = res.turnoverPct.toFixed(1) + '%';
+    document.getElementById('t6KpiTurn').style.color = getCss('--accent');
+
+    document.getElementById('t6KpiFrozen').textContent = res.frozen + ' / ' + T6_ASSETS.length;
+    document.getElementById('t6KpiFrozen').style.color = res.frozen > 0 ? getCss('--amber') : getCss('--ink-1');
+
+    const cv = setupCanvas('toy6Canvas');
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
+          ink2 = getCss('--ink-2'), accent = getCss('--accent'), bull = getCss('--bull'),
+          bear = getCss('--bear'), amber = getCss('--amber');
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const splitX = Math.floor(w * 0.57);
+    ctx.strokeStyle = rule;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(splitX + 0.5, 0); ctx.lineTo(splitX + 0.5, h); ctx.stroke();
+
+    /* Left Panel: 14-Asset Optimal Weights vs Prior Holdings + L1 Deadband Locks */
+    const lpL = 46, lpR = splitX - 18, lpT = 30, lpB = h - 30;
+    ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? '最优权重 w_opt vs 上期持仓 w_prev (琥珀=L1锁仓)' : 'OPTIMAL w_opt vs w_prev (AMBER = L1 FROZEN)', lpL, 17);
+
+    const n = T6_ASSETS.length;
+    const rowH = (lpB - lpT) / n;
+    const zeroX = (lpL + lpR) * 0.5;
+    const halfSpan = (lpR - lpL) * 0.46;
+    const mapWX = (wt) => zeroX + (wt / 0.14) * halfSpan;
+
+    ctx.strokeStyle = ink2;
+    ctx.beginPath(); ctx.moveTo(zeroX, lpT); ctx.lineTo(zeroX, lpB); ctx.stroke();
+
+    for (let i = 0; i < n; i++) {
+      const a = T6_ASSETS[i];
+      const y = lpT + i * rowH + rowH * 0.5;
+      const wO = res.wOpt[i];
+      const wP = a.wPrev;
+      const isFrozen = Math.abs(wO - wP) < 5e-4;
+
+      ctx.fillStyle = isFrozen ? amber : ink0;
+      ctx.textAlign = 'right';
+      ctx.fillText(a.sym, lpL - 6, y + 3);
+
+      const xO = mapWX(wO);
+      const xP = mapWX(wP);
+      const barH = Math.max(6, rowH - 5);
+      ctx.fillStyle = isFrozen ? amber : (wO >= 0 ? bull : bear);
+      ctx.globalAlpha = isFrozen ? 0.85 : 0.78;
+      ctx.fillRect(Math.min(zeroX, xO), y - barH * 0.5, Math.max(1.5, Math.abs(xO - zeroX)), barH);
+      ctx.globalAlpha = 1;
+
+      // Prior holding tick mark
+      ctx.strokeStyle = ink0;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(xP, y - barH * 0.65); ctx.lineTo(xP, y + barH * 0.65); ctx.stroke();
+    }
+
+    ctx.fillStyle = bull; ctx.textAlign = 'left'; ctx.fillText('■ LONG', lpL, h - 10);
+    ctx.fillStyle = bear; ctx.fillText('■ SHORT', lpL + 58, h - 10);
+    ctx.fillStyle = amber; ctx.fillText('■ L1 LOCK', lpL + 124, h - 10);
+    ctx.fillStyle = ink0; ctx.textAlign = 'right'; ctx.fillText('| w_prev', lpR, h - 10);
+
+    /* Right Panel: Factor vs Idio Risk Stack (Top) + L1 Turnover Curve (Bottom) */
+    const rpL = splitX + 24, rpR = w - 18;
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? 'BARRA 风险拆解：共同因子 vs 特质 ALPHA' : 'BARRA VARIANCE SPLIT: FACTOR vs IDIO', rpL, 17);
+
+    // Stacked risk bar
+    const barY = 36, barHt = 30, barW = rpR - rpL;
+    const facW = (res.facShare / 100.0) * barW;
+    ctx.fillStyle = bear;
+    ctx.fillRect(rpL, barY, Math.max(2, facW), barHt);
+    ctx.fillStyle = bull;
+    ctx.fillRect(rpL + Math.max(2, facW), barY, Math.max(0, barW - Math.max(2, facW)), barHt);
+    ctx.strokeStyle = rule;
+    ctx.strokeRect(rpL, barY, barW, barHt);
+
+    ctx.fillStyle = ink0;
+    ctx.textAlign = 'left';
+    ctx.fillText('FACTOR ' + res.facShare.toFixed(1) + '%', rpL, barY + barHt + 14);
+    ctx.fillStyle = bull;
+    ctx.textAlign = 'right';
+    ctx.fillText('IDIO ALPHA ' + res.idioShare.toFixed(1) + '%', rpR, barY + barHt + 14);
+
+    // Turnover vs kappa curve
+    const tT = 114, tB = h - 30, tL = rpL + 26, tR = rpR;
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? '换手率压缩曲线 vs L1 惩罚 κ (0..150 bps)' : 'ONE-WAY TURNOVER vs L1 PENALTY κ', rpL, tT - 10);
+
+    const kPts = [0, 15, 30, 50, 75, 100, 125, 150];
+    const tVals = kPts.map((kp) => solveToy6Barra(kp, lambda, neutral).turnoverPct);
+    const maxT = Math.max(25, Math.ceil(Math.max.apply(null, tVals) / 10) * 10);
+    const mapKX = (kp) => tL + (kp / 150) * (tR - tL);
+    const mapTY = (tv) => tB - (tv / maxT) * (tB - tT);
+
+    for (let g = 0; g <= 3; g++) {
+      const v = (g / 3) * maxT;
+      const y = mapTY(v);
+      ctx.strokeStyle = rule;
+      ctx.beginPath(); ctx.moveTo(tL, y); ctx.lineTo(tR, y); ctx.stroke();
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'right';
+      ctx.fillText(v.toFixed(0) + '%', tL - 4, y + 3);
+    }
+
+    ctx.beginPath();
+    for (let i = 0; i < kPts.length; i++) {
+      const x = mapKX(kPts[i]), y = mapTY(tVals[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2.3;
+    ctx.stroke();
+
+    const curKX = mapKX(kappaBps), curTY = mapTY(res.turnoverPct);
+    ctx.fillStyle = amber;
+    ctx.beginPath(); ctx.arc(curKX, curTY, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ink0;
+    ctx.textAlign = curKX > (tL + tR) * 0.65 ? 'right' : 'left';
+    ctx.fillText('κ=' + kappaBps + ' → ' + res.turnoverPct.toFixed(1) + '%', curKX + (curKX > (tL + tR) * 0.65 ? -7 : 7), Math.max(tT + 12, curTY - 7));
+
+    [0, 50, 100, 150].forEach(function (kp) {
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'center';
+      ctx.fillText(kp + 'bp', mapKX(kp), h - 10);
+    });
+  }
+
+  /* ==================== TOY #7: CPCV PBO, CAUSAL t-1 HMM & +810bp MIRAGE ==================== */
+  function computeCpcvPbo(nTrials, trueEdge) {
+    // Calibrated directly to Extreme Value Theory expectedMaxZ(N):
+    // At trueEdge = 0: N=5 -> 71.4%, N=60 -> 97.1% (matching Module 23 audited CPCV curve)
+    const zMax = expectedMaxZ(Math.max(2, nTrials));
+    const zScore = -0.7735 + 1.1510 * zMax - 2.60 * trueEdge;
+    const pbo = normCdf(zScore);
+    const expOosRank = Math.max(0.03, Math.min(0.97, 1.0 - pbo * 0.86));
+    return { pbo: pbo, expOosRank: expOosRank };
+  }
+
+  function renderToy7() {
+    const { trials, edge, hmmMode } = STATE.t7;
+    const pboRes = computeCpcvPbo(trials, edge);
+    const pboPct = pboRes.pbo * 100.0;
+
+    document.getElementById('t7TrialsOut').textContent = String(trials);
+    document.getElementById('t7EdgeOut').textContent = edge.toFixed(2);
+
+    const pboEl = document.getElementById('t7KpiPbo');
+    pboEl.textContent = pboPct.toFixed(1) + '%';
+    pboEl.style.color = pboPct >= 65 ? getCss('--bear') : (pboPct >= 40 ? getCss('--amber') : getCss('--bull'));
+    document.getElementById('t7KpiPboSub').textContent = pboPct >= 50
+      ? (STATE.lang === 'zh' ? '高危 · 样本内冠军过拟合' : 'HIGH RISK · Overfit Champion')
+      : (STATE.lang === 'zh' ? '安全 · 通过 CPCV 门禁' : 'SAFE · Clears CPCV Gate');
+
+    document.getElementById('t7KpiRank').textContent = (pboRes.expOosRank * 100).toFixed(1) + '%';
+    document.getElementById('t7KpiRank').style.color = pboRes.expOosRank >= 0.5 ? getCss('--bull') : getCss('--bear');
+
+    const hmmEl = document.getElementById('t7KpiHmm');
+    if (hmmMode === 'causal') {
+      hmmEl.textContent = 'Δ = 0.0';
+      hmmEl.style.color = getCss('--bull');
+      document.getElementById('t7KpiHmmSub').textContent = STATE.lang === 'zh' ? '严格 t−1 滤波 · 零泄露' : 'Strict t−1 Filter · Zero Leak';
+    } else {
+      hmmEl.textContent = '+31d CHEAT';
+      hmmEl.style.color = getCss('--bear');
+      document.getElementById('t7KpiHmmSub').textContent = STATE.lang === 'zh' ? '双向平滑偷看雷曼崩盘' : 'Two-Sided Smoother Hindsight';
+    }
+    document.getElementById('t7KpiMirage').style.color = getCss('--amber');
+
+    const cv = setupCanvas('toy7Canvas');
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
+          ink2 = getCss('--ink-2'), accent = getCss('--accent'), bull = getCss('--bull'),
+          bear = getCss('--bear'), amber = getCss('--amber');
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const splitX = Math.floor(w * 0.48);
+    ctx.strokeStyle = rule;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(splitX + 0.5, 0); ctx.lineTo(splitX + 0.5, h); ctx.stroke();
+
+    /* Left Panel: CPCV PBO(N) Surge Curve (N=5..60) */
+    const lpL = 44, lpR = splitX - 18, lpT = 30, lpB = h - 32;
+    ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? 'CPCV 过拟合概率 PBO vs 候选数 N (5..60)' : 'CPCV PBO PROBABILITY vs N (5..60)', lpL, 17);
+
+    const mapNX = (n) => lpL + ((n - 5) / 55) * (lpR - lpL);
+    const mapPY = (p) => lpB - p * (lpB - lpT);
+
+    for (let g = 0; g <= 4; g++) {
+      const y = lpB - (g / 4) * (lpB - lpT);
+      ctx.strokeStyle = rule;
+      ctx.beginPath(); ctx.moveTo(lpL, y); ctx.lineTo(lpR, y); ctx.stroke();
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'right';
+      ctx.fillText((g * 25) + '%', lpL - 6, y + 3);
+    }
+
+    // 50% danger line
+    const y50 = mapPY(0.5);
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = amber;
+    ctx.beginPath(); ctx.moveTo(lpL, y50); ctx.lineTo(lpR, y50); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = amber;
+    ctx.textAlign = 'right';
+    ctx.fillText('50% PBO GATE', lpR, y50 - 5);
+
+    // PBO curve
+    ctx.beginPath();
+    for (let n = 5; n <= 60; n++) {
+      const p = computeCpcvPbo(n, edge).pbo;
+      const x = mapNX(n), y = mapPY(p);
+      if (n === 5) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = bear;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Current N dot & callout
+    const cx = mapNX(trials), cy = mapPY(pboRes.pbo);
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = accent;
+    ctx.beginPath(); ctx.moveTo(cx, lpT); ctx.lineTo(cx, lpB); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = pboPct >= 50 ? bear : bull;
+    ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ink0;
+    ctx.textAlign = cx > (lpL + lpR) * 0.58 ? 'right' : 'left';
+    ctx.fillText('N=' + trials + ' → ' + pboPct.toFixed(1) + '%', cx + (cx > (lpL + lpR) * 0.58 ? -8 : 8), Math.max(lpT + 14, cy - 8));
+
+    [5, 20, 40, 60].forEach(function (tick) {
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'center';
+      ctx.fillText('N=' + tick, mapNX(tick), h - 12);
+    });
+
+    /* Right Panel Top: 2008 Crisis HMM Causal t-1 vs Leaky Smoother (+31d Cheat) */
+    const rpL = splitX + 38, rpR = w - 18, rtT = 28, rtB = Math.floor(h * 0.50);
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? '2008 危机概率 P(Crisis)：因果 t−1 vs 偷看 +31d' : '2008 P(CRISIS): CAUSAL t−1 vs +31d LEAKY', rpL, 16);
+
+    const nDays = 100;
+    const lehmanDay = 62;
+    const mapDX = (d) => rpL + (d / (nDays - 1)) * (rpR - rpL);
+    const mapHY = (p) => rtB - p * (rtB - rtT);
+
+    // Highlight +31d illegal hindsight window
+    const cheatStart = lehmanDay - 31;
+    ctx.fillStyle = bear;
+    ctx.globalAlpha = hmmMode === 'leaky' ? 0.16 : 0.06;
+    ctx.fillRect(mapDX(cheatStart), rtT, mapDX(lehmanDay) - mapDX(cheatStart), rtB - rtT);
+    ctx.globalAlpha = 1;
+
+    ctx.strokeStyle = rule;
+    ctx.strokeRect(rpL, rtT, rpR - rpL, rtB - rtT);
+
+    // Lehman crash vertical line
+    const xLeh = mapDX(lehmanDay);
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = ink2;
+    ctx.beginPath(); ctx.moveTo(xLeh, rtT); ctx.lineTo(xLeh, rtB); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'right';
+    ctx.fillText('LEHMAN SHOCK', xLeh - 3, rtT + 11);
+
+    // Leaky smoother curve (spikes 31 days early!)
+    ctx.beginPath();
+    for (let d = 0; d < nDays; d++) {
+      const pLeaky = 1.0 / (1.0 + Math.exp(-(d - (lehmanDay - 31)) * 0.24));
+      const x = mapDX(d), y = mapHY(pLeaky);
+      if (d === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = bear;
+    ctx.lineWidth = hmmMode === 'leaky' ? 2.4 : 1.3;
+    ctx.globalAlpha = hmmMode === 'leaky' ? 1.0 : 0.42;
+    ctx.stroke();
+
+    // Causal t-1 filter curve (triggers strictly after realized vol jump)
+    ctx.beginPath();
+    for (let d = 0; d < nDays; d++) {
+      const pCausal = 1.0 / (1.0 + Math.exp(-(d - (lehmanDay + 2)) * 0.34));
+      const x = mapDX(d), y = mapHY(pCausal);
+      if (d === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = bull;
+    ctx.lineWidth = hmmMode === 'causal' ? 2.5 : 1.4;
+    ctx.globalAlpha = hmmMode === 'causal' ? 1.0 : 0.45;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = bull; ctx.textAlign = 'left'; ctx.fillText('— CAUSAL Δ=0.0', rpL + 3, rtB - 5);
+    ctx.fillStyle = bear; ctx.textAlign = 'right'; ctx.fillText('— SMOOTHER +31d', rpR - 3, rtB - 5);
+
+    /* Right Panel Bottom: +810 bp/yr Dirty-Data Mirage Waterfall Bars */
+    const rbT = rtB + 26, rbB = h - 18;
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? '脏数据 CAGR 幻影拆解 (+810 bp/yr)' : 'DIRTY-DATA CAGR MIRAGE (+810 bp/yr)', rpL, rbT - 8);
+
+    const bars = [
+      { lbl: STATE.lang === 'zh' ? '退市幸存偏差' : 'Delist/Surv', val: 591, col: bear },
+      { lbl: STATE.lang === 'zh' ? '财报重述滞后' : 'Restate Lag', val: 292, col: amber },
+      { lbl: STATE.lang === 'zh' ? '未复权拆股' : 'Unadj Split', val: -73, col: accent },
+      { lbl: STATE.lang === 'zh' ? '合成虚高总计' : 'TOTAL MIRAGE', val: 810, col: bear }
+    ];
+    const bRowH = (rbB - rbT) / bars.length;
+    const zBarX = rpL + 74;
+    const maxBps = 900;
+    const scaleB = (rpR - zBarX - 46) / maxBps;
+
+    bars.forEach(function (item, idx) {
+      const y = rbT + idx * bRowH + 3;
+      const bh = Math.max(10, bRowH - 6);
+      ctx.fillStyle = idx === 3 ? ink0 : ink2;
+      ctx.textAlign = 'right';
+      ctx.fillText(item.lbl, zBarX - 6, y + bh * 0.72);
+
+      const bw = Math.abs(item.val) * scaleB;
+      ctx.fillStyle = item.col;
+      ctx.globalAlpha = idx === 3 ? 0.95 : 0.72;
+      if (item.val >= 0) ctx.fillRect(zBarX, y, bw, bh);
+      else ctx.fillRect(zBarX - bw, y, bw, bh);
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = item.col;
+      ctx.textAlign = 'left';
+      ctx.fillText((item.val >= 0 ? '+' : '') + item.val + ' bp', zBarX + (item.val >= 0 ? bw + 5 : 5), y + bh * 0.72);
+    });
+  }
+
+  /* ==================== TOY #8: REG-T vs PORTFOLIO MARGIN CLIFF & FORCED LIQUIDATION ==================== */
+  function evalMarginShock(L, dropPct, maintM) {
+    const E0 = 1000000.0;
+    const MV0 = L * E0;
+    const D = MV0 - E0;
+    const d = dropPct / 100.0;
+    const MV = MV0 * (1.0 - d);
+    const E = MV - D;
+    const eqRatio = MV > 0 ? (E / MV) : -1.0;
+    const dCall = L > 1.0 ? Math.max(0.0, (E0 - maintM * MV0) / ((1.0 - maintM) * MV0)) : 1.0;
+    const dZero = 1.0 / L;
+    let forcedSell = 0.0;
+    let state = 'SAFE';
+    if (E <= 0) {
+      forcedSell = MV;
+      state = 'INSOLVENT';
+    } else if (eqRatio < maintM - 1e-12) {
+      forcedSell = Math.min(MV, (maintM * MV - E) / maintM);
+      state = 'MARGIN CALL';
+    }
+    return { E0: E0, MV0: MV0, D: D, MV: MV, E: E, eqRatio: eqRatio, dCall: dCall, dZero: dZero, forcedSell: forcedSell, state: state };
+  }
+
+  function renderToy8() {
+    const { lev, drop, regime } = STATE.t8;
+    const mActive = regime === 'pm' ? 0.15 : 0.25;
+    const mAlt = regime === 'pm' ? 0.25 : 0.15;
+    const res = evalMarginShock(lev, drop, mActive);
+    const alt = evalMarginShock(lev, drop, mAlt);
+
+    document.getElementById('t8LevOut').textContent = lev.toFixed(1) + '×';
+    document.getElementById('t8DropOut').textContent = '−' + drop + '%';
+
+    const erEl = document.getElementById('t8KpiEqRatio');
+    erEl.textContent = (res.eqRatio * 100).toFixed(1) + '%';
+    erEl.style.color = res.state === 'SAFE' ? getCss('--bull') : getCss('--bear');
+    document.getElementById('t8KpiEqDol').textContent = (STATE.lang === 'zh' ? '剩余净权益 ' : 'Equity ') +
+      (res.E >= 0 ? '$' : '−$') + Math.round(Math.abs(res.E)).toLocaleString('en-US');
+
+    document.getElementById('t8KpiCliff').textContent = lev <= 1.001 ? 'N/A (1×)' : ('−' + (res.dCall * 100).toFixed(1) + '%');
+    document.getElementById('t8KpiCliff').style.color = getCss('--amber');
+    const altLbl = regime === 'pm' ? 'Reg-T 25%: ' : 'PM 15%: ';
+    document.getElementById('t8KpiCliffAlt').textContent = altLbl + (lev <= 1.001 ? 'N/A' : ('−' + (alt.dCall * 100).toFixed(1) + '%'));
+
+    const flEl = document.getElementById('t8KpiForced');
+    flEl.textContent = '$' + Math.round(res.forcedSell).toLocaleString('en-US');
+    flEl.style.color = res.forcedSell > 0 ? getCss('--bear') : getCss('--bull');
+    document.getElementById('t8KpiMult').textContent = (STATE.lang === 'zh' ? '强平放大系数 ' : 'Liquidation Mult: ') + (1.0 / mActive).toFixed(2) + '×';
+
+    const stEl = document.getElementById('t8KpiStatus');
+    stEl.textContent = res.state === 'SAFE'
+      ? (STATE.lang === 'zh' ? 'SAFE · 安全' : 'SAFE')
+      : (res.state === 'MARGIN CALL' ? (STATE.lang === 'zh' ? '追保强平 CALL' : 'MARGIN CALL') : (STATE.lang === 'zh' ? '穿仓爆仓!' : 'INSOLVENT!'));
+    stEl.style.color = res.state === 'SAFE' ? getCss('--bull') : getCss('--bear');
+
+    const cv = setupCanvas('toy8Canvas');
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
+          ink2 = getCss('--ink-2'), accent = getCss('--accent'), bull = getCss('--bull'),
+          bear = getCss('--bear'), amber = getCss('--amber'), violet = getCss('--violet');
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const splitX = Math.floor(w * 0.55);
+    ctx.strokeStyle = rule;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(splitX + 0.5, 0); ctx.lineTo(splitX + 0.5, h); ctx.stroke();
+
+    /* Left Panel: Equity Ratio E(d)/MV(d) vs Market Drop d (0%..60%) */
+    const lpL = 46, lpR = splitX - 18, lpT = 30, lpB = h - 32;
+    ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? '权益率 E(d)/MV(d) vs 市场暴跌幅度 d' : 'EQUITY RATIO E(d)/MV(d) vs MARKET DROP d', lpL, 17);
+
+    const mapDX = (dp) => lpL + (dp / 60.0) * (lpR - lpL);
+    const mapEY = (er) => {
+      const clamped = Math.max(-0.20, Math.min(1.0, er));
+      return lpB - ((clamped + 0.20) / 1.20) * (lpB - lpT);
+    };
+
+    // Margin Call danger band below active maintenance threshold
+    const yMaint = mapEY(mActive);
+    ctx.fillStyle = bear;
+    ctx.globalAlpha = 0.13;
+    ctx.fillRect(lpL, yMaint, lpR - lpL, lpB - yMaint);
+    ctx.globalAlpha = 1;
+
+    [0.0, 0.25, 0.50, 0.75, 1.0].forEach(function (ev) {
+      const y = mapEY(ev);
+      ctx.strokeStyle = ev === 0 ? bear : rule;
+      ctx.beginPath(); ctx.moveTo(lpL, y); ctx.lineTo(lpR, y); ctx.stroke();
+      ctx.fillStyle = ev === 0 ? bear : ink2;
+      ctx.textAlign = 'right';
+      ctx.fillText((ev * 100).toFixed(0) + '%', lpL - 6, y + 3);
+    });
+
+    // Reg-T 25% & PM 15% horizontal cliff lines
+    const yRegT = mapEY(0.25), yPM = mapEY(0.15);
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = amber;
+    ctx.lineWidth = regime === 'regt' ? 1.8 : 1.1;
+    ctx.beginPath(); ctx.moveTo(lpL, yRegT); ctx.lineTo(lpR, yRegT); ctx.stroke();
+    ctx.strokeStyle = violet;
+    ctx.lineWidth = regime === 'pm' ? 1.8 : 1.1;
+    ctx.beginPath(); ctx.moveTo(lpL, yPM); ctx.lineTo(lpR, yPM); ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = amber; ctx.textAlign = 'right'; ctx.fillText('Reg-T 25%', lpR, yRegT - 4);
+    ctx.fillStyle = violet; ctx.fillText('PM 15%', lpR, yPM - 4);
+
+    // Equity ratio curve across d = 0..60%
+    ctx.beginPath();
+    for (let dp = 0; dp <= 60; dp += 0.5) {
+      const r = evalMarginShock(lev, dp, mActive);
+      const x = mapDX(dp), y = mapEY(r.eqRatio);
+      if (dp === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Vertical cliff line at d_call
+    if (lev > 1.001 && res.dCall * 100 <= 60) {
+      const cxCliff = mapDX(res.dCall * 100);
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = regime === 'pm' ? violet : amber;
+      ctx.beginPath(); ctx.moveTo(cxCliff, lpT); ctx.lineTo(cxCliff, lpB); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = regime === 'pm' ? violet : amber;
+      ctx.textAlign = 'left';
+      ctx.fillText('d_call −' + (res.dCall * 100).toFixed(1) + '%', Math.min(lpR - 86, cxCliff + 4), lpT + 14);
+    }
+
+    // Active market shock dot + crisp pill badge (no line collisions)
+    const curX = mapDX(drop), curY = mapEY(res.eqRatio);
+    ctx.fillStyle = res.state === 'SAFE' ? bull : bear;
+    ctx.beginPath(); ctx.arc(curX, curY, 5.5, 0, Math.PI * 2); ctx.fill();
+    const calloutTxt = '−' + drop + '% → ' + (res.eqRatio * 100).toFixed(1) + '%';
+    const txtW = ctx.measureText(calloutTxt).width + 10;
+    const goLeft = curX > (lpL + lpR) * 0.52;
+    const boxX = goLeft ? Math.max(lpL + 4, curX - txtW - 8) : Math.min(lpR - txtW - 4, curX + 8);
+    const boxY = Math.min(lpB - 22, Math.max(lpT + 20, curY + 8));
+    ctx.fillStyle = bg;
+    ctx.fillRect(boxX, boxY, txtW, 17);
+    ctx.strokeStyle = res.state === 'SAFE' ? bull : bear;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(boxX, boxY, txtW, 17);
+    ctx.fillStyle = ink0;
+    ctx.textAlign = 'left';
+    ctx.fillText(calloutTxt, boxX + 5, boxY + 12);
+
+    [0, 15, 30, 45, 60].forEach(function (dp) {
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'center';
+      ctx.fillText('−' + dp + '%', mapDX(dp), h - 12);
+    });
+
+    /* Right Panel: Forced Liquidation Dollar Counter & Balance Sheet Bars */
+    const rpL = splitX + 24, rpR = w - 18, rpT = 30, rpB = h - 26;
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? '强平金额计数器与资产负债冲击 ($1M 本金)' : 'FORCED LIQUIDATION COUNTER ($1M BASE)', rpL, 17);
+
+    // Counter box
+    const boxH = 56;
+    ctx.fillStyle = res.forcedSell > 0 ? bear : bull;
+    ctx.globalAlpha = 0.14;
+    ctx.fillRect(rpL, rpT, rpR - rpL, boxH);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = res.forcedSell > 0 ? bear : bull;
+    ctx.strokeRect(rpL, rpT, rpR - rpL, boxH);
+
+    ctx.fillStyle = ink2;
+    ctx.textAlign = 'left';
+    ctx.fillText(STATE.lang === 'zh' ? '需立即强平卖出股票金额 S_liq' : 'REQUIRED FORCED SALE S_liq', rpL + 10, rpT + 18);
+    ctx.font = '700 20px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = res.forcedSell > 0 ? bear : bull;
+    ctx.fillText('$' + Math.round(res.forcedSell).toLocaleString('en-US'), rpL + 10, rpT + 44);
+    ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(regime === 'pm' ? 'PM 15% (6.67×)' : 'Reg-T 25% (4.00×)', rpR - 10, rpT + 42);
+
+    // Balance sheet bars (Initial MV, Post-Shock Equity/Debt, Forced Liquidation Cut)
+    const maxScale = Math.max(4000000, res.MV0 * 1.05);
+    const bTop = rpT + boxH + 22;
+    const items = [
+      { lbl: STATE.lang === 'zh' ? '初始市值 MV₀' : 'Initial MV₀', val: res.MV0, col: accent },
+      { lbl: STATE.lang === 'zh' ? '冲击后市值 MV' : 'Post-Shock MV', val: res.MV, col: ink2 },
+      { lbl: STATE.lang === 'zh' ? '融资负债 Debt' : 'Margin Debt D', val: res.D, col: amber },
+      { lbl: STATE.lang === 'zh' ? '剩余净权益 E' : 'Post Equity E', val: Math.max(0, res.E), col: res.E > 0 ? bull : bear },
+      { lbl: STATE.lang === 'zh' ? '强平抛售 S_liq' : 'Forced Sell S', val: res.forcedSell, col: bear }
+    ];
+    const rowStep = (rpB - bTop) / items.length;
+    const lblW = 92;
+    items.forEach(function (it, idx) {
+      const y = bTop + idx * rowStep + 2;
+      const bh = Math.max(11, rowStep - 8);
+      ctx.fillStyle = ink2;
+      ctx.textAlign = 'right';
+      ctx.fillText(it.lbl, rpL + lblW - 6, y + bh * 0.72);
+
+      const bw = Math.max(0, (it.val / maxScale) * (rpR - rpL - lblW - 58));
+      ctx.fillStyle = it.col;
+      ctx.globalAlpha = 0.82;
+      ctx.fillRect(rpL + lblW, y, bw, bh);
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = ink0;
+      ctx.textAlign = 'left';
+      ctx.fillText('$' + (it.val / 1e6).toFixed(2) + 'M', rpL + lblW + bw + 5, y + bh * 0.72);
+    });
+  }
+
   /* ==================== SIDEBAR & ESSAY SWITCHER ==================== */
   function renderSidebars() {
     const meta = ESSAY_META[STATE.essay];
@@ -3559,6 +5660,10 @@ input[type="range"].distill-range::-moz-range-thumb {
     else if (STATE.essay === 'essay2') renderToy2();
     else if (STATE.essay === 'essay3') renderToy3();
     else if (STATE.essay === 'essay4') renderToy4();
+    else if (STATE.essay === 'essay5') renderToy5();
+    else if (STATE.essay === 'essay6') renderToy6();
+    else if (STATE.essay === 'essay7') renderToy7();
+    else if (STATE.essay === 'essay8') renderToy8();
   }
 
   function switchEssay(id, scrollTop) {
@@ -3763,6 +5868,106 @@ input[type="range"].distill-range::-moz-range-thumb {
     this.classList.add('active');
     document.getElementById('t4ResetSpy').classList.remove('active');
     renderToy4();
+  });
+
+  // Toy 5 events
+  document.getElementById('t5SigmaReal').addEventListener('input', function (e) {
+    STATE.t5.sigmaReal = parseInt(e.target.value, 10);
+    renderToy5();
+  });
+  document.getElementById('t5SigmaImp').addEventListener('input', function (e) {
+    STATE.t5.sigmaImp = parseInt(e.target.value, 10);
+    renderToy5();
+  });
+  document.getElementById('t5ModeDaily').addEventListener('click', function () {
+    STATE.t5.mode = 'daily';
+    this.classList.add('active');
+    document.getElementById('t5ModeBand').classList.remove('active');
+    renderToy5();
+  });
+  document.getElementById('t5ModeBand').addEventListener('click', function () {
+    STATE.t5.mode = 'band';
+    this.classList.add('active');
+    document.getElementById('t5ModeDaily').classList.remove('active');
+    renderToy5();
+  });
+  document.getElementById('t5SviClean').addEventListener('click', function () {
+    STATE.t5.svi = 'clean';
+    this.classList.add('active');
+    document.getElementById('t5SviArb').classList.remove('active');
+    renderToy5();
+  });
+  document.getElementById('t5SviArb').addEventListener('click', function () {
+    STATE.t5.svi = 'arb';
+    this.classList.add('active');
+    document.getElementById('t5SviClean').classList.remove('active');
+    renderToy5();
+  });
+
+  // Toy 6 events
+  document.getElementById('t6Kappa').addEventListener('input', function (e) {
+    STATE.t6.kappaBps = parseInt(e.target.value, 10);
+    renderToy6();
+  });
+  document.getElementById('t6Lambda').addEventListener('input', function (e) {
+    STATE.t6.lambda = parseFloat(e.target.value);
+    renderToy6();
+  });
+  document.getElementById('t6NeutralOn').addEventListener('click', function () {
+    STATE.t6.neutral = true;
+    this.classList.add('active');
+    document.getElementById('t6NeutralOff').classList.remove('active');
+    renderToy6();
+  });
+  document.getElementById('t6NeutralOff').addEventListener('click', function () {
+    STATE.t6.neutral = false;
+    this.classList.add('active');
+    document.getElementById('t6NeutralOn').classList.remove('active');
+    renderToy6();
+  });
+
+  // Toy 7 events
+  document.getElementById('t7Trials').addEventListener('input', function (e) {
+    STATE.t7.trials = parseInt(e.target.value, 10);
+    renderToy7();
+  });
+  document.getElementById('t7Edge').addEventListener('input', function (e) {
+    STATE.t7.edge = parseFloat(e.target.value);
+    renderToy7();
+  });
+  document.getElementById('t7HmmCausal').addEventListener('click', function () {
+    STATE.t7.hmmMode = 'causal';
+    this.classList.add('active');
+    document.getElementById('t7HmmLeaky').classList.remove('active');
+    renderToy7();
+  });
+  document.getElementById('t7HmmLeaky').addEventListener('click', function () {
+    STATE.t7.hmmMode = 'leaky';
+    this.classList.add('active');
+    document.getElementById('t7HmmCausal').classList.remove('active');
+    renderToy7();
+  });
+
+  // Toy 8 events
+  document.getElementById('t8Lev').addEventListener('input', function (e) {
+    STATE.t8.lev = parseFloat(e.target.value);
+    renderToy8();
+  });
+  document.getElementById('t8Drop').addEventListener('input', function (e) {
+    STATE.t8.drop = parseInt(e.target.value, 10);
+    renderToy8();
+  });
+  document.getElementById('t8RegRegT').addEventListener('click', function () {
+    STATE.t8.regime = 'regt';
+    this.classList.add('active');
+    document.getElementById('t8RegPM').classList.remove('active');
+    renderToy8();
+  });
+  document.getElementById('t8RegPM').addEventListener('click', function () {
+    STATE.t8.regime = 'pm';
+    this.classList.add('active');
+    document.getElementById('t8RegRegT').classList.remove('active');
+    renderToy8();
   });
 
   // Studio postMessage bridge (syncs theme/market/lang when opened inside Flagship Stage Modal)

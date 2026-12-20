@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built 2026-12-20 19:49 UTC · Flagship v2 Privacy-Audited Static Export -->
+<!-- Built 2026-12-20 20:24 UTC · Flagship v2 Privacy-Audited Static Export -->
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8" />
@@ -10,13 +10,13 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://guyuhao077-sudo.github.io/" />
 <meta property="og:title" content="GU YUHAO · Quantitative Systems &amp; Market Microstructure" />
-<meta property="og:description" content="Real-time WebGL2 SVI volatility surface, L2 limit order book market maker, dynamic Delta-hedging, Barra convex QP, CPCV/HMM validation, pre-trade risk firewall, and 27 pure-static quant systems." />
+<meta property="og:description" content="Real-time WebGL2 SVI volatility surface, live Coinbase L2 LOB market maker, NSS fixed-income curve, Kalman StatArb, dynamic Delta-hedging, Barra QP, CPCV/HMM, pre-trade firewall, and 29 pure-static quant systems." />
 <meta property="og:image" content="https://guyuhao077-sudo.github.io/og-card.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="GU YUHAO · Quantitative Systems &amp; Market Microstructure" />
-<meta name="twitter:description" content="Real-time WebGL2 SVI volatility surface, L2 limit order book market maker, dynamic Delta-hedging, Barra convex QP, CPCV/HMM validation, pre-trade risk firewall, and 27 pure-static quant systems." />
+<meta name="twitter:description" content="Real-time WebGL2 SVI volatility surface, live Coinbase L2 LOB market maker, NSS fixed-income curve, Kalman StatArb, dynamic Delta-hedging, Barra QP, CPCV/HMM, pre-trade firewall, and 29 pure-static quant systems." />
 <meta name="twitter:image" content="https://guyuhao077-sudo.github.io/og-card.jpg" />
 <style>
 :root {
@@ -256,6 +256,22 @@ body {
 .mast-btn--lang {
   color: var(--accent);
   font-weight: 700;
+}
+
+.mast-btn--cmd {
+  color: var(--ink-0);
+  font-weight: 700;
+  gap: 5px;
+}
+
+.mast-btn--cmd .cmd-kbd {
+  font-size: 10px;
+  padding: 1px 4px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--bg-2);
+  color: var(--accent);
+  line-height: 1.25;
 }
 
 .arch-new-pill {
@@ -660,6 +676,8 @@ input[type="range"].swiss-range::-moz-range-thumb {
   letter-spacing: 0.12em;
   color: var(--accent);
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .section-name {
@@ -1608,25 +1626,553 @@ input[type="range"].swiss-range::-moz-range-thumb {
   background: var(--bg-0);
 }
 
+/* ==================== 7. GLOBAL ⌘K QUICK-JUMP PALETTE ==================== */
+.qj-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(4, 6, 10, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(11vh, 88px) 16px 24px;
+}
+
+.qj-overlay.open {
+  display: flex;
+}
+
+.qj-dialog {
+  width: 100%;
+  max-width: 680px;
+  max-height: min(76vh, 620px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-0);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+}
+
+.qj-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--rule);
+}
+
+.qj-prefix {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  background: var(--accent-dim);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.qj-input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-0);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  outline: none;
+}
+
+.qj-input::placeholder {
+  color: var(--ink-2);
+}
+
+.qj-close-btn {
+  appearance: none;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--bg-2);
+  color: var(--ink-1);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  min-height: 28px;
+  padding: 0 9px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.qj-close-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.qj-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 14px;
+  background: var(--bg-0);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+
+.qj-list {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+
+.qj-item {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-left: 2px solid transparent;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+  cursor: pointer;
+  transition: background 0.1s ease, border-color 0.1s ease;
+}
+
+.qj-item:last-child {
+  border-bottom: 0;
+}
+
+.qj-item:hover,
+.qj-item.active {
+  background: var(--bg-hover);
+  border-left-color: var(--accent);
+}
+
+.qj-item-num {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.qj-item.active .qj-item-num,
+.qj-item:hover .qj-item-num {
+  color: var(--accent);
+}
+
+.qj-item-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.qj-item-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.qj-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-0);
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.qj-item-pill {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  color: var(--ink-1);
+  background: var(--bg-1);
+  flex-shrink: 0;
+}
+
+.qj-item-pill--crown {
+  color: var(--amber);
+  border-color: color-mix(in srgb, var(--amber) 45%, transparent);
+  background: var(--amber-dim);
+}
+
+.qj-item-tech {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qj-item-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.qj-tab-link {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-1);
+  text-decoration: none;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 4px 7px;
+  background: var(--bg-1);
+  transition: border-color 0.12s ease, color 0.12s ease;
+}
+
+.qj-tab-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.qj-empty {
+  padding: 28px 16px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+.qj-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  background: var(--bg-1);
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-2);
+}
+
+.qj-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.qj-keys kbd {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  padding: 1px 5px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--bg-2);
+  color: var(--ink-0);
+  margin-right: 3px;
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1080px) {
   .span-7, .span-5 { grid-column: span 12; }
   .lego-split { grid-template-columns: 1fr; }
   .standards-grid { grid-template-columns: 1fr; }
-  .mast-coords { display: none; }
+  .mast-coords, .mast-sep { display: none; }
 }
 
-@media (max-width: 760px) {
-  .masthead-inner { padding: 0 14px; }
+@media (max-width: 768px) {
+  .masthead {
+    height: auto;
+    min-height: 52px;
+  }
+  .masthead-inner {
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .mast-left {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
   .mast-nav { display: none; }
-  .hero-content { padding: 36px 18px 28px; }
+  .mast-right {
+    width: 100%;
+    gap: 0;
+  }
+  .mast-controls {
+    width: 100%;
+    display: flex;
+    align-items: stretch;
+  }
+  .mast-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 6px;
+    font-size: 10.5px;
+    gap: 4px;
+  }
+  section[id] { scroll-margin-top: 96px; }
+  .shell {
+    border-left: 0;
+    border-right: 0;
+    overflow-x: clip;
+  }
+
+  /* Hero */
+  .hero-stage { min-height: auto; }
+  .hero-scrim {
+    background: linear-gradient(
+      180deg,
+      var(--hero-scrim-0) 0%,
+      var(--hero-scrim-1) 62%,
+      color-mix(in srgb, var(--bg-0) 88%, transparent) 100%
+    );
+  }
+  .hero-content {
+    padding: 24px 14px 26px;
+    max-width: 100%;
+    gap: 15px;
+  }
+  .hero-title {
+    font-size: clamp(26px, 7.6vw, 34px);
+    line-height: 1.1;
+  }
+  .hero-sub-zh {
+    font-size: 13.5px;
+    margin-top: -4px;
+  }
+  .hero-lead {
+    font-size: 13px;
+    max-width: 100%;
+  }
+  .surface-strip { max-width: 100%; }
+  .surface-strip-head {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .surface-mode-btn {
+    min-height: 36px;
+    padding: 0 10px;
+  }
   .surface-sliders { grid-template-columns: 1fr; }
-  .s-ctrl { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .s-ctrl {
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+    padding: 10px 12px;
+  }
   .s-ctrl:last-child { border-bottom: 0; }
+  input[type="range"].swiss-range {
+    height: 5px;
+    margin: 7px 0 4px;
+  }
+  input[type="range"].swiss-range::-webkit-slider-thumb {
+    width: 16px;
+    height: 20px;
+  }
+  input[type="range"].swiss-range::-moz-range-thumb {
+    width: 16px;
+    height: 20px;
+  }
   .surface-readout { grid-template-columns: repeat(2, 1fr); }
+  .sr-cell:nth-child(2n) { border-right: 0; }
+  .sr-cell:nth-child(1),
+  .sr-cell:nth-child(2) { border-bottom: 1px solid var(--rule); }
   .hud-corner-tr, .hud-corner-br { display: none; }
-  .bento-cell { padding: 18px 16px; }
-  .archive-search { width: 100%; }
+  .hero-actions {
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+  }
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+    justify-content: center;
+    height: 42px;
+    min-height: 42px;
+  }
+
+  /* Market Ribbon */
+  .market-ribbon { padding: 8px 12px; gap: 6px; }
+  .mr-chip { min-height: 36px; padding: 6px 10px; }
+
+  /* Section Headers & Bento */
+  .section-band {
+    padding: 12px 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .section-meta { font-size: 10px; line-height: 1.45; }
+  .bento-cell {
+    padding: 18px 14px;
+    min-width: 0;
+  }
+  .bento-title { font-size: 18px; }
+  .bento-widget { min-width: 0; max-width: 100%; }
+  .widget-bar { padding: 8px 10px; gap: 8px; }
+  .widget-metrics { gap: 8px 10px; }
+  .mini-btn {
+    min-height: 36px;
+    padding: 4px 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .widget-canvas-box { min-height: 210px; }
+  .bento-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .bento-foot > .mono { word-break: break-all; }
+  .foot-links { gap: 10px 14px; }
+  .link-action,
+  .link-muted {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Widget #02 PIT Doctor */
+  .pit-line.diag { min-height: 36px; }
+  .pit-kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  .pit-kpi:nth-child(2n) { border-right: 0; }
+  .pit-kpi:nth-child(1),
+  .pit-kpi:nth-child(2) { border-bottom: 1px solid var(--rule); }
+
+  /* Widget #03 Integer Optimizer */
+  .opt-ctrl-row {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+  }
+  .opt-ctrl-row label { width: 100%; }
+  .opt-compare-grid { grid-template-columns: 1fr; }
+  .opt-bar-row { grid-template-columns: 64px 1fr 48px; }
+  .opt-shares-row { grid-template-columns: repeat(3, 1fr); }
+
+  /* Widget #05 Options Lego */
+  .lego-preset-btn {
+    min-height: 38px;
+    font-size: 10.5px;
+    padding: 8px 4px;
+  }
+  .lego-legs-spec { word-break: break-word; }
+
+  /* Swiss Tabular Archive -> Clean Stacked Cards on Mobile */
+  .archive-controls {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .filter-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filter-tab {
+    min-height: 38px;
+    padding: 8px 6px;
+    font-size: 10.5px;
+    text-align: center;
+    border-bottom: 1px solid var(--rule);
+  }
+  .filter-tab:nth-child(2n) { border-right: 0; }
+  .filter-tab:nth-last-child(-n+2) { border-bottom: 0; }
+  .archive-search-wrap { width: 100%; }
+  .archive-search {
+    width: 100%;
+    height: 38px;
+    font-size: 13px;
+  }
+  .archive-table-wrap { overflow-x: visible; }
+  .archive-table thead { display: none; }
+  .archive-table,
+  .archive-table tbody,
+  .archive-table tr.archive-row,
+  .archive-table td {
+    display: block;
+    width: 100%;
+  }
+  .archive-row {
+    padding: 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .archive-row td { padding: 0; }
+  .archive-row td:first-child {
+    width: auto;
+    padding: 0 0 4px 0;
+    border-left: 0;
+    font-size: 11px;
+    color: var(--accent);
+  }
+  .archive-row td:nth-child(2) { padding-bottom: 8px; }
+  .archive-row td:nth-child(3) {
+    display: inline-block;
+    width: auto;
+    margin: 0 8px 6px 0;
+  }
+  .archive-row td:nth-child(4) {
+    display: inline-block;
+    width: auto;
+    margin-bottom: 8px;
+    font-size: 10.5px;
+  }
+  .archive-row td:last-child {
+    padding: 6px 0 0 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .arch-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .row-btn {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 11px;
+  }
+
+  /* Standards & Footer */
+  .std-col { padding: 18px 14px; }
+  .site-footer { padding: 16px 14px; gap: 10px; }
+  .site-footer > div:last-child { flex-wrap: wrap; gap: 10px; }
+
+  /* Stage Modal & Quick-Jump Palette on Mobile */
+  .stage-overlay { padding: 0; }
+  .stage-dialog { border: 0; border-radius: 0; }
+  .stage-bar {
+    height: auto;
+    min-height: 48px;
+    padding: 8px 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .stage-path { display: none; }
+  .qj-overlay { padding: 14px 10px; }
+  .qj-dialog { max-height: 86vh; }
+  .qj-input { height: 38px; font-size: 14px; }
+  .qj-close-btn { min-height: 36px; padding: 0 12px; }
+  .qj-item { padding: 12px; min-height: 52px; }
+  .qj-tab-link { min-height: 36px; display: inline-flex; align-items: center; padding: 0 10px; }
+  .qj-footer { display: none; }
 }
 </style>
 </head>
@@ -1652,6 +2198,9 @@ input[type="range"].swiss-range::-moz-range-thumb {
         <a href="#standards" data-i18n="nav.standards">STANDARDS</a>
       </nav>
       <div class="mast-controls">
+        <button class="mast-btn mast-btn--cmd" id="quickJumpBtn" type="button" title="Quick Jump to any of 29 Exhibits (⌘K / Ctrl+K)" aria-label="Open Quick Jump Palette (⌘K)" aria-keyshortcuts="Meta+K Control+K">
+          <span class="cmd-kbd">⌘K</span>
+        </button>
         <button class="mast-btn mast-btn--lang" id="langToggleBtn" type="button" title="Switch Language (English / 简体中文)">
           <span id="langToggleLbl">EN / 中文</span>
         </button>
@@ -1693,7 +2242,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       <h1 class="hero-title" id="heroTitle" data-i18n-html="hero.title">Quantitative Systems<br />&amp; Market Microstructure</h1>
       <p class="hero-sub-zh" data-i18n="hero.sub">实证量化研究 · 高频微结构仿真 · 防泄露工程基建</p>
       <p class="hero-lead" data-i18n="hero.lead">
-        Live Gatheral SVI volatility terrain rendered in native WebGL2/GLSL shaders — zero external libraries, zero backend, 27 verifiable quant systems running directly in the browser.
+        Live Gatheral SVI volatility terrain rendered in native WebGL2/GLSL shaders — zero external libraries, zero backend, 29 verifiable quant systems running directly in the browser.
       </p>
 
       <!-- Live 3-Parameter Surface Control Strip -->
@@ -2062,20 +2611,20 @@ input[type="range"].swiss-range::-moz-range-thumb {
     </div>
   </section>
 
-  <!-- ==================== 4. SWISS TABULAR ARCHIVE (INDEX 06 — 27) ==================== -->
+  <!-- ==================== 4. SWISS TABULAR ARCHIVE (INDEX 06 — 29) ==================== -->
   <section id="archive" aria-label="Complete Public Exhibit Index">
     <div class="section-band">
       <div class="section-band-left">
-        <span class="section-idx">INDEX · 06 — 27</span>
+        <span class="section-idx">INDEX · 06 — 29</span>
         <h2 class="section-name" data-i18n="sec.archiveName">Complete Exhibit Archive</h2>
       </div>
-      <span class="section-meta" id="archiveCountMeta">22 EXHIBITS · PURE STATIC · ZERO PRIVATE DATA</span>
+      <span class="section-meta" id="archiveCountMeta">24 EXHIBITS · PURE STATIC · ZERO PRIVATE DATA</span>
     </div>
 
     <div class="archive-controls">
       <div class="filter-tabs" id="archiveFilterTabs" role="tablist" aria-label="Filter Archive by Category">
-        <button class="filter-tab active" data-cat="all" role="tab" aria-selected="true" type="button" data-i18n="arch.tabAll">ALL (22)</button>
-        <button class="filter-tab" data-cat="finance" role="tab" aria-selected="false" type="button" data-i18n="arch.tabFin">QUANT &amp; RISK (8)</button>
+        <button class="filter-tab active" data-cat="all" role="tab" aria-selected="true" type="button" data-i18n="arch.tabAll">ALL (24)</button>
+        <button class="filter-tab" data-cat="finance" role="tab" aria-selected="false" type="button" data-i18n="arch.tabFin">QUANT &amp; RISK (10)</button>
         <button class="filter-tab" data-cat="systems" role="tab" aria-selected="false" type="button" data-i18n="arch.tabSys">SYSTEMS &amp; ESSAYS (8)</button>
         <button class="filter-tab" data-cat="motion" role="tab" aria-selected="false" type="button" data-i18n="arch.tabMot">MOTION &amp; LABS (6)</button>
       </div>
@@ -2137,7 +2686,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
   <footer class="site-footer">
     <div data-i18n="footer.copy">© 2026 GU YUHAO · QUANTITATIVE SYSTEMS &amp; MARKET MICROSTRUCTURE · PUBLIC SANITIZED SHOWCASE</div>
     <div style="display:flex;gap:16px;align-items:center;">
-      <span data-i18n="footer.meta">27 EXHIBITS · ZERO CDN · EN/中文 · DARK/PAPER &amp; US/CN SYNC · BUILT 2026-12-20 19:49 UTC</span>
+      <span data-i18n="footer.meta">29 EXHIBITS · ZERO CDN · EN/中文 · DARK/PAPER &amp; US/CN SYNC · BUILT 2026-12-20 20:24 UTC</span>
       <a href="#top" data-i18n="footer.top">↑ TOP</a>
     </div>
   </footer>
@@ -2164,47 +2713,110 @@ input[type="range"].swiss-range::-moz-range-thumb {
   </div>
 </div>
 
+<!-- ==================== 7. GLOBAL ⌘K QUICK-JUMP PALETTE ==================== -->
+<div class="qj-overlay" id="quickJumpModal" role="dialog" aria-modal="true" aria-labelledby="qjDialogLabel" aria-hidden="true">
+  <div class="qj-dialog">
+    <div class="qj-search-bar">
+      <span class="qj-prefix" id="qjDialogLabel">⌘K</span>
+      <input class="qj-input" id="quickJumpInput" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="qj.placeholder" placeholder="Jump to any of 29 exhibits (Yield, Kalman, LOB, Rust, PIT, Barra, Delta, 中文...)" aria-label="Fuzzy search all 29 exhibits" />
+      <button class="qj-close-btn" id="quickJumpCloseBtn" type="button" data-i18n="qj.esc">ESC</button>
+    </div>
+    <div class="qj-meta-bar">
+      <span id="quickJumpCount">29 EXHIBITS · CROWN JEWELS + ARCHIVE</span>
+      <span data-i18n="qj.hintTop">ENTER STAGE · ⇧ENTER NEW TAB</span>
+    </div>
+    <ul class="qj-list" id="quickJumpList" role="listbox" aria-label="Quick Jump Results"></ul>
+    <div class="qj-footer">
+      <div class="qj-keys">
+        <span><kbd>↑</kbd><kbd>↓</kbd><span data-i18n="qj.nav">NAVIGATE</span></span>
+        <span><kbd>↵</kbd><span data-i18n="qj.openStage">OPEN STAGE</span></span>
+        <span><kbd>⇧↵</kbd><span data-i18n="qj.openTab">NEW TAB</span></span>
+        <span><kbd>ESC</kbd><span data-i18n="qj.close">CLOSE</span></span>
+      </div>
+      <span>GU YUHAO · 01–29</span>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   'use strict';
 
-  /* ==================== DATA REGISTRY (27 PUBLIC EXHIBITS) ==================== */
+  /* ==================== DATA REGISTRY (29 PUBLIC EXHIBITS) ==================== */
   const CROWN_JEWELS = {
     'lob-engine': {
-      num: '01',
+      id: 'lob-engine', num: '01', group: 'crown',
+      catLabel: 'MICROSTRUCTURE', catLabelZh: '高频微结构',
       title: 'L2 Limit Order Book & Avellaneda–Stoikov Engine',
       titleZh: 'L2 限价订单簿与 Avellaneda–Stoikov 做市引擎',
+      sub: 'Tick-level L2 matching engine, Coinbase WSS live feed, inventory-skewed quotes & 34.5M ops/s Rust parity',
+      subZh: 'Tick 级 L2 订单簿撮合、Coinbase WSS 实时盘口、库存偏斜最优报价与 Rust 逐位对齐',
+      tech: 'Rust 34.5M ops/s · TypedArray · Coinbase L2 WSS',
       href: '14-lob-market-maker/lob_simulator.html'
     },
     'pit-doctor-studio': {
-      num: '02',
+      id: 'pit-doctor-studio', num: '02', group: 'crown',
+      catLabel: 'STATIC AST AUDIT', catLabelZh: 'AST 防泄露',
       title: 'Backtest PIT Doctor · AST & 20-Strategy Benchmark',
       titleZh: 'Backtest PIT Doctor · AST 防泄露审计与 20 策略基准台',
+      sub: 'Zero-dependency Python AST auditor catching lookahead leakage, holiday drift & DSR inflation',
+      subZh: '零依赖 Python AST 防泄露审计，20 策略对抗基准 100% 精确率与召回率',
+      tech: 'Python AST · 12 PIT/DSR Rules · 0 Deps',
       href: '15-pit-doctor-oss/pit_doctor_studio.html'
     },
     'portfolio-optimizer': {
-      num: '03',
+      id: 'portfolio-optimizer', num: '03', group: 'crown',
+      catLabel: 'OPTIMIZATION', catLabelZh: '组合优化',
       title: 'Whole-Share Integer & Multi-Sleeve ERC Optimizer',
       titleZh: '整股 MILP 与多策略精确 ERC 组合优化台',
+      sub: 'Joint whole-share integer MILP & multi-sleeve Equal-Risk-Contribution allocator eliminating rounding drag',
+      subZh: '整股 MILP 与多策略精确等风险贡献 ERC 联合优化，消除小资金向下取整拖累',
+      tech: 'Integer MILP · Multi-Sleeve ERC · Whole-Share',
       href: '16-portfolio-optimizer/portfolio_optimizer.html'
     },
     'quant-desk-demo': {
-      num: '04',
+      id: 'quant-desk-demo', num: '04', group: 'crown',
+      catLabel: 'WORKBENCH', catLabelZh: '机构终端',
       title: 'Quant Desk v3 · 4-Workspace Institutional Workbench (Demo)',
       titleZh: 'Quant Desk v3 · 四工作区机构级投研终端（脱敏演示）',
+      sub: '4-workspace terminal uniting SHA-256 governance, K-line, whole-share MILP, 7-rule firewall & 24h Crypto',
+      subZh: '四工作区机构终端：SHA-256 签批链、基准 K 线、整股 MILP、7 规则风控与 24h 实时行情',
+      tech: '4 Workspaces · MILP · 7-Rule Firewall · Live 24h',
       href: '12-public-demos/quant_desk_demo.html'
     },
     'options-lego': {
-      num: '05',
+      id: 'options-lego', num: '05', group: 'crown',
+      catLabel: 'DERIVATIVES', catLabelZh: '期权定价',
       title: 'Multi-Leg Options Lego · 2D Payoff Terrain',
       titleZh: '多腿期权乐高 · 2D 损益等高线地形沙盒',
+      sub: 'Multi-strike, mixed-maturity Iron Condor, Calendar, Straddle & Butterfly BSM payoff & Greeks terrain',
+      subZh: '自由拼装铁鹰/日历/跨式/蝶式多腿期权，BSM 1e-17 精度与 2D 损益等高线地形',
+      tech: 'BSM 1e-17 · 2D Contour · POP / Greeks',
       href: '09-options-lego-builder/options_lego.html'
     }
   };
 
   const ARCHIVE_ITEMS = [
     {
-      id: 'delta-hedging', num: '06', cat: 'finance', catLabel: 'DERIVATIVES', catLabelZh: '衍生品对冲', badgeNew: true,
+      id: 'fixed-income-nss', num: '06', cat: 'finance', catLabel: 'FIXED INCOME', catLabelZh: '固收利率', badgeNew: true,
+      title: 'Fixed Income · NSS Yield Curve, KRD, Carry/Roll-Down & 60/40 Stress',
+      titleZh: '固定收益 · NSS 收益率曲线、关键久期 KRD、骑乘与 60/40 股债双杀台',
+      sub: 'Exact KRD sum err 5.7e-6 · Carry+Roll 6.9e-18 · Pre-2020 SPY/TLT corr -0.43 -> +0.45 Double-Kill · Py↔JS 3.98e-13',
+      subZh: '精确 KRD 守恒误差 5.7e-6 · 骑乘分解误差 6.9e-18 · Pre-2020 股债相关性反转双杀压测 · 跨语言 3.98e-13',
+      tech: 'NSS Curve · KRD · 60/40 Regime',
+      href: '25-fixed-income-yield-curve/yield_curve_lab.html'
+    },
+    {
+      id: 'stat-arb-kalman', num: '07', cat: 'finance', catLabel: 'STAT ARB', catLabelZh: '统计套利', badgeNew: true,
+      title: 'Statistical Arbitrage · Cointegration (OU) & Causal t−1 Kalman Pairs',
+      titleZh: '统计套利 · 协整检验（OU 半衰期）与严格因果 t−1 卡尔曼配对交易台',
+      sub: '6 real Pre-2020 pairs (IWM/MDY t=-4.20, HON/GE breakdown) · Causal Δ=0.0 · Stress SL cuts LQD/HYG DD -81.8%→-4.3%',
+      subZh: '6 组真实 Pre-2020 配对（IWM/MDY 强协整、HON/GE 狗绳断裂）· 因果 Δ=0.0 · 止损压崩盘回撤 -81.8%→-4.3%',
+      tech: 'ADF · OU Half-Life · Kalman t−1',
+      href: '26-stat-arb-kalman-pairs/stat_arb_lab.html'
+    },
+    {
+      id: 'delta-hedging', num: '08', cat: 'finance', catLabel: 'DERIVATIVES', catLabelZh: '衍生品对冲', badgeNew: true,
       title: 'Dynamic Delta-Hedging, Gamma Scalping & SVI No-Arbitrage Lab',
       titleZh: '动态 Delta 对冲、Gamma Scalping 与 SVI 无套利体检台',
       sub: '200-path MC (Delta-Band cuts hedging std -19% & rebals -29%) · Durrleman g(k) & calendar arb · Py↔JS 6.57e-14',
@@ -2213,7 +2825,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '21-dynamic-delta-hedging/delta_hedging_lab.html'
     },
     {
-      id: 'factor-barra', num: '07', cat: 'finance', catLabel: 'ALPHA & BARRA', catLabelZh: '多因子优化', badgeNew: true,
+      id: 'factor-barra', num: '09', cat: 'finance', catLabel: 'ALPHA & BARRA', catLabelZh: '多因子优化', badgeNew: true,
       title: 'Cross-Sectional Factor Diagnostics & Barra Constrained QP Optimizer',
       titleZh: '跨截面因子体检（Alphalens 风格）与 Barra 约束凸优化台',
       sub: '52 Pre-2020 US stocks × 7 sectors · Q1–Q5 IC decay · ADMM Beta/Sector-neutral L1 QP vs SciPy (4.04e-09)',
@@ -2222,7 +2834,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '22-factor-barra-optimizer/factor_barra_lab.html'
     },
     {
-      id: 'cpcv-hmm', num: '08', cat: 'systems', catLabel: 'VALIDATION', catLabelZh: '统计验证', badgeNew: true,
+      id: 'cpcv-hmm', num: '10', cat: 'systems', catLabel: 'VALIDATION', catLabelZh: '统计验证', badgeNew: true,
       title: 'CPCV Overfitting Probability (PBO), Causal HMM & Dirty-Data Traps',
       titleZh: 'CPCV 过拟合概率（PBO）、严格因果 HMM 状态机与脏数据陷阱',
       sub: 'C(S,S/2) purged PBO · Causal t−1 HMM (Δ=0.0 vs leaky +31d 2008 cheat) · Survivorship/SEC +810bp/yr mirage',
@@ -2231,7 +2843,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '23-cpcv-hmm-validation/cpcv_hmm_lab.html'
     },
     {
-      id: 'pretrade-risk', num: '09', cat: 'systems', catLabel: 'EXECUTION OPS', catLabelZh: '风控中台', badgeNew: true,
+      id: 'pretrade-risk', num: '11', cat: 'systems', catLabel: 'EXECUTION OPS', catLabelZh: '风控中台', badgeNew: true,
       title: 'Pre-Trade Risk Firewall, Reg-T Margin Cliff & T+1 Recon Sandbox',
       titleZh: '盘前风控防火墙、保证金爆仓压力与 T+1 三方对账实验室',
       sub: '7-rule firewall + Kill-Switch · Analytical Reg-T vs PM liquidation cliff (5.55e-17) · 3-way T+1 break finder',
@@ -2240,7 +2852,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '24-pretrade-risk-recon/risk_firewall_lab.html'
     },
     {
-      id: 'almgren-chriss', num: '10', cat: 'finance', catLabel: 'MICROSTRUCTURE', catLabelZh: '微结构执行', badgeNew: true,
+      id: 'almgren-chriss', num: '12', cat: 'finance', catLabel: 'MICROSTRUCTURE', catLabelZh: '微结构执行', badgeNew: true,
       title: 'Almgren–Chriss Optimal Execution & Order Slicing Lab',
       titleZh: 'Almgren–Chriss 最优执行与机构拆单实验室',
       sub: 'Exact discrete AC solver vs TWAP/VWAP/POV · Py↔JS parity 1.14e-13 · 4-component IS error 1.16e-12 bps',
@@ -2249,7 +2861,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '17-almgren-chriss-execution/execution_lab.html'
     },
     {
-      id: 'evt-macro-risk', num: '11', cat: 'finance', catLabel: 'RISK ENGINE', catLabelZh: '风控引擎', badgeNew: true,
+      id: 'evt-macro-risk', num: '13', cat: 'finance', catLabel: 'RISK ENGINE', catLabelZh: '风控引擎', badgeNew: true,
       title: 'EVT-GPD Tail Risk & Causal Macro Risk Overlay Engine',
       titleZh: 'EVT-GPD 极值尾险与因果宏观降仓风控压力台',
       sub: 'Pre-2020 SPY ES99 5.22% vs Normal 3.24% (-38% miss) · MaxDD -52.30%→-23.33% · ±20% Plateau 25/25 PASS',
@@ -2258,7 +2870,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '18-evt-macro-risk-engine/evt_risk_lab.html'
     },
     {
-      id: 'attribution-shortfall', num: '12', cat: 'finance', catLabel: 'ATTRIBUTION', catLabelZh: '业绩归因', badgeNew: true,
+      id: 'attribution-shortfall', num: '14', cat: 'finance', catLabel: 'ATTRIBUTION', catLabelZh: '业绩归因', badgeNew: true,
       title: 'Brinson–Fachler, 6-Factor HAC & Perold Shortfall Lab',
       titleZh: 'Brinson–Fachler、六因子 HAC 与 Perold 实施缺口归因台',
       sub: 'Pre-2020 S1 Carino active +227.18% (err 2.11e-15) · 6F NW Alpha +4.42%/yr (t=+3.75***) · Perold 2.78e-17',
@@ -2267,12 +2879,12 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '19-attribution-shortfall-lab/attribution_lab.html'
     },
     {
-      id: 'technical-essays', num: '13', cat: 'systems', catLabel: 'TECHNICAL ESSAYS', catLabelZh: '技术深潜', badgeNew: true,
-      title: 'Distill-Style Interactive Technical Essays (Vol. I–IV)',
-      titleZh: 'Distill 风格交互式量化技术深潜文集（卷一至卷四）',
-      sub: '4 bilingual computational essays with Plain Intuition / Formal Math modes & 4 live interactive canvases',
-      subZh: '4 篇双语深度长文配白话/数理双轨切换与 4 组实时交互画布（DSR、做市×拆单、整股 MILP、EVT 肥尾）',
-      tech: '4 Essays · 4 Live Toys · EN/中文',
+      id: 'technical-essays', num: '15', cat: 'systems', catLabel: 'TECHNICAL ESSAYS', catLabelZh: '技术深潜', badgeNew: true,
+      title: 'Distill-Style Interactive Technical Essays (Vol. I–VIII)',
+      titleZh: 'Distill 风格交互式量化技术深潜文集（卷一至卷八）',
+      sub: '8 bilingual computational essays with Plain Intuition / Formal Math modes & 8 live interactive canvases',
+      subZh: '8 篇双语深度长文配白话/数理双轨切换与 8 组实时交互画布（含 DSR、对冲、Barra、CPCV、强平）',
+      tech: '8 Essays · 8 Live Toys · EN/中文',
       href: '20-technical-essays/essays.html'
     },
     {
@@ -2443,7 +3055,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       'hero.eyebrow': 'POINT-IN-TIME SYSTEMS · REAL-TIME COMPUTATION',
       'hero.title': 'Quantitative Systems<br />&amp; Market Microstructure',
       'hero.sub': '实证量化研究 · 高频微结构仿真 · 防泄露工程基建',
-      'hero.lead': 'Live Gatheral SVI volatility terrain rendered in native WebGL2/GLSL shaders — zero external libraries, zero backend, 27 verifiable quant systems running directly in the browser.',
+      'hero.lead': 'Live Gatheral SVI volatility terrain rendered in native WebGL2/GLSL shaders — zero external libraries, zero backend, 29 verifiable quant systems running directly in the browser.',
       'hero.stripHead': 'LIVE SVI PARAMETERIZATION · σ(k, T)',
       'hero.ctaLob': 'Launch Flagship LOB Engine →',
       'hero.ctaDesk': 'Explore Quant Desk v3 →',
@@ -2483,11 +3095,11 @@ input[type="range"].swiss-range::-moz-range-thumb {
       'b05.desc': 'Compose arbitrary multi-strike, mixed-maturity structures — Iron Condors, Calendar Spreads, Straddles, Butterflies — and inspect real-time Black-Scholes-Merton time-decay curvature, probability of profit, and Greeks terrain.',
       'b05.cta': 'OPEN FULL 2D TERRAIN STUDIO →',
       'sec.archiveName': 'Complete Exhibit Archive',
-      'arch.tabAll': 'ALL (22)',
-      'arch.tabFin': 'QUANT & RISK (8)',
+      'arch.tabAll': 'ALL (24)',
+      'arch.tabFin': 'QUANT & RISK (10)',
       'arch.tabSys': 'SYSTEMS & ESSAYS (8)',
       'arch.tabMot': 'MOTION & LABS (6)',
-      'arch.searchPh': 'Search index (Delta, Barra, CPCV, Firewall, Almgren, EVT...)',
+      'arch.searchPh': 'Search index (Yield, Kalman, Delta, Barra, CPCV, Firewall, Almgren...)',
       'arch.colNo': 'NO.',
       'arch.colTitle': 'TITLE',
       'arch.colCat': 'CATEGORY',
@@ -2506,10 +3118,17 @@ input[type="range"].swiss-range::-moz-range-thumb {
       'std.3.title': 'Sanitized Public Builds & Synthetic Telemetry',
       'std.3.desc': 'Every public artifact passes automated path, credential, and host pattern auditing. Operational cockpits and live-style trading replays use fully synthetic decoupled datasets.',
       'footer.copy': '© 2026 GU YUHAO · QUANTITATIVE SYSTEMS & MARKET MICROSTRUCTURE · PUBLIC SANITIZED SHOWCASE',
-      'footer.meta': '27 EXHIBITS · ZERO CDN · EN/中文 · DARK/PAPER & US/CN SYNC',
+      'footer.meta': '29 EXHIBITS · ZERO CDN · EN/中文 · DARK/PAPER & US/CN SYNC',
       'footer.top': '↑ TOP',
       'common.newTab': 'NEW TAB ↗',
-      'stage.close': 'CLOSE [ESC]'
+      'stage.close': 'CLOSE [ESC]',
+      'qj.placeholder': 'Jump to any of 27 exhibits (LOB, Rust, PIT, MILP, Barra, EVT, Delta, 中文...)',
+      'qj.esc': 'ESC',
+      'qj.hintTop': 'ENTER STAGE · ⇧ENTER NEW TAB',
+      'qj.nav': 'NAVIGATE',
+      'qj.openStage': 'OPEN STAGE',
+      'qj.openTab': 'NEW TAB',
+      'qj.close': 'CLOSE'
     },
     zh: {
       'mast.coords': '实证量化研究 · 系统工程实验室',
@@ -2521,7 +3140,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       'hero.eyebrow': '点时因果基建 · 浏览器原生实时计算',
       'hero.title': '量化工程系统<br />与市场微结构实验室',
       'hero.sub': 'Quantitative Systems · Market Microstructure · PIT Engineering',
-      'hero.lead': '原生 WebGL2/GLSL 着色器实时渲染 Gatheral SVI 波动率曲面——零外链依赖、零后端，27 套可实证复现的量化系统直接在浏览器本地运算。',
+      'hero.lead': '原生 WebGL2/GLSL 着色器实时渲染 Gatheral SVI 波动率曲面——零外链依赖、零后端，29 套可实证复现的量化系统直接在浏览器本地运算。',
       'hero.stripHead': '实时 SVI 波动率曲面参数 · σ(k, T)',
       'hero.ctaLob': '启动旗舰 L2 做市引擎 →',
       'hero.ctaDesk': '探索 Quant Desk v3 →',
@@ -2561,11 +3180,11 @@ input[type="range"].swiss-range::-moz-range-thumb {
       'b05.desc': '自由拼装铁鹰、日历价差、跨式与蝶式等任意行权价/到期日组合，实时透视 Black–Scholes–Merton 时间衰减曲率、胜率与 Greeks 地形。',
       'b05.cta': '打开完整 2D 地形工作台 →',
       'sec.archiveName': '完整公开系统典藏',
-      'arch.tabAll': '全部 (22)',
-      'arch.tabFin': '量化与风控 (8)',
+      'arch.tabAll': '全部 (24)',
+      'arch.tabFin': '量化与风控 (10)',
       'arch.tabSys': '系统与深潜 (8)',
       'arch.tabMot': '动效与实验 (6)',
-      'arch.searchPh': '搜索展品索引（Delta、Barra、CPCV、防火墙、Almgren、EVT...）',
+      'arch.searchPh': '搜索展品索引（利率、卡尔曼、Delta、Barra、CPCV、防火墙...）',
       'arch.colNo': '编号',
       'arch.colTitle': '展品名称',
       'arch.colCat': '分类',
@@ -2584,10 +3203,17 @@ input[type="range"].swiss-range::-moz-range-thumb {
       'std.3.title': '自动化脱敏构建与合成遥测隔离',
       'std.3.desc': '每份公开产物均通过自动化路径、密钥与主机名模式审计；运营驾驶舱与实盘风格复盘均采用完全解耦的脱敏合成数据集。',
       'footer.copy': '© 2026 GU YUHAO · 量化工程系统与市场微结构实验室 · 公开脱敏展馆',
-      'footer.meta': '27 项纯静态展品 · 零外链 · EN/中文 · 明暗与红绿涨跌全站联动',
+      'footer.meta': '29 项纯静态展品 · 零外链 · EN/中文 · 明暗与红绿涨跌全站联动',
       'footer.top': '↑ 返回顶部',
       'common.newTab': '新标签页 ↗',
-      'stage.close': '关闭 [ESC]'
+      'stage.close': '关闭 [ESC]',
+      'qj.placeholder': '快速直达全部 27 项展品（搜 LOB、Rust、做市、整股、Barra、期权、防火墙...）',
+      'qj.esc': '关闭',
+      'qj.hintTop': '回车打开舞台 · ⇧回车新标签页',
+      'qj.nav': '上下选择',
+      'qj.openStage': '舞台打开',
+      'qj.openTab': '新标签页',
+      'qj.close': '关闭'
     }
   };
 
@@ -2638,7 +3264,10 @@ input[type="range"].swiss-range::-moz-range-thumb {
       }
     }
     broadcastToStage();
-    if (appReady) renderArchiveTable();
+    if (appReady) {
+      renderArchiveTable();
+      if (qjOpen) renderQuickJumpList();
+    }
   }
 
   function applyTheme(next, persist) {
@@ -2775,8 +3404,257 @@ input[type="range"].swiss-range::-moz-range-thumb {
     if (!currentStageItem || !currentStageItem.altMp4) return;
     openStage(currentStageItem, !stageShowingMp4);
   });
+  /* ==================== GLOBAL ⌘K QUICK-JUMP COMMAND PALETTE ==================== */
+  const QUICK_JUMP_ITEMS = [
+    CROWN_JEWELS['lob-engine'],
+    CROWN_JEWELS['pit-doctor-studio'],
+    CROWN_JEWELS['portfolio-optimizer'],
+    CROWN_JEWELS['quant-desk-demo'],
+    CROWN_JEWELS['options-lego']
+  ].concat(ARCHIVE_ITEMS);
+
+  let qjOpen = false;
+  let qjFiltered = QUICK_JUMP_ITEMS.slice();
+  let qjActiveIdx = 0;
+
+  function fuzzySubseqScore(query, target) {
+    if (!query || query.length < 2) return -1;
+    let qi = 0;
+    let score = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let firstIdx = -1;
+    let lastIdx = -1;
+    let boundaries = 0;
+    for (let ti = 0; ti < target.length && qi < query.length; ti++) {
+      if (target[ti] === query[qi]) {
+        if (firstIdx === -1) firstIdx = ti;
+        lastIdx = ti;
+        qi++;
+        streak++;
+        if (streak > maxStreak) maxStreak = streak;
+        const boundary = ti === 0 || ' -_/·:()'.indexOf(target[ti - 1]) !== -1;
+        if (boundary) boundaries++;
+        score += 10 + streak * 5 + (boundary ? 14 : 0);
+      } else {
+        streak = 0;
+      }
+    }
+    if (qi !== query.length) return -1;
+    const span = lastIdx - firstIdx + 1;
+    // Reject noisy long-distance accidental letter hits (require compact span or acronym boundaries)
+    if (span > query.length * 2 + 3 && boundaries < Math.ceil(query.length * 0.6)) return -1;
+    if (maxStreak < 2 && boundaries < 2) return -1;
+    return score - Math.max(0, span - query.length) * 2;
+  }
+
+  function scoreQuickJumpItem(item, rawQuery) {
+    const q = rawQuery.trim().toLowerCase();
+    if (!q) return { score: 1000 - parseInt(item.num, 10), exact: true };
+    const titleEn = (item.title || '').toLowerCase();
+    const titleZh = (item.titleZh || '').toLowerCase();
+    const tech = (item.tech || '').toLowerCase();
+    const cat = ((item.catLabel || '') + ' ' + (item.catLabelZh || '')).toLowerCase();
+    const sub = ((item.sub || '') + ' ' + (item.subZh || '')).toLowerCase();
+    const hay = (item.num + ' ' + item.id + ' ' + titleEn + ' ' + titleZh + ' ' + cat + ' ' + tech + ' ' + sub + ' ' + (item.href || '')).toLowerCase();
+
+    if (item.num === q || item.num === q.padStart(2, '0')) return { score: 2000, exact: true };
+    const tokens = q.split(/\s+/).filter(Boolean);
+    let allTokensSub = true;
+    let score = 0;
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      if (titleEn.indexOf(tok) === 0 || titleZh.indexOf(tok) === 0) {
+        score += 420;
+      } else if (titleEn.indexOf(tok) !== -1 || titleZh.indexOf(tok) !== -1) {
+        score += 280;
+      } else if (tech.indexOf(tok) !== -1 || cat.indexOf(tok) !== -1) {
+        score += 190;
+      } else if (hay.indexOf(tok) !== -1) {
+        score += 120;
+      } else {
+        allTokensSub = false;
+        const fzTitle = Math.max(fuzzySubseqScore(tok, titleEn), fuzzySubseqScore(tok, titleZh));
+        const fzTech = fuzzySubseqScore(tok, tech + ' ' + cat);
+        const fzBest = Math.max(fzTitle, fzTech);
+        if (fzBest < 0) return null;
+        score += Math.floor(fzBest * 0.65);
+      }
+    }
+    if (allTokensSub && item.group === 'crown') score += 18;
+    return { score: score, exact: allTokensSub };
+  }
+
+  function renderQuickJumpList() {
+    const input = document.getElementById('quickJumpInput');
+    const listEl = document.getElementById('quickJumpList');
+    const countEl = document.getElementById('quickJumpCount');
+    const q = input ? input.value : '';
+    const isZh = langState === 'zh';
+
+    const exactHits = [];
+    const fuzzyHits = [];
+    for (let i = 0; i < QUICK_JUMP_ITEMS.length; i++) {
+      const item = QUICK_JUMP_ITEMS[i];
+      const res = scoreQuickJumpItem(item, q);
+      if (res) {
+        const entry = { item: item, score: res.score, idx: i };
+        if (res.exact) exactHits.push(entry);
+        else fuzzyHits.push(entry);
+      }
+    }
+    const scored = exactHits.length ? exactHits : fuzzyHits;
+    scored.sort(function (a, b) {
+      return b.score !== a.score ? (b.score - a.score) : (a.idx - b.idx);
+    });
+    qjFiltered = scored.map(function (entry) { return entry.item; });
+    if (qjActiveIdx >= qjFiltered.length) qjActiveIdx = Math.max(0, qjFiltered.length - 1);
+
+    countEl.textContent = isZh
+      ? ('命中 ' + qjFiltered.length + ' / ' + QUICK_JUMP_ITEMS.length + ' 项展品（核心引擎 + 完整典藏）')
+      : (qjFiltered.length + ' OF ' + QUICK_JUMP_ITEMS.length + ' EXHIBITS · CROWN JEWELS + ARCHIVE');
+
+    listEl.innerHTML = '';
+    if (!qjFiltered.length) {
+      listEl.innerHTML = '<li class="qj-empty">' +
+        (isZh ? '未找到匹配展品 · 请尝试英文或中文关键词（如 LOB、Rust、整股、期权、Barra）'
+              : 'NO MATCHING EXHIBITS · TRY KEYWORDS LIKE LOB, RUST, PIT, MILP, BARRA, EVT OR 中文') +
+        '</li>';
+      return;
+    }
+
+    for (let i = 0; i < qjFiltered.length; i++) {
+      const item = qjFiltered[i];
+      const li = document.createElement('li');
+      li.className = 'qj-item' + (i === qjActiveIdx ? ' active' : '');
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', i === qjActiveIdx ? 'true' : 'false');
+      li.setAttribute('data-qj-idx', String(i));
+      li.setAttribute('data-qj-id', item.id);
+
+      const titleTxt = (isZh && item.titleZh) ? item.titleZh : item.title;
+      const catTxt = (isZh && item.catLabelZh) ? item.catLabelZh : (item.catLabel || 'EXHIBIT');
+      const crownPill = item.group === 'crown'
+        ? '<span class="qj-item-pill qj-item-pill--crown">' + (isZh ? '核心' : 'CROWN') + '</span>'
+        : '';
+      const newTabTxt = isZh ? '新页 ↗' : 'TAB ↗';
+
+      li.innerHTML =
+        '<span class="qj-item-num">' + item.num + '</span>' +
+        '<div class="qj-item-main">' +
+          '<div class="qj-item-title-row">' +
+            '<span class="qj-item-title">' + titleTxt + '</span>' +
+            crownPill +
+            '<span class="qj-item-pill">' + catTxt + '</span>' +
+          '</div>' +
+          '<div class="qj-item-tech">' + (item.tech || item.href) + '</div>' +
+        '</div>' +
+        '<div class="qj-item-actions">' +
+          '<a class="qj-tab-link" href="' + resolveStageHref(item.href) + '" target="_blank" rel="noopener" data-qj-tab="1">' + newTabTxt + '</a>' +
+        '</div>';
+
+      li.addEventListener('mouseenter', function () {
+        setQuickJumpActive(i, false);
+      });
+      li.addEventListener('click', function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest('a[data-qj-tab="1"]')) {
+          closeQuickJump();
+          return;
+        }
+        launchQuickJumpItem(item, false);
+      });
+      listEl.appendChild(li);
+    }
+  }
+
+  function setQuickJumpActive(nextIdx, scrollIntoViewFlag) {
+    if (!qjFiltered.length) return;
+    qjActiveIdx = (nextIdx + qjFiltered.length) % qjFiltered.length;
+    const rows = document.querySelectorAll('#quickJumpList .qj-item');
+    rows.forEach(function (row, idx) {
+      const on = idx === qjActiveIdx;
+      row.classList.toggle('active', on);
+      row.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on && scrollIntoViewFlag !== false && row.scrollIntoView) {
+        row.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  function launchQuickJumpItem(item, inNewTab) {
+    if (!item) return;
+    closeQuickJump();
+    if (inNewTab) {
+      window.open(resolveStageHref(item.href), '_blank', 'noopener');
+    } else {
+      openStage(item, false);
+    }
+  }
+
+  function openQuickJump() {
+    const modal = document.getElementById('quickJumpModal');
+    const input = document.getElementById('quickJumpInput');
+    if (!modal || !input) return;
+    qjOpen = true;
+    qjActiveIdx = 0;
+    input.value = '';
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    renderQuickJumpList();
+    setTimeout(function () { input.focus(); }, 15);
+  }
+
+  function closeQuickJump() {
+    const modal = document.getElementById('quickJumpModal');
+    if (!modal) return;
+    qjOpen = false;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    if (!currentStageItem) document.body.style.overflow = '';
+  }
+
+  document.getElementById('quickJumpBtn').addEventListener('click', openQuickJump);
+  document.getElementById('quickJumpCloseBtn').addEventListener('click', closeQuickJump);
+  document.getElementById('quickJumpModal').addEventListener('click', function (ev) {
+    if (ev.target && ev.target.id === 'quickJumpModal') closeQuickJump();
+  });
+  document.getElementById('quickJumpInput').addEventListener('input', function () {
+    qjActiveIdx = 0;
+    renderQuickJumpList();
+  });
+  document.getElementById('quickJumpInput').addEventListener('keydown', function (ev) {
+    if (ev.key === 'ArrowDown') {
+      ev.preventDefault();
+      setQuickJumpActive(qjActiveIdx + 1, true);
+    } else if (ev.key === 'ArrowUp') {
+      ev.preventDefault();
+      setQuickJumpActive(qjActiveIdx - 1, true);
+    } else if (ev.key === 'Enter') {
+      ev.preventDefault();
+      const target = qjFiltered[qjActiveIdx];
+      if (target) launchQuickJumpItem(target, Boolean(ev.shiftKey || ev.metaKey || ev.ctrlKey));
+    } else if (ev.key === 'Escape') {
+      ev.preventDefault();
+      closeQuickJump();
+    }
+  });
+
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && currentStageItem) closeStage();
+    if ((ev.metaKey || ev.ctrlKey) && ev.key && ev.key.toLowerCase() === 'k') {
+      ev.preventDefault();
+      if (qjOpen) closeQuickJump();
+      else openQuickJump();
+      return;
+    }
+    if (ev.key === 'Escape') {
+      if (qjOpen) {
+        ev.preventDefault();
+        closeQuickJump();
+      } else if (currentStageItem) {
+        closeStage();
+      }
+    }
   });
 
   document.getElementById('ctaLaunchLob').addEventListener('click', function () {

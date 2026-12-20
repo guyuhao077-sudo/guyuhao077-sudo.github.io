@@ -1,13 +1,13 @@
 {
   "site": "https://guyuhao077-sudo.github.io",
-  "generated_utc": "2026-12-20 19:49 UTC",
-  "copied_files": 86,
-  "exhibits": 27,
+  "generated_utc": "2026-12-20 20:24 UTC",
+  "copied_files": 91,
+  "exhibits": 29,
   "audit": {
     "passed": true,
-    "scanned_text_files": 43,
-    "total_bytes": 34460681,
-    "exhibit_count": 27,
+    "scanned_text_files": 48,
+    "total_bytes": 35534909,
+    "exhibit_count": 29,
     "violations": []
   }
 }

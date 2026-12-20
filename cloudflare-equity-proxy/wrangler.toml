@@ -1,0 +1,7 @@
+name = "quant-desk-equity-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Comma-separated CORS allowlist (127.0.0.1 / localhost are also permitted for local preview)
+ALLOWED_ORIGIN = "https://guyuhao077-sudo.github.io"

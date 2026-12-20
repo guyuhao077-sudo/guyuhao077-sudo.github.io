@@ -594,6 +594,15 @@ tr:hover .go { color: var(--accent-2); }
 .mkt-row-tag { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 10px; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--line); }
 .mkt-row-tag.mrt-live { color: var(--jade); border-color: color-mix(in srgb, var(--jade) 40%, var(--line)); background: var(--jade-bg); }
 .mkt-row-tag.mrt-off { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 35%, var(--line)); background: var(--amber-bg); }
+.btn-proxy-on { color: var(--jade); border-color: color-mix(in srgb, var(--jade) 50%, var(--line)); background: var(--jade-bg); font-weight: 600; }
+.mkt-proxy-bar { margin-top: 8px; padding: 9px 11px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel-2); display: flex; flex-direction: column; gap: 6px; }
+.mkt-proxy-bar[hidden] { display: none; }
+.mkt-proxy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mkt-proxy-row .input { flex: 1 1 260px; min-width: 200px; }
+.mkt-proxy-lbl { font-size: 11px; font-weight: 600; color: var(--text); white-space: nowrap; }
+.mkt-proxy-status { font-size: 11px; color: var(--muted); line-height: 1.45; }
+.mkt-proxy-status.st-ok { color: var(--jade); }
+.mkt-proxy-status.st-err { color: var(--coral); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -982,8 +991,20 @@ tr:hover .go { color: var(--accent-2); }
         <div class="mkt-add-wrap">
           <input type="text" id="mkt-add-input" class="input input-sm mono" placeholder="添加自定义代码 (如 DOGE-USD)" autocomplete="off" spellcheck="false">
           <button type="button" class="btn btn-sm" id="mkt-add-btn">+ 添加</button>
+          <button type="button" class="btn btn-sm" id="mkt-proxy-btn" title="配置自建只读 Cloudflare Worker 代理，解锁美股 / 港股 / A 股盘中 1m–1D 实时行情（零 API Key，仅存浏览器 localStorage）">⚙ 美/港/A 股实时代理</button>
           <button type="button" class="btn btn-primary btn-sm" id="mkt-live-btn" title="直连 Coinbase Exchange WebSocket (wss://ws-feed.exchange.coinbase.com) 与公共 REST K线获取毫秒级实时报价、L1 买卖盘与逐笔成交（零 API Key）">⚡ 开启秒级实时流</button>
         </div>
+      </div>
+      <div id="mkt-proxy-panel" class="mkt-proxy-bar" hidden aria-label="美港A股只读代理设置">
+        <div class="mkt-proxy-row">
+          <span class="mkt-proxy-lbl">Cloudflare Worker 代理地址</span>
+          <input type="url" id="mkt-proxy-input" class="input input-sm mono" placeholder="https://quant-desk-equity-proxy.your-name.workers.dev" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn btn-sm" id="mkt-proxy-test">测试 /health</button>
+          <button type="button" class="btn btn-primary btn-sm" id="mkt-proxy-save">保存并启用</button>
+          <button type="button" class="btn btn-sm" id="mkt-proxy-clear">清除</button>
+          <button type="button" class="btn btn-sm" id="mkt-proxy-close">收起</button>
+        </div>
+        <div id="mkt-proxy-status" class="mkt-proxy-status">默认留空（零外部股票请求，保持离线确定性快照）。填入您的个人只读 Cloudflare Worker 地址（100K 次/天永久免费 · 15s 边缘缓存 · 仅存浏览器 localStorage），即可解锁 US / HK / CN 盘中 1m/5m/15m/1H/1D 实时行情；部署指南见仓库 <code>cloudflare-equity-proxy/DEPLOY_WORKER.md</code>。</div>
       </div>
       <div id="mkt-session-reason" class="mkt-reason muted"></div>
       <div id="mkt-tape" class="mkt-tape" aria-label="行情快速切换条"></div>
@@ -5694,10 +5715,19 @@ tr:hover .go { color: var(--accent-2); }
      ========================================================================= */
   const Market = (Desk.Market = {});
   const MKT_STORAGE_KEY = "qd.public.v3.customSymbols";
+  const EQUITY_PROXY_STORAGE_KEY = "qd.public.v3.equityProxyUrl";
   const COINBASE_WS_URL = "wss://ws-feed.exchange.coinbase.com";
   const LIVE_FLUSH_MS = 180; // >= 150ms anti-flicker rAF throttle
   const MAX_TRADE_TAPE = 40;
   const MAX_1S_BARS = 90;
+  const EQUITY_RANGE_MAP = {
+    "1s":  { range: "1d",  interval: "1m",  labelRng: "1m"  },
+    "1m":  { range: "1d",  interval: "1m",  labelRng: "1m"  },
+    "5m":  { range: "5d",  interval: "5m",  labelRng: "5m"  },
+    "15m": { range: "5d",  interval: "15m", labelRng: "15m" },
+    "1h":  { range: "1mo", interval: "60m", labelRng: "1h"  },
+    "1d":  { range: "3mo", interval: "1d",  labelRng: "1d"  },
+  };
 
   const MARKET_META = {
     CRYPTO: { label_zh: "加密 CRYPTO 24h", currency: "USD", defaults: ["BTC-USD", "ETH-USD", "SOL-USD", "DOGE-USD", "XRP-USD", "LINK-USD"], placeholder: "添加代码 (如 AVAX-USD)" },
@@ -5767,6 +5797,13 @@ tr:hover .go { color: var(--accent-2); }
     initialized: false,
     autoLiveAttempted: false,
     fetchingLive: false,
+    // Optional user-configured read-only Cloudflare Worker proxy for US/HK/CN (defaults to "" — zero external requests!)
+    equityProxyUrl: "",
+    equityProxyStatus: "off", // "off" | "ok" | "fallback"
+    equityProxyFetching: false,
+    equityProxyFetchedAt: "",
+    equityCache: new Map(),   // sym -> live quote object from worker
+    equityCandles: new Map(), // sym|range -> bars array from worker
     // WebSocket state
     ws: null,
     wsState: "disconnected",   // "disconnected" | "connecting" | "connected"
@@ -5809,6 +5846,55 @@ tr:hover .go { color: var(--accent-2); }
     const def = (MARKET_META[market] && MARKET_META[market].defaults) || [];
     const custom = getCustomList(market);
     return Array.from(new Set([...def, ...custom]));
+  }
+
+  function normalizeProxyUrl(raw) {
+    const s = String(raw || "").trim().replace(/\/+$/, "");
+    if (!s) return "";
+    try {
+      const u = new URL(s);
+      const isHttps = u.protocol === "https:";
+      const isLocalHttp = u.protocol === "http:" && (u.hostname === "127.0.0.1" || u.hostname === "localhost");
+      if (!isHttps && !isLocalHttp) return null;
+      return u.origin + u.pathname.replace(/\/+$/, "");
+    } catch (_) {
+      return null;
+    }
+  }
+  function loadEquityProxyUrl() {
+    try {
+      const raw = localStorage.getItem(EQUITY_PROXY_STORAGE_KEY);
+      if (!raw) return "";
+      const norm = normalizeProxyUrl(raw);
+      return norm || "";
+    } catch (_) { return ""; }
+  }
+  function saveEquityProxyUrl(url) {
+    try {
+      if (url) localStorage.setItem(EQUITY_PROXY_STORAGE_KEY, url);
+      else localStorage.removeItem(EQUITY_PROXY_STORAGE_KEY);
+    } catch (_) {}
+  }
+  function proxyHostLabel(urlStr) {
+    try { return new URL(urlStr).host; } catch (_) { return urlStr; }
+  }
+  function formatMarketStateZh(st) {
+    const s = String(st || "").toUpperCase();
+    if (s === "REGULAR") return "开盘中";
+    if (s === "PRE" || s === "PREPRE") return "盘前";
+    if (s === "POST" || s === "POSTPOST") return "盘后";
+    return "已休市";
+  }
+  function updateProxyButtonUI() {
+    const btn = $("#mkt-proxy-btn");
+    if (!btn) return;
+    if (mState.equityProxyUrl) {
+      btn.className = "btn btn-sm btn-proxy-on";
+      btn.textContent = "⚙ 代理已配置";
+    } else {
+      btn.className = "btn btn-sm";
+      btn.textContent = "⚙ 美/港/A 股实时代理";
+    }
   }
 
   function symMetaFor(market, sym) {
@@ -6066,6 +6152,95 @@ tr:hover .go { color: var(--accent-2); }
         volume: Number.isFinite(vol) ? +vol.toFixed(4) : 0,
       };
     });
+  }
+
+  /* ---- Optional User-Configured Cloudflare Worker Read-Only Equity Proxy (US/HK/CN) ---- */
+  async function fetchEquityProxyChart(market, sym, rangeKey) {
+    if (!mState.equityProxyUrl) return null;
+    const spec = EQUITY_RANGE_MAP[rangeKey] || EQUITY_RANGE_MAP["5m"];
+    const url = mState.equityProxyUrl + "/chart?symbol=" + encodeURIComponent(sym) +
+      "&range=" + encodeURIComponent(spec.range) + "&interval=" + encodeURIComponent(spec.interval);
+    const data = await fetchJsonSafe(url, 4500);
+    if (!data || !data.ok || !Desk.isNum(data.price)) return null;
+    const meta = symMetaFor(market, sym);
+    const dec = Math.abs(data.price) >= 5 ? 2 : 4;
+    const rawBars = Array.isArray(data.bars) ? data.bars : [];
+    const bars = rawBars.filter((b) => b && Desk.isNum(b.t) && Desk.isNum(b.close)).map((b) => ({
+      t: Number(b.t),
+      label: fmtBarLabel(Number(b.t), spec.labelRng, true),
+      open: +Number(b.open).toFixed(dec),
+      high: +Number(b.high).toFixed(dec),
+      low: +Number(b.low).toFixed(dec),
+      close: +Number(b.close).toFixed(dec),
+      volume: Number.isFinite(Number(b.volume)) ? Math.round(Number(b.volume)) : 0,
+    }));
+    const quote = {
+      symbol: sym,
+      name_zh: SYMBOL_CATALOG[sym] ? SYMBOL_CATALOG[sym].name_zh : (data.name || meta.name_zh),
+      market,
+      currency: data.currency || meta.ccy,
+      price: +Number(data.price).toFixed(dec),
+      prev_close: Desk.isNum(data.prev_close) ? +Number(data.prev_close).toFixed(dec) : +Number(data.price).toFixed(dec),
+      change: Desk.isNum(data.change) ? +Number(data.change).toFixed(dec) : 0,
+      change_pct: Desk.isNum(data.change_pct) ? +Number(data.change_pct).toFixed(2) : 0,
+      day_high: Desk.isNum(data.day_high) ? +Number(data.day_high).toFixed(dec) : +Number(data.price).toFixed(dec),
+      day_low: Desk.isNum(data.day_low) ? +Number(data.day_low).toFixed(dec) : +Number(data.price).toFixed(dec),
+      volume: Number.isFinite(Number(data.volume)) ? Math.round(Number(data.volume)) : 0,
+      best_bid: null,
+      best_ask: null,
+      best_bid_size: null,
+      best_ask_size: null,
+      spread_bps: null,
+      market_state: data.market_state || "CLOSED",
+      is_live: true,
+      ws_live: false,
+      proxy_live: true,
+      source: "cloudflare_worker_proxy",
+    };
+    return { quote, bars };
+  }
+
+  async function refreshEquityProxyMarket(opts) {
+    if (!mState.equityProxyUrl || mState.market === "CRYPTO") return false;
+    const reqMarket = mState.market;
+    const reqSym = mState.symbol;
+    const reqRange = mState.range;
+    const syms = getMarketSymbols(reqMarket);
+    mState.equityProxyFetching = true;
+    try {
+      const results = await Promise.all(syms.map((s) => {
+        const rng = s === reqSym ? reqRange : "1d";
+        return fetchEquityProxyChart(reqMarket, s, rng).then((r) => ({ sym: s, rng, res: r }));
+      }));
+      let okCount = 0;
+      for (const item of results) {
+        if (item.res && item.res.quote) {
+          mState.equityCache.set(reqMarket + "|" + item.sym, item.res.quote);
+          if (item.res.bars && item.res.bars.length) {
+            mState.equityCandles.set(reqMarket + "|" + item.sym + "|" + item.rng, item.res.bars);
+          }
+          okCount += 1;
+        }
+      }
+      if (okCount > 0) {
+        mState.equityProxyStatus = "ok";
+        mState.equityProxyFetchedAt = new Date().toISOString();
+        if (mState.market === reqMarket) loadStaticMarketView();
+        if (opts && opts.userInitiated) {
+          Desk.toast("Cloudflare Worker 代理已拉取 " + okCount + " 只 " + MARKET_META[reqMarket].label_zh + " 实时行情", "ok");
+        }
+        return true;
+      } else {
+        mState.equityProxyStatus = "fallback";
+        if (mState.market === reqMarket) loadStaticMarketView();
+        if (opts && opts.userInitiated) {
+          Desk.toast("代理暂不可达，已静默回退至确定性脱敏快照", "warn");
+        }
+        return false;
+      }
+    } finally {
+      mState.equityProxyFetching = false;
+    }
   }
 
   /* ---- Real-time Bar Rollover & Aggregation for Any Timeframe ---- */
@@ -6385,17 +6560,30 @@ tr:hover .go { color: var(--accent-2); }
     if (!pill) return;
 
     const isCryptoLive = mState.market === "CRYPTO" && (mState.wsState === "connected" || (mState.liveActive && mState.quotes.some((q) => q.is_live)));
+    const isProxyLive = mState.market !== "CRYPTO" && !!mState.equityProxyUrl && mState.quotes.some((q) => q.proxy_live);
     if (isCryptoLive) {
       pill.className = "mkt-pill mp-live";
       pill.textContent = mState.wsState === "connected"
         ? "● 24h 秒级实时 · Coinbase WSS 直连"
         : "● 24h 交易中 · Coinbase REST 实时";
       if (reason) {
-        reason.textContent = "CRYPTO (BTC/ETH/SOL) 已由浏览器直连 Coinbase Exchange WebSocket (wss://ws-feed.exchange.coinbase.com) 与公共 REST K线（零 API Key），实时接收毫秒级逐笔成交、L1 买卖盘与 1s/1m/5m/15m/1H/1D 走势；US / HK / CN 股票因纯静态浏览器 CORS 限制需经后端代理（本地 Quant Desk v3 完整支持盘中 1m–1D）。";
+        reason.textContent = "CRYPTO (BTC/ETH/SOL) 已由浏览器直连 Coinbase Exchange WebSocket (wss://ws-feed.exchange.coinbase.com) 与公共 REST K线（零 API Key），实时接收毫秒级逐笔成交、L1 买卖盘与 1s/1m/5m/15m/1H/1D 走势；US / HK / CN 股票可点击右上角「⚙ 美/港/A 股实时代理」填入自建只读 Cloudflare Worker 地址解锁实时行情。";
       }
       if (srcEl) {
         srcEl.textContent = (mState.wsState === "connected" ? "源: wss://ws-feed.exchange.coinbase.com" : "源: api.exchange.coinbase.com") +
           " · 同步 " + fmtTickHMS(Date.parse(mState.fetchedAtUtc));
+      }
+    } else if (isProxyLive) {
+      const curQ = mState.quotes.find((x) => x.symbol === mState.symbol) || mState.quotes[0] || {};
+      const stZh = formatMarketStateZh(curQ.market_state);
+      pill.className = "mkt-pill mp-live";
+      pill.textContent = "● 代理实时 · Cloudflare Worker · " + stZh;
+      if (reason) {
+        reason.textContent = MARKET_META[mState.market].label_zh + " 已接入个人只读 Cloudflare Worker 代理（15s 边缘缓存 · 零 API Key · 零下单通道），支持 1m / 5m / 15m / 1H / 1D 盘中 K 线与真实报价（当前市场状态：" + stZh + "）；若代理不可达将自动静默回退至确定性脱敏快照。";
+      }
+      if (srcEl) {
+        srcEl.textContent = "源: " + proxyHostLabel(mState.equityProxyUrl) + " (15s cache)" +
+          (mState.equityProxyFetchedAt ? (" · 同步 " + fmtTickHMS(Date.parse(mState.equityProxyFetchedAt))) : "");
       }
     } else {
       pill.className = "mkt-pill mp-offline";
@@ -6405,7 +6593,9 @@ tr:hover .go { color: var(--accent-2); }
       if (reason) {
         reason.textContent = mState.market === "CRYPTO"
           ? "当前为确定性离线快照；点击右上角「⚡ 开启秒级实时流」即可由浏览器直连 wss://ws-feed.exchange.coinbase.com 获取真实毫秒级成交、买卖盘价差与 1s/1m/5m/15m/1H/1D K线（HTTPS 公开站点进入即自动直连）。"
-          : "受纯静态站点浏览器 CORS 限制，美股 / 港股 / A 股展示确定性脱敏快照（本地 Quant Desk v3 经本机后端代理直连 Yahoo v8，支持完整盘中 1m/5m/15m/1H/1D）；切换至「加密 CRYPTO 24h」可直连 Coinbase 秒级 WebSocket 实时流。";
+          : (mState.equityProxyUrl && mState.equityProxyStatus === "fallback"
+              ? "已配置的 Cloudflare Worker 代理暂不可达，已静默回退为确定性脱敏快照；可点击「⚙ 代理已配置」测试 /health 或清除代理。"
+              : "受纯静态站点浏览器 CORS 限制，美股 / 港股 / A 股默认展示确定性脱敏快照；点击右上角「⚙ 美/港/A 股实时代理」粘贴自建免费 Cloudflare Worker URL 即可解锁盘中 1m/5m/15m/1H/1D 实时行情，或切换至「加密 CRYPTO 24h」体验毫秒级 WebSocket。");
       }
       if (srcEl) srcEl.textContent = "源: static_demo_snapshot · " + MARKET_META[mState.market].label_zh;
     }
@@ -6581,7 +6771,7 @@ tr:hover .go { color: var(--accent-2); }
         ]),
         el("div", { class: "muted xs", text: q.name_zh || q.symbol }),
       ]);
-      const tagTxt = q.ws_live ? "WS" : (q.is_live ? "LIVE" : "快照");
+      const tagTxt = q.ws_live ? "WS" : (q.proxy_live ? "PROXY" : (q.is_live ? "LIVE" : "快照"));
       const tr = el("tr", { class: q.symbol === mState.symbol ? "sel" : "", dataset: { sym: q.symbol } }, [
         symCell,
         el("td", { class: "r num b", dataset: { fld: "px" }, text: fmtPx(q.price, q.currency) }),
@@ -6644,7 +6834,7 @@ tr:hover .go { color: var(--accent-2); }
       if (volEl) volEl.textContent = fmtVol(q.volume);
       if (tagEl) {
         tagEl.className = "mkt-row-tag " + (q.is_live ? "mrt-live" : "mrt-off");
-        tagEl.textContent = q.ws_live ? "WS" : (q.is_live ? "LIVE" : "快照");
+        tagEl.textContent = q.ws_live ? "WS" : (q.proxy_live ? "PROXY" : (q.is_live ? "LIVE" : "快照"));
       }
     }
   }
@@ -6660,7 +6850,7 @@ tr:hover .go { color: var(--accent-2); }
       clear(meta);
       meta.appendChild(el("span", { class: "num b", text: fmtPx(q.price, q.currency) }));
       meta.appendChild(el("span", { class: "num " + Desk.signClass(q.change_pct), text: " " + Desk.fmtPct(q.change_pct, 2, true) }));
-      meta.appendChild(el("span", { class: "muted", text: q.ws_live ? " · Coinbase WSS 毫秒流" : (q.is_live ? " · Coinbase 24h 实时" : " · 脱敏快照") }));
+      meta.appendChild(el("span", { class: "muted", text: q.ws_live ? " · Coinbase WSS 毫秒流" : (q.proxy_live ? (" · Cloudflare Worker 代理 · " + formatMarketStateZh(q.market_state)) : (q.is_live ? " · Coinbase 24h 实时" : " · 脱敏快照")) }));
     }
     if (foot) {
       clear(foot);
@@ -6671,7 +6861,7 @@ tr:hover .go { color: var(--accent-2); }
         ["日内最低", fmtPx(q.day_low, q.currency)],
         ["成交量", fmtVol(q.volume)],
         ["周期", spec.label + " (" + mState.bars.length + " 根)"],
-        ["数据源", q.ws_live ? "Coinbase WSS + REST" : (q.is_live ? "Coinbase Public CORS" : "纯静态脱敏快照")],
+        ["数据源", q.ws_live ? "Coinbase WSS + REST" : (q.proxy_live ? "Cloudflare Worker (15s 缓存)" : (q.is_live ? "Coinbase Public CORS" : "纯静态脱敏快照"))],
       ];
       for (const [k, v] of items) {
         foot.appendChild(el("span", {}, [k + " ", el("b", { class: "num", text: v })]));
@@ -6913,6 +7103,9 @@ tr:hover .go { color: var(--accent-2); }
       if (mState.market === "CRYPTO" && mState.liveActive && mState.liveCache.has(s)) {
         return mState.liveCache.get(s);
       }
+      if (mState.market !== "CRYPTO" && mState.equityProxyUrl && mState.equityCache.has(mState.market + "|" + s)) {
+        return mState.equityCache.get(mState.market + "|" + s);
+      }
       return buildStaticQuote(mState.market, s);
     });
     if (mState.market === "CRYPTO" && mState.liveActive && mState.range === "1s") {
@@ -6920,8 +7113,11 @@ tr:hover .go { color: var(--accent-2); }
       mState.bars = (b1s && b1s.length) ? b1s : buildStaticBars(mState.market, mState.symbol, "1s");
     } else {
       const cKey = mState.symbol + "|" + mState.range;
+      const eKey = mState.market + "|" + mState.symbol + "|" + mState.range;
       if (mState.market === "CRYPTO" && mState.liveActive && mState.liveCandles.has(cKey)) {
         mState.bars = mState.liveCandles.get(cKey);
+      } else if (mState.market !== "CRYPTO" && mState.equityProxyUrl && mState.equityCandles.has(eKey)) {
+        mState.bars = mState.equityCandles.get(eKey);
       } else {
         mState.bars = buildStaticBars(mState.market, mState.symbol, mState.range);
       }
@@ -6931,6 +7127,7 @@ tr:hover .go { color: var(--accent-2); }
 
     syncRangeButtons();
     updateLiveButtonUI();
+    updateProxyButtonUI();
     renderProvenanceBanner();
     renderMarketTape();
     renderWatchlistTable();
@@ -7049,6 +7246,22 @@ tr:hover .go { color: var(--accent-2); }
           drawMarketCanvas();
         }
       }
+    } else if (mState.market !== "CRYPTO" && mState.equityProxyUrl) {
+      const reqMkt = mState.market;
+      const reqRng = mState.range;
+      const eKey = reqMkt + "|" + sym + "|" + reqRng;
+      if (!mState.equityCandles.has(eKey)) {
+        const fetched = await fetchEquityProxyChart(reqMkt, sym, reqRng);
+        if (fetched && fetched.quote) {
+          mState.equityCache.set(reqMkt + "|" + sym, fetched.quote);
+          if (fetched.bars && fetched.bars.length) mState.equityCandles.set(eKey, fetched.bars);
+          mState.equityProxyStatus = "ok";
+          mState.equityProxyFetchedAt = new Date().toISOString();
+          if (mState.market === reqMkt && mState.symbol === sym && mState.range === reqRng) {
+            loadStaticMarketView();
+          }
+        }
+      }
     }
   }
 
@@ -7057,9 +7270,9 @@ tr:hover .go { color: var(--accent-2); }
     const prevMarket = mState.market;
     mState.market = m;
     mState.hoverIdx = null;
-    // Default timeframe: 1m for CRYPTO, 1d for static equity snapshots
+    // Default timeframe: 1m for CRYPTO, 5m when equity proxy is active else 1d for static snapshots
     if (m !== prevMarket) {
-      mState.range = (m === "CRYPTO") ? "1m" : "1d";
+      mState.range = (m === "CRYPTO") ? "1m" : (mState.equityProxyUrl ? "5m" : "1d");
     }
     if (m !== "CRYPTO") {
       closeCoinbaseWs({ clearLive: false });
@@ -7070,11 +7283,19 @@ tr:hover .go { color: var(--accent-2); }
     loadStaticMarketView();
     if (m === "CRYPTO" && (mState.userWantedLive || window.location.protocol === "https:") && mState.wsState === "disconnected" && !mState.fetchingLive) {
       startCryptoLiveStream({ userInitiated: false });
+    } else if (m !== "CRYPTO" && mState.equityProxyUrl) {
+      refreshEquityProxyMarket({ userInitiated: false });
     }
   };
 
   Market.triggerLiveCoinbase = function () {
     return startCryptoLiveStream({ userInitiated: true });
+  };
+  Market.getProxyUrl = function () {
+    return mState.equityProxyUrl;
+  };
+  Market.refreshEquityProxy = function () {
+    return refreshEquityProxyMarket({ userInitiated: false });
   };
 
   Market.getStats = function () {
@@ -7123,6 +7344,22 @@ tr:hover .go { color: var(--accent-2); }
               drawMarketCanvas();
             }
           }
+        } else if (mState.market !== "CRYPTO" && mState.equityProxyUrl) {
+          const reqMkt = mState.market;
+          const reqSym = mState.symbol;
+          const eKey = reqMkt + "|" + reqSym + "|" + nextRng;
+          if (!mState.equityCandles.has(eKey)) {
+            const fetched = await fetchEquityProxyChart(reqMkt, reqSym, nextRng);
+            if (fetched && fetched.quote) {
+              mState.equityCache.set(reqMkt + "|" + reqSym, fetched.quote);
+              if (fetched.bars && fetched.bars.length) mState.equityCandles.set(eKey, fetched.bars);
+              mState.equityProxyStatus = "ok";
+              mState.equityProxyFetchedAt = new Date().toISOString();
+              if (mState.market === reqMkt && mState.symbol === reqSym && mState.range === nextRng) {
+                loadStaticMarketView();
+              }
+            }
+          }
         }
       });
     }
@@ -7131,6 +7368,108 @@ tr:hover .go { color: var(--accent-2); }
         mState.chartType = b.dataset.ct;
         for (const x of $$("#mkt-ctype button")) x.classList.toggle("active", x === b);
         drawMarketCanvas();
+      });
+    }
+
+    // Load optional user-configured equity proxy URL from localStorage (defaults to "")
+    mState.equityProxyUrl = loadEquityProxyUrl();
+    updateProxyButtonUI();
+
+    const proxyBtn = $("#mkt-proxy-btn");
+    const proxyPanel = $("#mkt-proxy-panel");
+    const proxyInp = $("#mkt-proxy-input");
+    const proxyTestBtn = $("#mkt-proxy-test");
+    const proxySaveBtn = $("#mkt-proxy-save");
+    const proxyClearBtn = $("#mkt-proxy-clear");
+    const proxyCloseBtn = $("#mkt-proxy-close");
+    const proxyStatusEl = $("#mkt-proxy-status");
+
+    const setProxyMsg = (txt, cls) => {
+      if (!proxyStatusEl) return;
+      proxyStatusEl.className = "mkt-proxy-status" + (cls ? (" " + cls) : "");
+      proxyStatusEl.textContent = txt;
+    };
+    if (proxyInp && mState.equityProxyUrl) proxyInp.value = mState.equityProxyUrl;
+    if (proxyBtn && proxyPanel) {
+      proxyBtn.addEventListener("click", () => {
+        proxyPanel.hidden = !proxyPanel.hidden;
+        if (!proxyPanel.hidden && proxyInp) {
+          proxyInp.value = mState.equityProxyUrl || proxyInp.value || "";
+          proxyInp.focus();
+        }
+      });
+    }
+    if (proxyCloseBtn && proxyPanel) {
+      proxyCloseBtn.addEventListener("click", () => { proxyPanel.hidden = true; });
+    }
+    if (proxyTestBtn && proxyInp) {
+      proxyTestBtn.addEventListener("click", async () => {
+        const norm = normalizeProxyUrl(proxyInp.value);
+        if (!norm) {
+          setProxyMsg("请输入合法的 https://*.workers.dev（或本机 http://127.0.0.1）地址。", "st-err");
+          return;
+        }
+        proxyTestBtn.disabled = true;
+        setProxyMsg("正在探测 " + norm + "/health …", "");
+        const t0 = performance.now();
+        const res = await fetchJsonSafe(norm + "/health", 4000);
+        const ms = Math.round(performance.now() - t0);
+        proxyTestBtn.disabled = false;
+        if (res && res.ok && res.mode === "readonly_equity_proxy") {
+          setProxyMsg("✓ 连通正常 (" + ms + " ms) · 模式: " + res.mode + " · 边缘缓存 " + (res.cache_ttl_sec || 15) + "s。点击「保存并启用」即可生效。", "st-ok");
+        } else {
+          setProxyMsg("✗ /health 探测失败或 CORS 未放行当前域名，请检查 Worker 部署与 ALLOWED_ORIGIN。", "st-err");
+        }
+      });
+    }
+    if (proxySaveBtn && proxyInp) {
+      proxySaveBtn.addEventListener("click", async () => {
+        const raw = String(proxyInp.value || "").trim();
+        if (!raw) {
+          mState.equityProxyUrl = "";
+          mState.equityProxyStatus = "off";
+          mState.equityCache.clear();
+          mState.equityCandles.clear();
+          saveEquityProxyUrl("");
+          updateProxyButtonUI();
+          loadStaticMarketView();
+          setProxyMsg("已清空代理设置，恢复离线确定性脱敏快照。", "");
+          return;
+        }
+        const norm = normalizeProxyUrl(raw);
+        if (!norm) {
+          setProxyMsg("地址格式无效：仅支持 https://（或本机调试 http://127.0.0.1）。", "st-err");
+          return;
+        }
+        mState.equityProxyUrl = norm;
+        mState.equityProxyStatus = "off";
+        mState.equityCache.clear();
+        mState.equityCandles.clear();
+        saveEquityProxyUrl(norm);
+        proxyInp.value = norm;
+        updateProxyButtonUI();
+        setProxyMsg("已保存至浏览器 localStorage：" + norm + "（切至 US / HK / CN 自动拉取盘中实时行情）。", "st-ok");
+        Desk.toast("已保存美/港/A 股只读代理地址", "ok");
+        if (mState.market !== "CRYPTO") {
+          await refreshEquityProxyMarket({ userInitiated: true });
+        } else {
+          renderProvenanceBanner();
+        }
+      });
+    }
+    if (proxyClearBtn && proxyInp) {
+      proxyClearBtn.addEventListener("click", () => {
+        proxyInp.value = "";
+        mState.equityProxyUrl = "";
+        mState.equityProxyStatus = "off";
+        mState.equityProxyFetchedAt = "";
+        mState.equityCache.clear();
+        mState.equityCandles.clear();
+        saveEquityProxyUrl("");
+        updateProxyButtonUI();
+        loadStaticMarketView();
+        setProxyMsg("已清除代理地址（localStorage 已移除），恢复零外部请求离线快照。", "");
+        Desk.toast("已清除股票实时代理设置", "info");
       });
     }
 
@@ -7164,6 +7503,17 @@ tr:hover .go { color: var(--accent-2); }
         if (q && !(mState.liveCache.get(sym) && mState.liveCache.get(sym).ws_live)) mState.liveCache.set(sym, q);
         if (bars && bars.length) mState.liveCandles.set(sym + "|" + fetchRng, bars);
         if (q || (bars && bars.length)) loadStaticMarketView();
+      } else if (mState.market !== "CRYPTO" && mState.equityProxyUrl) {
+        const reqMkt = mState.market;
+        const reqRng = mState.range;
+        const fetched = await fetchEquityProxyChart(reqMkt, sym, reqRng);
+        if (fetched && fetched.quote) {
+          mState.equityCache.set(reqMkt + "|" + sym, fetched.quote);
+          if (fetched.bars && fetched.bars.length) mState.equityCandles.set(reqMkt + "|" + sym + "|" + reqRng, fetched.bars);
+          mState.equityProxyStatus = "ok";
+          mState.equityProxyFetchedAt = new Date().toISOString();
+          if (mState.market === reqMkt) loadStaticMarketView();
+        }
       }
     };
     if (addBtn) addBtn.addEventListener("click", doAddCustom);
@@ -7210,10 +7560,14 @@ tr:hover .go { color: var(--accent-2); }
           if (window.location.protocol === "https:" && mState.market === "CRYPTO" && !mState.autoLiveAttempted) {
             mState.autoLiveAttempted = true;
             startCryptoLiveStream({ userInitiated: false });
+          } else if (mState.market !== "CRYPTO" && mState.equityProxyUrl) {
+            refreshEquityProxyMarket({ userInitiated: false });
           }
         } else {
           if (mState.market === "CRYPTO" && (mState.userWantedLive || window.location.protocol === "https:") && mState.wsState === "disconnected" && !mState.fetchingLive) {
             openCoinbaseWs();
+          } else if (mState.market !== "CRYPTO" && mState.equityProxyUrl && mState.equityProxyStatus === "off") {
+            refreshEquityProxyMarket({ userInitiated: false });
           }
           requestAnimationFrame(() => drawMarketCanvas());
         }
