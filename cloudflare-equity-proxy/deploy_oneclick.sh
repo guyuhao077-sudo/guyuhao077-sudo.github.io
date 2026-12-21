@@ -37,27 +37,62 @@ ok "All worker unit tests passed (read-only + CORS + 15s edge cache verified)."
 printf '\n'
 
 # 2. Verify Cloudflare Wrangler authentication
-info "Step 2/4: Checking Cloudflare Wrangler login status..."
-if ! npx --yes wrangler whoami >/dev/null 2>&1; then
-  warn "Wrangler is not authenticated with Cloudflare yet."
-  if [[ -t 0 ]]; then
-    info "Launching 'npx wrangler login' — complete sign-in in your browser..."
-    npx --yes wrangler login
-    npx --yes wrangler whoami >/dev/null 2>&1 || fail "Cloudflare authentication still incomplete. Run 'npx wrangler login' and retry."
-  else
-    fail "Non-interactive shell and Wrangler is not logged in. Please run 'npx wrangler login' first, then re-run this script."
+is_wrangler_authed() {
+  local out
+  out="$(npx --yes wrangler whoami 2>&1 || true)"
+  if grep -qi "not authenticated" <<< "$out"; then
+    return 1
   fi
+  if grep -qiE "Account ID|logged in with|associated with the email" <<< "$out"; then
+    return 0
+  fi
+  return 1
+}
+
+TEMPORARY_MODE=0
+if [[ "${1:-}" == "--temporary" ]]; then
+  TEMPORARY_MODE=1
 fi
-ok "Cloudflare Wrangler authentication confirmed."
+
+if [[ "$TEMPORARY_MODE" -eq 0 ]]; then
+  info "Step 2/4: Checking Cloudflare Wrangler login status..."
+  if ! is_wrangler_authed; then
+    warn "Wrangler is not authenticated with Cloudflare yet."
+    if [[ -t 0 && -t 1 ]]; then
+      info "Launching 'npx wrangler login' — complete OAuth sign-in in your browser..."
+      npx --yes wrangler login
+      is_wrangler_authed || fail "Cloudflare authentication still incomplete. Run 'npx wrangler login' and retry."
+    else
+      fail "Non-interactive shell and Wrangler is not logged in. Run 'npx wrangler login' in Terminal first, or set CLOUDFLARE_API_TOKEN."
+    fi
+  fi
+  ok "Cloudflare Wrangler authentication confirmed."
+else
+  info "Step 2/4: Using '--temporary' preview account mode (no Cloudflare login required)..."
+fi
 printf '\n'
 
-# 3. Deploy worker.js via wrangler
-info "Step 3/4: Deploying worker.js via 'npx wrangler deploy'..."
-if ! npx --yes wrangler deploy 2>&1 | tee "$TMP_DEPLOY_LOG"; then
-  fail "Wrangler deploy failed. Review the output above."
+# 3. Deploy worker.js via wrangler (preserve real PTY on macOS so Wrangler stays interactive)
+if [[ "$TEMPORARY_MODE" -eq 1 ]]; then
+  info "Step 3/4: Deploying worker.js via 'npx wrangler deploy --temporary'..."
+else
+  info "Step 3/4: Deploying worker.js via 'npx wrangler deploy'..."
+fi
+if [[ -t 0 && -t 1 ]] && command -v script >/dev/null 2>&1 && [[ "$(uname -s)" == "Darwin" ]]; then
+  if [[ "$TEMPORARY_MODE" -eq 1 ]]; then
+    script -q "$TMP_DEPLOY_LOG" npx --yes wrangler deploy --temporary || fail "Wrangler deploy failed. Review the output above."
+  else
+    script -q "$TMP_DEPLOY_LOG" npx --yes wrangler deploy || fail "Wrangler deploy failed. Review the output above."
+  fi
+else
+  if [[ "$TEMPORARY_MODE" -eq 1 ]]; then
+    npx --yes wrangler deploy --temporary 2>&1 | tee "$TMP_DEPLOY_LOG" || fail "Wrangler deploy failed. Review the output above."
+  else
+    npx --yes wrangler deploy 2>&1 | tee "$TMP_DEPLOY_LOG" || fail "Wrangler deploy failed. Review the output above."
+  fi
 fi
 
-DEPLOYED_URL="$(grep -Eo 'https://[A-Za-z0-9._-]+\.workers\.dev' "$TMP_DEPLOY_LOG" | head -n 1 || true)"
+DEPLOYED_URL="$(perl -pe 's/\e\[[0-9;?]*[a-zA-Z]//g' "$TMP_DEPLOY_LOG" 2>/dev/null | grep -Eo 'https://[A-Za-z0-9._-]+\.workers\.dev' | head -n 1 || true)"
 if [[ -z "$DEPLOYED_URL" ]]; then
   warn "Could not auto-detect a *.workers.dev URL from wrangler output."
   printf 'Check your Cloudflare Dashboard (Workers & Pages) for the deployed URL and verify /health manually.\n'
@@ -79,7 +114,7 @@ done
 
 [[ -n "$HEALTH_BODY" ]] || fail "Live health check failed at ${DEPLOYED_URL}/health"
 
-if printf '%s' "$HEALTH_BODY" | grep -q '"ok":true' && printf '%s' "$HEALTH_BODY" | grep -q 'readonly_equity_proxy'; then
+if grep -q '"ok":true' <<< "$HEALTH_BODY" && grep -q 'readonly_equity_proxy' <<< "$HEALTH_BODY"; then
   ok "Live /health verified: $HEALTH_BODY"
 else
   fail "Unexpected /health payload: $HEALTH_BODY"

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built 2026-12-20 22:24 UTC · Flagship v7 Offline PWA Privacy-Audited Static Export -->
+<!-- Built 2026-12-21 01:33 UTC · Flagship v8 Offline PWA Privacy-Audited Static Export -->
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8" />
@@ -7,7 +7,7 @@
 <title>GU YUHAO · Quantitative Systems &amp; Market Microstructure</title>
 <meta name="description" content="Quantitative research, high-frequency microstructure simulation, point-in-time backtest auditing, integer portfolio optimization, and multi-leg derivatives pricing." />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-<link rel="apple-touch-icon" href="favicon.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#07090e" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -16,13 +16,13 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://guyuhao077-sudo.github.io/" />
 <meta property="og:title" content="GU YUHAO · Quantitative Systems &amp; Market Microstructure" />
-<meta property="og:description" content="Real-time WebGL2 SVI volatility surface, live Coinbase L2 LOB &amp; Triangular Arb, FIX 4.2/SBE, Snowball/Heston/LSM Web Workers, DeFi v3 LVR, News PIT Risk, 10-Stage Quant Arena, Trading Floor Wall, and 39 offline-PWA pure-static quant systems." />
+<meta property="og:description" content="Real-time WebGL2 SVI surface, live Coinbase L2 &amp; CF Edge US/HK/CN proxy, Alpha101 Formula Sandbox, Credit/CDO Copula, Black-Litterman/HRP, Snowball/Heston/LSM Web Workers, FIX/SBE, 12 Essays, and 42 offline-PWA pure-static quant systems." />
 <meta property="og:image" content="https://guyuhao077-sudo.github.io/og-card.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="GU YUHAO · Quantitative Systems &amp; Market Microstructure" />
-<meta name="twitter:description" content="Real-time WebGL2 SVI volatility surface, live Coinbase L2 LOB &amp; Triangular Arb, FIX 4.2/SBE, Snowball/Heston/LSM Web Workers, DeFi v3 LVR, News PIT Risk, 10-Stage Quant Arena, Trading Floor Wall, and 39 offline-PWA pure-static quant systems." />
+<meta name="twitter:description" content="Real-time WebGL2 SVI surface, live Coinbase L2 &amp; CF Edge US/HK/CN proxy, Alpha101 Formula Sandbox, Credit/CDO Copula, Black-Litterman/HRP, Snowball/Heston/LSM Web Workers, FIX/SBE, 12 Essays, and 42 offline-PWA pure-static quant systems." />
 <meta name="twitter:image" content="https://guyuhao077-sudo.github.io/og-card.jpg" />
 <style>
 :root {
@@ -1739,6 +1739,56 @@ input[type="range"].swiss-range::-moz-range-thumb {
 }
 
 /* ==================== 7. GLOBAL ⌘K QUICK-JUMP PALETTE ==================== */
+.integrity-radar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg-1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.ir-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ir-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--rule);
+  background: var(--bg-2);
+  color: var(--ink-1);
+  letter-spacing: 0.04em;
+}
+.ir-pill strong { color: var(--ink-0); font-weight: 600; }
+.ir-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--bull); display: inline-block; }
+.ir-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ir-btn {
+  padding: 5px 11px;
+  border: 1px solid var(--rule-strong);
+  background: var(--bg-2);
+  color: var(--ink-0);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+}
+.ir-btn:hover { background: var(--ink-0); color: var(--bg-0); }
+.ir-btn--accent { border-color: var(--accent); color: var(--accent); }
+.ir-btn--accent:hover { background: var(--accent); color: #05080f; }
+
 .qj-overlay {
   position: fixed;
   inset: 0;
@@ -2328,11 +2378,11 @@ input[type="range"].swiss-range::-moz-range-thumb {
         <a href="#crown-jewels" data-i18n="nav.crown">CROWN JEWELS</a>
         <a href="#archive" data-i18n="nav.desks">5 DESKS</a>
         <a id="navGuide" data-rel-href="33-quant-guide-arena/quant_guide_arena.html" href="./33-quant-guide-arena/quant_guide_arena.html" data-i18n="nav.guide">GUIDE · ARENA</a>
-        <a id="navEssays" data-rel-href="20-technical-essays/essays.html" href="./20-technical-essays/essays.html" data-i18n="nav.essays">ESSAYS (I–VIII)</a>
+        <a id="navEssays" data-rel-href="20-technical-essays/essays.html" href="./20-technical-essays/essays.html" data-i18n="nav.essays">ESSAYS (I–XII)</a>
         <a id="navCv" data-rel-href="29-portfolio-cv/portfolio_cv.html" href="./29-portfolio-cv/portfolio_cv.html" data-i18n="nav.cv">PORTFOLIO CV</a>
       </nav>
       <div class="mast-controls">
-        <button class="mast-btn mast-btn--cmd" id="quickJumpBtn" type="button" title="Quick Jump to any of 39 Exhibits (⌘K / Ctrl+K)" aria-label="Open Quick Jump Palette (⌘K)" aria-keyshortcuts="Meta+K Control+K">
+        <button class="mast-btn mast-btn--cmd" id="quickJumpBtn" type="button" title="Quick Jump to any of 42 Exhibits (⌘K / Ctrl+K)" aria-label="Open Quick Jump Palette (⌘K)" aria-keyshortcuts="Meta+K Control+K">
           <span class="cmd-kbd">⌘K</span>
         </button>
         <button class="mast-btn mast-btn--lang" id="langToggleBtn" type="button" title="Switch Language (English / 简体中文)">
@@ -2376,7 +2426,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       <h1 class="hero-title" id="heroTitle" data-i18n-html="hero.title">Quantitative Systems<br />&amp; Market Microstructure</h1>
       <p class="hero-sub-zh" data-i18n="hero.sub">实证量化研究 · 高频微结构仿真 · 防泄露工程基建</p>
       <p class="hero-lead" data-i18n="hero.lead">
-        Live Gatheral SVI volatility terrain rendered in native WebGL2/GLSL shaders — zero external libraries, offline PWA installable, 39 verifiable quant systems running directly in the browser.
+        Live Gatheral SVI volatility terrain rendered in native WebGL2/GLSL shaders — zero external libraries, offline PWA installable, 42 verifiable quant systems running directly in the browser.
       </p>
 
       <!-- Live 3-Parameter Surface Control Strip -->
@@ -2434,7 +2484,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
         <button class="btn-secondary" id="ctaLaunchLob" type="button" data-i18n="hero.ctaLob">Launch L2 LOB Engine →</button>
         <a class="btn-secondary btn-secondary--subtle" id="ctaLaunchWall" data-rel-href="36-trading-floor-wall/trading_floor_wall.html" href="./36-trading-floor-wall/trading_floor_wall.html" data-i18n="hero.ctaWall">Floor Wall →</a>
         <button class="btn-secondary btn-secondary--subtle" id="ctaLaunchTrailer" type="button" data-i18n="hero.ctaTrailer">25s Trailer →</button>
-        <a class="btn-secondary btn-secondary--subtle" id="ctaLaunchEssays" data-rel-href="20-technical-essays/essays.html" href="./20-technical-essays/essays.html" data-i18n="hero.ctaEssays">8 Essays →</a>
+        <a class="btn-secondary btn-secondary--subtle" id="ctaLaunchEssays" data-rel-href="20-technical-essays/essays.html" href="./20-technical-essays/essays.html" data-i18n="hero.ctaEssays">12 Essays →</a>
       </div>
     </div>
   </section>
@@ -2446,14 +2496,14 @@ input[type="range"].swiss-range::-moz-range-thumb {
     <a class="mr-chip" data-mr-sym="ETH-USD" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=CRYPTO&sym=ETH-USD" href="12-public-demos/quant_desk_demo.html#/market?mkt=CRYPTO&sym=ETH-USD"><span class="sym">ETH-USD</span><span class="px" data-mr-px="ETH-USD">$1,551</span><span class="chg-up" data-mr-chg="ETH-USD">WSS</span></a>
     <a class="mr-chip" data-mr-sym="SOL-USD" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=CRYPTO&sym=SOL-USD" href="12-public-demos/quant_desk_demo.html#/market?mkt=CRYPTO&sym=SOL-USD"><span class="sym">SOL-USD</span><span class="px" data-mr-px="SOL-USD">$60.35</span><span class="chg-up" data-mr-chg="SOL-USD">WSS</span></a>
     <span class="mr-div" aria-hidden="true"></span>
-    <span class="mr-tag" data-i18n="ribbon.eq">STOCKS · SNAPSHOT</span>
-    <a class="mr-chip" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=SPY" href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=SPY"><span class="sym">SPY</span><span class="px">$598.40</span><span class="chg-up">US</span></a>
-    <a class="mr-chip" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=QQQ" href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=QQQ"><span class="sym">QQQ</span><span class="px">$518.20</span><span class="chg-up">US</span></a>
-    <a class="mr-chip" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=NVDA" href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=NVDA"><span class="sym">NVDA</span><span class="px">$136.80</span><span class="chg-up">US</span></a>
-    <a class="mr-chip" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=AAPL" href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=AAPL"><span class="sym">AAPL</span><span class="px">$248.60</span><span class="chg-up">US</span></a>
-    <a class="mr-chip" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=TSLA" href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=TSLA"><span class="sym">TSLA</span><span class="px">$389.50</span><span class="chg-up">US</span></a>
-    <a class="mr-chip" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=HK&sym=0700.HK" href="12-public-demos/quant_desk_demo.html#/market?mkt=HK&sym=0700.HK"><span class="sym">0700.HK</span><span class="px">HK$416.2</span><span class="chg-up">HK</span></a>
-    <a class="mr-chip" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=CN&sym=600519.SS" href="12-public-demos/quant_desk_demo.html#/market?mkt=CN&sym=600519.SS"><span class="sym">600519.SS</span><span class="px">¥1528</span><span class="chg-up">CN</span></a>
+    <span class="mr-tag" id="ribbonEqTag" data-i18n="ribbon.eq">STOCKS · SNAPSHOT</span>
+    <a class="mr-chip" data-eq-sym="SPY" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=SPY" href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=SPY"><span class="sym">SPY</span><span class="px" data-eq-px="SPY">$727.39</span><span class="chg-up" data-eq-chg="SPY">US</span></a>
+    <a class="mr-chip" data-eq-sym="QQQ" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=QQQ" href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=QQQ"><span class="sym">QQQ</span><span class="px" data-eq-px="QQQ">$518.20</span><span class="chg-up" data-eq-chg="QQQ">US</span></a>
+    <a class="mr-chip" data-eq-sym="NVDA" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=NVDA" href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=NVDA"><span class="sym">NVDA</span><span class="px" data-eq-px="NVDA">$141.22</span><span class="chg-up" data-eq-chg="NVDA">US</span></a>
+    <a class="mr-chip" data-eq-sym="AAPL" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=AAPL" href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=AAPL"><span class="sym">AAPL</span><span class="px" data-eq-px="AAPL">$248.60</span><span class="chg-up" data-eq-chg="AAPL">US</span></a>
+    <a class="mr-chip" data-eq-sym="TSLA" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=TSLA" href="12-public-demos/quant_desk_demo.html#/market?mkt=US&sym=TSLA"><span class="sym">TSLA</span><span class="px" data-eq-px="TSLA">$389.50</span><span class="chg-up" data-eq-chg="TSLA">US</span></a>
+    <a class="mr-chip" data-eq-sym="0700.HK" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=HK&sym=0700.HK" href="12-public-demos/quant_desk_demo.html#/market?mkt=HK&sym=0700.HK"><span class="sym">0700.HK</span><span class="px" data-eq-px="0700.HK">HK$341.0</span><span class="chg-up" data-eq-chg="0700.HK">HK</span></a>
+    <a class="mr-chip" data-eq-sym="600519.SS" data-rel-href="12-public-demos/quant_desk_demo.html#/market?mkt=CN&sym=600519.SS" href="12-public-demos/quant_desk_demo.html#/market?mkt=CN&sym=600519.SS"><span class="sym">600519.SS</span><span class="px" data-eq-px="600519.SS">¥1516</span><span class="chg-up" data-eq-chg="600519.SS">CN</span></a>
   </div>
 
   <!-- ==================== 3. ASYMMETRIC MAGAZINE BENTO (5 CROWN JEWELS) ==================== -->
@@ -2748,27 +2798,27 @@ input[type="range"].swiss-range::-moz-range-thumb {
     </div>
   </section>
 
-  <!-- ==================== 4. 5 INSTITUTIONAL DESKS (06 — 28) + LEGACY VAULT (29 — 39) ==================== -->
+  <!-- ==================== 4. 5 INSTITUTIONAL DESKS (06 — 31) + LEGACY VAULT (32 — 42) ==================== -->
   <section id="archive" aria-label="Five Institutional Research Desks and Legacy Prototypes Vault">
     <div class="section-band">
       <div class="section-band-left">
-        <span class="section-idx">DESKS · 06 — 28</span>
+        <span class="section-idx">DESKS · 06 — 31</span>
         <h2 class="section-name" data-i18n="sec.archiveName">5 Institutional Research Desks</h2>
       </div>
-      <span class="section-meta" id="archiveCountMeta">23 CORE EXHIBITS · 5 DESKS · +11 LEGACY ARCHIVED</span>
+      <span class="section-meta" id="archiveCountMeta">26 CORE EXHIBITS · 5 DESKS · +11 LEGACY ARCHIVED</span>
     </div>
 
     <div class="archive-controls">
       <div class="filter-tabs" id="archiveFilterTabs" role="tablist" aria-label="Filter Core Exhibits by Institutional Desk">
-        <button class="filter-tab active" data-cat="all" role="tab" aria-selected="true" type="button" data-i18n="arch.tabAll">ALL CORE (23)</button>
+        <button class="filter-tab active" data-cat="all" role="tab" aria-selected="true" type="button" data-i18n="arch.tabAll">ALL CORE (26)</button>
         <button class="filter-tab" data-cat="desk1" role="tab" aria-selected="false" type="button" data-i18n="arch.tabDesk1">DESK 1 · EXEC &amp; GUIDE (7)</button>
-        <button class="filter-tab" data-cat="desk2" role="tab" aria-selected="false" type="button" data-i18n="arch.tabDesk2">DESK 2 · DERIVATIVES &amp; RATES (4)</button>
-        <button class="filter-tab" data-cat="desk3" role="tab" aria-selected="false" type="button" data-i18n="arch.tabDesk3">DESK 3 · ALPHA, ARB &amp; DEFI (5)</button>
+        <button class="filter-tab" data-cat="desk2" role="tab" aria-selected="false" type="button" data-i18n="arch.tabDesk2">DESK 2 · DERIVATIVES &amp; CREDIT (5)</button>
+        <button class="filter-tab" data-cat="desk3" role="tab" aria-selected="false" type="button" data-i18n="arch.tabDesk3">DESK 3 · ALPHA, ARB &amp; ALLOC (7)</button>
         <button class="filter-tab" data-cat="desk4" role="tab" aria-selected="false" type="button" data-i18n="arch.tabDesk4">DESK 4 · FINML &amp; PIT HYGIENE (3)</button>
         <button class="filter-tab" data-cat="desk5" role="tab" aria-selected="false" type="button" data-i18n="arch.tabDesk5">DESK 5 · RISK, ATTR &amp; OPS (4)</button>
       </div>
       <div class="archive-search-wrap">
-        <input class="archive-search" id="archiveSearch" type="search" data-i18n-placeholder="arch.searchPh" placeholder="Search 34 exhibits (FIX, Snowball, Bellman-Ford, LVR, News PIT, Arena, Wall...)" aria-label="Search Core Desks and Legacy Vault" />
+        <input class="archive-search" id="archiveSearch" type="search" data-i18n-placeholder="arch.searchPh" placeholder="Search 37 exhibits (Alpha101, CDO, HRP, BL, FIX, Snowball, LVR, News PIT...)" aria-label="Search Core Desks and Legacy Vault" />
       </div>
     </div>
 
@@ -2787,7 +2837,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       </table>
     </div>
 
-    <!-- Tier B: Collapsible Legacy Prototypes & Easter Eggs Vault (29 — 39) -->
+    <!-- Tier B: Collapsible Legacy Prototypes & Easter Eggs Vault (32 — 42) -->
     <details class="legacy-vault" id="legacyVaultDrawer">
       <summary class="legacy-vault-summary" id="legacyVaultSummary">
         <span class="legacy-vault-left">
@@ -2795,7 +2845,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
           <span class="legacy-vault-title" id="legacyVaultTitle" data-i18n="legacy.summary">Early Research Prototypes, Legacy Demos &amp; Easter Eggs (11)</span>
           <span class="legacy-vault-badge" id="legacyVaultCountBadge">11 ARCHIVED</span>
         </span>
-        <span class="legacy-vault-meta" data-i18n="legacy.meta">INDEX · 29 — 39 · CLICK TO EXPAND</span>
+        <span class="legacy-vault-meta" data-i18n="legacy.meta">INDEX · 32 — 42 · CLICK TO EXPAND</span>
       </summary>
       <div class="archive-table-wrap legacy-table-wrap">
         <table class="archive-table">
@@ -2813,6 +2863,18 @@ input[type="range"].swiss-range::-moz-range-thumb {
         <h2 class="section-name" data-i18n="sec.stdName">Research Discipline &amp; Architectural Guarantees</h2>
       </div>
       <span class="section-meta" data-i18n="sec.stdMeta">NO EXTERNAL CDNS · VERIFIABLE COMPUTATION</span>
+    </div>
+    <div class="integrity-radar" id="integrityRadar" aria-label="Runtime Hardware and Offline Integrity Radar">
+      <div class="ir-pills">
+        <span class="ir-pill"><i class="ir-dot" aria-hidden="true"></i><strong>42</strong> EXHIBITS · <strong>0</strong> CDNS · <strong>0</strong> LEAKS</span>
+        <span class="ir-pill" id="irWebgl">GPU: DETECTING</span>
+        <span class="ir-pill" id="irWorkers">WORKERS: DETECTING</span>
+        <span class="ir-pill" id="irPwa">PWA: CHECKING</span>
+      </div>
+      <div class="ir-actions">
+        <button class="ir-btn ir-btn--accent" id="pwaPrecacheBtn" type="button" data-i18n="pwa.precache">CACHE CORE LABS OFFLINE</button>
+        <button class="ir-btn" id="pwaInstallBtn" type="button" style="display:none;" data-i18n="pwa.install">INSTALL APP ↗</button>
+      </div>
     </div>
     <div class="standards-grid">
       <div class="std-col">
@@ -2842,7 +2904,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
   <footer class="site-footer">
     <div data-i18n="footer.copy">© 2026 GU YUHAO · QUANTITATIVE SYSTEMS &amp; MARKET MICROSTRUCTURE · PUBLIC SANITIZED SHOWCASE</div>
     <div style="display:flex;gap:16px;align-items:center;">
-      <span data-i18n="footer.meta">39 EXHIBITS · OFFLINE PWA · ZERO CDN · EN/中文 · DARK/PAPER &amp; US/CN SYNC · BUILT 2026-12-20 22:24 UTC</span>
+      <span data-i18n="footer.meta">42 EXHIBITS · OFFLINE PWA · ZERO CDN · EN/中文 · DARK/PAPER &amp; US/CN SYNC · BUILT 2026-12-21 01:33 UTC</span>
       <a href="#top" data-i18n="footer.top">↑ TOP</a>
     </div>
   </footer>
@@ -2874,11 +2936,11 @@ input[type="range"].swiss-range::-moz-range-thumb {
   <div class="qj-dialog">
     <div class="qj-search-bar">
       <span class="qj-prefix" id="qjDialogLabel">⌘K</span>
-      <input class="qj-input" id="quickJumpInput" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="qj.placeholder" placeholder="Jump to any of 39 exhibits (FIX, Snowball, Arb, DeFi, News PIT, Arena, Wall, 中文...)" aria-label="Fuzzy search all 39 exhibits" />
+      <input class="qj-input" id="quickJumpInput" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="qj.placeholder" placeholder="Jump to any of 42 exhibits (Alpha101, CDO, HRP, BL, FIX, Snowball, Arb, Wall, 中文...)" aria-label="Fuzzy search all 42 exhibits" />
       <button class="qj-close-btn" id="quickJumpCloseBtn" type="button" data-i18n="qj.esc">ESC</button>
     </div>
     <div class="qj-meta-bar">
-      <span id="quickJumpCount">39 EXHIBITS · CROWN JEWELS + 5 DESKS + LEGACY VAULT</span>
+      <span id="quickJumpCount">42 EXHIBITS · CROWN JEWELS + 5 DESKS + LEGACY VAULT</span>
       <span data-i18n="qj.hintTop">ENTER STAGE · ⇧ENTER NEW TAB</span>
     </div>
     <ul class="qj-list" id="quickJumpList" role="listbox" aria-label="Quick Jump Results"></ul>
@@ -2889,7 +2951,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
         <span><kbd>⇧↵</kbd><span data-i18n="qj.openTab">NEW TAB</span></span>
         <span><kbd>ESC</kbd><span data-i18n="qj.close">CLOSE</span></span>
       </div>
-      <span>GU YUHAO · 01–39</span>
+      <span>GU YUHAO · 01–42</span>
     </div>
   </div>
 </div>
@@ -2898,7 +2960,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
 (function () {
   'use strict';
 
-  /* ==================== DATA REGISTRY (39 PUBLIC EXHIBITS) ==================== */
+  /* ==================== DATA REGISTRY (42 PUBLIC EXHIBITS) ==================== */
   const CROWN_JEWELS = {
     'lob-engine': {
       id: 'lob-engine', num: '01', group: 'crown',
@@ -2952,7 +3014,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
     }
   };
 
-  /* Tier A: 5 Institutional Research Desks (06 — 28, 23 Core Exhibits) */
+  /* Tier A: 5 Institutional Research Desks (06 — 31, 26 Core Exhibits) */
   const CORE_DESK_ITEMS = [
     /* DESK 1 · EXEC, LOW-LATENCY & GUIDE (7) */
     {
@@ -2965,7 +3027,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '17-almgren-chriss-execution/execution_lab.html'
     },
     {
-      id: 'fix-sbe-latency', num: '07', group: 'core', cat: 'desk1', catLabel: 'LOW-LATENCY WIRE', catLabelZh: '底层低延迟', badgeNew: true,
+      id: 'fix-sbe-latency', num: '07', group: 'core', cat: 'desk1', catLabel: 'LOW-LATENCY WIRE', catLabelZh: '底层低延迟',
       title: 'FIX 4.2 / SBE Binary Wire Protocol & Lock-Free SPSC Latency Lab',
       titleZh: 'FIX 4.2 / SBE 二进制订单协议与无锁低延迟 P99.99 实验室',
       sub: 'Exact Tag 9/10 FIX 4.2 vs 40B SBE (4.45× tighter) · 64B MESI false-sharing vs padded SPSC (3.01 µs vs 875 µs P99.99)',
@@ -2974,7 +3036,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '30-fix-sbe-low-latency/fix_latency_lab.html'
     },
     {
-      id: 'trading-floor-wall', num: '08', group: 'core', cat: 'desk1', catLabel: 'FLOOR WALL', catLabelZh: '极客副屏', badgeNew: true,
+      id: 'trading-floor-wall', num: '08', group: 'core', cat: 'desk1', catLabel: 'FLOOR WALL', catLabelZh: '极客副屏',
       title: 'Cyber Trading Floor Ambient Wall · 6 Global Clocks, L2 & 3D SVI',
       titleZh: '全景交易大厅极客副屏（全球 6 大交易所倒计时 + L2 瀑布 + 3D SVI）',
       sub: 'Fullscreen kiosk wall: DST-accurate NYSE/LSE/TSE/HKEX/ASX/SSE clocks, live Coinbase L2 depth waterfall & 3D SVI relief',
@@ -2983,30 +3045,30 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '36-trading-floor-wall/trading_floor_wall.html'
     },
     {
-      id: 'quant-guide-arena', num: '09', group: 'core', cat: 'desk1', catLabel: 'GUIDE & ARENA', catLabelZh: '百科与闯关', badgeNew: true,
+      id: 'quant-guide-arena', num: '09', group: 'core', cat: 'desk1', catLabel: 'GUIDE & ARENA', catLabelZh: '百科与闯关',
       title: 'Zero-Backend BM25 Quant Knowledge Guide & 10-Stage Challenge Arena',
       titleZh: '零后端 BM25 量化百科导览与 10 关实战面试闯关台',
-      sub: 'Sub-ms bilingual BM25 search across all 39 exhibits, 8 essays & 3 OSS repos + 10 interactive math-verified interview puzzles',
-      subZh: '亚毫秒中英双语 BM25 检索全站 39 展品与 8 篇文集 + 10 关可实算量化面试挑战（带画布、提示与本地进度持久化）',
-      tech: 'Client BM25 · 10 Math Stages · 1000 XP',
+      sub: 'Sub-ms bilingual BM25 search across all 42 exhibits, 12 essays & 3 OSS repos + 10 interactive math-verified interview puzzles',
+      subZh: '亚毫秒中英双语 BM25 检索全站 42 展品与 12 篇文集 + 10 关可实算量化面试挑战（带画布、提示与本地进度持久化）',
+      tech: 'Client BM25 · 57 Docs · 10 Math Stages',
       href: '33-quant-guide-arena/quant_guide_arena.html'
     },
     {
       id: 'portfolio-cv', num: '10', group: 'core', cat: 'desk1', catLabel: 'PORTFOLIO CV', catLabelZh: '履历总览',
-      title: '30s Executive Portfolio & Printable PDF CV',
-      titleZh: '30 秒高管总览与可打印双语 PDF 量化履历',
-      sub: '6-Desk architecture map, 3 OSS packages, 5 Problem→Method→Result highlights & crisp @media print A4/Letter PDF',
-      subZh: '6 大量化台架构地图、3 个开源工程包、5 项痛点→方法→实证成果与极简 A4/Letter 打印 PDF 排版',
-      tech: '30s Overview · Print PDF · EN/中文',
+      title: '30s Executive Portfolio & Printable PDF CV (v8 · 42 Systems)',
+      titleZh: '30 秒高管总览与可打印双语 PDF 量化履历（42 套系统 v8）',
+      sub: '5-Desk architecture map, 42 systems, 12 essays, 3 OSS packages & crisp 2-page @media print A4/Letter PDF',
+      subZh: '5 大机构工位地图、42 套系统、12 篇文集、3 开源工程包与极简 2 页 A4/Letter 打印 PDF 排版',
+      tech: '42 Systems · Print PDF · EN/中文',
       href: '29-portfolio-cv/portfolio_cv.html'
     },
     {
-      id: 'technical-essays', num: '11', group: 'core', cat: 'desk1', catLabel: 'TECHNICAL ESSAYS', catLabelZh: '技术深潜',
-      title: 'Distill-Style Interactive Technical Essays (Vol. I–VIII)',
-      titleZh: 'Distill 风格交互式量化技术深潜文集（卷一至卷八）',
-      sub: '8 bilingual computational essays with Plain Intuition / Formal Math modes & 8 live interactive canvases',
-      subZh: '8 篇双语深度长文配白话/数理双轨切换与 8 组实时交互画布（含 DSR、对冲、Barra、CPCV、强平）',
-      tech: '8 Essays · 8 Live Toys · EN/中文',
+      id: 'technical-essays', num: '11', group: 'core', cat: 'desk1', catLabel: 'TECHNICAL ESSAYS', catLabelZh: '技术深潜', badgeNew: true,
+      title: 'Distill-Style Interactive Technical Essays (Vol. I–XII)',
+      titleZh: 'Distill 风格交互式量化技术深潜文集（卷一至卷十二）',
+      sub: '12 bilingual computational essays with Plain Intuition / Formal Math modes & 12 live canvases (incl. SBE, Snowball, LVR, Copula)',
+      subZh: '12 篇双语深度长文配白话/数理双轨切换与 12 组实时交互画布（新增 SBE、雪球 Gamma、LVR 与 CDO Copula）',
+      tech: '12 Essays · 12 Live Toys · EN/中文',
       href: '20-technical-essays/essays.html'
     },
     {
@@ -3019,9 +3081,18 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '06-launch-trailer/trailer.html',
       altMp4: '06-launch-trailer/quant_factory_trailer.mp4'
     },
-    /* DESK 2 · DERIVATIVES, EXOTICS & RATES (4) */
+    /* DESK 2 · DERIVATIVES, CREDIT & RATES (5) */
     {
-      id: 'exotic-snowball-lsm', num: '13', group: 'core', cat: 'desk2', catLabel: 'EXOTIC OPTIONS', catLabelZh: '奇异期权多核', badgeNew: true,
+      id: 'credit-cds-cdo', num: '13', group: 'core', cat: 'desk2', catLabel: 'CREDIT & CDO', catLabelZh: '信用与次贷 CDO', badgeNew: true,
+      title: 'Credit Derivatives · Merton/KMV, CDS Bootstrapping & 2008 Copula CDO',
+      titleZh: '信用衍生品 · Merton 违约距离、CDS 违约强度与 2008 高斯 Copula CDO 危机台',
+      sub: 'Exact KMV inverse (<1e-11), CDS PV=0 hazard curve, N=125 Gaussian vs Student-t Copula (>50× AAA underpricing) · Py↔JS 1.25e-14',
+      subZh: '精确 KMV 反解、CDS 违约强度与 CS01、125 标的 CDO 分层相关性爆炸（实证高斯 Copula 低估 AAA 尾险超 50 倍）· 误差 1.25e-14',
+      tech: 'Merton KMV · CDS · Copula CDO',
+      href: '38-credit-cds-cdo-copula/credit_cdo_lab.html'
+    },
+    {
+      id: 'exotic-snowball-lsm', num: '14', group: 'core', cat: 'desk2', catLabel: 'EXOTIC OPTIONS', catLabelZh: '奇异期权多核',
       title: 'Autocallable Snowball, Heston Stoch-Vol & American Put LSM (Web Workers)',
       titleZh: '雪球结构（敲出/敲入）、Heston 随机波动率与美式期权 LSM 多核定价台',
       sub: 'Multi-core inline Blob Web Workers (50k paths in ~108ms, 508k paths/s) · Snowball Gamma flip · LSM S*(t) · Py↔JS 2.7e-11',
@@ -3030,7 +3101,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '34-exotic-snowball-heston-lsm/exotic_snowball_lab.html'
     },
     {
-      id: 'delta-hedging', num: '14', group: 'core', cat: 'desk2', catLabel: 'DERIVATIVES', catLabelZh: '衍生品对冲',
+      id: 'delta-hedging', num: '15', group: 'core', cat: 'desk2', catLabel: 'DERIVATIVES', catLabelZh: '衍生品对冲',
       title: 'Dynamic Delta-Hedging, Gamma Scalping & SVI No-Arbitrage Lab',
       titleZh: '动态 Delta 对冲、Gamma Scalping 与 SVI 无套利体检台',
       sub: '200-path MC (Delta-Band cuts hedging std -19% & rebals -29%) · Durrleman g(k) & calendar arb · Py↔JS 6.57e-14',
@@ -3039,7 +3110,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '21-dynamic-delta-hedging/delta_hedging_lab.html'
     },
     {
-      id: 'fixed-income-nss', num: '15', group: 'core', cat: 'desk2', catLabel: 'FIXED INCOME', catLabelZh: '固收利率',
+      id: 'fixed-income-nss', num: '16', group: 'core', cat: 'desk2', catLabel: 'FIXED INCOME', catLabelZh: '固收利率',
       title: 'Fixed Income · NSS Yield Curve, KRD, Carry/Roll-Down & 60/40 Stress',
       titleZh: '固定收益 · NSS 收益率曲线、关键久期 KRD、骑乘与 60/40 股债双杀台',
       sub: 'Exact KRD sum err 5.7e-6 · Carry+Roll 6.9e-18 · Pre-2020 SPY/TLT corr -0.43 -> +0.45 Double-Kill · Py↔JS 3.98e-13',
@@ -3048,7 +3119,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '25-fixed-income-yield-curve/yield_curve_lab.html'
     },
     {
-      id: 'options-sandbox', num: '16', group: 'core', cat: 'desk2', catLabel: 'VOL & OPTIONS', catLabelZh: '波动与期权',
+      id: 'options-sandbox', num: '17', group: 'core', cat: 'desk2', catLabel: 'VOL & OPTIONS', catLabelZh: '波动与期权',
       title: 'Earnings IV Crush & Put Tail-Hedge Sandbox',
       titleZh: '财报期权 IV 塌缩与 Put 尾险对冲沙盒',
       sub: 'Earnings volatility crush & protective put tail-hedge simulator with BSM Greeks heatmap and Theta decay',
@@ -3056,9 +3127,27 @@ input[type="range"].swiss-range::-moz-range-thumb {
       tech: 'BSM Engine · Greeks Matrix · IV Crush',
       href: '05-options-iv-sandbox/options_sandbox.html'
     },
-    /* DESK 3 · ALPHA, ARB, DEFI & CTA (5) */
+    /* DESK 3 · ALPHA, ARB, DEFI & ALLOCATION (7) */
     {
-      id: 'triangular-arb', num: '17', group: 'core', cat: 'desk3', catLabel: 'TRIANGULAR ARB', catLabelZh: '三角套利', badgeNew: true,
+      id: 'alpha101-sandbox', num: '18', group: 'core', cat: 'desk3', catLabel: 'ALPHA101 IDE', catLabelZh: '公式因子沙盒', badgeNew: true,
+      title: 'Formulaic Alpha101 Expression Sandbox & Real-Time AST PIT Linter',
+      titleZh: 'WorldQuant Alpha101 风格公式化因子沙盒与实时 AST 前视拦截器',
+      sub: 'Zero-eval parser on 52 Pre-2020 US stocks · Instant RankIC, Q1–Q5, L/S & DSR · blocks delay(x,-k) & _perturb_after=0.0 · 8.88e-16',
+      subZh: '零 eval 浏览器公式引擎直连 52 只 Pre-2020 美股，秒算 IC/五分位/DSR 并实时拦截 delay(x,-k) 未来函数 · 误差 8.88e-16',
+      tech: 'Alpha101 AST · 52 Stocks · 8.88e-16',
+      href: '37-alpha101-formula-sandbox/alpha_sandbox_lab.html'
+    },
+    {
+      id: 'bl-hrp-allocator', num: '19', group: 'core', cat: 'desk3', catLabel: 'BL & HRP ALLOC', catLabelZh: '贝叶斯与 HRP', badgeNew: true,
+      title: 'Bayesian Black–Litterman & López de Prado HRP Dendrogram Lab',
+      titleZh: '贝叶斯 Black–Litterman 观点融合与 HRP 层次风险平价树状图台',
+      sub: 'Pre-2020 12 ETFs (κ=578×): BL & HRP OOS Sharpe 1.01 vs MVO 0.30 (783% TO) · 4-linkage dendrogram · _perturb_after=0.0 · 0.00e+00',
+      subZh: 'Pre-2020 12 ETF 样本外实证：BL 与 HRP 夏普 1.01 碾压马科维茨 MVO 0.30（783% 换手）· 聚类树与准对角化 · 误差 0.00e+00',
+      tech: 'Black–Litterman · HRP Tree · 0.00e+00',
+      href: '39-black-litterman-hrp/bl_hrp_lab.html'
+    },
+    {
+      id: 'triangular-arb', num: '20', group: 'core', cat: 'desk3', catLabel: 'TRIANGULAR ARB', catLabelZh: '三角套利',
       title: 'Crypto/FX Triangular Arbitrage & Bellman–Ford Negative-Cycle Detector',
       titleZh: '跨币对三角套利与 Bellman–Ford 负权环实时探测器',
       sub: '6 currencies × 13 live Coinbase Exchange pairs (26 directed edges, 70 cycles) · −ln(r) proof · fee/latency decay waterfall · 1.78e-15 parity',
@@ -3067,7 +3156,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '31-triangular-arb-bellman-ford/triangular_arb_lab.html'
     },
     {
-      id: 'defi-amm-perp', num: '18', group: 'core', cat: 'desk3', catLabel: 'DEFI & PERP ARB', catLabelZh: '链上做市与永续', badgeNew: true,
+      id: 'defi-amm-perp', num: '21', group: 'core', cat: 'desk3', catLabel: 'DEFI & PERP ARB', catLabelZh: '链上做市与永续',
       title: 'DeFi Uniswap v3 Concentrated Liquidity (LVR) & Perp Funding Arbitrage',
       titleZh: 'Uniswap v3 集中流动性（LVR vs CLOB）与永续合约资金费率套利台',
       sub: 'Exact v3 inventory & LVR=(σ²/8)·E vs Fee APR narrow-range trap · Spot+Perp 8h funding carry & flash-wick liquidation · 0.00e+00 parity',
@@ -3076,7 +3165,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '35-defi-amm-perp-funding/defi_perp_lab.html'
     },
     {
-      id: 'factor-barra', num: '19', group: 'core', cat: 'desk3', catLabel: 'ALPHA & BARRA', catLabelZh: '多因子优化',
+      id: 'factor-barra', num: '22', group: 'core', cat: 'desk3', catLabel: 'ALPHA & BARRA', catLabelZh: '多因子优化',
       title: 'Alphalens Factor Diagnostics & Barra Constrained QP Optimizer',
       titleZh: '跨截面因子体检（Alphalens 风格）与 Barra 约束凸优化台',
       sub: '52 Pre-2020 US stocks × 7 sectors · Q1–Q5 IC decay · ADMM Beta/Sector-neutral L1 QP vs SciPy (4.04e-09)',
@@ -3085,7 +3174,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '22-factor-barra-optimizer/factor_barra_lab.html'
     },
     {
-      id: 'stat-arb-kalman', num: '20', group: 'core', cat: 'desk3', catLabel: 'STAT ARB', catLabelZh: '统计套利',
+      id: 'stat-arb-kalman', num: '23', group: 'core', cat: 'desk3', catLabel: 'STAT ARB', catLabelZh: '统计套利',
       title: 'StatArb · Cointegration (OU) & Causal t−1 Kalman Pairs',
       titleZh: '统计套利 · 协整检验（OU 半衰期）与严格因果 t−1 卡尔曼配对交易台',
       sub: '6 real Pre-2020 pairs (IWM/MDY t=-4.20, HON/GE breakdown) · Causal Δ=0.0 · Stress SL cuts LQD/HYG DD -81.8%→-4.3%',
@@ -3094,7 +3183,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '26-stat-arb-kalman-pairs/stat_arb_lab.html'
     },
     {
-      id: 'commodities-cta', num: '21', group: 'core', cat: 'desk3', catLabel: 'CTA & COMMODITIES', catLabelZh: '商品与 CTA',
+      id: 'commodities-cta', num: '24', group: 'core', cat: 'desk3', catLabel: 'CTA & COMMODITIES', catLabelZh: '商品与 CTA',
       title: 'Commodities Roll Yield & Cross-Asset CTA TSMOM Lab',
       titleZh: '大宗商品展期收益（Contango/Backwardation）与跨资产 CTA 趋势台',
       sub: 'WTI front -18.2% vs deferred -9.3% roll drag · 8-ETF TSMOM +20.0% 2008 GFC Crisis Alpha · 80/20 MaxDD -52.3%→-40.7%',
@@ -3104,7 +3193,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
     },
     /* DESK 4 · FINML & PIT HYGIENE (3) */
     {
-      id: 'finml-triple-barrier', num: '22', group: 'core', cat: 'desk4', catLabel: 'FINML ANTI-LEAK', catLabelZh: '金融 ML 防泄露',
+      id: 'finml-triple-barrier', num: '25', group: 'core', cat: 'desk4', catLabel: 'FINML ANTI-LEAK', catLabelZh: '金融 ML 防泄露',
       title: 'FinML · Triple-Barrier, Meta-Labeling & Purged K-Fold Lab',
       titleZh: '金融机器学习 · 三重障碍法、元标签（Meta-Labeling）与净化交叉验证台',
       sub: 'Pre-2020 SPY 2,985 events (N_eff=434) · Meta-Label Sharpe 0.22→0.45 (MaxDD -31.3%→-8.9%) · Noise K-Fold 0.798 vs Purged 0.507',
@@ -3113,7 +3202,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '28-finml-triple-barrier/finml_lab.html'
     },
     {
-      id: 'cpcv-hmm', num: '23', group: 'core', cat: 'desk4', catLabel: 'VALIDATION', catLabelZh: '统计验证',
+      id: 'cpcv-hmm', num: '26', group: 'core', cat: 'desk4', catLabel: 'VALIDATION', catLabelZh: '统计验证',
       title: 'CPCV Overfitting Probability (PBO), Causal t−1 HMM & Dirty-Data Traps',
       titleZh: 'CPCV 过拟合概率（PBO）、严格因果 HMM 状态机与脏数据陷阱',
       sub: 'C(S,S/2) purged PBO · Causal t−1 HMM (Δ=0.0 vs leaky +31d 2008 cheat) · Survivorship/SEC +810bp/yr mirage',
@@ -3122,7 +3211,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '23-cpcv-hmm-validation/cpcv_hmm_lab.html'
     },
     {
-      id: 'pit-doctor-showcase', num: '24', group: 'core', cat: 'desk4', catLabel: 'PIT CLI DOCS', catLabelZh: '防泄露 CLI',
+      id: 'pit-doctor-showcase', num: '27', group: 'core', cat: 'desk4', catLabel: 'PIT CLI DOCS', catLabelZh: '防泄露 CLI',
       title: 'Backtest PIT Doctor · Zero-Dependency CLI Docs & Source',
       titleZh: 'Backtest PIT Doctor · 零依赖静态审计 CLI 文档与源码',
       sub: 'Zero-dependency static AST auditor CLI reference, 12 PIT/MET rule specs & bilingual documentation',
@@ -3132,7 +3221,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
     },
     /* DESK 5 · RISK, ATTR & OPS (4) */
     {
-      id: 'news-pit-risk', num: '25', group: 'core', cat: 'desk5', catLabel: 'EVENT RISK L3', catLabelZh: '新闻事件风控', badgeNew: true,
+      id: 'news-pit-risk', num: '28', group: 'core', cat: 'desk5', catLabel: 'EVENT RISK L3', catLabelZh: '新闻事件风控',
       title: 'News Sentiment Shock & SEC 16:00 ET Cutoff T+1 No-New-Buy Layer-3 Lab',
       titleZh: '新闻事件冲击与 SEC 16:00 ET 截断 T+1 禁新买风控层（Layer-3）实验室',
       sub: 'Pre-2020 8-stock 5-Gate Charter: 15:59 vs 16:01 ET (_perturb_after=0.0), 20d clustering (64 clusters), No-New-Buy 12.00% vs Forced-Sell 9.61%',
@@ -3141,7 +3230,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '32-news-pit-risk-layer/news_pit_lab.html'
     },
     {
-      id: 'evt-macro-risk', num: '26', group: 'core', cat: 'desk5', catLabel: 'RISK ENGINE', catLabelZh: '风控引擎',
+      id: 'evt-macro-risk', num: '29', group: 'core', cat: 'desk5', catLabel: 'RISK ENGINE', catLabelZh: '风控引擎',
       title: 'EVT-GPD Tail Risk & Causal Macro Risk Overlay Engine',
       titleZh: 'EVT-GPD 极值尾险与因果宏观降仓风控压力台',
       sub: 'Pre-2020 SPY ES99 5.22% vs Normal 3.24% (-38% miss) · MaxDD -52.30%→-23.33% · ±20% Plateau 25/25 PASS',
@@ -3150,7 +3239,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '18-evt-macro-risk-engine/evt_risk_lab.html'
     },
     {
-      id: 'attribution-shortfall', num: '27', group: 'core', cat: 'desk5', catLabel: 'ATTRIBUTION', catLabelZh: '业绩归因',
+      id: 'attribution-shortfall', num: '30', group: 'core', cat: 'desk5', catLabel: 'ATTRIBUTION', catLabelZh: '业绩归因',
       title: 'Brinson–Fachler, 6-Factor HAC & Perold Shortfall Lab',
       titleZh: 'Brinson–Fachler、六因子 HAC 与 Perold 实施缺口归因台',
       sub: 'Pre-2020 S1 Carino active +227.18% (err 2.11e-15) · 6F NW Alpha +4.42%/yr (t=+3.75***) · Perold 2.78e-17',
@@ -3159,7 +3248,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '19-attribution-shortfall-lab/attribution_lab.html'
     },
     {
-      id: 'pretrade-risk', num: '28', group: 'core', cat: 'desk5', catLabel: 'EXECUTION OPS', catLabelZh: '风控中台',
+      id: 'pretrade-risk', num: '31', group: 'core', cat: 'desk5', catLabel: 'EXECUTION OPS', catLabelZh: '风控中台',
       title: 'Pre-Trade 7-Gate Firewall, Reg-T Margin Cliff & T+1 Recon',
       titleZh: '盘前 7 闸门风控防火墙、保证金强平线与 T+1 三方对账实验室',
       sub: '7-rule firewall + Kill-Switch · Analytical Reg-T vs PM liquidation cliff (5.55e-17) · 3-way T+1 break finder',
@@ -3169,10 +3258,10 @@ input[type="range"].swiss-range::-moz-range-thumb {
     }
   ];
 
-  /* Tier B: Collapsible Legacy Prototypes, Demos & Easter Eggs Vault (29 — 39, 11 Exhibits) */
+  /* Tier B: Collapsible Legacy Prototypes, Demos & Easter Eggs Vault (32 — 42, 11 Exhibits) */
   const LEGACY_VAULT_ITEMS = [
     {
-      id: 'paper-bs-demo', num: '29', group: 'legacy', cat: 'legacy', catLabel: 'LEGACY DEMO', catLabelZh: '旧版演示',
+      id: 'paper-bs-demo', num: '32', group: 'legacy', cat: 'legacy', catLabel: 'LEGACY DEMO', catLabelZh: '旧版演示',
       title: 'Paper Portfolio vs SPY/QQQ K-Line & B/S Replay (Demo)',
       titleZh: '模拟盘收益 vs SPY/QQQ K 线与 B/S 成交复盘（演示）',
       sub: 'Paper NAV vs SPY/QQQ candlesticks with 8-stock B/S/D fill markers and total-return dividend parity',
@@ -3181,7 +3270,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '12-public-demos/paper_bs_demo.html'
     },
     {
-      id: 'portfolio-xray', num: '30', group: 'legacy', cat: 'legacy', catLabel: 'PROTOTYPE', catLabelZh: '早期原型',
+      id: 'portfolio-xray', num: '33', group: 'legacy', cat: 'legacy', catLabel: 'PROTOTYPE', catLabelZh: '早期原型',
       title: 'Portfolio Crash X-Ray & Fake-Diversification Detector',
       titleZh: '组合股灾 X 光机与伪分散风险探测器',
       sub: 'Pre-2020 80-asset stress test across 4 major crises exposing correlation spikes & fake diversification',
@@ -3190,7 +3279,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '02-portfolio-xray/portfolio_xray.html'
     },
     {
-      id: 'quant-lake', num: '31', group: 'legacy', cat: 'legacy', catLabel: 'ARCHITECTURE', catLabelZh: '架构展板',
+      id: 'quant-lake', num: '34', group: 'legacy', cat: 'legacy', catLabel: 'ARCHITECTURE', catLabelZh: '架构展板',
       title: 'Quant Research Lake · Global PIT Architecture Showcase',
       titleZh: '全景量化数据湖与点时因果防泄露架构展',
       sub: 'Multi-asset Point-in-Time data lake topology, causal temporal cutoffs & 3-layer decoupled risk blueprint',
@@ -3199,7 +3288,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '11-creative-showcase/quant_lake_showcase.html'
     },
     {
-      id: 'strategy-museum-demo', num: '32', group: 'legacy', cat: 'legacy', catLabel: 'LEGACY DEMO', catLabelZh: '旧版演示',
+      id: 'strategy-museum-demo', num: '35', group: 'legacy', cat: 'legacy', catLabel: 'LEGACY DEMO', catLabelZh: '旧版演示',
       title: 'Strategy Genome Museum & 11-Gate Survival Funnel (Demo)',
       titleZh: '策略基因博物馆与 11 关生存漏斗（脱敏演示）',
       sub: '60 synthetic strategy genomes across 6 families: Sharpe×MaxDD scatter, 11-gate funnel & failure autopsy',
@@ -3208,7 +3297,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '12-public-demos/strategy_museum_demo.html'
     },
     {
-      id: 'morning-briefing-demo', num: '33', group: 'legacy', cat: 'legacy', catLabel: 'LEGACY DEMO', catLabelZh: '旧版演示',
+      id: 'morning-briefing-demo', num: '36', group: 'legacy', cat: 'legacy', catLabel: 'LEGACY DEMO', catLabelZh: '旧版演示',
       title: 'Quant Morning Ops Cockpit & Menu Bar Sentinel (Demo)',
       titleZh: '量化运营晨报驾驶舱与菜单栏哨兵（脱敏演示）',
       sub: '3-state green/amber/red ops health cockpit paired with macOS menu bar sentinel & Fail-Closed circuit breaker',
@@ -3217,7 +3306,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '12-public-demos/morning_briefing_demo.html'
     },
     {
-      id: 'ecosystem-apps', num: '34', group: 'legacy', cat: 'legacy', catLabel: 'GALLERY', catLabelZh: '生态展厅',
+      id: 'ecosystem-apps', num: '37', group: 'legacy', cat: 'legacy', catLabel: 'GALLERY', catLabelZh: '生态展厅',
       title: 'Quant Terminal & Workbench Full-Stack Ecosystem Gallery',
       titleZh: 'Quant Terminal 与全栈量化生态展厅',
       sub: 'Full-stack ecosystem gallery featuring Terminal desktop previews, 4-layer causal stack & MP4 motion preview',
@@ -3226,7 +3315,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '12-public-demos/ecosystem_apps_gallery.html'
     },
     {
-      id: 'project-starmap-demo', num: '35', group: 'legacy', cat: 'legacy', catLabel: 'PROTOTYPE', catLabelZh: '早期原型',
+      id: 'project-starmap-demo', num: '38', group: 'legacy', cat: 'legacy', catLabel: 'PROTOTYPE', catLabelZh: '早期原型',
       title: 'Multi-Project Digital Star Map & Safe Disk Diet (Demo)',
       titleZh: '多项目数字星图与只读瘦身清单（脱敏演示）',
       sub: '24 synthetic projects × 5 domain constellations with pan/zoom dependency graph & read-only disk diet audit',
@@ -3235,7 +3324,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '12-public-demos/project_starmap_demo.html'
     },
     {
-      id: 'factory-3d', num: '36', group: 'legacy', cat: 'legacy', catLabel: 'PROTOTYPE', catLabelZh: '3D 原型',
+      id: 'factory-3d', num: '39', group: 'legacy', cat: 'legacy', catLabel: 'PROTOTYPE', catLabelZh: '3D 原型',
       title: 'OpenClaw Agent Factory · 2.5D / 3D Interactive Prototype',
       titleZh: 'OpenClaw 多 Agent 流水线微缩工厂交互原型',
       sub: 'Multi-agent collaboration factory miniature prototype powered by a zero-CDN native 2.5D isometric engine',
@@ -3244,7 +3333,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '11-creative-showcase/factory3d_demo.html'
     },
     {
-      id: 'console-exhibition', num: '37', group: 'legacy', cat: 'legacy', catLabel: 'UI STUDY', catLabelZh: 'UI 展陈',
+      id: 'console-exhibition', num: '40', group: 'legacy', cat: 'legacy', catLabel: 'UI STUDY', catLabelZh: 'UI 展陈',
       title: 'Command Console 2D Sticker UI Exhibition',
       titleZh: '指挥台 2D 贴纸风界面视觉设计展',
       sub: 'Interactive UI design exhibition comparing three playful tactile command console visual prototypes',
@@ -3253,7 +3342,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '11-creative-showcase/command_console_exhibition.html'
     },
     {
-      id: 'crash-game', num: '38', group: 'legacy', cat: 'legacy', catLabel: 'INTERACTIVE', catLabelZh: '互动演练',
+      id: 'crash-game', num: '41', group: 'legacy', cat: 'legacy', catLabel: 'INTERACTIVE', catLabelZh: '互动演练',
       title: 'Historical Market Crash Survival Time-Machine',
       titleZh: '历史大股灾实盘逃生时光机游戏',
       sub: 'Survive 6 real 2000–2018 historical market crashes with blind OHLCV + VIX next-open execution drills',
@@ -3262,7 +3351,7 @@ input[type="range"].swiss-range::-moz-range-thumb {
       href: '07-crash-survival-game/crash_game.html'
     },
     {
-      id: 'minesweeper', num: '39', group: 'legacy', cat: 'legacy', catLabel: 'EASTER EGG', catLabelZh: '小彩蛋',
+      id: 'minesweeper', num: '42', group: 'legacy', cat: 'legacy', catLabel: 'EASTER EGG', catLabelZh: '小彩蛋',
       title: 'Easter Egg · Classic Minesweeper',
       titleZh: '彩蛋 · 极简无广告经典扫雷',
       sub: 'Zero-ad pure JS classic Minesweeper with live timer, flagging & full-site dark/paper theme sync',
@@ -3309,19 +3398,19 @@ input[type="range"].swiss-range::-moz-range-thumb {
       'nav.crown': 'CROWN JEWELS',
       'nav.desks': '5 DESKS',
       'nav.guide': 'GUIDE · ARENA',
-      'nav.essays': 'ESSAYS (I–VIII)',
+      'nav.essays': 'ESSAYS (I–XII)',
       'nav.cv': 'PORTFOLIO CV',
       'hero.eyebrow': 'POINT-IN-TIME SYSTEMS · REAL-TIME COMPUTATION',
       'hero.title': 'Quantitative Systems<br />&amp; Market Microstructure',
       'hero.sub': '实证量化研究 · 高频微结构仿真 · 防泄露工程基建',
-      'hero.lead': 'Live Gatheral SVI volatility terrain rendered in native WebGL2/GLSL shaders — zero external libraries, offline PWA installable, 39 verifiable quant systems running directly in the browser.',
+      'hero.lead': 'Live Gatheral SVI volatility terrain rendered in native WebGL2/GLSL shaders — zero external libraries, offline PWA installable, 42 verifiable quant systems running directly in the browser.',
       'hero.stripHead': 'LIVE SVI PARAMETERIZATION · σ(k, T)',
       'hero.ctaCv': '30s Portfolio & PDF CV →',
       'hero.ctaDesk': 'Launch Quant Desk v3 →',
       'hero.ctaLob': 'Launch L2 LOB Engine →',
       'hero.ctaWall': 'Floor Wall →',
       'hero.ctaTrailer': '25s Trailer →',
-      'hero.ctaEssays': '8 Essays →',
+      'hero.ctaEssays': '12 Essays →',
       'sec.crownName': 'Crown Jewels · Live Micro-Instruments',
       'sec.crownMeta': 'REAL-TIME COMPUTATION INSIDE EVERY CELL · CLICK TO OPEN FULL STAGE',
       'b01.kicker': 'MARKET MICROSTRUCTURE',
@@ -3357,20 +3446,22 @@ input[type="range"].swiss-range::-moz-range-thumb {
       'b05.desc': 'Compose arbitrary multi-strike, mixed-maturity structures — Iron Condors, Calendar Spreads, Straddles, Butterflies — and inspect real-time Black-Scholes-Merton time-decay curvature, probability of profit, and Greeks terrain.',
       'b05.cta': 'OPEN FULL 2D TERRAIN STUDIO →',
       'sec.archiveName': '5 Institutional Research Desks',
-      'arch.tabAll': 'ALL CORE (23)',
+      'arch.tabAll': 'ALL CORE (26)',
       'arch.tabDesk1': 'DESK 1 · EXEC & GUIDE (7)',
-      'arch.tabDesk2': 'DESK 2 · DERIVATIVES & RATES (4)',
-      'arch.tabDesk3': 'DESK 3 · ALPHA, ARB & DEFI (5)',
+      'arch.tabDesk2': 'DESK 2 · DERIVATIVES & CREDIT (5)',
+      'arch.tabDesk3': 'DESK 3 · ALPHA, ARB & ALLOC (7)',
       'arch.tabDesk4': 'DESK 4 · FINML & PIT HYGIENE (3)',
       'arch.tabDesk5': 'DESK 5 · RISK, ATTR & OPS (4)',
-      'arch.searchPh': 'Search 34 exhibits (FIX, Snowball, Bellman-Ford, LVR, News PIT, Arena, Wall...)',
+      'arch.searchPh': 'Search 37 exhibits (Alpha101, CDO, HRP, BL, FIX, Snowball, LVR, News PIT...)',
       'arch.colNo': 'NO.',
       'arch.colTitle': 'TITLE',
       'arch.colCat': 'CATEGORY',
       'arch.colTech': 'METHOD / TECH',
       'arch.colAct': 'ACTION',
       'legacy.summary': 'Early Research Prototypes, Legacy Demos & Easter Eggs (11)',
-      'legacy.meta': 'INDEX · 29 — 39 · CLICK TO EXPAND',
+      'legacy.meta': 'INDEX · 32 — 42 · CLICK TO EXPAND',
+      'pwa.precache': 'CACHE CORE LABS OFFLINE',
+      'pwa.install': 'INSTALL APP ↗',
       'sec.stdIdx': 'STANDARDS',
       'sec.stdName': 'Research Discipline & Architectural Guarantees',
       'sec.stdMeta': 'NO EXTERNAL CDNS · VERIFIABLE COMPUTATION',
@@ -3384,11 +3475,11 @@ input[type="range"].swiss-range::-moz-range-thumb {
       'std.3.title': 'Sanitized Public Builds & Synthetic Telemetry',
       'std.3.desc': 'Every public artifact passes automated path, credential, and host pattern auditing. Operational cockpits and live-style trading replays use fully synthetic decoupled datasets.',
       'footer.copy': '© 2026 GU YUHAO · QUANTITATIVE SYSTEMS & MARKET MICROSTRUCTURE · PUBLIC SANITIZED SHOWCASE',
-      'footer.meta': '39 EXHIBITS · OFFLINE PWA · ZERO CDN · EN/中文 · DARK/PAPER & US/CN SYNC',
+      'footer.meta': '42 EXHIBITS · OFFLINE PWA · ZERO CDN · EN/中文 · DARK/PAPER & US/CN SYNC',
       'footer.top': '↑ TOP',
       'common.newTab': 'NEW TAB ↗',
       'stage.close': 'CLOSE [ESC]',
-      'qj.placeholder': 'Jump to any of 39 exhibits (FIX, Snowball, Arb, DeFi, News PIT, Arena, Wall, 中文...)',
+      'qj.placeholder': 'Jump to any of 42 exhibits (Alpha101, CDO, HRP, BL, FIX, Snowball, Arb, Wall, 中文...)',
       'qj.esc': 'ESC',
       'qj.hintTop': 'ENTER STAGE · ⇧ENTER NEW TAB',
       'qj.nav': 'NAVIGATE',
@@ -3402,19 +3493,19 @@ input[type="range"].swiss-range::-moz-range-thumb {
       'nav.crown': '核心引擎',
       'nav.desks': '五大工位',
       'nav.guide': '百科与闯关',
-      'nav.essays': '技术深潜 (I–VIII)',
+      'nav.essays': '技术深潜 (I–XII)',
       'nav.cv': '履历总览 CV',
       'hero.eyebrow': '点时因果基建 · 浏览器原生实时计算',
       'hero.title': '量化工程系统<br />与市场微结构实验室',
       'hero.sub': 'Quantitative Systems · Market Microstructure · PIT Engineering',
-      'hero.lead': '原生 WebGL2/GLSL 着色器实时渲染 Gatheral SVI 波动率曲面——零外链依赖、离线 PWA 可安装，39 套可实证复现的量化系统直接在浏览器本地运算。',
+      'hero.lead': '原生 WebGL2/GLSL 着色器实时渲染 Gatheral SVI 波动率曲面——零外链依赖、离线 PWA 可安装，42 套可实证复现的量化系统直接在浏览器本地运算。',
       'hero.stripHead': '实时 SVI 波动率曲面参数 · σ(k, T)',
       'hero.ctaCv': '30 秒总览与 PDF 履历 →',
       'hero.ctaDesk': '启动 Quant Desk v3 →',
       'hero.ctaLob': '启动 L2 做市引擎 →',
       'hero.ctaWall': '交易大厅副屏 →',
       'hero.ctaTrailer': '25 秒宣传片 →',
-      'hero.ctaEssays': '8 篇技术深潜 →',
+      'hero.ctaEssays': '12 篇技术深潜 →',
       'sec.crownName': '核心展品 · 实时交互微仪器',
       'sec.crownMeta': '每格均内置实时计算引擎 · 点击全屏打开交互舞台',
       'b01.kicker': '高频市场微结构',
@@ -3450,20 +3541,22 @@ input[type="range"].swiss-range::-moz-range-thumb {
       'b05.desc': '自由拼装铁鹰、日历价差、跨式与蝶式等任意行权价/到期日组合，实时透视 Black–Scholes–Merton 时间衰减曲率、胜率与 Greeks 地形。',
       'b05.cta': '打开完整 2D 地形工作台 →',
       'sec.archiveName': '五大机构级量化研究工位',
-      'arch.tabAll': '全部核心 (23)',
+      'arch.tabAll': '全部核心 (26)',
       'arch.tabDesk1': '工位 1 · 执行与百科 (7)',
-      'arch.tabDesk2': '工位 2 · 衍生品与固收 (4)',
-      'arch.tabDesk3': '工位 3 · 因子、套利与链上 (5)',
+      'arch.tabDesk2': '工位 2 · 衍生品与信用 (5)',
+      'arch.tabDesk3': '工位 3 · 因子、套利与配权 (7)',
       'arch.tabDesk4': '工位 4 · 金融 ML 与防泄露 (3)',
       'arch.tabDesk5': '工位 5 · 风控、归因与中台 (4)',
-      'arch.searchPh': '搜索 34 项展品（FIX、雪球、三角套利、LVR、新闻风控、闯关、副屏...）',
+      'arch.searchPh': '搜索 37 项展品（Alpha101、CDO、HRP、BL、FIX、雪球、LVR、新闻风控...）',
       'arch.colNo': '编号',
       'arch.colTitle': '展品名称',
       'arch.colCat': '分类',
       'arch.colTech': '方法与技术栈',
       'arch.colAct': '操作',
       'legacy.summary': '展开早期实验原型、脱敏旧展板与小彩蛋 (11)',
-      'legacy.meta': '编号 · 29 — 39 · 点击展开',
+      'legacy.meta': '编号 · 32 — 42 · 点击展开',
+      'pwa.precache': '离线预缓存核心实验室',
+      'pwa.install': '安装到桌面 / 主屏 ↗',
       'sec.stdIdx': '工程纪律',
       'sec.stdName': '量化研究规范与系统架构底线',
       'sec.stdMeta': '零外部 CDN · 全链路可复现计算',
@@ -3477,11 +3570,11 @@ input[type="range"].swiss-range::-moz-range-thumb {
       'std.3.title': '自动化脱敏构建与合成遥测隔离',
       'std.3.desc': '每份公开产物均通过自动化路径、密钥与主机名模式审计；运营驾驶舱与实盘风格复盘均采用完全解耦的脱敏合成数据集。',
       'footer.copy': '© 2026 GU YUHAO · 量化工程系统与市场微结构实验室 · 公开脱敏展馆',
-      'footer.meta': '39 项纯静态展品 · 离线 PWA · 零外链 · EN/中文 · 明暗与红绿涨跌全站联动',
+      'footer.meta': '42 项纯静态展品 · 离线 PWA · 零外链 · EN/中文 · 明暗与红绿涨跌全站联动',
       'footer.top': '↑ 返回顶部',
       'common.newTab': '新标签页 ↗',
       'stage.close': '关闭 [ESC]',
-      'qj.placeholder': '快速直达全部 39 项展品（搜 FIX、雪球、三角套利、LVR、新闻风控、闯关、副屏...）',
+      'qj.placeholder': '快速直达全部 42 项展品（搜 Alpha101、CDO、HRP、BL、FIX、雪球、副屏...）',
       'qj.esc': '关闭',
       'qj.hintTop': '回车打开舞台 · ⇧回车新标签页',
       'qj.nav': '上下选择',
@@ -5982,8 +6075,124 @@ void main() {
   resizeHeroCanvases();
   redrawAllStaticCanvases();
   requestAnimationFrame(mainAnimationLoop);
+  /* ==================== LIVE CF EDGE EQUITY RIBBON (HTTPS ONLY) & INTEGRITY RADAR ==================== */
+  const PUBLIC_EQUITY_PROXY = 'https://quant-desk-equity-proxy.guyuhao077.workers.dev';
+
+  function initIntegrityRadar() {
+    const gpuEl = document.getElementById('irWebgl');
+    const wkEl = document.getElementById('irWorkers');
+    const pwaEl = document.getElementById('irPwa');
+    if (gpuEl) {
+      const hud = document.getElementById('hudEngineTag');
+      const isGl = hud && hud.textContent.indexOf('WEBGL2') !== -1;
+      gpuEl.textContent = isGl ? 'GPU: WEBGL2 GLSL' : 'GPU: CANVAS 2D FALLBACK';
+    }
+    if (wkEl) {
+      const cores = navigator.hardwareConcurrency || 4;
+      wkEl.textContent = (typeof Worker !== 'undefined') ? ('WORKERS: ' + cores + ' CORES READY') : 'WORKERS: MAIN THREAD';
+    }
+    if (pwaEl) {
+      pwaEl.textContent = ('serviceWorker' in navigator && window.location.protocol !== 'file:') ? 'PWA: OFFLINE READY' : 'PWA: STATIC LOCAL';
+    }
+  }
+
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (ev) {
+    ev.preventDefault();
+    deferredInstallPrompt = ev;
+    const btn = document.getElementById('pwaInstallBtn');
+    if (btn) btn.style.display = '';
+  });
+  const installBtn = document.getElementById('pwaInstallBtn');
+  if (installBtn) {
+    installBtn.addEventListener('click', function () {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(function () {
+        deferredInstallPrompt = null;
+        installBtn.style.display = 'none';
+      }).catch(function () {});
+    });
+  }
+  const precacheBtn = document.getElementById('pwaPrecacheBtn');
+  if (precacheBtn) {
+    precacheBtn.addEventListener('click', function () {
+      if (!('serviceWorker' in navigator) || window.location.protocol === 'file:' || window.location.pathname.indexOf('/13-flagship-landing/') !== -1) {
+        precacheBtn.textContent = langState === 'zh' ? '仅公网 HTTPS / 本地服务支持离线缓存' : 'OFFLINE CACHE ACTIVE ON HTTPS / HTTP';
+        return;
+      }
+      precacheBtn.disabled = true;
+      precacheBtn.textContent = langState === 'zh' ? '正在缓存核心实验室…' : 'CACHING CORE LABS…';
+      navigator.serviceWorker.ready.then(function (reg) {
+        const sw = reg.active || navigator.serviceWorker.controller;
+        if (!sw) {
+          precacheBtn.disabled = false;
+          precacheBtn.textContent = langState === 'zh' ? '请刷新一次激活 PWA' : 'RELOAD ONCE TO ACTIVATE PWA';
+          return;
+        }
+        const urls = ['./', './index.html', './404.html', './design-system/studio_theme.css', './design-system/qs_nav_shell.js']
+          .concat(Object.values(CROWN_JEWELS).map(function (x) { return './' + x.href; }))
+          .concat(CORE_DESK_ITEMS.slice(0, 12).map(function (x) { return './' + x.href; }));
+        const ch = new MessageChannel();
+        ch.port1.onmessage = function (ev) {
+          const d = ev.data || {};
+          precacheBtn.disabled = false;
+          precacheBtn.textContent = langState === 'zh'
+            ? ('✓ 已离线缓存 ' + (d.cached || 0) + '/' + (d.total || urls.length) + ' 核心实验室')
+            : ('✓ CACHED ' + (d.cached || 0) + '/' + (d.total || urls.length) + ' CORE LABS OFFLINE');
+        };
+        sw.postMessage({ type: 'PRECACHE_CORE', urls: urls }, [ch.port2]);
+      }).catch(function () {
+        precacheBtn.disabled = false;
+      });
+    });
+  }
+
+  function formatRibbonPrice(sym, px) {
+    if (!Number.isFinite(px)) return '';
+    if (sym.endsWith('.HK')) return 'HK$' + px.toFixed(px >= 100 ? 1 : 2);
+    if (sym.endsWith('.SS')) return '¥' + Math.round(px);
+    return '$' + px.toFixed(2);
+  }
+
+  function startEquityRibbonLiveFeed() {
+    if (window.location.protocol !== 'https:') return;
+    const eqSyms = ['SPY', 'QQQ', 'NVDA', 'AAPL', 'TSLA', '0700.HK', '600519.SS'];
+    const tag = document.getElementById('ribbonEqTag');
+    let okCount = 0;
+    eqSyms.forEach(function (sym) {
+      fetch(PUBLIC_EQUITY_PROXY + '/chart?symbol=' + encodeURIComponent(sym) + '&interval=1d&range=5d', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.bars) || !data.bars.length) return;
+          const bars = data.bars;
+          const last = bars[bars.length - 1];
+          const prev = bars.length >= 2 ? bars[bars.length - 2] : null;
+          const closePx = Number(last.close != null ? last.close : data.price);
+          const prevPx = Number(prev && prev.close != null ? prev.close : data.prev_close);
+          if (!Number.isFinite(closePx) || closePx <= 0) return;
+          const pxEl = document.querySelector('[data-eq-px="' + sym + '"]');
+          const chgEl = document.querySelector('[data-eq-chg="' + sym + '"]');
+          if (pxEl) pxEl.textContent = formatRibbonPrice(sym, closePx);
+          if (chgEl && Number.isFinite(prevPx) && prevPx > 0) {
+            const pct = ((closePx / prevPx) - 1) * 100;
+            chgEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
+            chgEl.className = pct >= 0 ? 'chg-up' : 'chg-dn';
+          }
+          okCount++;
+          if (tag && okCount >= 1) {
+            tag.textContent = '● STOCKS · CF EDGE LIVE';
+            tag.classList.add('mr-tag--live');
+          }
+        })
+        .catch(function () {});
+    });
+  }
+
+  setTimeout(initIntegrityRadar, 120);
   if (window.location.protocol === 'https:') {
     setTimeout(function () { if (lobState.mode === 'sim') startLobLiveFeed('BTC-USD'); }, 650);
+    setTimeout(startEquityRibbonLiveFeed, 900);
   }
   if (
     'serviceWorker' in navigator &&

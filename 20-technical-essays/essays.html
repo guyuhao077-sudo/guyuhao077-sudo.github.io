@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Interactive Technical Essays · Vol. I–VIII · Quantitative Systems &amp; Market Microstructure</title>
-<meta name="description" content="Distill.pub-style interactive technical essays (Vol. I–VIII) covering PIT AST auditing, DSR, LOB & Almgren-Chriss execution, Whole-Share MILP & ERC, EVT-GPD & Brinson-Perold attribution, Dynamic Delta-Hedging & SVI No-Arbitrage, Barra Constrained QP, CPCV PBO & Causal HMM, and Pre-Trade Risk Firewall & Margin Cliff." />
+<title>Interactive Technical Essays · Vol. I–XII · Quantitative Systems &amp; Market Microstructure</title>
+<meta name="description" content="Distill.pub-style interactive technical essays (Vol. I–XII) covering PIT AST auditing, DSR, LOB & Almgren-Chriss execution, Whole-Share MILP & ERC, EVT-GPD & Brinson-Perold attribution, Dynamic Delta-Hedging & SVI No-Arbitrage, Barra Constrained QP, CPCV PBO & Causal HMM, Pre-Trade Risk Firewall & Margin Cliff, FIX/SBE Wire Protocols & 64B Cache-Line False Sharing, Snowball Gamma Flips & American LSM, Uniswap v3 Concentrated Liquidity LVR, and Causal 16:00 ET News Cutoffs & 2008 Gaussian Copula CDO Paradox." />
 <style>
 :root {
   --bg-0: #080b11;
@@ -474,8 +474,13 @@ html[data-depth="math"] .callout-intuition.manual-open .callout-body { display: 
 }
 
 /* ==================== MAIN ARTICLE COLUMN ==================== */
+.essay-column {
+  min-width: 0;
+}
+
 .essay-panel {
   display: none;
+  min-width: 0;
 }
 
 .essay-panel.active {
@@ -1173,18 +1178,25 @@ input[type="range"].distill-range::-moz-range-thumb {
 }
 
 @media (max-width: 880px) {
-  .essay-ribbon-inner { grid-template-columns: repeat(2, 1fr); }
-  .distill-layout { grid-template-columns: 1fr; padding: 24px 16px 60px; }
-  .toc-rail { position: static; }
-  .byline-grid { grid-template-columns: repeat(2, 1fr); }
-  .fig-kpis { grid-template-columns: repeat(2, 1fr); }
+  .essay-ribbon-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .distill-layout { grid-template-columns: minmax(0, 1fr); padding: 24px 16px 60px; }
+  .toc-rail { position: static; min-width: 0; }
+  .byline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fig-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .depth-seg { display: none; }
 }
 
 @media (max-width: 560px) {
-  .essay-ribbon-inner { grid-template-columns: 1fr; }
+  .masthead-inner { padding: 0 12px; gap: 8px; }
+  .essay-ribbon-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 12px; }
+  .ribbon-tab { padding: 8px 10px; min-width: 0; }
+  .rt-title { font-size: 11.5px; }
+  .rt-sub { font-size: 9.5px; }
   .essay-nav-row { grid-template-columns: 1fr; }
   .mast-title { display: none; }
+  .mast-sep { display: none; }
+  .fig-controls { grid-template-columns: 1fr; }
+  .page-footer { padding: 16px 12px; }
 }
 </style>
 </head>
@@ -1202,8 +1214,8 @@ input[type="range"].distill-range::-moz-range-thumb {
       <div class="mast-pub">
         <span class="mast-sq" aria-hidden="true"></span>
         <span class="mast-title">
-          <span class="t-en">DISTILL TECHNICAL ESSAYS · VOL. I–VIII</span>
-          <span class="t-zh">交互式量化技术深潜 · 卷一至卷八</span>
+          <span class="t-en">DISTILL TECHNICAL ESSAYS · VOL. I–XII (12 ESSAYS)</span>
+          <span class="t-zh">交互式量化技术深潜 · 卷一至卷十二（12 篇）</span>
         </span>
       </div>
     </div>
@@ -1232,7 +1244,7 @@ input[type="range"].distill-range::-moz-range-thumb {
   <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
 </header>
 
-<!-- ==================== 4-ESSAY SWITCHER RIBBON ==================== -->
+<!-- ==================== 12-ESSAY SWITCHER RIBBON (VOL. I–XII) ==================== -->
 <nav class="essay-ribbon" aria-label="Technical Essay Switcher">
   <div class="essay-ribbon-inner" role="tablist">
     <button class="ribbon-tab active" data-essay-tab="essay1" role="tab" aria-selected="true" type="button">
@@ -1328,6 +1340,54 @@ input[type="range"].distill-range::-moz-range-thumb {
       <div class="rt-sub">
         <span class="t-en">7-Gate · Reg-T 25% vs PM 15% · 5.55e-17</span>
         <span class="t-zh">7 道硬闸门 · 强平悬崖公式 · 三方对账</span>
+      </div>
+    </button>
+
+    <button class="ribbon-tab" data-essay-tab="essay9" role="tab" aria-selected="false" type="button">
+      <div class="rt-top"><strong>ESSAY IX</strong><span>FIX/SBE × 64B CACHE</span></div>
+      <div class="rt-title">
+        <span class="t-en">Wire Protocols &amp; Tail Latency</span>
+        <span class="t-zh">线缆协议、40B SBE 与 64B 伪共享</span>
+      </div>
+      <div class="rt-sub">
+        <span class="t-en">40B vs 178B · alignas(64) · P99.99 3→875 μs</span>
+        <span class="t-zh">4.45× 帧压缩 · 缓存行对齐 · 尾延迟差 290×</span>
+      </div>
+    </button>
+
+    <button class="ribbon-tab" data-essay-tab="essay10" role="tab" aria-selected="false" type="button">
+      <div class="rt-top"><strong>ESSAY X</strong><span>SNOWBALL × LSM</span></div>
+      <div class="rt-title">
+        <span class="t-en">Exotic Gamma Flips &amp; LSM</span>
+        <span class="t-zh">雪球敲入 Gamma 翻转与美式 LSM</span>
+      </div>
+      <div class="rt-sub">
+        <span class="t-en">KI 80% Flip · Heston Skew · S*(t) Boundary</span>
+        <span class="t-zh">敲入 80% 翻转 · Heston 偏斜 · 提前行权边界</span>
+      </div>
+    </button>
+
+    <button class="ribbon-tab" data-essay-tab="essay11" role="tab" aria-selected="false" type="button">
+      <div class="rt-top"><strong>ESSAY XI</strong><span>UNISWAP V3 × LVR</span></div>
+      <div class="rt-title">
+        <span class="t-en">On-Chain LVR vs. CLOB Flow</span>
+        <span class="t-zh">链上集中流动性 LVR 与窄区间陷阱</span>
+      </div>
+      <div class="rt-sub">
+        <span class="t-en">LVR = (σ²/8)·E · O(E²) Narrow Range Trap</span>
+        <span class="t-zh">Milionis LVR · 窄区间再平衡二次方陷阱</span>
+      </div>
+    </button>
+
+    <button class="ribbon-tab" data-essay-tab="essay12" role="tab" aria-selected="false" type="button">
+      <div class="rt-top"><strong>ESSAY XII</strong><span>16:00 ET × COPULA</span></div>
+      <div class="rt-title">
+        <span class="t-en">Causal Cutoffs &amp; 2008 Copula</span>
+        <span class="t-zh">16:00 ET 截断与 2008 高斯 Copula</span>
+      </div>
+      <div class="rt-sub">
+        <span class="t-en">_perturb=0.0 · 223→64 Clusters · ρ Paradox</span>
+        <span class="t-zh">零泄露 · 20 天聚类 · 0–3% vs AAA 相关性悖论</span>
       </div>
     </button>
   </div>
@@ -3172,6 +3232,898 @@ input[type="range"].distill-range::-moz-range-thumb {
             <span class="en-k"><span class="t-en">← PREVIOUS ESSAY</span><span class="t-zh">← 上一篇</span></span>
             <span class="en-t"><span class="t-en">VII · Catching the Time Traveler: CPCV &amp; Causal HMM</span><span class="t-zh">卷七 · CPCV 过拟合、因果 HMM 与脏数据</span></span>
           </button>
+          <button class="essay-nav-btn essay-nav-btn--next" data-jump-essay="essay9" type="button">
+            <span class="en-k"><span class="t-en">NEXT ESSAY →</span><span class="t-zh">下一篇 →</span></span>
+            <span class="en-t"><span class="t-en">IX · Wire Protocols, 40B SBE &amp; 64-Byte False Sharing</span><span class="t-zh">卷九 · 线缆协议、40B SBE 与 64 字节伪共享</span></span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===================================================================== -->
+    <!-- ESSAY IX: WIRE PROTOCOLS & TAIL LATENCY (FIX 4.2 vs 40B SBE & 64B)    -->
+    <!-- ===================================================================== -->
+    <article class="essay-panel" id="essay9" data-essay-id="essay9">
+      <header class="article-header">
+        <div class="art-kicker">
+          <span class="t-en">ESSAY IX · WIRE PROTOCOLS, CPU COHERENCY &amp; TAIL LATENCY PHYSICS</span>
+          <span class="t-zh">卷九 · 线缆二进制协议、CPU 缓存一致性与微秒级尾延迟物理学</span>
+        </div>
+        <h1 class="art-title">
+          <span class="t-en">Why P50 Lies: 40-Byte SBE Frames &amp; 64-Byte Cache-Line False Sharing</span>
+          <span class="t-zh">为什么平均延迟在撒谎：40 字节 SBE 与 64 字节缓存行伪共享</span>
+        </h1>
+        <p class="art-deck">
+          <span class="t-en">In electronic market making, median latency wins benchmarks while P99.99 latency decides who gets picked off during a volatility burst. Shrinking a 178-byte ASCII FIX 4.2 order into a single 40-byte SBE cache line and isolating producer/consumer pointers with <code>alignas(64)</code> compresses P99.99 tick-to-trade latency by 290×.</span>
+          <span class="t-zh">在电子做市与高频撮合中，中位延迟（P50）只决定 PPT 好不好看，真正决定你在行情剧烈波动瞬间是否被毒流狙击的是 P99.99 尾延迟。将 178 字节的 ASCII FIX 4.2 订单压缩进单条 40 字节 SBE 缓存行，并用 <code>alignas(64)</code> 物理隔离生产者与消费者指针，可将 P99.99 端到端尾延迟骤降 290 倍。</span>
+        </p>
+        <div class="byline-grid">
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">WIRE COMPRESSION</span><span class="t-zh">线缆帧压缩比</span></div>
+            <div class="byline-val">40 B SBE vs 178 B FIX (4.45×)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">PADDED SPSC P99.99</span><span class="t-zh">对齐无锁 P99.99</span></div>
+            <div class="byline-val">3.01 μs (1 Cache Line)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">FALSE SHARING TAX</span><span class="t-zh">伪共享尾延迟惩罚</span></div>
+            <div class="byline-val">23.49 μs (7.80× Worse)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">MUTEX + GC P99.99</span><span class="t-zh">互斥锁 + GC P99.99</span></div>
+            <div class="byline-val">875.16 μs (290.7× Worse)</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="essay-body">
+        <h2 id="e9-s1">
+          <span class="t-en">1. ASCII Parsing vs. Single-Cache-Line Zero-Copy &amp; MESI Ping-Pong</span>
+          <span class="t-zh">1. ASCII 扫描、单缓存行零拷贝与 MESI 缓存行乒乓效应</span>
+        </h2>
+
+        <p class="drop-cap">
+          <span class="t-en">When an equity order travels from strategy thread to exchange matching engine, two invisible hardware cliffs dominate the 99.99th percentile. First is the <strong>wire encoding</strong>: a standard FIX 4.2 <code>NewOrderSingle</code> (<code>35=D</code>, NVDA 500 @ 138.45) serializes to <strong>178 ASCII bytes</strong> delimited by <code>0x01</code> (SOH), spilling across <strong>three 64-byte L1 cache lines</strong> and forcing byte-by-byte string parsing, decimal conversion, and modulo-256 checksum scans. Simple Binary Encoding (SBE) packs the identical order into a fixed-offset <strong>40-byte little-endian struct</strong> (8B header + 32B body)—fitting cleanly inside <strong>one 64-byte CPU cache line</strong> so decoding is a zero-copy <code>O(1)</code> pointer cast taking ~35 ns.<span class="fn-ref">[1]</span></span>
+          <span class="t-zh">当一笔股票委托从策略线程发往交易所撮合引擎时，两座肉眼不可见的硬件悬崖主宰着 P99.99 尾延迟。第一座是<strong>线缆编码协议</strong>：标准 FIX 4.2 的 <code>NewOrderSingle</code>（<code>35=D</code>，NVDA 500 股 @ 138.45）需要 <strong>178 字节 ASCII 文本</strong>并以 <code>0x01</code>（SOH）分隔，横跨 <strong>3 条 64 字节 L1 缓存行</strong>，迫使接收端逐字节扫描字符串、转换浮点数并校验模 256 校验和；而 SBE（简单二进制编码）把完全等价的订单压入固定偏移的 <strong>40 字节小端结构体</strong>（8B 头部 + 32B 负载），整帧装入 <strong>1 条 64 字节 CPU 缓存行</strong>，解码退化为 ~35 ns 的 <code>O(1)</code> 零拷贝指针强转。<span class="fn-ref">[1]</span></span>
+        </p>
+
+        <div class="dual-callouts">
+          <div class="callout callout-intuition">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">PLAIN-LANGUAGE INTUITION · TWO CHEFS SHARING ONE 64-BYTE CUTTING BOARD</span><span class="t-zh">白话直觉 · 两位大厨争抢同一块 64 字节菜板</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">Even after you throw away <code>std::mutex</code> and build a lock-free Single-Producer Single-Consumer (SPSC) ring buffer, a subtle bug can destroy your tail latency: placing the producer's <code>head_</code> index (8 bytes) right next to the consumer's <code>tail_</code> index (8 bytes) in memory. Modern x86/ARM CPUs do not transfer single bytes between cores—they transfer whole <strong>64-byte cache lines</strong> under the MESI coherency protocol. Every time Core 1 writes <code>head_</code>, it sends a Read-For-Ownership (RFO) signal that invalidates Core 2's cache copy of <code>tail_</code>, even though the two variables are logically independent! Adding <code>alignas(64)</code> puts each pointer on its own 64-byte cutting board, cutting P99.99 from <strong>23.49 μs</strong> straight down to <strong>3.01 μs</strong>.<span class="fn-ref">[2]</span></span>
+                <span class="t-zh">即便你彻底扔掉 <code>std::mutex</code>、换上无锁单生产者单消费者（SPSC）环形队列，一个极其隐蔽的布局缺陷依然会毁掉尾延迟：把生产者的 <code>head_</code> 索引（8 字节）与消费者的 <code>tail_</code> 索引（8 字节）紧挨着放进内存。现代 CPU 核心之间并非按字节同步内存，而是按整条 <strong>64 字节缓存行</strong>执行 MESI 一致性协议。每当核心 1 修改 <code>head_</code>，总线就会广播独占请求（RFO）把核心 2 缓存里的 <code>tail_</code> 强行作废——尽管两个变量在逻辑上毫不相干！加上 <code>alignas(64)</code> 给两位大厨各自配一块独立 64B 菜板，P99.99 立刻从 <strong>23.49 μs</strong> 骤降至 <strong>3.01 μs</strong>。<span class="fn-ref">[2]</span></span>
+              </p>
+            </div>
+          </div>
+
+          <div class="callout callout-math">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">FORMAL MATH · HDR COMPLEMENTARY CDF, KINGMAN QUEUEING &amp; FIXED-OFFSET SBE</span><span class="t-zh">数理推导 · HDR 补累积分布 CCDF、排队拥塞与 SBE 固定偏移编码</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">Because mean latency masks rare Stop-The-World (STW) GC pauses and futex wakeups, low-latency telemetry plots the High-Dynamic-Range Complementary CDF <code>S(τ) = 1 − F(τ) = P(L &gt; τ)</code> on a logarithmic Y-axis down to <code>10<sup>−4</sup></code> (P99.99). Under arrival rate <code>λ</code> and service capacity <code>μ<sub>arch</sub></code>, utilization <code>ρ = λ / μ<sub>arch</sub></code> amplifies queueing delay nonlinearly while Pareto GC pauses dominate the extreme tail:</span>
+                <span class="t-zh">由于均值会彻底淹没罕见的 STW GC 停顿与内核 futex 唤醒，低延迟遥测必须在对数纵轴上绘制补累积分布函数 <code>S(τ) = 1 − F(τ) = P(L &gt; τ)</code> 直至 <code>10<sup>−4</sup></code>（P99.99）。在报文到达率 <code>λ</code> 与架构服务上限 <code>μ<sub>arch</sub></code> 下，负载率 <code>ρ = λ / μ<sub>arch</sub></code> 非线性放大排队延迟，而帕累托重尾 GC 停顿直接主宰极端分位：</span>
+              </p>
+              <div class="math-block">
+                S(τ) = P(L &gt; τ) = 1 − F<sub>L</sub>(τ) &nbsp;&nbsp;,&nbsp;&nbsp;
+                E[W<sub>q</sub>] ∝ <span class="math-frac"><span class="num-part">ρ</span><span class="den-part">1 − ρ</span></span> · τ<sub>svc</sub> &nbsp;&nbsp;,&nbsp;&nbsp;
+                px = mantissa<sub>int64</sub> × 10<sup>−4</sup>
+                <span class="m-note">SBE Wire Layout &lt;HHHHQqIBBBB8s: 8B Header + 32B Body = 40 B ≤ 64 B L1 line · FIX 4.2: CheckSum = (Σ bytes) mod 256 (178 B = 3 lines)</span>
+              </div>
+              <p>
+                <span class="t-en">Notice why standard IEEE-754 floats are banned on the wire: SBE encodes prices as exact <code>int64</code> mantissas scaled by <code>10<sup>−4</sup></code> (<code>138.45 → 1,384,500</code>), avoiding binary rounding drift while enabling single-cycle integer comparisons inside the LOB matching engine.<span class="fn-ref">[3]</span></span>
+                <span class="t-zh">标准 IEEE-754 浮点数在金融线缆协议中是被明令禁止的：SBE 将价格编码为定标 <code>10<sup>−4</sup></code> 的精确 <code>int64</code> 尾数（<code>138.45 → 1,384,500</code>），彻底杜绝二进制小数舍入漂移，并让撮合引擎直接用单周期整数指令比价。<span class="fn-ref">[3]</span></span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><span class="t-en">PIPELINE ARCHITECTURE</span><span class="t-zh">管线架构模式</span></th>
+                <th><span class="t-en">MEDIAN P50</span><span class="t-zh">中位数 P50</span></th>
+                <th><span class="t-en">TAIL P99.99</span><span class="t-zh">极端尾延迟 P99.99</span></th>
+                <th><span class="t-en">TAIL / P50 &amp; ROOT CAUSE</span><span class="t-zh">尾噪比与物理瓶颈</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">Padded SPSC · alignas(64)</td>
+                <td class="good">1.14 μs</td>
+                <td class="good">3.01 μs</td>
+                <td><span class="t-en">2.64× · Kernel bypass + 40B SBE + isolated 64B cache lines + isolcpus</span><span class="t-zh">2.64× · 内核旁路 + 40B SBE + 独立 64B 缓存行 + CPU 绑核隔离</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Unpadded SPSC (False Sharing)</td>
+                <td class="warn">1.38 μs</td>
+                <td class="warn">23.49 μs</td>
+                <td><span class="t-en">17.08× · 7.80× tail blowup purely from MESI RFO cache-line ping-pong</span><span class="t-zh">17.08× · 仅因 head_/tail_ 同行引发 MESI RFO 乒乓，P99.99 恶化 7.80×</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Mutex + Heap + GC + FIX</td>
+                <td class="bad">17.64 μs</td>
+                <td class="bad">875.16 μs</td>
+                <td><span class="t-en">49.61× · 290.7× slower tail from kernel TCP, futex stalls &amp; Pareto STW GC</span><span class="t-zh">49.61× · 内核 TCP 协议栈、futex 锁睡眠与 STW GC 导致尾延迟慢 290.7×</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="e9-s2">
+          <span class="t-en">2. Interactive Lab: 64-Byte Cache-Line Padding &amp; HDR Tail-Latency CCDF</span>
+          <span class="t-zh">2. 实时交互实验：64 字节缓存行对齐、GC 抖动与 HDR 尾延迟 CCDF</span>
+        </h2>
+
+        <p>
+          <span class="t-en">Toggle <strong>64B Cache-Line Padding (<code>alignas(64)</code>)</strong> vs. <strong>False Sharing</strong> vs. <strong>Mutex + Heap + GC</strong> below, and drag the <strong>GC / OS Jitter</strong> and <strong>Message Rate</strong> sliders. Watch the exact 10,000-sample HDR Complementary CDF (<code>1 − CDF</code> on log-Y axis) shift <strong>P99.99</strong> across two and a half orders of magnitude—from <code>~3 μs</code> to <code>~23 μs</code> to <code>~875 μs</code>—while the right panel contrasts the <strong>40-byte SBE</strong> single-cache-line binary frame against the <strong>178-byte FIX 4.2</strong> 3-line ASCII frame.</span>
+          <span class="t-zh">点击切换下方的 <strong>64B 缓存行对齐（<code>alignas(64)</code>）</strong>、<strong>伪共享无锁队列</strong> 与 <strong>互斥锁 + GC</strong> 架构，并拖动 <strong>GC / OS 抖动率</strong> 与 <strong>报文吞吐速率</strong> 滑块。实时观察基于 10,000 笔物理样本绘制的 HDR 补累积分布曲线（对数纵轴 <code>1 − CDF</code>）如何让 <strong>P99.99</strong> 横跨 2.5 个数量级剧烈位移（<code>~3 μs → ~23 μs → ~875 μs</code>），右侧同步对照 <strong>40B SBE 单缓存行二进制帧</strong> 与 <strong>178B FIX 4.2 三缓存行文本帧</strong>。</span>
+        </p>
+
+        <!-- INTERACTIVE TOY #9 -->
+        <figure class="interactive-figure" id="toy9Figure">
+          <div class="fig-header">
+            <span class="fig-badge">INTERACTIVE TOY 09 · MODULE 30 EXACT HARDWARE LATENCY &amp; WIRE ENGINE</span>
+            <span class="fig-title">
+              <span class="t-en">HDR Tail Latency CCDF (1 − CDF Log-Y) &amp; 40B SBE vs. 178B FIX Frame</span>
+              <span class="t-zh">HDR 尾延迟补分布（对数纵轴 1 − CDF）与 40B SBE vs 178B FIX 帧布局</span>
+            </span>
+          </div>
+          <div class="fig-controls">
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label><span class="t-en">64B Cache-Line &amp; Queue Arch</span><span class="t-zh">64B 缓存行对齐与队列架构</span></label>
+              </div>
+              <div class="ctrl-btn-row">
+                <button class="toy-btn active" id="t9ArchPadded" type="button">alignas(64) ON</button>
+                <button class="toy-btn" id="t9ArchUnpadded" type="button"><span class="t-en">False Sharing</span><span class="t-zh">伪共享 OFF</span></button>
+                <button class="toy-btn" id="t9ArchMutex" type="button">Mutex + GC</button>
+              </div>
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t9Jitter"><span class="t-en">GC / OS Jitter Prob</span><span class="t-zh">GC / OS 抖动概率</span></label>
+                <output id="t9JitterOut">0.40%</output>
+              </div>
+              <input class="distill-range" id="t9Jitter" type="range" min="0.05" max="2.00" step="0.05" value="0.40" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t9Rate"><span class="t-en">Order Rate (k msg/s)</span><span class="t-zh">订单速率 (千笔/秒)</span></label>
+                <output id="t9RateOut">250 k/s</output>
+              </div>
+              <input class="distill-range" id="t9Rate" type="range" min="50" max="500" step="10" value="250" />
+            </div>
+          </div>
+          <div class="fig-kpis">
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">ACTIVE P99.99 LATENCY</span><span class="t-zh">当前架构 P99.99 延迟</span></div>
+              <div class="kpi-val" id="t9KpiP9999">—</div>
+              <div class="kpi-sub" id="t9KpiArchLbl">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">MEDIAN P50 / TAIL RATIO</span><span class="t-zh">中位数 P50 / 尾噪比</span></div>
+              <div class="kpi-val" id="t9KpiP50">—</div>
+              <div class="kpi-sub" id="t9KpiTailRatio">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">P99.99 VS MUTEX+GC</span><span class="t-zh">相对 Mutex+GC 提速</span></div>
+              <div class="kpi-val" id="t9KpiSpeedup">—</div>
+              <div class="kpi-sub" id="t9KpiMutexRef">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">WIRE FRAME (SBE vs FIX)</span><span class="t-zh">线缆帧大小对比</span></div>
+              <div class="kpi-val" style="color:var(--accent)">40 B vs 178 B</div>
+              <div class="kpi-sub"><span class="t-en">4.45× smaller · 1 vs 3 lines</span><span class="t-zh">省 77.5% · 1 vs 3 缓存行</span></div>
+            </div>
+          </div>
+          <div class="fig-canvas-wrap">
+            <canvas id="toy9Canvas" aria-label="HDR Tail Latency Log-Y Complementary CDF and 40B SBE vs 178B FIX Cache Line Layout"></canvas>
+          </div>
+          <figcaption class="fig-caption">
+            <span class="t-en"><strong>Figure 9.</strong> Left: 10,000-sample HDR Complementary CDF (<code>1 − CDF</code> on log<sub>10</sub> Y-axis vs. log<sub>10</sub> latency in μs) reproducing Module 30's exact hardware timing model across <code>alignas(64)</code> Padded SPSC (green), Unpadded False Sharing (amber), and Mutex + Heap + GC (red). Right: 40-byte SBE binary struct fitting inside one 64B L1 cache line vs. 178-byte FIX 4.2 ASCII spilling across 3 lines, plus live <code>head_</code>/<code>tail_</code> cache-line ownership schematic.</span>
+            <span class="t-zh"><strong>图 9.</strong> 左图：与模块 30 物理硬件模型逐字一致的 10,000 样本 HDR 补累积分布（双对数坐标 <code>1 − CDF</code>），同屏呈现 <code>alignas(64)</code> 对齐无锁队列（绿）、伪共享无锁队列（琥珀）与互斥锁 + GC（红）。右图：40 字节 SBE 单缓存行二进制帧 vs 178 字节 FIX 4.2 三缓存行文本帧对比，以及 <code>head_</code>/<code>tail_</code> 缓存行归属示意图。</span>
+          </figcaption>
+        </figure>
+
+        <div class="essay-lab-footer">
+          <div class="elf-text">
+            <span class="elf-kicker"><span class="t-en">INSPECT BYTE-BY-BYTE FIX &amp; SBE HEX FRAMES</span><span class="t-zh">逐字节解剖 FIX 4.2 / SBE 十六进制帧与尾延迟瀑布</span></span>
+            <span class="elf-title"><span class="t-en">FIX 4.2 / SBE Wire Protocol &amp; Lock-Free Tail Latency Lab (Module 30)</span><span class="t-zh">FIX 4.2 / SBE 协议解码与低延迟硬件遥测实验室（模块 30）</span></span>
+          </div>
+          <div class="elf-actions">
+            <a class="btn-lab" href="../30-fix-sbe-low-latency/fix_latency_lab.html">
+              <span class="t-en">Launch FIX / SBE Latency Lab →</span><span class="t-zh">打开 FIX / SBE 延迟实验室 →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="essay-nav-row">
+          <button class="essay-nav-btn" data-jump-essay="essay8" type="button">
+            <span class="en-k"><span class="t-en">← PREVIOUS ESSAY</span><span class="t-zh">← 上一篇</span></span>
+            <span class="en-t"><span class="t-en">VIII · The Three Iron Doors Before Real Money</span><span class="t-zh">卷八 · 盘前防火墙、保证金强平与 T+1 对账</span></span>
+          </button>
+          <button class="essay-nav-btn essay-nav-btn--next" data-jump-essay="essay10" type="button">
+            <span class="en-k"><span class="t-en">NEXT ESSAY →</span><span class="t-zh">下一篇 →</span></span>
+            <span class="en-t"><span class="t-en">X · Snowball Knock-In Gamma Flips, Heston Skew &amp; American LSM</span><span class="t-zh">卷十 · 雪球敲入 Gamma 翻转、Heston 偏斜与美式 LSM</span></span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===================================================================== -->
+    <!-- ESSAY X: EXOTICS, SNOWBALL GAMMA FLIPS, HESTON & AMERICAN LSM         -->
+    <!-- ===================================================================== -->
+    <article class="essay-panel" id="essay10" data-essay-id="essay10">
+      <header class="article-header">
+        <div class="art-kicker">
+          <span class="t-en">ESSAY X · STRUCTURED EXOTICS, STOCHASTIC VOLATILITY &amp; OPTIMAL STOPPING</span>
+          <span class="t-zh">卷十 · 结构化奇异期权、随机波动率与最优停时边界</span>
+        </div>
+        <h1 class="art-title">
+          <span class="t-en">Snowball Knock-In Gamma Flips, Heston Skew &amp; the American LSM Boundary</span>
+          <span class="t-zh">雪球敲入 Gamma 翻转、Heston 波动率偏斜与美式期权 LSM 边界</span>
+        </h1>
+        <p class="art-deck">
+          <span class="t-en">Why do equity index selloffs suddenly accelerate right as they pierce an 80% barrier? Because an Autocallable Snowball hides a violent Gamma sign flip at the Knock-In threshold—turning stabilizing dealers into forced crash sellers—while Heston stochastic volatility and Longstaff–Schwartz regression price the skew and early-exercise boundaries that flat Black–Scholes misses.</span>
+          <span class="t-zh">为什么指数下跌在击穿 80% 关口时往往突然失速加速？因为自动赎回雪球结构在敲入线附近隐藏着剧烈的 Gamma 正负翻转——让原本逢低买入稳盘的做市商瞬间转变为顺势砸盘的强平卖方；与此同时，Heston 随机波动率与 Longstaff–Schwartz 回归补齐了平面 Black–Scholes 看不见的偏斜与美式提前行权边界。</span>
+        </p>
+        <div class="byline-grid">
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">1Y SNOWBALL PV</span><span class="t-zh">1 年期雪球现值</span></div>
+            <div class="byline-val">97.19% Par (KO 74.7%)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">DELTA PEAK &amp; FLIP</span><span class="t-zh">Delta 峰值与翻转点</span></div>
+            <div class="byline-val">Δ = +1.127 @ S ≈ 81%</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">HESTON 85–115 SKEW</span><span class="t-zh">Heston 85–115 偏斜</span></div>
+            <div class="byline-val">+6.95% (ρ = −0.70)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">AMERICAN PUT EEP</span><span class="t-zh">美式看跌提前行权溢价</span></div>
+            <div class="byline-val">+$0.51–$0.65 (S* ≈ $80.7)</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="essay-body">
+        <h2 id="e10-s1">
+          <span class="t-en">1. The Dealer Hedge Trap: How Delta Exceeds 1.0 and Flips Sign at Knock-In</span>
+          <span class="t-zh">1. 交易商对冲陷阱：Delta 如何突破 1.0 并在敲入线剧烈翻转</span>
+        </h2>
+
+        <p class="drop-cap">
+          <span class="t-en">An Autocallable Snowball looks deceptively simple to retail buyers: earn a rich <strong>14% annualized coupon</strong> if the index ever closes above <strong>Knock-Out (KO = 103%)</strong> on a monthly observation date or never touches <strong>Knock-In (KI = 80%)</strong>; only if KI breaches without a subsequent KO do you absorb full downside loss <code>min(0, S<sub>T</sub>/S<sub>0</sub> − 1)</code>. Economically, the investor is <strong>short a Down-and-In Put</strong> plus short an upside cap. Right above <code>KI = 80%</code>, a tiny 1% index drop risks flipping a +14% coupon note into an unhedged −20% loss—driving investor Delta <em>above</em> <code>1.0</code> (peaking at <strong>+1.127</strong> around <code>S = 81%</code>)!<span class="fn-ref">[1]</span></span>
+          <span class="t-zh">自动赎回雪球在产品说明书里看起来像一张高息债券：只要指数在每月观察日高于<strong>敲出线（KO = 103%）</strong>或全程未触碰<strong>敲入线（KI = 80%）</strong>，投资者即可拿走 <strong>14% 年化票息</strong>；仅当跌破敲入且到期未敲出时才承担 <code>min(0, S<sub>T</sub>/S<sub>0</sub> − 1)</code> 的下跌本金亏损。从衍生品拆解看，投资者本质上<strong>卖出了一张向下敲入看跌期权</strong>并放弃了上方涨幅。在刚高于 <code>KI = 80%</code> 的悬崖边，指数每多跌 1%，票息归零叠加瞬间浮亏 −20% 的风险骤增，导致投资者 Delta 罕见地<strong>突破 1.0</strong>（在 <code>S = 81%</code> 处飙升至 <strong>+1.127</strong>）！<span class="fn-ref">[1]</span></span>
+        </p>
+
+        <div class="dual-callouts">
+          <div class="callout callout-intuition">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">PLAIN-LANGUAGE INTUITION · WHY DEALERS BUY ABOVE 82% AND DUMP BELOW 80%</span><span class="t-zh">白话直觉 · 为什么交易商在 82% 上方逢低托盘，跌破 80% 后却反手砸盘</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">The issuing dealer is <strong>short the Snowball</strong> (opposite sign to the investor), so to stay delta-neutral the dealer must hold <code>+Δ<sub>inv</sub></code> index futures. Between <code>98%</code> and <code>82%</code>, as the market falls, investor Delta climbs from <code>+0.61</code> to <code>+1.13</code>—meaning the dealer is <strong>Long Gamma</strong> and stabilizes the market by <em>buying</em> futures on dips. The instant spot pierces <strong>KI = 80%</strong>, the barrier cliff disappears and the note collapses into a plain <code>Δ ≈ 1.00</code> forward (or lower on unwinds). Investor Gamma flips from negative to positive, flipping the <strong>Dealer into Short Gamma</strong>: the dealer's required hedge drops from <code>1.13</code> toward <code>0.98</code>, forcing dealers to <strong>sell index futures directly into the crash</strong>!<span class="fn-ref">[2]</span></span>
+                <span class="t-zh">发行雪球的券商交易商处于<strong>空头（与投资者盈亏相反）</strong>，为保持 Delta 中性，交易商必须持有 <code>+Δ<sub>inv</sub></code> 手股指期货多单。当指数从 <code>98%</code> 跌到 <code>82%</code> 时，投资者 Delta 从 <code>+0.61</code> 升至 <code>+1.13</code>，交易商处于<strong>正 Gamma（Long Gamma）</strong>状态，越跌越买期货对冲，客观上起到了托盘稳市的作用。可一旦指数击穿 <strong>KI = 80%</strong>，障碍悬崖消失，雪球退化为 <code>Δ ≈ 1.00</code> 的线性多头，交易商瞬间翻转为<strong>负 Gamma（Short Gamma）</strong>：原本超配的 <code>1.13</code> 期货多单必须急速砍仓回落至 <code>0.98</code> 以下——被迫<strong>在暴跌最惨烈时顺势抛售股指期货</strong>！<span class="fn-ref">[2]</span></span>
+              </p>
+            </div>
+          </div>
+
+          <div class="callout callout-math">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">FORMAL MATH · COUPLED 2-STATE BARRIER PDE, HESTON SV &amp; LONGSTAFF–SCHWARTZ LSM</span><span class="t-zh">数理推导 · 耦合双态障碍 PDE、Heston 随机波动率与美式 LSM 最优停时</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">Pricing path-dependent Knock-In requires a coupled 2-state Black–Scholes PDE for <code>V<sub>unhit</sub>(S, t)</code> and <code>V<sub>hit</sub>(S, t)</code> with boundary coupling <code>V<sub>unhit</sub>(S, t) = V<sub>hit</sub>(S, t)</code> for <code>S ≤ KI</code> and monthly KO reset <code>V = 1 + c·t<sub>m</sub></code> for <code>S ≥ KO</code>. To capture the real <strong>+6.95% put skew</strong>, Heston couples spot and variance with negative correlation <code>ρ &lt; 0</code>; for American puts, Longstaff–Schwartz (2001) regresses discounted continuation values onto Laguerre polynomials to locate the free exercise boundary <code>S*(t)</code>:</span>
+                <span class="t-zh">敲入路径依赖的精确求解需要耦合双态 PDE（未敲入 <code>V<sub>unhit</sub></code> 与已敲入 <code>V<sub>hit</sub></code>），满足每日 <code>S ≤ KI</code> 时切换 <code>V<sub>unhit</sub> = V<sub>hit</sub></code> 及每月 <code>S ≥ KO</code> 时按 <code>1 + c·t<sub>m</sub></code> 赎回。为刻画真实 <strong>+6.95% 看跌偏斜</strong>，Heston 引入负相关 <code>ρ &lt; 0</code> 的方差过程；而美式期权则通过 Longstaff–Schwartz（2001）拉盖尔多项式回归求解提前行权自由边界 <code>S*(t)</code>：</span>
+              </p>
+              <div class="math-block">
+                dv<sub>t</sub> = κ(θ − v<sub>t</sub>)dt + ξ√v<sub>t</sub> dW<sub>t</sub><sup>v</sup> &nbsp; (⟨dW<sup>S</sup>, dW<sup>v</sup>⟩ = ρ dt) &nbsp;&nbsp;|&nbsp;&nbsp;
+                V<sub>Am</sub>(t, S) = max(K − S, &nbsp; E[e<sup>−rΔt</sup> V<sub>Am</sub>(t+Δt, S<sub>t+Δt</sub>) | S<sub>t</sub>])
+                <span class="m-note">Dealer Hedge = +Δ<sub>inv</sub>, Dealer Γ = −∂²V<sub>inv</sub>/∂S² · LSM Laguerre basis: L₀=1, L₁=1−x, L₂=1−2x+½x² (x=S/K) · S*(T)=K</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><span class="t-en">EXOTIC ENGINE</span><span class="t-zh">奇异定价引擎</span></th>
+                <th><span class="t-en">MODULE 34 BENCHMARK</span><span class="t-zh">模块 34 实证结果</span></th>
+                <th><span class="t-en">RISK &amp; ARBITRAGE INSIGHT</span><span class="t-zh">风控与无套利含义</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">Snowball Autocall</td>
+                <td class="warn">PV 97.19 · Δ<sub>max</sub> = +1.127</td>
+                <td><span class="t-en">P(KO) 74.7% + P(Full) 4.0% + P(KI Loss) 21.3% = 100.0%; Gamma flips sign at S ≈ 81.6%</span><span class="t-zh">三态概率严格归一为 100.0%；在 S ≈ 81.6% 附近发生剧烈 Gamma 正负翻转</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Heston SV (ρ = −0.70)</td>
+                <td class="good">85–115 Skew +6.95%</td>
+                <td><span class="t-en">Negative spot–vol correlation creates realistic OTM put skew &amp; 0.36% butterfly wings</span><span class="t-zh">负股波相关性内生出真实虚值看跌偏斜与 0.36% 蝶式肥尾凸性</span></td>
+              </tr>
+              <tr>
+                <td class="mono">American Put LSM / CRR</td>
+                <td class="good">Am $7.97–$8.11 vs Eu $7.46</td>
+                <td><span class="t-en">Strict EEP ≥ 0 (zero violation); optimal exercise boundary S*(t) rises from ~$80.7 to K = $100</span><span class="t-zh">提前行权溢价严格非负；最优停时边界 S*(t) 随临近到期从 ~$80.7 单调升至 K = $100</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="e10-s2">
+          <span class="t-en">2. Interactive Lab: Live 2-State Snowball PDE Gamma Flip &amp; American S*(t) Tree</span>
+          <span class="t-zh">2. 实时交互实验：双态雪球 PDE Gamma 翻转与美式期权提前行权边界 S*(t)</span>
+        </h2>
+
+        <p>
+          <span class="t-en">In <strong>Snowball Delta &amp; Gamma Flip</strong> mode, drag <strong>Spot S</strong> across the <strong>Knock-In barrier (80%)</strong> and adjust <strong>Volatility σ</strong> or <strong>KI Level</strong>—a real-time coupled 2-state implicit PDE solves noiseless <code>PV(S)</code>, <code>Δ(S)</code>, and <code>Γ(S)</code> on every frame, showing the exact spot where Dealer Gamma flips from stabilizing Long Gamma into crash-accelerating Short Gamma. Switch to <strong>American LSM Boundary S*(t)</strong> to run an exact 120-step binomial tree contrasting American vs. European Put value and plotting the free stopping boundary <code>S*(t)</code>.</span>
+          <span class="t-zh">在<strong>雪球 Delta 与 Gamma 翻转</strong>模式下，拖动<strong>当前标的价格 S</strong> 穿越 <strong>80% 敲入线</strong>并调节<strong>波动率 σ</strong> 与<strong>敲入阈值 KI</strong>——浏览器内实时运行耦合双态隐式 PDE，零噪音求解 <code>PV(S)</code>、<code>Δ(S)</code> 与 <code>Γ(S)</code>，精确定位交易商由正 Gamma 稳盘切换为负 Gamma 砸盘的翻转临界点。点击切换至<strong>美式 LSM 边界 S*(t)</strong>，即刻运行精确 120 步二叉树，直观对照美式与欧式看跌期权价值及最优提前行权边界 <code>S*(t)</code>。</span>
+        </p>
+
+        <!-- INTERACTIVE TOY #10 -->
+        <figure class="interactive-figure" id="toy10Figure">
+          <div class="fig-header">
+            <span class="fig-badge">INTERACTIVE TOY 10 · LIVE COUPLED 2-STATE PDE &amp; 120-STEP CRR BOUNDARY ENGINE</span>
+            <span class="fig-title">
+              <span class="t-en">Autocallable Snowball Delta / Gamma Flip &amp; American Put Free Boundary S*(t)</span>
+              <span class="t-zh">自动赎回雪球 Delta / Gamma 翻转曲线与美式看跌提前行权边界 S*(t)</span>
+            </span>
+          </div>
+          <div class="fig-controls">
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label><span class="t-en">Exotic Solver Mode</span><span class="t-zh">奇异定价视图</span></label>
+              </div>
+              <div class="ctrl-btn-row">
+                <button class="toy-btn active" id="t10ModeSnowball" type="button"><span class="t-en">Snowball Γ Flip</span><span class="t-zh">雪球 Γ 翻转</span></button>
+                <button class="toy-btn" id="t10ModeLsm" type="button"><span class="t-en">American S*(t)</span><span class="t-zh">美式边界 S*(t)</span></button>
+              </div>
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t10Spot"><span class="t-en">Spot Price S / S₀</span><span class="t-zh">当前标的价格 S</span></label>
+                <output id="t10SpotOut">82%</output>
+              </div>
+              <input class="distill-range" id="t10Spot" type="range" min="66" max="114" step="1" value="82" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t10Vol"><span class="t-en">Implied Volatility σ</span><span class="t-zh">年化波动率 σ</span></label>
+                <output id="t10VolOut">24%</output>
+              </div>
+              <input class="distill-range" id="t10Vol" type="range" min="12" max="50" step="1" value="24" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t10Ki"><span class="t-en">Knock-In Barrier KI</span><span class="t-zh">雪球敲入线 KI</span></label>
+                <output id="t10KiOut">80%</output>
+              </div>
+              <input class="distill-range" id="t10Ki" type="range" min="68" max="90" step="2" value="80" />
+            </div>
+          </div>
+          <div class="fig-kpis">
+            <div class="kpi-box">
+              <div class="kpi-lbl" id="t10Lbl1">SNOWBALL FAIR PV</div>
+              <div class="kpi-val" id="t10Kpi1">—</div>
+              <div class="kpi-sub" id="t10Sub1">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl" id="t10Lbl2">INVESTOR DELTA Δ</div>
+              <div class="kpi-val" id="t10Kpi2">—</div>
+              <div class="kpi-sub" id="t10Sub2">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl" id="t10Lbl3">DEALER GAMMA REGIME</div>
+              <div class="kpi-val" id="t10Kpi3">—</div>
+              <div class="kpi-sub" id="t10Sub3">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl" id="t10Lbl4">GAMMA FLIP SPOT</div>
+              <div class="kpi-val" id="t10Kpi4">—</div>
+              <div class="kpi-sub" id="t10Sub4">—</div>
+            </div>
+          </div>
+          <div class="fig-canvas-wrap">
+            <canvas id="toy10Canvas" aria-label="Autocallable Snowball Delta and Gamma Flip across KI and KO Barriers and American Put Early Exercise Boundary"></canvas>
+          </div>
+          <figcaption class="fig-caption">
+            <span class="t-en"><strong>Figure 10.</strong> Snowball mode: Coupled 2-state implicit PDE (<code>KO = 103%</code>, <code>Coupon = 14%</code>, <code>r = 2.5%</code>, <code>q = 1.5%</code>) showing Investor Delta peaking above <code>1.0</code> right above KI (left) and Dealer Gamma flipping from stabilizing Long Gamma (green) into forced-selling Short Gamma (red) across the KI cliff (right). American S*(t) mode: Exact 120-step CRR early-exercise boundary <code>S*(t)</code> (left) and American vs. European Put value + Early Exercise Premium wedge (right).</span>
+            <span class="t-zh"><strong>图 10.</strong> 雪球模式：耦合双态隐式 PDE（<code>KO = 103%</code>、<code>票息 14%</code>、<code>r = 2.5%</code>、<code>q = 1.5%</code>），左图展示投资者 Delta 在敲入线上方突破 <code>1.0</code> 的峰值，右图呈现交易商 Gamma 穿越敲入悬崖时从正 Gamma 稳盘（绿）翻转为负 Gamma 强平卖压（红）。美式模式：精确 120 步二叉树提前行权边界 <code>S*(t)</code>（左）与美式/欧式看跌价值及提前行权溢价 EEP（右）。</span>
+          </figcaption>
+        </figure>
+
+        <div class="essay-lab-footer">
+          <div class="elf-text">
+            <span class="elf-kicker"><span class="t-en">RUN 50,000-PATH MULTI-CORE WEB WORKER MONTE CARLO</span><span class="t-zh">在多核 Web Worker 中跑满 50,000 条蒙特卡洛路径</span></span>
+            <span class="elf-title"><span class="t-en">Exotic Snowball, Heston SV &amp; American Put LSM Pricing Lab (Module 34)</span><span class="t-zh">雪球奇异期权、Heston 随机波动率与美式 LSM 实验室（模块 34）</span></span>
+          </div>
+          <div class="elf-actions">
+            <a class="btn-lab" href="../34-exotic-snowball-heston-lsm/exotic_snowball_lab.html">
+              <span class="t-en">Launch Exotic Snowball &amp; LSM Lab →</span><span class="t-zh">打开雪球与美式 LSM 实验室 →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="essay-nav-row">
+          <button class="essay-nav-btn" data-jump-essay="essay9" type="button">
+            <span class="en-k"><span class="t-en">← PREVIOUS ESSAY</span><span class="t-zh">← 上一篇</span></span>
+            <span class="en-t"><span class="t-en">IX · Wire Protocols, 40B SBE &amp; 64-Byte False Sharing</span><span class="t-zh">卷九 · 线缆协议、40B SBE 与 64 字节伪共享</span></span>
+          </button>
+          <button class="essay-nav-btn essay-nav-btn--next" data-jump-essay="essay11" type="button">
+            <span class="en-k"><span class="t-en">NEXT ESSAY →</span><span class="t-zh">下一篇 →</span></span>
+            <span class="en-t"><span class="t-en">XI · On-Chain Market Making: Uniswap v3 LVR vs. CLOB Flow</span><span class="t-zh">卷十一 · 链上做市：Uniswap v3 集中流动性 LVR 与窄区间陷阱</span></span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===================================================================== -->
+    <!-- ESSAY XI: ON-CHAIN MARKET MAKING (UNISWAP V3 LVR vs CLOB)             -->
+    <!-- ===================================================================== -->
+    <article class="essay-panel" id="essay11" data-essay-id="essay11">
+      <header class="article-header">
+        <div class="art-kicker">
+          <span class="t-en">ESSAY XI · DECENTRALIZED MARKET MICROSTRUCTURE &amp; ADVERSE SELECTION</span>
+          <span class="t-zh">卷十一 · 链上微观结构、集中流动性与逆向选择毒流</span>
+        </div>
+        <h1 class="art-title">
+          <span class="t-en">The Narrow Range Trap: Uniswap v3 LVR vs. CLOB Adverse Selection</span>
+          <span class="t-zh">窄区间陷阱：Uniswap v3 集中流动性 LVR 对比中心化订单簿逆向选择</span>
+        </h1>
+        <p class="art-deck">
+          <span class="t-en">Concentrating liquidity into a tight Uniswap v3 price range multiplies fee APR by 10×–100× on dashboards—so why do narrow-range LPs bleed money? Because Milionis Loss-Versus-Rebalancing (LVR) scales linearly with capital efficiency <code>E</code> while Brownian range-exit re-centering drag explodes quadratically as <code>O(E²)</code>.</span>
+          <span class="t-zh">把 Uniswap v3 流动性收窄到极窄价格区间，在收益面板上能让手续费 APR 暴涨 10 到 100 倍——可为什么窄区间做市商（LP）往往亏得最惨？因为 Milionis 再平衡损失（LVR）随资金效率 <code>E</code> 线性放大，而出界重置磨损更按 <code>O(E²)</code> 二次方井喷，彻底吞噬表观高息。</span>
+        </p>
+        <div class="byline-grid">
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">MILIONIS LVR LAW</span><span class="t-zh">Milionis LVR 定律</span></div>
+            <div class="byline-val">LVR<sub>APR</sub> = (σ² / 8) · E</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">CONCENTRATION E</span><span class="t-zh">对称区间杠杆 E</span></div>
+            <div class="byline-val">E = 1 / (1 − 1/√k)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">EXIT TIME LAW</span><span class="t-zh">布朗首次出界期望</span></div>
+            <div class="byline-val">E[τ] = (ln k)² / σ²</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">PY ↔ JS PARITY</span><span class="t-zh">跨语言数值精度</span></div>
+            <div class="byline-val">&lt; 1.0e-10 (Exact)</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="essay-body">
+        <h2 id="e11-s1">
+          <span class="t-en">1. Why Stale On-Chain Quotes Pay Arbitrageurs Every Block</span>
+          <span class="t-zh">1. 为什么静态链上曲线在每个区块都在向套利者缴税</span>
+        </h2>
+
+        <p class="drop-cap">
+          <span class="t-en">On a centralized Limit Order Book (CLOB), an Avellaneda–Stoikov market maker cancels and re-quotes in microseconds whenever an external price ticks—paying zero stale-quote rent unless outraced. An Automated Market Maker (AMM) like Uniswap v3 cannot cancel quotes between blocks: its passive invariant curve <code>(x + L/√P<sub>b</sub>)(y + L√P<sub>a</sub>) = L²</code> leaves standing limit orders across every price inside <code>[P<sub>a</sub>, P<sub>b</sub>]</code>. Whenever the CEX reference price moves by <code>dP</code>, informed arbitrageurs immediately pick off the stale AMM curve, extracting exact continuous-time adverse selection known as <strong>Loss-Versus-Rebalancing (LVR)</strong>.<span class="fn-ref">[1]</span></span>
+          <span class="t-zh">在中心化限价订单簿（CLOB）上，Avellaneda–Stoikov 做市商一旦监测到外部价格跳动就能在微秒内撤单改价；而 Uniswap v3 这类自动做市商（AMM）在区块间隙无法主动撤单——它的被动恒定乘积曲线 <code>(x + L/√P<sub>b</sub>)(y + L√P<sub>a</sub>) = L²</code> 在整个 <code>[P<sub>a</sub>, P<sub>b</sub>]</code> 区间持续挂出静态报价。每当中心化交易所公允价跳动 <code>dP</code>，套利机器人就会第一时间吃干抹净链上的过期报价，持续抽走被称为<strong>再平衡损失（LVR）</strong>的逆向选择税。<span class="fn-ref">[1]</span></span>
+        </p>
+
+        <div class="dual-callouts">
+          <div class="callout callout-intuition">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">PLAIN-LANGUAGE INTUITION · IMPERMANENT LOSS IS REVERSIBLE; LVR IS PERMANENT</span><span class="t-zh">白话直觉 · 无常损失可随价格回归而消失，LVR 却是不可逆的现金失血</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">Many LPs mistakenly believe that if ETH bounces from $3,000 → $3,600 → $3,000, their loss resets to zero because Impermanent Loss (IL) is path-independent. What they forget is the dynamic hedge benchmark: a CLOB trader holding the exact same delta at every instant would have sold high at $3,600 and bought back low at $3,000—pocketing real cash profit. The AMM LP gave that exact cash profit to block-top arbitrageurs! Tightening <code>[P<sub>a</sub>, P<sub>b</sub>]</code> to <code>±5%</code> multiplies capital efficiency to <strong>41.5×</strong>, amplifying both fee yield AND LVR by 41.5×—while causing the price to escape your range ~37× more often per year, triggering the <strong>Narrow Range Trap</strong>.<span class="fn-ref">[2]</span></span>
+                <span class="t-zh">许多 LP 误以为只要 ETH 从 $3,000 涨到 $3,600 再跌回 $3,000，因为无常损失（IL）归零就没有亏钱。他们忽略了动态对冲基准：持有完全相同瞬时 Delta 的 CLOB 交易员在高位卖出、低位买回，早已落袋一笔真金白银；而 AMM 做市商把这笔钱原封不动送给了区块头部的套利者！把区间 <code>[P<sub>a</sub>, P<sub>b</sub>]</code> 收窄到 <code>±5%</code> 固然把资金效率放大到 <strong>41.5×</strong>，可它不仅将 LVR 同步放大 41.5 倍，更让价格出界重置频率激增数十倍，一脚踩进<strong>窄区间陷阱</strong>。<span class="fn-ref">[2]</span></span>
+              </p>
+            </div>
+          </div>
+
+          <div class="callout callout-math">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">FORMAL MATH · MILIONIS ET AL. (2022) LVR &amp; BROWNIAN FIRST-EXIT QUADRATIC TRAP</span><span class="t-zh">数理推导 · Milionis (2022) LVR 闭式定理与布朗出界二次方磨损</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">By Itô's lemma applied to the concave LP value function <code>V<sub>LP</sub>(P)</code> with short gamma <code>Γ<sub>LP</sub> = −½ L P<sup>−3/2</sup></code>, instantaneous LVR is strictly proportional to variance <code>σ²</code> and concentration leverage <code>E = L / L<sub>v2</sub></code>. Meanwhile, expected first-exit time from symmetric log-band <code>[−ln k, +ln k]</code> is <code>E[τ] = (ln k)² / σ²</code>, yielding annual re-centering swap drag that scales quadratically as <code>O(E²)</code>:</span>
+                <span class="t-zh">对凹性做市价值函数 <code>V<sub>LP</sub>(P)</code>（负 Gamma <code>Γ<sub>LP</sub> = −½ L P<sup>−3/2</sup></code>）应用伊藤引理，瞬时 LVR 严格正比于方差 <code>σ²</code> 与集中度杠杆 <code>E = L / L<sub>v2</sub></code>；而几何布朗运动离开对称对数区间 <code>[−ln k, +ln k]</code> 的期望首次出界时间为 <code>E[τ] = (ln k)² / σ²</code>，导致年化出界重置手续费磨损按 <code>O(E²)</code> 增长：</span>
+              </p>
+              <div class="math-block">
+                LVR<sub>APR</sub> = <span class="math-frac"><span class="num-part">σ<sup>2</sup></span><span class="den-part">8</span></span> · E &nbsp;&nbsp;,&nbsp;&nbsp;
+                Fee<sub>APR</sub> = 365 · f · Turnover · E &nbsp;&nbsp;,&nbsp;&nbsp;
+                Drag<sub>rebal</sub> = <span class="math-frac"><span class="num-part">f · σ<sup>2</sup></span><span class="den-part">2 (ln k)<sup>2</sup></span></span> ∼ O(E<sup>2</sup>)
+                <span class="m-note">Symmetric range [P₀/k, P₀·k] ⇒ E = 1 / (1 − 1/√k) · Instantaneous Break-Even Vol: σ* = √(8 · Fee<sub>v2</sub>) · Net APR = Fee − LVR − Drag</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><span class="t-en">RANGE WIDTH [P<sub>a</sub>, P<sub>b</sub>]</span><span class="t-zh">对称做市区间</span></th>
+                <th><span class="t-en">EFFICIENCY E</span><span class="t-zh">资金效率 E</span></th>
+                <th><span class="t-en">LVR @ σ = 80%</span><span class="t-zh">σ=80% 瞬时 LVR</span></th>
+                <th><span class="t-en">ECONOMIC REGIME (30 bp, 0.08×/d)</span><span class="t-zh">经济学状态（30bp 费率，0.08× 日换手）</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">Full Range v2 [0, ∞)</td>
+                <td class="mono">1.00×</td>
+                <td class="good">8.00% / yr</td>
+                <td><span class="t-en">Baseline σ²/8 toxicity (+0.8%/yr net); never exits range (0 re-centerings/yr)</span><span class="t-zh">基准 σ²/8 逆向选择成本（净 +0.8%/年）；永不出界（年重置 0 次）</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Wide v3 (±30%, k=1.30)</td>
+                <td class="mono">8.13×</td>
+                <td class="warn">65.1% / yr</td>
+                <td><span class="t-en">Positive Net Carry (+4.8%/yr after 9 exits/yr): peaks near ±15% (+6.3%/yr)</span><span class="t-zh">净收益为正（扣 9 次出界净 +4.8%/年）；在 ±15% 附近达峰（+6.3%/年）</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Tight v3 (±3%, k=1.03)</td>
+                <td class="bad">68.16×</td>
+                <td class="bad">545.3% / yr</td>
+                <td><span class="t-en">NARROW RANGE TRAP: 732 exits/yr add −109.9% swap drag → −58.1%/yr Net APR!</span><span class="t-zh">窄区间陷阱：年出界 732 次叠加 −109.9% 重置磨损 → 扣费净收益暴跌至 −58.1%/年！</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="e11-s2">
+          <span class="t-en">2. Interactive Lab: Fee APR vs. Milionis LVR &amp; the Narrow Range Trap</span>
+          <span class="t-zh">2. 实时交互实验：手续费 APR、Milionis LVR 毒性与窄区间陷阱曲线</span>
+        </h2>
+
+        <p>
+          <span class="t-en">Drag the <strong>Range Half-Width (±%)</strong> slider left toward <code>±2%</code> and adjust <strong>Annual Volatility σ</strong> or <strong>Daily Turnover</strong> below. Watch the left chart plot exact <strong>Fee APR (green)</strong>, <strong>LVR + Rebalance Toxicity APR (red)</strong>, and <strong>Net LP APR (cyan)</strong> across every concentration level—visibly revealing the exact peak width and the red <strong>Narrow Range Trap</strong> cliff where tightening <code>[P<sub>a</sub>, P<sub>b</sub>]</code> destroys LP capital. The right chart renders the exact concave Uniswap v3 LP payoff vs. 50/50 HODL tangent across spot ratios.</span>
+          <span class="t-zh">向左拖动<strong>区间半宽（±%）</strong>滑块收紧至 <code>±2%</code>，并调节<strong>年化波动率 σ</strong> 与<strong>池内日换手率</strong>。左图精确绘制全区间的<strong>手续费 APR（绿）</strong>、<strong>LVR + 出界重置毒性 APR（红）</strong>与<strong>扣费净 APR（青）</strong>，直观暴露最优做市宽度与红色<strong>窄区间陷阱</strong>悬崖；右图同步呈现 Uniswap v3 凹性 LP 资产曲线与 50/50 静态持币（HODL）切线的无常损失缺口。</span>
+        </p>
+
+        <!-- INTERACTIVE TOY #11 -->
+        <figure class="interactive-figure" id="toy11Figure">
+          <div class="fig-header">
+            <span class="fig-badge">INTERACTIVE TOY 11 · MODULE 35 EXACT UNISWAP V3 &amp; MILIONIS LVR ENGINE</span>
+            <span class="fig-title">
+              <span class="t-en">Fee APR vs. LVR = (σ²/8)·E Toxicity &amp; Narrow Range Trap Sweep</span>
+              <span class="t-zh">手续费 APR 对比 LVR = (σ²/8)·E 毒性与窄区间陷阱扫描图</span>
+            </span>
+          </div>
+          <div class="fig-controls">
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t11Width"><span class="t-en">Range Width k (P₀/k..P₀k)</span><span class="t-zh">集中区间宽度 k (±%)</span></label>
+                <output id="t11WidthOut">±15% (k=1.15)</output>
+              </div>
+              <input class="distill-range" id="t11Width" type="range" min="1.02" max="2.00" step="0.01" value="1.15" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t11Sigma"><span class="t-en">Annual Volatility σ</span><span class="t-zh">年化波动率 σ</span></label>
+                <output id="t11SigmaOut">80%</output>
+              </div>
+              <input class="distill-range" id="t11Sigma" type="range" min="20" max="140" step="5" value="80" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t11Turn"><span class="t-en">Daily Pool Turnover</span><span class="t-zh">池日换手率 (Vol/TVL)</span></label>
+                <output id="t11TurnOut">0.08×</output>
+              </div>
+              <input class="distill-range" id="t11Turn" type="range" min="0.03" max="0.40" step="0.01" value="0.08" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label><span class="t-en">Pool Fee Tier</span><span class="t-zh">手续费档位</span></label>
+              </div>
+              <div class="ctrl-btn-row">
+                <button class="toy-btn" id="t11Fee5" type="button">5 bps (0.05%)</button>
+                <button class="toy-btn active" id="t11Fee30" type="button">30 bps (0.30%)</button>
+              </div>
+            </div>
+          </div>
+          <div class="fig-kpis">
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">CAPITAL EFFICIENCY E</span><span class="t-zh">资金效率放大倍数 E</span></div>
+              <div class="kpi-val" id="t11KpiEff">—</div>
+              <div class="kpi-sub" id="t11KpiRange">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">IN-RANGE FEE APR</span><span class="t-zh">区间内手续费 APR</span></div>
+              <div class="kpi-val" id="t11KpiFee">—</div>
+              <div class="kpi-sub" id="t11KpiBeVol">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">LVR + REBAL TOXICITY</span><span class="t-zh">LVR + 出界重置毒性</span></div>
+              <div class="kpi-val" id="t11KpiLvr">—</div>
+              <div class="kpi-sub" id="t11KpiExits">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl"><span class="t-en">NET LP APR (AFTER REBAL)</span><span class="t-zh">扣重置净 LP APR</span></div>
+              <div class="kpi-val" id="t11KpiNet">—</div>
+              <div class="kpi-sub" id="t11KpiTrap">—</div>
+            </div>
+          </div>
+          <div class="fig-canvas-wrap">
+            <canvas id="toy11Canvas" aria-label="Uniswap v3 Fee APR vs Milionis LVR Toxicity Narrow Range Trap and LP vs HODL Payoff"></canvas>
+          </div>
+          <figcaption class="fig-caption">
+            <span class="t-en"><strong>Figure 11.</strong> Left: Exact Module 35 sweep of Fee APR (green), LVR + Rebalance Drag (red), and Net LP APR (cyan) across range concentration <code>k ∈ [1.02, 2.00]</code>. Tightening into the red shaded zone triggers the <strong>Narrow Range Trap</strong> where <code>O(E²)</code> boundary exits crush fee carry. Right: Concave Uniswap v3 LP portfolio value vs. linear 50/50 HODL benchmark across price moves <code>0.5×..1.7×</code>, highlighting active tick boundaries <code>[P<sub>a</sub>, P<sub>b</sub>]</code>.</span>
+            <span class="t-zh"><strong>图 11.</strong> 左图：与模块 35 严格一致的手续费 APR（绿）、LVR + 重置磨损（红）与净 LP APR（青）全区间扫描；向左收窄进入红色阴影区即触发 <code>O(E²)</code> <strong>窄区间陷阱</strong>。右图：价格变动 <code>0.5×..1.7×</code> 下的 Uniswap v3 凹性做市净值与 50/50 静态持币基准对比，标出激活边界 <code>[P<sub>a</sub>, P<sub>b</sub>]</code>。</span>
+          </figcaption>
+        </figure>
+
+        <div class="essay-lab-footer">
+          <div class="elf-text">
+            <span class="elf-kicker"><span class="t-en">EXPLORE AMM LVR + PERPETUAL FUNDING CASH-AND-CARRY</span><span class="t-zh">深度体验 AMM LVR 与永续合约资金费率套利</span></span>
+            <span class="elf-title"><span class="t-en">DeFi Concentrated Liquidity &amp; Perpetual Funding-Rate Lab (Module 35)</span><span class="t-zh">DeFi 集中流动性与永续合约资金费率套利实验室（模块 35）</span></span>
+          </div>
+          <div class="elf-actions">
+            <a class="btn-lab" href="../35-defi-amm-perp-funding/defi_perp_lab.html">
+              <span class="t-en">Launch DeFi AMM &amp; Perp Lab →</span><span class="t-zh">打开 DeFi AMM 与永续实验室 →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="essay-nav-row">
+          <button class="essay-nav-btn" data-jump-essay="essay10" type="button">
+            <span class="en-k"><span class="t-en">← PREVIOUS ESSAY</span><span class="t-zh">← 上一篇</span></span>
+            <span class="en-t"><span class="t-en">X · Snowball Knock-In Gamma Flips, Heston Skew &amp; American LSM</span><span class="t-zh">卷十 · 雪球敲入 Gamma 翻转、Heston 偏斜与美式 LSM</span></span>
+          </button>
+          <button class="essay-nav-btn essay-nav-btn--next" data-jump-essay="essay12" type="button">
+            <span class="en-k"><span class="t-en">NEXT ESSAY →</span><span class="t-zh">下一篇 →</span></span>
+            <span class="en-t"><span class="t-en">XII · Causal 16:00 ET News Cutoffs &amp; 2008 Gaussian Copula Paradox</span><span class="t-zh">卷十二 · 16:00 ET 因果截断与 2008 高斯 Copula 相关性悖论</span></span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===================================================================== -->
+    <!-- ESSAY XII: CAUSAL NEWS 16:00 ET CUTOFFS & 2008 GAUSSIAN COPULA CDO    -->
+    <!-- ===================================================================== -->
+    <article class="essay-panel" id="essay12" data-essay-id="essay12">
+      <header class="article-header">
+        <div class="art-kicker">
+          <span class="t-en">ESSAY XII · CAUSAL EVENT-RISK GOVERNANCE &amp; SYSTEMIC TAIL CORRELATION</span>
+          <span class="t-zh">卷十二 · 因果事件风控治理与系统性尾部相关性悖论</span>
+        </div>
+        <h1 class="art-title">
+          <span class="t-en">Causal 16:00 ET News Cutoffs &amp; the 2008 Gaussian Copula CDO Paradox</span>
+          <span class="t-zh">16:00 ET 因果截断、新闻防追高与 2008 高斯 Copula 相关性悖论</span>
+        </h1>
+        <p class="art-deck">
+          <span class="t-en">Two disasters share the same statistical root: ignoring joint dependence. In event-driven equity risk, counting 223 correlated headlines as independent or acting on a 16:01 ET SEC filing at 16:00 close fabricates phantom alpha—while in 2008 structured credit, Li's Gaussian Copula assumed zero tail dependence and hid the exact correlation paradox that annihilated AAA Super-Senior CDO tranches.</span>
+          <span class="t-zh">两场看似遥远的金融灾难源自同一个统计学盲区——低估联合相关性。在新闻与 SEC 公告风控层，把 223 条扎堆新闻误算作独立样本，或用 16:01 ET 盘后公告偷跑 16:00 收盘成交，会凭空捏造假 Alpha；而在 2008 结构化信用危机中，高斯 Copula 的零尾部相关性假设掩盖了相关性悖论，最终击穿了号称绝对安全的 AAA 超优先 CDO 夹层。</span>
+        </p>
+        <div class="byline-grid">
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">CAUSAL PERTURBATION</span><span class="t-zh">未来扰动泄露检验</span></div>
+            <div class="byline-val">_perturb_after = 0.0</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">20D CLUSTERING</span><span class="t-zh">20 交易日聚类压缩</span></div>
+            <div class="byline-val">223 Raw → 64 Clusters</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">NO-NEW-BUY VS SELL</span><span class="t-zh">禁新买 vs 强卖甩卖</span></div>
+            <div class="byline-val">SR 0.612 vs 0.560 (−239 bp)</div>
+          </div>
+          <div class="byline-cell">
+            <div class="byline-lbl"><span class="t-en">CDO ρ PARADOX</span><span class="t-zh">相关性悖论 (0.05→0.75)</span></div>
+            <div class="byline-val">Eq 76%→24% · AAA 0→4%</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="essay-body">
+        <h2 id="e12-s1">
+          <span class="t-en">1. One Minute Across 16:00 ET &amp; Why Raising ρ Saves Equity While Killing AAA</span>
+          <span class="t-zh">1. 跨越 16:00 ET 的一分钟红线，以及为什么提高 ρ 救了劣后层却杀了 AAA</span>
+        </h2>
+
+        <p class="drop-cap">
+          <span class="t-en"><strong>Part I — Layer-3 News PIT Governance (Module 32):</strong> SEC Form 8-K filings and scandal headlines arrive in clusters around earnings and regulatory shocks. An institutional Layer-3 news firewall enforces three iron laws: (1) a strict <strong>16:00 ET market-close cutoff</strong>—an item arriving at <code>15:59 ET</code> can only block new entries at <code>T+1</code>, whereas an item at <code>16:01 ET</code> is deferred to <code>T+2</code> (guaranteeing <code>_perturb_after = 0.0</code>); (2) <strong>≥ 20 trading-day event clustering</strong> so 223 burst headlines compress to <strong>64 independent clusters</strong> (32 IS1 + 32 IS2, clearing the <code>≥ 30</code> probation bar with dual-period ES5 ratios <code>2.06×</code> &amp; <code>1.67×</code>); and (3) <strong>T+1 No-New-Buy / No-Add only</strong>—never panic forced-selling after the gap already priced in!<span class="fn-ref">[1]</span></span>
+          <span class="t-zh"><strong>上篇 — 第三层新闻点时因果治理（模块 32）：</strong>SEC 8-K 公告与负面舆情永远扎堆爆发。机构级第三层新闻防火墙执行三条铁律：（1）严守 <strong>16:00 ET 收盘截断线</strong>——<code>15:59 ET</code> 发布的公告最早仅在 <code>T+1</code> 生效，而 <code>16:01 ET</code> 盘后公告必须顺延至 <code>T+2</code>（保证 <code>_perturb_after = 0.0</code> 零泄露）；（2）<strong>≥ 20 交易日事件聚类</strong>，将 223 条连续发酵新闻压缩为 <strong>64 个独立事件簇</strong>（IS1 与 IS2 各 32 个，达标 ≥ 30 试运行门槛且双期 ES5 比值高达 <code>2.06×</code> 与 <code>1.67×</code>）；（3）严格执行 <strong>T+1 禁新买/禁加仓、绝不恐慌强卖</strong>，避免在跳空利空落地后割肉踏空反弹！<span class="fn-ref">[1]</span></span>
+        </p>
+
+        <div class="dual-callouts">
+          <div class="callout callout-intuition">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">PLAIN-LANGUAGE INTUITION · THE CONSERVATION LAW BEHIND THE 2008 CDO MELTDOWN</span><span class="t-zh">白话直觉 · 藏在 2008 次贷 CDO 崩盘背后的“期望损失守恒定律”</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en"><strong>Part II — The Gaussian Copula Paradox (Module 38):</strong> Imagine a pool of 125 corporate credits, each with a 5% default probability and 40% recovery (60% LGD). No matter how correlated the borrowers are, total expected portfolio loss is mathematically fixed at <strong><code>(1 − R)·PD = 3.00%</code></strong>. When correlation <code>ρ</code> is near zero (<code>0.05</code>), defaults act like independent coin flips—almost every scenario lands right near 3% loss, wiping out the <strong>0–3% Equity tranche (76% EL)</strong> while <strong>15–30% Super-Senior AAA</strong> has literally <strong>0.00% EL</strong>. Now crank correlation to <code>ρ = 0.75</code>: borrowers either ALL survive (0% loss—saving Equity!) or ALL crash together (25%+ systemic loss—wiping out AAA!). Because total loss is conserved at 3.00%, rising correlation moves Equity and AAA in <strong>exact opposite directions</strong>—and worse, the Gaussian Copula has zero asymptotic tail dependence (<code>λ<sub>L</sub> = 0</code>), underpricing 2008 joint crashes by <strong>3.4×</strong> vs. a Student-<em>t</em> (<code>ν = 5</code>) copula!<span class="fn-ref">[2]</span></span>
+                <span class="t-zh"><strong>下篇 — 2008 高斯 Copula 相关性悖论（模块 38）：</strong>设想一个由 125 家企业债组成的资产池，单名违约率 5%、回收率 40%（违约损失率 60%）。无论企业间相关性 <code>ρ</code> 多高，整个资产池的期望总损失永远死死守恒在 <strong><code>(1 − R)·PD = 3.00%</code></strong>！当 <code>ρ = 0.05</code> 接近独立时，大数定律把损失紧紧压在 3% 附近，<strong>0–3% 劣后层（Equity）</strong>几乎注定被吃穿（期望损失 <strong>76%</strong>），而 <strong>15–30% 超优先 AAA 层</strong>损失为 <strong>0.00%</strong>。可一旦危机来袭、相关性飙升至 <code>ρ = 0.75</code>，资产池变成“要么全部平安（0 违约，救了劣后层！），要么一起团灭（损失冲破 25%，血洗 AAA！）”。在总损失守恒的铁律下，相关性上升让劣后层与超优先层的风险呈<strong>完全相反方向</strong>运动——更致命的是，高斯 Copula 的尾部相关系数严格为 <code>λ<sub>L</sub> = 0</code>，相比 Student-<em>t</em>（<code>ν = 5</code>）将超优先 AAA 的危机利差低估了足足 <strong>3.4 倍</strong>！<span class="fn-ref">[2]</span></span>
+              </p>
+            </div>
+          </div>
+
+          <div class="callout callout-math">
+            <button class="callout-head" data-toggle-callout type="button">
+              <span class="callout-tag"><span class="t-en">FORMAL MATH · 1-FACTOR GAUSSIAN COPULA, LOSS CONSERVATION &amp; BH-FDR NEWS GATES</span><span class="t-zh">数理推导 · 单因子高斯 Copula、夹层损失守恒与新闻层 BH-FDR 门禁</span></span>
+              <span class="callout-toggle-hint"><span class="t-en">Click to fold</span><span class="t-zh">点击折叠/展开</span></span>
+            </button>
+            <div class="callout-body">
+              <p>
+                <span class="t-en">In Li's (2000) 1-factor Gaussian Copula, latent credit variable <code>X<sub>i</sub> = √ρ · Z + √(1 − ρ) · ε<sub>i</sub></code> defaults when <code>X<sub>i</sub> ≤ Φ<sup>−1</sup>(PD)</code>. Conditional on common macro factor <code>Z</code>, defaults are independent with conditional probability <code>p(Z)</code>, integrated via Gauss quadrature over the exact <code>N = 125</code> binomial PMF:</span>
+                <span class="t-zh">在单因子高斯 Copula（Li 2000 / Vasicek）中，隐含信用变量 <code>X<sub>i</sub> = √ρ · Z + √(1 − ρ) · ε<sub>i</sub></code> 在 <code>X<sub>i</sub> ≤ Φ<sup>−1</sup>(PD)</code> 时违约；给定系统性因子 <code>Z</code> 后各债务人条件独立，对 <code>N = 125</code> 精确二项分布执行高斯求积即可闭合计算任意 <code>[A, D]</code> 夹层期望损失：</span>
+              </p>
+              <div class="math-block">
+                p(Z) = Φ(
+                <span class="math-frac">
+                  <span class="num-part">Φ<sup>−1</sup>(PD) − √ρ · Z</span>
+                  <span class="den-part">√(1 − ρ)</span>
+                </span>
+                ) &nbsp;&nbsp;,&nbsp;&nbsp;
+                EL<sub>[A,D]</sub> = <span class="math-frac"><span class="num-part">E[min(max(L − A, 0), D − A)]</span><span class="den-part">D − A</span></span> &nbsp;&nbsp;,&nbsp;&nbsp;
+                ∑<sub>j</sub> (D<sub>j</sub> − A<sub>j</sub>) · EL<sub>j</sub> ≡ (1 − R)·PD
+                <span class="m-note">Layer-3 News Promotion Gates: (1) _perturb_after = 0.0 · (2) Clusters ≥ 30 &amp; ES5/Vol &gt; 1.3× · (3) BH-FDR q = 0.0083 &lt; 0.10 · (4) Jaccard 0.233 &lt; 0.50, t = +6.72</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><span class="t-en">AUDIT BENCHMARK</span><span class="t-zh">实证审计项</span></th>
+                <th><span class="t-en">VERIFIED RESULT</span><span class="t-zh">实证数值</span></th>
+                <th><span class="t-en">CAUSAL / SYSTEMIC MECHANISM</span><span class="t-zh">因果与系统性机制</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">Layer-3 No-New-Buy</td>
+                <td class="good">CAGR 12.00% · SR 0.612</td>
+                <td><span class="t-en">16:00 ET strict cutoff, _perturb_after = 0.0; blocks 10 buys + 15 adds with 0 forced sells</span><span class="t-zh">严守 16:00 ET 截断（泄露为 0.0）；拦截 10 笔新买 + 15 笔加仓，零强卖磨损</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Naive Forced-Sell</td>
+                <td class="bad">CAGR 9.61% · SR 0.560</td>
+                <td><span class="t-en">−239 bps/yr whipsaw drag from 38 post-gap liquidations (MaxDD worsens to −59.01%)</span><span class="t-zh">38 笔跳空后恐慌强卖带来 −239 bp/年 踏空甩卖损耗，最大回撤恶化至 −59.01%</span></td>
+              </tr>
+              <tr>
+                <td class="mono">CDO ρ = 0.05 → 0.75</td>
+                <td class="warn">Eq 76%→24% · AAA 0→4%</td>
+                <td><span class="t-en">Exact loss conservation at 3.00%; Equity is Long-ρ while Super-Senior AAA is Short-ρ</span><span class="t-zh">总损失严格守恒于 3.00%；劣后层多头相关性，超优先 AAA 空头相关性</span></td>
+              </tr>
+              <tr>
+                <td class="mono">Student-t (ν=5) vs Gauss</td>
+                <td class="bad">AAA 37.4 vs 11.1 bps (3.4×)</td>
+                <td><span class="t-en">At ρ = 0.25, positive tail dependence λ<sub>L</sub> &gt; 0 triples AAA systemic spread</span><span class="t-zh">在 ρ = 0.25 下，肥尾相关系数 λ<sub>L</sub> &gt; 0 使超优先 AAA 危机利差暴增 3.4 倍</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="e12-s2">
+          <span class="t-en">2. Interactive Dual-Mode Lab: 16:00 ET Causal Cutoff &amp; Gaussian Copula ρ Paradox</span>
+          <span class="t-zh">2. 双模实时交互实验：16:00 ET 因果截断与高斯 Copula 相关性悖论</span>
+        </h2>
+
+        <p>
+          <span class="t-en">Toggle between <strong>Mode A (News 16:00 ET Cutoff &amp; Clustering)</strong> and <strong>Mode B (2008 Gaussian Copula ρ Paradox)</strong>. In Mode A, slide the headline timestamp across <code>16:00 ET</code> (<code>15:59 ET → 16:01 ET</code>) to watch effective entry enforcement snap from <code>T+1</code> to <code>T+2</code> with <code>_perturb_after = 0.0</code>, and compare <strong>No-New-Buy</strong> against <strong>Forced-Sell whipsaw</strong>. In Mode B, drag <strong>Correlation ρ (0.05 → 0.75)</strong> to run an exact <code>N = 125</code> 1-factor Gaussian Copula quadrature and watch <strong>Equity (0–3%)</strong> and <strong>Super-Senior AAA (15–30%)</strong> Expected Loss move in dramatic opposite directions!</span>
+          <span class="t-zh">自由切换 <strong>模式 A（新闻 16:00 ET 截断与 20 天聚类）</strong> 与 <strong>模式 B（2008 高斯 Copula 相关性悖论）</strong>。在模式 A 中，将公告时间戳滑过 <code>16:00 ET</code>（<code>15:59 → 16:01 ET</code>），亲眼验证生效日如何严格由 <code>T+1</code> 顺延至 <code>T+2</code>（<code>_perturb_after = 0.0</code>），并对比<strong>禁新买</strong>与<strong>强卖踏空</strong>；在模式 B 中，拖动<strong>相关性 ρ（0.05 → 0.75）</strong>实时运行 <code>N = 125</code> 精确单因子 Copula 求积，观看 <strong>0–3% 劣后层</strong>与 <strong>15–30% 超优先 AAA 层</strong>期望损失朝完全相反方向剧烈撕裂！</span>
+        </p>
+
+        <!-- INTERACTIVE TOY #12 -->
+        <figure class="interactive-figure" id="toy12Figure">
+          <div class="fig-header">
+            <span class="fig-badge">INTERACTIVE TOY 12 · DUAL ENGINE: MODULE 32 NEWS PIT × MODULE 38 CDO COPULA</span>
+            <span class="fig-title">
+              <span class="t-en">16:00 ET Causal Cutoff / 20d Clustering &amp; Exact N=125 Gaussian Copula ρ Paradox</span>
+              <span class="t-zh">16:00 ET 因果截断 / 20 天聚类 &amp; 精确 N=125 高斯 Copula 相关性悖论仪</span>
+            </span>
+          </div>
+          <div class="fig-controls">
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label><span class="t-en">Active Lab Mode</span><span class="t-zh">切换交互引擎</span></label>
+              </div>
+              <div class="ctrl-btn-row">
+                <button class="toy-btn active" id="t12ModeNews" type="button"><span class="t-en">A · 16:00 ET News</span><span class="t-zh">A · 16:00 ET 截断</span></button>
+                <button class="toy-btn" id="t12ModeCdo" type="button"><span class="t-en">B · CDO Copula ρ</span><span class="t-zh">B · CDO 相关性 ρ</span></button>
+              </div>
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t12Time"><span class="t-en">Headline Time (ET)</span><span class="t-zh">公告时间戳 (美东 ET)</span></label>
+                <output id="t12TimeOut">15:59 ET</output>
+              </div>
+              <input class="distill-range" id="t12Time" type="range" min="940" max="980" step="1" value="959" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label for="t12Rho"><span class="t-en">Copula Correlation ρ</span><span class="t-zh">Copula 违约相关性 ρ</span></label>
+                <output id="t12RhoOut">0.25</output>
+              </div>
+              <input class="distill-range" id="t12Rho" type="range" min="0.05" max="0.75" step="0.01" value="0.25" />
+            </div>
+            <div class="ctrl-cell">
+              <div class="ctrl-top">
+                <label><span class="t-en">Policy / Tail Overlay</span><span class="t-zh">风控策略 / 肥尾对照</span></label>
+              </div>
+              <div class="ctrl-btn-row">
+                <button class="toy-btn active" id="t12PolicySafe" type="button"><span class="t-en">No-New-Buy / Gauss</span><span class="t-zh">禁新买 / 高斯</span></button>
+                <button class="toy-btn" id="t12PolicyAlt" type="button"><span class="t-en">Forced-Sell / t(ν=5)</span><span class="t-zh">恐慌强卖 / t(ν=5)</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="fig-kpis">
+            <div class="kpi-box">
+              <div class="kpi-lbl" id="t12Lbl1">EFFECTIVE ENTRY BAN</div>
+              <div class="kpi-val" id="t12Kpi1">—</div>
+              <div class="kpi-sub" id="t12Sub1">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl" id="t12Lbl2">CAUSAL LEAK AUDIT</div>
+              <div class="kpi-val" id="t12Kpi2">—</div>
+              <div class="kpi-sub" id="t12Sub2">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl" id="t12Lbl3">EQUITY (0–3%) EL</div>
+              <div class="kpi-val" id="t12Kpi3">—</div>
+              <div class="kpi-sub" id="t12Sub3">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl" id="t12Lbl4">SUPER-SENIOR AAA EL</div>
+              <div class="kpi-val" id="t12Kpi4">—</div>
+              <div class="kpi-sub" id="t12Sub4">—</div>
+            </div>
+          </div>
+          <div class="fig-canvas-wrap">
+            <canvas id="toy12Canvas" aria-label="Layer-3 News 16:00 ET Causal Cutoff and 2008 Gaussian Copula CDO Equity vs Super-Senior AAA Paradox"></canvas>
+          </div>
+          <figcaption class="fig-caption">
+            <span class="t-en"><strong>Figure 12.</strong> Mode A: NYSE 16:00 ET causal boundary (<code>15:59 ET → T+1</code> vs. <code>16:01 ET → T+2</code>, <code>_perturb_after = 0.0</code>), <code>223 → 64</code> 20-day independent cluster compression (left), and 10 bps No-New-Buy vs. Forced-Sell whipsaw performance (right). Mode B: Exact <code>N = 125</code>, <code>PD = 5%</code>, <code>R = 40%</code> 1-factor Gaussian Copula correlation sweep showing Equity (0–3%) and Super-Senior AAA (15–30%) moving in opposite directions while total pool EL stays conserved at <code>3.00%</code> (left), plus live portfolio loss distribution &amp; Student-<em>t</em> (<code>ν = 5</code>) tail warning (right).</span>
+            <span class="t-zh"><strong>图 12.</strong> 模式 A：纽交所 16:00 ET 因果截断线（<code>15:59 → T+1</code> 对比 <code>16:01 → T+2</code>，<code>_perturb_after = 0.0</code>）与 <code>223 → 64</code> 20 日聚类压缩（左），以及扣 10bp 成本后禁新买对比恐慌强卖的绩效差距（右）。模式 B：精确 <code>N = 125</code> 单因子高斯 Copula 相关性扫描曲线，展现劣后层（0–3%）与超优先 AAA（15–30%）在总损失恒为 <code>3.00%</code> 约束下的反向撕裂（左），以及实时资产池损失分布与 Student-<em>t</em> 肥尾警示（右）。</span>
+          </figcaption>
+        </figure>
+
+        <div class="essay-lab-footer">
+          <div class="elf-text">
+            <span class="elf-kicker"><span class="t-en">AUDIT BOTH CAUSAL EVENT RISK &amp; CREDIT CORRELATION LABS</span><span class="t-zh">同时打开因果新闻风控台与结构化信用 CDO 实验室</span></span>
+            <span class="elf-title"><span class="t-en">Layer-3 News PIT Risk (Module 32) &amp; Credit CDS / CDO Copula Lab (Module 38)</span><span class="t-zh">第三层新闻点时风控台（模块 32）与 CDS / CDO Copula 实验室（模块 38）</span></span>
+          </div>
+          <div class="elf-actions">
+            <a class="btn-lab" href="../32-news-pit-risk-layer/news_pit_lab.html">
+              <span class="t-en">Launch News PIT Risk Lab →</span><span class="t-zh">打开新闻风控实验室 →</span>
+            </a>
+            <a class="btn-lab btn-lab--ghost" href="../38-credit-cds-cdo-copula/credit_cdo_lab.html">
+              <span class="t-en">Launch Credit CDO Copula Lab →</span><span class="t-zh">打开信用 CDO 实验室 →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="essay-nav-row">
+          <button class="essay-nav-btn" data-jump-essay="essay11" type="button">
+            <span class="en-k"><span class="t-en">← PREVIOUS ESSAY</span><span class="t-zh">← 上一篇</span></span>
+            <span class="en-t"><span class="t-en">XI · On-Chain Market Making: Uniswap v3 LVR vs. CLOB Flow</span><span class="t-zh">卷十一 · 链上做市：Uniswap v3 集中流动性 LVR 与窄区间陷阱</span></span>
+          </button>
           <button class="essay-nav-btn essay-nav-btn--next" data-jump-essay="essay1" type="button">
             <span class="en-k"><span class="t-en">BACK TO VOL. I →</span><span class="t-zh">回到卷一 →</span></span>
             <span class="en-t"><span class="t-en">I · Why Your Backtest Is Lying to You</span><span class="t-zh">卷一 · 为什么你的回测在骗你</span></span>
@@ -3224,7 +4176,11 @@ input[type="range"].distill-range::-moz-range-thumb {
     t5: { sigmaReal: 30, sigmaImp: 22, mode: 'daily', svi: 'clean' },
     t6: { kappaBps: 35, lambda: 3.5, neutral: true },
     t7: { trials: 20, edge: 0.0, hmmMode: 'causal' },
-    t8: { lev: 2.0, drop: 25, regime: 'regt' }
+    t8: { lev: 2.0, drop: 25, regime: 'regt' },
+    t9: { arch: 'padded', jitterPct: 0.40, rateKps: 250 },
+    t10: { mode: 'snowball', spot: 82, volPct: 24, kiPct: 80 },
+    t11: { widthK: 1.15, sigmaPct: 80, turnover: 0.08, feeBps: 30 },
+    t12: { mode: 'news', timeMin: 959, rho: 0.25, altOverlay: false }
   };
 
   function getCss(name) {
@@ -3552,6 +4508,163 @@ input[type="range"].distill-range::-moz-range-thumb {
           zh: '每个 T+1 日执行策略 OMS、券商回报与托管结算三方逐笔核对，可在次日下单前拦截 1 股幽灵成交与 $0.01 股息预扣税误差。'
         }
       ]
+    },
+    essay9: {
+      toc: [
+        { id: 'e9-s1', en: '1. 40B SBE & 64B False Sharing', zh: '1. 40B SBE 与 64B 伪共享' },
+        { id: 'e9-s2', en: '2. Interactive HDR CCDF & Wire Toy', zh: '2. 实时 HDR 尾延迟与帧布局实验' }
+      ],
+      evidence: [
+        { en: 'Wire Frame Size', zh: '线缆帧字节压缩', val: '40 B SBE vs 178 B FIX', cls: 'c-accent' },
+        { en: 'Compression / Lines', zh: '压缩比与缓存行', val: '4.45× · 1 vs 3 Lines', cls: 'c-bull' },
+        { en: 'alignas(64) P99.99', zh: '对齐无锁 P99.99', val: '3.01 μs (P50 1.14 μs)', cls: 'c-bull' },
+        { en: 'False Sharing P99.99', zh: '伪共享 P99.99', val: '23.49 μs (7.80× Worse)', cls: 'c-amber' },
+        { en: 'Mutex + GC P99.99', zh: '互斥锁+GC P99.99', val: '875.16 μs (290.7×)', cls: 'c-amber' }
+      ],
+      labs: [
+        { href: '../30-fix-sbe-low-latency/fix_latency_lab.html', en: '30 · FIX / SBE Tail Latency Lab →', zh: '30 · FIX / SBE 低延迟实验室 →', ext: false }
+      ],
+      marginalia: [
+        {
+          idx: '[1]',
+          titleEn: 'FIX 4.2 vs. CME / NASDAQ SBE',
+          titleZh: 'FIX 4.2 对比交易所 SBE 二进制协议',
+          en: 'ASCII FIX requires linear delimiter scans, atoi/atof parsing, and modulo-256 checksums across 3 cache lines. SBE uses fixed little-endian offsets so fields decode at O(1) via direct struct cast.',
+          zh: 'ASCII FIX 需横跨 3 条缓存行逐字节扫描分隔符、解析小数并校验模 256；SBE 固定偏移小端帧直接装入单条 64B 缓存行，实现 O(1) 零拷贝解码。'
+        },
+        {
+          idx: '[2]',
+          titleEn: 'MESI RFO Cache-Line Ping-Pong',
+          titleZh: 'MESI 协议 RFO 缓存行乒乓',
+          en: 'When head_ and tail_ share one 64-byte L1 cache line across two CPU cores, every write forces a Read-For-Ownership invalidation across the interconnect—blowing up P99.99 by 7.80×.',
+          zh: '若双核各自更新的 head_ 与 tail_ 落入同一条 64 字节 L1 缓存行，每次写入都会触发总线 RFO 作废广播，令 P99.99 凭空恶化 7.80 倍。'
+        },
+        {
+          idx: '[3]',
+          titleEn: 'Fixed-Point Mantissa Pricing',
+          titleZh: '定标整数尾数防浮点漂移',
+          en: 'Binary floating point cannot represent 138.45 exactly. Storing int64 mantissa × 10⁻⁴ guarantees exact price matching and bit-for-bit Python ↔ JS parity (< 1e-10).',
+          zh: '二进制浮点无法精确表示 138.45；采用 int64 尾数乘 10⁻⁴ 定标既消灭舍入误差，又让撮合引擎直接单周期整数比价。'
+        }
+      ]
+    },
+    essay10: {
+      toc: [
+        { id: 'e10-s1', en: '1. Snowball Gamma Flip & Heston', zh: '1. 雪球 Gamma 翻转与 Heston 偏斜' },
+        { id: 'e10-s2', en: '2. Interactive PDE & LSM S*(t) Toy', zh: '2. 实时双态 PDE 与美式边界实验' }
+      ],
+      evidence: [
+        { en: '1Y Snowball PV', zh: '1 年期雪球估值', val: '97.19% Par (KO 74.7%)', cls: 'c-accent' },
+        { en: 'Peak Investor Delta', zh: '敲入前 Delta 峰值', val: 'Δ = +1.127 @ S ≈ 81%', cls: 'c-amber' },
+        { en: 'Gamma Flip Cliff', zh: 'Gamma 正负翻转点', val: 'S_flip ≈ 80–81.6%', cls: 'c-amber' },
+        { en: 'Heston 85–115 Skew', zh: 'Heston 85–115 偏斜', val: '+6.95% (ρ = −0.70)', cls: 'c-bull' },
+        { en: 'Am Put EEP / S*(0)', zh: '美式看跌溢价与边界', val: 'Am $7.97 vs Eu $7.46', cls: 'c-bull' }
+      ],
+      labs: [
+        { href: '../34-exotic-snowball-heston-lsm/exotic_snowball_lab.html', en: '34 · Exotic Snowball & LSM Lab →', zh: '34 · 雪球与美式 LSM 实验室 →', ext: false }
+      ],
+      marginalia: [
+        {
+          idx: '[1]',
+          titleEn: 'Delta > 1.0 Above Knock-In',
+          titleZh: '敲入上方 Delta 突破 1.0 的成因',
+          en: 'Just above KI = 80%, losing a +14% coupon while inheriting a −20% embedded put creates a ~34% discontinuity cliff—pushing local sensitivity dPV/dS above 1.12× notional.',
+          zh: '紧贴 80% 敲入线上方时，跌破瞬间面临 +14% 票息归零叠加 −20% 浮亏的断崖跃变，令局部价格敏感度 dPV/dS 罕见突破 1.12 倍名义本金。'
+        },
+        {
+          idx: '[2]',
+          titleEn: 'Jan 2024 Snowball Hedge Cascade',
+          titleZh: '敲入瞬间的做市商反向砸盘效应',
+          en: 'Dealers short Snowballs hedge long futures equal to +Δ_inv. Above KI they are Long Gamma (buying dips); once KI triggers, Gamma flips sign and excess hedge delta above 1.0 must be sold into falling markets.',
+          zh: '空头券商按 +Δ_inv 持有股指期货多单。敲入前处于正 Gamma 逢低买盘；跌穿敲入线后 Gamma 翻转，超配多单被迫顺势平仓放大跌势。'
+        },
+        {
+          idx: '[3]',
+          titleEn: 'Longstaff & Schwartz (2001)',
+          titleZh: 'Longstaff & Schwartz (2001) 最小二乘回归',
+          en: 'American exercise requires comparing immediate payoff K−S against conditional expectation E[V(t+Δt)|S_t]. Regressing ITM paths on Laguerre basis extracts S*(t) with strict EEP ≥ 0.',
+          zh: '美式提前行权需比较立即行权 K−S 与条件继续持有期望；用拉盖尔多项式对实值路径回归即可解出自由边界 S*(t) 并严守 EEP ≥ 0。'
+        }
+      ]
+    },
+    essay11: {
+      toc: [
+        { id: 'e11-s1', en: '1. Stale AMM Curves & LVR', zh: '1. 静态链上曲线与 LVR 毒流' },
+        { id: 'e11-s2', en: '2. Interactive Narrow Range Trap', zh: '2. 实时窄区间陷阱与无常损失实验' }
+      ],
+      evidence: [
+        { en: 'Milionis LVR Law', zh: 'Milionis LVR 定律', val: 'LVR = (σ² / 8) · E', cls: 'c-amber' },
+        { en: 'v2 Full-Range LVR', zh: 'v2 全区间基准 LVR', val: 'σ²/8 (8.0% @ σ=80%)', cls: 'c-accent' },
+        { en: 'Concentration E', zh: '对称区间杠杆 E', val: '1 / (1 − 1/√k)', cls: 'c-accent' },
+        { en: 'Re-Centering Drag', zh: '出界重置磨损阶数', val: 'f·σ²/(2 ln²k) ~ O(E²)', cls: 'c-amber' },
+        { en: 'Py ↔ JS Parity', zh: '跨语言数值对账', val: '< 1.0e-10 (Exact)', cls: 'c-bull' }
+      ],
+      labs: [
+        { href: '../35-defi-amm-perp-funding/defi_perp_lab.html', en: '35 · DeFi AMM LVR & Perp Lab →', zh: '35 · DeFi AMM 与永续实验室 →', ext: false }
+      ],
+      marginalia: [
+        {
+          idx: '[1]',
+          titleEn: 'Milionis, Moallemi, Roughgarden & Zhang (2022)',
+          titleZh: 'Milionis 等 (2022) LVR 奠基论文',
+          en: 'LVR separates market directional risk from pure AMM adverse selection by benchmarking the LP against an identical-delta rebalancing portfolio trading on an infinitely liquid CEX.',
+          zh: 'LVR 通过构造与 AMM 瞬时 Delta 完全一致的中心化动态对冲基准，将纯粹的市场方向波动与不可逆的链上套利逆向选择彻底剥离。'
+        },
+        {
+          idx: '[2]',
+          titleEn: 'Why O(E²) Beats O(E) in Tight Ranges',
+          titleZh: '为什么窄区间 O(E²) 磨损必然碾压 O(E) 费率',
+          en: 'Narrowing range half-width by 2× doubles capital efficiency E (and Fee APR), but cuts Brownian first-exit time E[τ] = (ln k)²/σ² by 4×—quadrupling swap re-centering losses.',
+          zh: '区间半宽缩窄一半可令资金效率 E 与手续费 APR 翻倍，却使布朗首次出界期望时间 E[τ] = (ln k)²/σ² 缩至 1/4，导致出界重置亏损暴增 4 倍。'
+        },
+        {
+          idx: '[3]',
+          titleEn: 'Zero-Arbitrage Break-Even Volatility',
+          titleZh: '瞬时收支平衡波动率门槛 σ*',
+          en: 'Setting Fee APR = LVR APR cancels E identically: σ* = √(8 · 365 · f · Turnover). Above σ*, even zero-cost re-centering loses money at every range width!',
+          zh: '令手续费等于 LVR 时资金效率 E 精确消去，得 σ* = √(8 · 365 · f · 日换手)。一旦实际波动率高于 σ*，任何区间宽度在扣除套利税后均为负期望。'
+        }
+      ]
+    },
+    essay12: {
+      toc: [
+        { id: 'e12-s1', en: '1. 16:00 ET Cutoff & CDO ρ Paradox', zh: '1. 16:00 ET 截断与 CDO 相关性悖论' },
+        { id: 'e12-s2', en: '2. Interactive Dual News × Copula Lab', zh: '2. 双模因果截断与 Copula 实验' }
+      ],
+      evidence: [
+        { en: 'Gate 1 Perturb Leak', zh: '未来扰动泄露校验', val: '_perturb_after = 0.0', cls: 'c-bull' },
+        { en: '20d Cluster Gate', zh: '20 交易日聚类压缩', val: '223 → 64 (32+32)', cls: 'c-bull' },
+        { en: 'No-New-Buy vs Sell', zh: '禁新买 vs 强卖对比', val: 'SR 0.612 vs 0.560', cls: 'c-accent' },
+        { en: 'CDO ρ Paradox', zh: 'CDO 相关性悖论', val: 'Eq 76→24% · AAA 0→4%', cls: 'c-amber' },
+        { en: 'Student-t AAA Jump', zh: 'Student-t 肥尾倍数', val: '37.4 vs 11.1 bps (3.4×)', cls: 'c-amber' }
+      ],
+      labs: [
+        { href: '../32-news-pit-risk-layer/news_pit_lab.html', en: '32 · Layer-3 News PIT Risk Lab →', zh: '32 · 新闻点时风控实验室 →', ext: false },
+        { href: '../38-credit-cds-cdo-copula/credit_cdo_lab.html', en: '38 · Credit CDS / CDO Copula Lab →', zh: '38 · 信用 CDS / CDO 实验室 →', ext: false }
+      ],
+      marginalia: [
+        {
+          idx: '[1]',
+          titleEn: 'The 16:00 ET Hard Wall & Probation',
+          titleZh: '16:00 ET 铁壁与 30 簇试运行门禁',
+          en: 'Any SEC Form 8-K or news item timestamped at 16:01 ET cannot influence 16:00 close execution. Until a news rule accumulates ≥ 30 independent 20-day clusters, it remains in probation.',
+          zh: '16:01 ET 盘后到达的 8-K 公告或新闻绝不可影响当日 16:00 收盘成交；在凑满 ≥ 30 个独立 20 交易日事件簇之前，规则必须驻留 probation 观察期。'
+        },
+        {
+          idx: '[2]',
+          titleEn: 'David Li (2000) & Asymptotic Zero Tail Dependence',
+          titleZh: 'Li (2000) 高斯 Copula 与零尾部相关性缺陷',
+          en: 'Even at ρ = 0.60, a bivariate Gaussian Copula has lower tail dependence λ_L = lim P(U₂≤u|U₁≤u) = 0 as u→0⁺. In 2008 housing crashes, joint extremes violated λ_L = 0 catastrophically.',
+          zh: '即便 ρ = 0.60，高斯 Copula 的下尾渐近相关系数严格为 λ_L = 0；2008 房产市场系统性暴跌彻底证伪了这一轻尾假设。'
+        },
+        {
+          idx: '[3]',
+          titleEn: 'Why Forced-Sell Underperforms by −239 bp/yr',
+          titleZh: '为什么新闻后强卖反亏 −239 bp/年',
+          en: 'Negative news typically gaps down at the open before any causal T+1 signal can act. Forced liquidation sells into peak panic and misses post-shock mean reversion; No-New-Buy avoids catching knives without realizing gap whipsaws.',
+          zh: '负面消息往往在隔夜开盘即已完成跳空定价。因果 T+1 强卖等于在恐慌最低点割肉并踏空修复；仅禁新买/禁加仓既避开接飞刀，又不制造甩卖摩擦。'
+        }
+      ]
     }
   };
 
@@ -3736,8 +4849,8 @@ input[type="range"].distill-range::-moz-range-thumb {
     if (!cv) return;
     const { ctx, w, h } = cv;
     const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
-          ink2 = getCss('--ink-2'), accent = getCss('--accent'), bull = getCss('--bull'),
-          bear = getCss('--bear'), amber = getCss('--amber');
+          ink1 = getCss('--ink-1'), ink2 = getCss('--ink-2'), accent = getCss('--accent'),
+          bull = getCss('--bull'), bear = getCss('--bear'), amber = getCss('--amber');
 
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
@@ -4460,8 +5573,8 @@ input[type="range"].distill-range::-moz-range-thumb {
     if (!cv) return;
     const { ctx, w, h } = cv;
     const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
-          ink2 = getCss('--ink-2'), accent = getCss('--accent'), bull = getCss('--bull'),
-          bear = getCss('--bear'), amber = getCss('--amber');
+          ink1 = getCss('--ink-1'), ink2 = getCss('--ink-2'), accent = getCss('--accent'),
+          bull = getCss('--bull'), bear = getCss('--bear'), amber = getCss('--amber');
 
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
@@ -4765,8 +5878,8 @@ input[type="range"].distill-range::-moz-range-thumb {
     if (!cv) return;
     const { ctx, w, h } = cv;
     const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
-          ink2 = getCss('--ink-2'), accent = getCss('--accent'), bull = getCss('--bull'),
-          bear = getCss('--bear'), amber = getCss('--amber');
+          ink1 = getCss('--ink-1'), ink2 = getCss('--ink-2'), accent = getCss('--accent'),
+          bull = getCss('--bull'), bear = getCss('--bear'), amber = getCss('--amber');
 
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
@@ -5072,8 +6185,8 @@ input[type="range"].distill-range::-moz-range-thumb {
     if (!cv) return;
     const { ctx, w, h } = cv;
     const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
-          ink2 = getCss('--ink-2'), accent = getCss('--accent'), bull = getCss('--bull'),
-          bear = getCss('--bear'), amber = getCss('--amber');
+          ink1 = getCss('--ink-1'), ink2 = getCss('--ink-2'), accent = getCss('--accent'),
+          bull = getCss('--bull'), bear = getCss('--bear'), amber = getCss('--amber');
 
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
@@ -5242,8 +6355,8 @@ input[type="range"].distill-range::-moz-range-thumb {
     if (!cv) return;
     const { ctx, w, h } = cv;
     const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
-          ink2 = getCss('--ink-2'), accent = getCss('--accent'), bull = getCss('--bull'),
-          bear = getCss('--bear'), amber = getCss('--amber');
+          ink1 = getCss('--ink-1'), ink2 = getCss('--ink-2'), accent = getCss('--accent'),
+          bull = getCss('--bull'), bear = getCss('--bear'), amber = getCss('--amber');
 
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
@@ -5628,6 +6741,1206 @@ input[type="range"].distill-range::-moz-range-thumb {
     });
   }
 
+  /* ==================== TOY #9: FIX/SBE WIRE FRAME & 64B FALSE-SHARING HDR CCDF ==================== */
+  // Exact Module 30 HardwareTimingParams (Solarflare/Mellanox bypass, Intel/AMD 64B MESI L1d, Linux futex, JVM STW)
+  const T9_HW = {
+    nicRx: 420.0, nicTx: 380.0, kernRx: 5900.0, kernTx: 3400.0,
+    sbeDec: 35.0, fixDec: 1850.0, padHandoff: 18.0,
+    rfoNs: 115.0, rfoBurstNs: 1450.0, mutexUncont: 420.0, mutexFutex: 18500.0,
+    riskLob: 280.0, riskHeap: 200.0,
+    capMutex: 320.0, capUnpad: 950.0, capPad: 3800.0,
+    gcStw: 145000.0, osPreempt: 28000.0, smiDma: 1850.0
+  };
+  const T9_CCDF_P = [0.00, 0.10, 0.25, 0.50, 0.70, 0.80, 0.85, 0.90, 0.93, 0.95, 0.97, 0.98, 0.985, 0.99, 0.992, 0.994, 0.996, 0.997, 0.998, 0.9985, 0.999, 0.9993, 0.9995, 0.9997, 0.9998, 0.9999];
+  let t9CacheKey = '';
+  let t9CacheData = null;
+
+  function makeMulberry32(seed) {
+    let state = seed >>> 0;
+    function nextFloat() {
+      state = (state + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(state ^ (state >>> 15), state | 1) >>> 0;
+      const u = Math.imul(t ^ (t >>> 7), t | 61) >>> 0;
+      t = (t ^ ((t + u) >>> 0)) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296.0;
+    }
+    return {
+      nextFloat: nextFloat,
+      nextNormal: function () {
+        const u1 = Math.max(1e-12, nextFloat());
+        const u2 = nextFloat();
+        return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+      },
+      nextExp: function () {
+        return -Math.log(Math.max(1e-12, nextFloat()));
+      }
+    };
+  }
+
+  function nearestRankPct(sortedArr, p) {
+    const n = sortedArr.length;
+    if (p <= 0) return sortedArr[0];
+    if (p >= 1) return sortedArr[n - 1];
+    const idx = Math.min(n - 1, Math.max(0, Math.ceil(p * n) - 1));
+    return sortedArr[idx];
+  }
+
+  function simulateToy9Latency(jitterPct, rateKps) {
+    const key = jitterPct.toFixed(3) + '|' + rateKps.toFixed(1);
+    if (key === t9CacheKey && t9CacheData) return t9CacheData;
+    const hw = T9_HW;
+    const gcP = Math.max(0.0001, Math.min(0.05, jitterPct / 100.0));
+    const rate = Math.max(10.0, Math.min(2000.0, rateKps));
+    const ringSize = 1024.0;
+    const nSamples = 10000;
+    const rng = makeMulberry32(42);
+    const rhoMutex = Math.min(0.94, rate / hw.capMutex);
+    const rhoUnpad = Math.min(0.92, rate / hw.capUnpad);
+    const rhoPad = Math.min(0.85, rate / hw.capPad);
+    const ringBp = Math.max(0.0, (rate / ringSize) - 0.15) * 180.0;
+    const osPreemptProb = 0.00025;
+
+    const latM = new Float64Array(nSamples);
+    const latU = new Float64Array(nSamples);
+    const latP = new Float64Array(nSamples);
+
+    for (let i = 0; i < nSamples; i++) {
+      const zm = rng.nextNormal(), emq = rng.nextExp(), umf = rng.nextFloat(), emf = rng.nextExp(), umg = rng.nextFloat(), ump = rng.nextFloat();
+      const zu = rng.nextNormal(), eur = rng.nextExp(), uub = rng.nextFloat(), eub = rng.nextExp(), uuo = rng.nextFloat(), euo = rng.nextExp();
+      const zp = rng.nextNormal(), upo = rng.nextFloat(), epo = rng.nextExp(), ups = rng.nextFloat(), eps = rng.nextExp();
+
+      // 1. Mutex + Heap + GC + Kernel TCP
+      let mDec = hw.fixDec * Math.exp(0.14 * zm);
+      if (umg < gcP) mDec += hw.gcStw * Math.pow(Math.max(0.002, ump), -0.42);
+      let mQ = hw.mutexUncont + (rhoMutex / (1.0 - rhoMutex)) * 620.0 * emq + ringBp * 2.5;
+      if (umf < Math.min(0.35, 0.012 + 0.16 * rhoMutex * rhoMutex)) mQ += hw.mutexFutex * (0.4 + 0.85 * emf);
+      latM[i] = hw.nicRx * Math.exp(0.06 * zm)
+        + hw.kernRx * Math.exp(0.18 * zm) + (rhoMutex / (1.0 - rhoMutex)) * 850.0 * emq
+        + mDec + mQ + (hw.riskLob + hw.riskHeap) * Math.exp(0.08 * zm)
+        + (hw.nicTx + hw.kernTx) * Math.exp(0.12 * zm);
+
+      // 2. Unpadded SPSC (64B False Sharing MESI RFO)
+      const rfoMult = 1.0 + 2.8 * rhoUnpad;
+      let uQ = hw.padHandoff + hw.rfoNs * rfoMult * (0.65 + 0.55 * eur) + ringBp * 1.4;
+      if (uub < Math.min(0.28, 0.006 + 0.10 * rhoUnpad * rhoUnpad)) uQ += hw.rfoBurstNs * (0.6 + 1.15 * eub) * (1.0 + 1.2 * rhoUnpad);
+      let uK = 0.0;
+      if (uuo < osPreemptProb) uK += hw.osPreempt * (0.35 + 0.9 * euo);
+      latU[i] = hw.nicRx * Math.exp(0.045 * zu) + uK + hw.sbeDec * Math.exp(0.05 * zu) + uQ
+        + hw.riskLob * Math.exp(0.05 * zu) + hw.nicTx * Math.exp(0.045 * zu);
+
+      // 3. Padded SPSC alignas(64) + Kernel Bypass
+      let pK = 0.0;
+      if (upo < 0.00015) pK += hw.smiDma * (0.45 + 0.65 * epo);
+      let pQ = hw.padHandoff * (1.0 + 0.35 * rhoPad) * Math.exp(0.06 * zp) + ringBp * 0.5;
+      if (ups < 0.0008) pQ += hw.smiDma * 0.35 * eps;
+      latP[i] = hw.nicRx * Math.exp(0.035 * zp) + pK + hw.sbeDec * Math.exp(0.04 * zp) + pQ
+        + hw.riskLob * Math.exp(0.04 * zp) + hw.nicTx * Math.exp(0.035 * zp);
+    }
+
+    latM.sort(); latU.sort(); latP.sort();
+    function summarize(arr) {
+      const p50 = nearestRankPct(arr, 0.50) / 1000.0;
+      const p99 = nearestRankPct(arr, 0.99) / 1000.0;
+      const p9999 = nearestRankPct(arr, 0.9999) / 1000.0;
+      return {
+        p50: p50, p99: p99, p9999: p9999,
+        tailRatio: p9999 / Math.max(1e-6, p50),
+        ccdfUs: T9_CCDF_P.map(function (p) { return nearestRankPct(arr, p) / 1000.0; })
+      };
+    }
+    t9CacheKey = key;
+    t9CacheData = { padded: summarize(latP), unpadded: summarize(latU), mutex: summarize(latM) };
+    return t9CacheData;
+  }
+
+  function renderToy9() {
+    const { arch, jitterPct, rateKps } = STATE.t9;
+    const isZh = STATE.lang === 'zh';
+    const sim = simulateToy9Latency(jitterPct, rateKps);
+    const active = sim[arch];
+
+    document.getElementById('t9JitterOut').textContent = jitterPct.toFixed(2) + '%';
+    document.getElementById('t9RateOut').textContent = rateKps + ' k/s';
+
+    const p9999El = document.getElementById('t9KpiP9999');
+    p9999El.textContent = active.p9999.toFixed(2) + ' μs';
+    p9999El.style.color = arch === 'padded' ? getCss('--bull') : (arch === 'unpadded' ? getCss('--amber') : getCss('--bear'));
+    document.getElementById('t9KpiArchLbl').textContent = arch === 'padded'
+      ? (isZh ? 'alignas(64) 独立缓存行' : 'alignas(64) Isolated Lines')
+      : (arch === 'unpadded' ? (isZh ? '64B 伪共享 MESI RFO' : '64B False Sharing RFO') : (isZh ? '互斥锁 + 堆分配 + STW GC' : 'Mutex + Heap + STW GC'));
+
+    document.getElementById('t9KpiP50').textContent = active.p50.toFixed(2) + ' μs';
+    document.getElementById('t9KpiTailRatio').textContent = (isZh ? '尾噪比 P99.99/P50: ' : 'P99.99/P50: ') + active.tailRatio.toFixed(1) + '×';
+
+    const spd = sim.mutex.p9999 / Math.max(0.01, active.p9999);
+    const spdEl = document.getElementById('t9KpiSpeedup');
+    spdEl.textContent = spd >= 1.05 ? (spd.toFixed(1) + '×') : '1.0× (Base)';
+    spdEl.style.color = spd >= 20 ? getCss('--bull') : (spd >= 5 ? getCss('--amber') : getCss('--bear'));
+    document.getElementById('t9KpiMutexRef').textContent = 'Mutex P99.99: ' + sim.mutex.p9999.toFixed(0) + ' μs';
+
+    const cv = setupCanvas('toy9Canvas');
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
+          ink1 = getCss('--ink-1'), ink2 = getCss('--ink-2'), accent = getCss('--accent'),
+          bull = getCss('--bull'), bear = getCss('--bear'), amber = getCss('--amber');
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const splitX = Math.floor(w * 0.57);
+    ctx.strokeStyle = rule; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(splitX + 0.5, 0); ctx.lineTo(splitX + 0.5, h); ctx.stroke();
+
+    /* Left Panel: HDR Complementary CDF (Log10 Y: 1..1e-4, Log10 X: 0.8..2500 us) */
+    const lpL = 50, lpR = splitX - 18, lpT = 30, lpB = h - 32;
+    ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = ink2; ctx.textAlign = 'left';
+    ctx.fillText(isZh ? 'HDR 补累积分布 CCDF (1 − CDF 对数纵轴)' : 'HDR TAIL CCDF: P(LATENCY > τ) LOG-LOG', lpL, 17);
+
+    const logXMin = Math.log10(0.8), logXMax = Math.log10(2500.0);
+    const mapX = function (us) {
+      const lv = Math.log10(Math.max(0.8, Math.min(2500.0, us)));
+      return lpL + ((lv - logXMin) / (logXMax - logXMin)) * (lpR - lpL);
+    };
+    const mapY = function (surv) {
+      const ly = Math.log10(Math.max(1e-4, Math.min(1.0, surv)));
+      return lpT + ((0.0 - ly) / 4.0) * (lpB - lpT);
+    };
+
+    // Grid lines
+    [1, 0.1, 0.01, 0.001, 0.0001].forEach(function (sv, idx) {
+      const y = mapY(sv);
+      ctx.strokeStyle = sv === 0.0001 ? amber : rule;
+      ctx.save();
+      if (sv === 0.0001) ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(lpL, y); ctx.lineTo(lpR, y); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = sv === 0.0001 ? amber : ink2;
+      ctx.textAlign = 'right';
+      const lbls = ['10⁰', '10⁻¹', 'P99', 'P99.9', 'P99.99'];
+      ctx.fillText(lbls[idx], lpL - 5, y + 3);
+    });
+    [1, 3, 10, 30, 100, 300, 1000].forEach(function (us) {
+      const x = mapX(us);
+      ctx.strokeStyle = rule;
+      ctx.beginPath(); ctx.moveTo(x, lpT); ctx.lineTo(x, lpB); ctx.stroke();
+      ctx.fillStyle = ink2; ctx.textAlign = 'center';
+      ctx.fillText(us >= 1000 ? '1ms' : (us + 'μs'), x, h - 12);
+    });
+
+    const series = [
+      { key: 'mutex', col: bear, lbl: 'Mutex+GC' },
+      { key: 'unpadded', col: amber, lbl: 'FalseShare' },
+      { key: 'padded', col: bull, lbl: 'alignas(64)' }
+    ];
+    series.forEach(function (s) {
+      const isAct = s.key === arch;
+      const pts = sim[s.key].ccdfUs;
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const x = mapX(pts[i]);
+        const y = mapY(Math.max(1e-4, 1.0 - T9_CCDF_P[i]));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = s.col;
+      ctx.globalAlpha = isAct ? 1.0 : 0.42;
+      ctx.lineWidth = isAct ? 2.8 : 1.5;
+      ctx.stroke();
+      ctx.globalAlpha = 1.0;
+
+      // P99.99 terminal marker
+      const px = mapX(sim[s.key].p9999), py = mapY(1e-4);
+      ctx.fillStyle = s.col;
+      ctx.beginPath(); ctx.arc(px, py, isAct ? 5 : 3.2, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Legend inside top-right of left plot
+    series.forEach(function (s, idx) {
+      const ly = lpT + 14 + idx * 14;
+      ctx.fillStyle = s.col;
+      ctx.fillRect(lpR - 118, ly - 7, 9, 3);
+      ctx.textAlign = 'left';
+      ctx.fillText(s.lbl + ' ' + sim[s.key].p9999.toFixed(1) + 'μs', lpR - 105, ly);
+    });
+
+    /* Right Panel: Top = 40B SBE vs 178B FIX Wire Frame Bars, Bottom = 64B Cache Line Layout */
+    const rpL = splitX + 18, rpR = w - 16, rpW = rpR - rpL;
+    ctx.fillStyle = ink2; ctx.textAlign = 'left';
+    ctx.fillText(isZh ? '线缆帧大小对比 (40B SBE vs 178B FIX)' : 'WIRE FRAME: 40B SBE vs 178B FIX 4.2', rpL, 17);
+
+    // 3 x 64B cache-line guide ticks (0, 64, 128, 192 B)
+    const barY1 = 36, barH = 26, barY2 = 76;
+    const bScale = rpW / 192.0;
+    [64, 128, 192].forEach(function (b) {
+      const gx = rpL + b * bScale;
+      ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = rule;
+      ctx.beginPath(); ctx.moveTo(gx, barY1 - 4); ctx.lineTo(gx, barY2 + barH + 16); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = ink2; ctx.textAlign = 'center';
+      ctx.fillText(b + 'B', Math.min(rpR - 10, gx), barY2 + barH + 14);
+    });
+
+    // SBE 40B bar (8B header + 32B body)
+    ctx.fillStyle = accent; ctx.fillRect(rpL, barY1, 8 * bScale, barH);
+    ctx.fillStyle = bull; ctx.fillRect(rpL + 8 * bScale, barY1, 32 * bScale, barH);
+    ctx.strokeStyle = bull; ctx.strokeRect(rpL, barY1, 40 * bScale, barH);
+    ctx.fillStyle = ink0; ctx.textAlign = 'left';
+    ctx.fillText('SBE 40B (8B Hdr + 32B Body · 1 Line)', rpL + 40 * bScale + 6, barY1 + 16);
+
+    // FIX 178B bar (3 cache lines)
+    ctx.fillStyle = bear; ctx.globalAlpha = 0.78;
+    ctx.fillRect(rpL, barY2, 178 * bScale, barH);
+    ctx.globalAlpha = 1.0;
+    ctx.strokeStyle = bear; ctx.strokeRect(rpL, barY2, 178 * bScale, barH);
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left';
+    ctx.fillText('FIX 4.2 · 178B ASCII (3 Cache Lines · 4.45×)', rpL + 6, barY2 + 16);
+
+    // Bottom Right: 64-Byte Cache-Line Layout Diagram
+    const clTop = 148;
+    ctx.fillStyle = ink2; ctx.textAlign = 'left';
+    ctx.fillText(isZh ? '64 字节 L1 缓存行内存布局 (head_ vs tail_)' : '64-BYTE L1 CACHE LINE LAYOUT', rpL, clTop - 8);
+
+    const clH = 38;
+    if (arch === 'padded') {
+      // Line 0: head_ + 56B pad
+      ctx.fillStyle = bull; ctx.globalAlpha = 0.22; ctx.fillRect(rpL, clTop, rpW, clH); ctx.globalAlpha = 1;
+      ctx.strokeStyle = bull; ctx.strokeRect(rpL, clTop, rpW, clH);
+      ctx.fillStyle = bull; ctx.fillRect(rpL + 4, clTop + 6, rpW * 0.24, clH - 12);
+      ctx.fillStyle = '#041019'; ctx.fillText('head_ 8B', rpL + 8, clTop + 22);
+      ctx.fillStyle = ink2; ctx.fillText('pad [56B] · Core 1 Only', rpL + rpW * 0.28, clTop + 22);
+
+      // Line 1: tail_ + 56B pad
+      const cl2 = clTop + clH + 14;
+      ctx.fillStyle = accent; ctx.globalAlpha = 0.18; ctx.fillRect(rpL, cl2, rpW, clH); ctx.globalAlpha = 1;
+      ctx.strokeStyle = accent; ctx.strokeRect(rpL, cl2, rpW, clH);
+      ctx.fillStyle = accent; ctx.fillRect(rpL + 4, cl2 + 6, rpW * 0.24, clH - 12);
+      ctx.fillStyle = '#041019'; ctx.fillText('tail_ 8B', rpL + 8, cl2 + 22);
+      ctx.fillStyle = ink2; ctx.fillText('pad [56B] · Core 2 Only', rpL + rpW * 0.28, cl2 + 22);
+
+      ctx.fillStyle = bull; ctx.fillText(isZh ? '✓ 零 MESI 失效冲突 · 无锁交接 ~18 ns' : '✓ ZERO MESI RFO STALLS · ~18 ns HANDOFF', rpL, cl2 + clH + 20);
+    } else if (arch === 'unpadded') {
+      // Single Line 0 shared by both head_ and tail_
+      ctx.fillStyle = amber; ctx.globalAlpha = 0.18; ctx.fillRect(rpL, clTop, rpW, clH + 10); ctx.globalAlpha = 1;
+      ctx.strokeStyle = amber; ctx.strokeRect(rpL, clTop, rpW, clH + 10);
+      ctx.fillStyle = bear; ctx.fillRect(rpL + 4, clTop + 8, rpW * 0.25, clH - 6);
+      ctx.fillStyle = amber; ctx.fillRect(rpL + rpW * 0.27, clTop + 8, rpW * 0.25, clH - 6);
+      ctx.fillStyle = '#041019'; ctx.fillText('head_ 8B', rpL + 8, clTop + 27);
+      ctx.fillText('tail_ 8B', rpL + rpW * 0.29, clTop + 27);
+      ctx.fillStyle = ink2; ctx.fillText('SHARED 64B LINE 0', rpL + rpW * 0.56, clTop + 27);
+      ctx.fillStyle = amber;
+      ctx.fillText(isZh ? '⚠ Core 1 ↔ Core 2 MESI RFO 乒乓失效！' : '⚠ CORE 1 ↔ CORE 2 MESI RFO PING-PONG!', rpL, clTop + clH + 34);
+      ctx.fillStyle = ink2;
+      ctx.fillText(isZh ? 'P99.99 恶化 7.80× (3.01 μs → 23.49 μs)' : 'P99.99 DEGRADES 7.80× (3.01 → 23.49 μs)', rpL, clTop + clH + 52);
+    } else {
+      ctx.fillStyle = bear; ctx.globalAlpha = 0.20; ctx.fillRect(rpL, clTop, rpW, clH + 14); ctx.globalAlpha = 1;
+      ctx.strokeStyle = bear; ctx.strokeRect(rpL, clTop, rpW, clH + 14);
+      ctx.fillStyle = bear; ctx.fillText('std::mutex + Kernel TCP + Heap Alloc + STW GC', rpL + 8, clTop + 22);
+      ctx.fillStyle = ink1; ctx.fillText('Futex Sleep/Wake ~18.5 μs · GC Pause ~145–875 μs', rpL + 8, clTop + 40);
+      ctx.fillStyle = bear;
+      ctx.fillText(isZh ? '✖ P99.99 飙升 290.7× · 高频做市瞬间被狙击' : '✖ P99.99 SPIKES 290.7× · PICKED OFF IN BURSTS', rpL, clTop + clH + 38);
+    }
+  }
+
+  /* ==================== TOY #10: SNOWBALL COUPLED 2-STATE PDE & AMERICAN CRR BOUNDARY ==================== */
+  function solveSnowballPde(kiPct, sigma, koPct, coupon, r, q, T) {
+    const S0 = 100.0, sMin = 10.0, sMax = 220.0, M = 105;
+    const dS = (sMax - sMin) / M;
+    const S = new Float64Array(M + 1);
+    for (let i = 0; i <= M; i++) S[i] = sMin + i * dS;
+    const obsMonths = 12, stepsPerMo = 6, N = obsMonths * stepsPerMo, dt = T / N;
+    const koLvl = koPct * S0, kiLvl = kiPct * S0;
+
+    let vHit = new Float64Array(M + 1);
+    let vUnhit = new Float64Array(M + 1);
+    for (let i = 0; i <= M; i++) {
+      vHit[i] = 100.0 * Math.min(1.0, S[i] / S0);
+      vUnhit[i] = S[i] > kiLvl ? 100.0 * (1.0 + coupon * T) : vHit[i];
+    }
+
+    const a = new Float64Array(M + 1), b = new Float64Array(M + 1), c = new Float64Array(M + 1);
+    for (let i = 1; i < M; i++) {
+      const si = S[i];
+      const alpha = 0.5 * sigma * sigma * si * si / (dS * dS);
+      const beta = (r - q) * si / (2.0 * dS);
+      a[i] = -dt * (alpha - beta);
+      b[i] = 1.0 + dt * (2.0 * alpha + r);
+      c[i] = -dt * (alpha + beta);
+    }
+    const cp = new Float64Array(M + 1), dp = new Float64Array(M + 1);
+    function thomas(vOld, bcLo, bcHi) {
+      cp[1] = c[1] / b[1];
+      dp[1] = (vOld[1] - a[1] * bcLo) / b[1];
+      for (let i = 2; i < M; i++) {
+        const rhs = vOld[i] - (i === M - 1 ? c[i] * bcHi : 0.0);
+        const den = b[i] - a[i] * cp[i - 1];
+        cp[i] = c[i] / den;
+        dp[i] = (rhs - a[i] * dp[i - 1]) / den;
+      }
+      const v = new Float64Array(M + 1);
+      v[0] = bcLo; v[M] = bcHi; v[M - 1] = dp[M - 1];
+      for (let i = M - 2; i >= 1; i--) v[i] = dp[i] - cp[i] * v[i + 1];
+      return v;
+    }
+
+    for (let n = N - 1; n >= 0; n--) {
+      const t = n * dt, rem = T - t;
+      const bcLo = sMin * Math.exp(-q * rem);
+      const bcHiHit = 100.0 * Math.exp(-r * rem);
+      const bcHiUnhit = 100.0 * (1.0 + coupon * T) * Math.exp(-r * rem);
+      vHit = thomas(vHit, bcLo, bcHiHit);
+      vUnhit = thomas(vUnhit, bcLo, bcHiUnhit);
+      if (n > 0 && n % stepsPerMo === 0) {
+        const koPay = 100.0 * (1.0 + coupon * t);
+        for (let i = 0; i <= M; i++) {
+          if (S[i] >= koLvl) { vHit[i] = koPay; vUnhit[i] = koPay; }
+        }
+      }
+      if (n > 0) {
+        for (let i = 0; i <= M; i++) {
+          if (S[i] <= kiLvl) vUnhit[i] = vHit[i];
+        }
+      }
+    }
+
+    const pts = [];
+    let flipSpot = kiLvl, maxDelta = -99, maxDeltaSpot = kiLvl;
+    for (let i = 2; i <= M - 2; i++) {
+      if (S[i] >= 64 && S[i] <= 116) {
+        const delta = (vUnhit[i + 1] - vUnhit[i - 1]) / (2.0 * dS);
+        const gammaInv = (vUnhit[i + 1] - 2.0 * vUnhit[i] + vUnhit[i - 1]) / (dS * dS);
+        const gammaDealer = -gammaInv;
+        if (delta > maxDelta) { maxDelta = delta; maxDeltaSpot = S[i]; }
+        pts.push({ s: S[i], pv: vUnhit[i], delta: delta, gammaInv: gammaInv, gammaDealer: gammaDealer });
+      }
+    }
+    for (let j = 0; j < pts.length - 1; j++) {
+      if (pts[j].gammaDealer < 0 && pts[j + 1].gammaDealer >= 0 && pts[j].s >= kiLvl - 8 && pts[j].s <= kiLvl + 10) {
+        const f = -pts[j].gammaDealer / (pts[j + 1].gammaDealer - pts[j].gammaDealer);
+        flipSpot = pts[j].s + f * (pts[j + 1].s - pts[j].s);
+        break;
+      }
+    }
+    return { pts: pts, flipSpot: flipSpot, maxDelta: maxDelta, maxDeltaSpot: maxDeltaSpot };
+  }
+
+  function solveAmericanPutCrr(S0, K, r, sigma, T, steps) {
+    const dt = T / steps;
+    const u = Math.exp(sigma * Math.sqrt(dt));
+    const d = 1.0 / u;
+    const disc = Math.exp(-r * dt);
+    const p = (Math.exp(r * dt) - d) / (u - d);
+    const q = 1.0 - p;
+
+    const vAm = new Float64Array(steps + 1);
+    const vEu = new Float64Array(steps + 1);
+    for (let j = 0; j <= steps; j++) {
+      const s = S0 * Math.pow(u, j) * Math.pow(d, steps - j);
+      const pay = Math.max(0.0, K - s);
+      vAm[j] = pay; vEu[j] = pay;
+    }
+    const boundary = [];
+    boundary.push({ t: T, sStar: K });
+    for (let n = steps - 1; n >= 0; n--) {
+      let maxExS = null;
+      for (let j = 0; j <= n; j++) {
+        const contAm = disc * (p * vAm[j + 1] + q * vAm[j]);
+        const contEu = disc * (p * vEu[j + 1] + q * vEu[j]);
+        const s = S0 * Math.pow(u, j) * Math.pow(d, n - j);
+        const ex = Math.max(0.0, K - s);
+        if (ex > contAm + 1e-10) {
+          vAm[j] = ex;
+          if (maxExS === null || s > maxExS) maxExS = s;
+        } else {
+          vAm[j] = contAm;
+        }
+        vEu[j] = contEu;
+      }
+      if (maxExS !== null && (n % 2 === 0 || n === 0)) {
+        boundary.push({ t: n * dt, sStar: maxExS });
+      }
+    }
+    boundary.reverse();
+    return { am: vAm[0], eu: vEu[0], eep: Math.max(0.0, vAm[0] - vEu[0]), boundary: boundary };
+  }
+
+  function bsmPutPrice(S, K, r, sigma, T) {
+    const vs = sigma * Math.sqrt(T);
+    const d1 = (Math.log(S / K) + (r + 0.5 * sigma * sigma) * T) / vs;
+    const d2 = d1 - vs;
+    return K * Math.exp(-r * T) * normCdf(-d2) - S * normCdf(-d1);
+  }
+
+  function renderToy10() {
+    const { mode, spot, volPct, kiPct } = STATE.t10;
+    const isZh = STATE.lang === 'zh';
+    const sigma = volPct / 100.0;
+    document.getElementById('t10SpotOut').textContent = spot + '%';
+    document.getElementById('t10VolOut').textContent = volPct + '%';
+    document.getElementById('t10KiOut').textContent = kiPct + '%';
+
+    const cv = setupCanvas('toy10Canvas');
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
+          ink2 = getCss('--ink-2'), accent = getCss('--accent'), bull = getCss('--bull'),
+          bear = getCss('--bear'), amber = getCss('--amber'), violet = getCss('--violet');
+
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    const splitX = Math.floor(w * 0.50);
+    ctx.strokeStyle = rule; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(splitX + 0.5, 0); ctx.lineTo(splitX + 0.5, h); ctx.stroke();
+
+    if (mode === 'snowball') {
+      const sol = solveSnowballPde(kiPct / 100.0, sigma, 1.03, 0.14, 0.025, 0.015, 1.0);
+      // Interpolate at current spot
+      let cur = sol.pts[0];
+      for (let i = 0; i < sol.pts.length - 1; i++) {
+        if (spot >= sol.pts[i].s && spot <= sol.pts[i + 1].s) {
+          const f = (spot - sol.pts[i].s) / (sol.pts[i + 1].s - sol.pts[i].s);
+          cur = {
+            s: spot,
+            pv: sol.pts[i].pv + f * (sol.pts[i + 1].pv - sol.pts[i].pv),
+            delta: sol.pts[i].delta + f * (sol.pts[i + 1].delta - sol.pts[i].delta),
+            gammaDealer: sol.pts[i].gammaDealer + f * (sol.pts[i + 1].gammaDealer - sol.pts[i].gammaDealer)
+          };
+          break;
+        }
+      }
+
+      document.getElementById('t10Lbl1').textContent = isZh ? '雪球公允现值 PV' : 'SNOWBALL FAIR PV';
+      document.getElementById('t10Kpi1').textContent = cur.pv.toFixed(2) + '%';
+      document.getElementById('t10Kpi1').style.color = accent;
+      document.getElementById('t10Sub1').textContent = 'KO 103% · KI ' + kiPct + '% · Cpn 14%';
+
+      document.getElementById('t10Lbl2').textContent = isZh ? '投资者 DELTA Δ' : 'INVESTOR DELTA Δ';
+      document.getElementById('t10Kpi2').textContent = (cur.delta >= 0 ? '+' : '') + cur.delta.toFixed(3);
+      document.getElementById('t10Kpi2').style.color = cur.delta > 1.0 ? amber : ink0;
+      document.getElementById('t10Sub2').textContent = (isZh ? '峰值 Δ ' : 'Peak Δ ') + '+' + sol.maxDelta.toFixed(2) + ' @ S=' + sol.maxDeltaSpot.toFixed(0);
+
+      const isLongGamma = cur.gammaDealer >= 0;
+      document.getElementById('t10Lbl3').textContent = isZh ? '交易商 GAMMA 状态' : 'DEALER GAMMA REGIME';
+      document.getElementById('t10Kpi3').textContent = isLongGamma ? (isZh ? '正 Γ (托盘)' : 'LONG Γ (Buy Dip)') : (isZh ? '负 Γ (砸盘!)' : 'SHORT Γ (Sell Crash!)');
+      document.getElementById('t10Kpi3').style.color = isLongGamma ? bull : bear;
+      document.getElementById('t10Sub3').textContent = 'Γ_dealer = ' + (cur.gammaDealer >= 0 ? '+' : '') + cur.gammaDealer.toFixed(4);
+
+      document.getElementById('t10Lbl4').textContent = isZh ? 'GAMMA 翻转临界点' : 'GAMMA FLIP SPOT';
+      document.getElementById('t10Kpi4').textContent = 'S ≈ ' + sol.flipSpot.toFixed(1) + '%';
+      document.getElementById('t10Kpi4').style.color = violet;
+      document.getElementById('t10Sub4').textContent = isZh ? '穿越 KI 线对冲反向' : 'Hedge flow reverses at KI';
+
+      // Left Panel: Investor Delta(S) across 64..116
+      const lpL = 44, lpR = splitX - 16, lpT = 30, lpB = h - 30;
+      ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.fillStyle = ink2; ctx.textAlign = 'left';
+      ctx.fillText(isZh ? '投资者 DELTA Δ(S)（突破 1.0 悬崖）' : 'INVESTOR DELTA Δ(S) (PEAKS > 1.0 NEAR KI)', lpL, 17);
+
+      const mapSX = function (s) { return lpL + ((s - 64) / 52.0) * (lpR - lpL); };
+      const mapDY = function (d) { return lpB - (Math.max(0, Math.min(1.4, d)) / 1.4) * (lpB - lpT); };
+
+      [0.0, 0.5, 1.0, 1.25].forEach(function (dv) {
+        const y = mapDY(dv);
+        ctx.strokeStyle = dv === 1.0 ? amber : rule;
+        ctx.beginPath(); ctx.moveTo(lpL, y); ctx.lineTo(lpR, y); ctx.stroke();
+        ctx.fillStyle = dv === 1.0 ? amber : ink2; ctx.textAlign = 'right';
+        ctx.fillText(dv.toFixed(2), lpL - 5, y + 3);
+      });
+
+      // KI and KO vertical markers
+      const xKiL = mapSX(kiPct), xKoL = mapSX(103);
+      ctx.save(); ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = bear; ctx.beginPath(); ctx.moveTo(xKiL, lpT); ctx.lineTo(xKiL, lpB); ctx.stroke();
+      ctx.strokeStyle = bull; ctx.beginPath(); ctx.moveTo(xKoL, lpT); ctx.lineTo(xKoL, lpB); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = bear; ctx.textAlign = 'center'; ctx.fillText('KI ' + kiPct, xKiL, lpT + 10);
+      ctx.fillStyle = bull; ctx.fillText('KO 103', xKoL, lpT + 10);
+
+      // Delta curve
+      ctx.beginPath();
+      sol.pts.forEach(function (pt, i) {
+        const x = mapSX(pt.s), y = mapDY(pt.delta);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = accent; ctx.lineWidth = 2.5; ctx.stroke();
+
+      // Current spot dot
+      ctx.fillStyle = cur.delta > 1.0 ? amber : accent;
+      ctx.beginPath(); ctx.arc(mapSX(spot), mapDY(cur.delta), 5, 0, Math.PI * 2); ctx.fill();
+
+      [70, 80, 90, 100, 110].forEach(function (sv) {
+        ctx.fillStyle = ink2; ctx.textAlign = 'center'; ctx.fillText(sv + '%', mapSX(sv), h - 10);
+      });
+
+      // Right Panel: Dealer Gamma Flip (Γ_dealer = -∂²PV/∂S²)
+      const rpL = splitX + 46, rpR = w - 16, rpT = 30, rpB = h - 30;
+      ctx.fillStyle = ink2; ctx.textAlign = 'left';
+      ctx.fillText(isZh ? '交易商 GAMMA 翻转（正稳盘 ↔ 负砸盘）' : 'DEALER GAMMA FLIP (+LONG STABILIZE ↔ −SHORT CRASH)', rpL, 17);
+
+      const mapRX = function (s) { return rpL + ((s - 64) / 52.0) * (rpR - rpL); };
+      let gMaxAbs = 0.05;
+      sol.pts.forEach(function (pt) { gMaxAbs = Math.max(gMaxAbs, Math.abs(pt.gammaDealer) * 1.15); });
+      const mapGY = function (g) {
+        const clamped = Math.max(-gMaxAbs, Math.min(gMaxAbs, g));
+        return rpT + (0.5 - clamped / (2.0 * gMaxAbs)) * (rpB - rpT);
+      };
+
+      const yZero = mapGY(0);
+      // Shaded Long-Gamma (top) vs Short-Gamma (bottom)
+      ctx.fillStyle = bull; ctx.globalAlpha = 0.08; ctx.fillRect(rpL, rpT, rpR - rpL, yZero - rpT);
+      ctx.fillStyle = bear; ctx.fillRect(rpL, yZero, rpR - rpL, rpB - yZero);
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = ink2; ctx.beginPath(); ctx.moveTo(rpL, yZero); ctx.lineTo(rpR, yZero); ctx.stroke();
+      ctx.fillStyle = bull; ctx.textAlign = 'right'; ctx.fillText('+' + gMaxAbs.toFixed(2), rpL - 5, rpT + 8);
+      ctx.fillStyle = ink2; ctx.fillText('0.00', rpL - 5, yZero + 3);
+      ctx.fillStyle = bear; ctx.fillText('−' + gMaxAbs.toFixed(2), rpL - 5, rpB);
+
+      // Vertical flip marker
+      const xFlip = mapRX(sol.flipSpot);
+      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = violet;
+      ctx.beginPath(); ctx.moveTo(xFlip, rpT); ctx.lineTo(xFlip, rpB); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = violet; ctx.textAlign = 'left';
+      ctx.fillText('Flip ' + sol.flipSpot.toFixed(1), Math.min(rpR - 58, xFlip + 4), rpT + 12);
+
+      // Dealer Gamma curve (two clipped passes: emerald green above 0, crimson red below 0)
+      function strokeGammaCurve(col, clipTop, clipH) {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(rpL, clipTop, rpR - rpL, clipH); ctx.clip();
+        ctx.beginPath();
+        sol.pts.forEach(function (pt, i) {
+          const x = mapRX(pt.s), y = mapGY(pt.gammaDealer);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.restore();
+      }
+      strokeGammaCurve(bull, rpT, yZero - rpT + 1);
+      strokeGammaCurve(bear, yZero, rpB - yZero + 1);
+
+      ctx.fillStyle = isLongGamma ? bull : bear;
+      ctx.beginPath(); ctx.arc(mapRX(spot), mapGY(cur.gammaDealer), 5, 0, Math.PI * 2); ctx.fill();
+
+      [70, 80, 90, 100, 110].forEach(function (sv) {
+        ctx.fillStyle = ink2; ctx.textAlign = 'center'; ctx.fillText(sv + '%', mapRX(sv), h - 10);
+      });
+    } else {
+      // Mode B: American Put LSM / Exact 120-Step CRR Free Boundary S*(t)
+      const K = 100.0, r = 0.05, T = 1.0;
+      const crrAt100 = solveAmericanPutCrr(100.0, K, r, sigma, T, 120);
+      const crrCur = solveAmericanPutCrr(spot, K, r, sigma, T, 120);
+      const sStar0 = crrAt100.boundary.length > 0 ? crrAt100.boundary[0].sStar : 80.0;
+      const exerciseNow = spot <= sStar0;
+
+      document.getElementById('t10Lbl1').textContent = isZh ? '美式看跌价值 V_Am' : 'AMERICAN PUT V_Am';
+      document.getElementById('t10Kpi1').textContent = '$' + crrCur.am.toFixed(2);
+      document.getElementById('t10Kpi1').style.color = accent;
+      document.getElementById('t10Sub1').textContent = 'K=$100 · r=5% · T=1Y';
+
+      document.getElementById('t10Lbl2').textContent = isZh ? '欧式 BSM 价值 V_Eu' : 'EUROPEAN BSM V_Eu';
+      document.getElementById('t10Kpi2').textContent = '$' + crrCur.eu.toFixed(2);
+      document.getElementById('t10Kpi2').style.color = ink0;
+      document.getElementById('t10Sub2').textContent = (isZh ? '内在价值 (K−S)+ = $' : 'Intrinsic = $') + Math.max(0, K - spot).toFixed(2);
+
+      document.getElementById('t10Lbl3').textContent = isZh ? '提前行权溢价 EEP' : 'EARLY EXERCISE EEP';
+      document.getElementById('t10Kpi3').textContent = '+$' + crrCur.eep.toFixed(2);
+      document.getElementById('t10Kpi3').style.color = bull;
+      document.getElementById('t10Sub3').textContent = isZh ? '严格非负 V_Am ≥ V_Eu' : 'Strict EEP = V_Am − V_Eu ≥ 0';
+
+      document.getElementById('t10Lbl4').textContent = isZh ? 't=0 最优停时边界 S*(0)' : 'OPTIMAL BOUNDARY S*(0)';
+      document.getElementById('t10Kpi4').textContent = '$' + sStar0.toFixed(1);
+      document.getElementById('t10Kpi4').style.color = exerciseNow ? bear : violet;
+      document.getElementById('t10Sub4').textContent = exerciseNow
+        ? (isZh ? '当前 S ≤ S*: 立即行权!' : 'S ≤ S*(0): EXERCISE NOW!')
+        : (isZh ? '当前 S > S*: 继续持有' : 'S > S*(0): CONTINUE HOLDING');
+
+      // Left Panel: Free Exercise Boundary S*(t) for t in [0, 1]
+      const lpL = 44, lpR = splitX - 16, lpT = 30, lpB = h - 30;
+      ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.fillStyle = ink2; ctx.textAlign = 'left';
+      ctx.fillText(isZh ? '美式看跌最优提前行权边界 S*(t)' : 'AMERICAN PUT FREE BOUNDARY S*(t)', lpL, 17);
+
+      const mapTX = function (t) { return lpL + t * (lpR - lpL); };
+      const mapSY = function (s) { return lpB - ((Math.max(55, Math.min(115, s)) - 55) / 60.0) * (lpB - lpT); };
+
+      [60, 75, 90, 100, 110].forEach(function (sv) {
+        const y = mapSY(sv);
+        ctx.strokeStyle = sv === 100 ? amber : rule;
+        ctx.beginPath(); ctx.moveTo(lpL, y); ctx.lineTo(lpR, y); ctx.stroke();
+        ctx.fillStyle = sv === 100 ? amber : ink2; ctx.textAlign = 'right';
+        ctx.fillText('$' + sv, lpL - 5, y + 3);
+      });
+
+      // Exercise region polygon below S*(t) (anchored smoothly from t=0 to t=1)
+      if (crrAt100.boundary.length > 1) {
+        const bPts = [{ t: 0.0, sStar: sStar0 }].concat(crrAt100.boundary);
+        ctx.beginPath();
+        ctx.moveTo(mapTX(0.0), lpB);
+        bPts.forEach(function (pt) { ctx.lineTo(mapTX(pt.t), mapSY(pt.sStar)); });
+        ctx.lineTo(mapTX(1.0), lpB);
+        ctx.closePath();
+        ctx.fillStyle = bear; ctx.globalAlpha = 0.16; ctx.fill(); ctx.globalAlpha = 1;
+
+        ctx.beginPath();
+        bPts.forEach(function (pt, idx) {
+          const x = mapTX(pt.t), y = mapSY(pt.sStar);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = violet; ctx.lineWidth = 2.6; ctx.stroke();
+      }
+      ctx.fillStyle = bear; ctx.textAlign = 'left';
+      ctx.fillText(isZh ? '立即行权区 (S ≤ S*)' : 'EXERCISE REGION', lpL + 8, lpB - 10);
+      ctx.fillStyle = bull; ctx.fillText(isZh ? '继续持有区 (S > S*)' : 'CONTINUATION REGION', lpL + 8, lpT + 14);
+
+      // Spot dot at t = 0
+      ctx.fillStyle = exerciseNow ? bear : bull;
+      ctx.beginPath(); ctx.arc(mapTX(0.02), mapSY(spot), 5.5, 0, Math.PI * 2); ctx.fill();
+
+      [0.0, 0.25, 0.50, 0.75, 1.0].forEach(function (tv) {
+        ctx.fillStyle = ink2;
+        ctx.textAlign = tv === 1.0 ? 'right' : (tv === 0.0 ? 'left' : 'center');
+        ctx.fillText('t=' + tv.toFixed(2), mapTX(tv), h - 10);
+      });
+
+      // Right Panel: V_Am(S) vs V_Eu(S) vs Intrinsic (K-S)+
+      const rpL = splitX + 44, rpR = w - 16, rpT = 30, rpB = h - 30;
+      ctx.fillStyle = ink2; ctx.textAlign = 'left';
+      ctx.fillText(isZh ? '美式 vs 欧式价值曲线与 EEP 溢价' : 'AMERICAN vs EUROPEAN PUT VALUE & EEP', rpL, 17);
+
+      const mapRX = function (s) { return rpL + ((s - 65) / 50.0) * (rpR - rpL); };
+      const mapVY = function (v) { return rpB - (Math.min(40, Math.max(0, v)) / 40.0) * (rpB - rpT); };
+      [0, 10, 20, 30, 40].forEach(function (vv) {
+        const y = mapVY(vv);
+        ctx.strokeStyle = rule; ctx.beginPath(); ctx.moveTo(rpL, y); ctx.lineTo(rpR, y); ctx.stroke();
+        ctx.fillStyle = ink2; ctx.textAlign = 'right'; ctx.fillText('$' + vv, rpL - 5, y + 3);
+      });
+
+      const sGrid = [];
+      for (let s = 66; s <= 114; s += 3) {
+        const res = solveAmericanPutCrr(s, K, r, sigma, T, 60);
+        sGrid.push({ s: s, am: res.am, eu: bsmPutPrice(s, K, r, sigma, T), intr: Math.max(0, K - s) });
+      }
+      // Intrinsic dashed
+      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = ink2; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      sGrid.forEach(function (g, i) { if (i === 0) ctx.moveTo(mapRX(g.s), mapVY(g.intr)); else ctx.lineTo(mapRX(g.s), mapVY(g.intr)); });
+      ctx.stroke(); ctx.restore();
+
+      // European Put
+      ctx.beginPath();
+      sGrid.forEach(function (g, i) { if (i === 0) ctx.moveTo(mapRX(g.s), mapVY(g.eu)); else ctx.lineTo(mapRX(g.s), mapVY(g.eu)); });
+      ctx.strokeStyle = amber; ctx.lineWidth = 2.0; ctx.stroke();
+
+      // American Put
+      ctx.beginPath();
+      sGrid.forEach(function (g, i) { if (i === 0) ctx.moveTo(mapRX(g.s), mapVY(g.am)); else ctx.lineTo(mapRX(g.s), mapVY(g.am)); });
+      ctx.strokeStyle = accent; ctx.lineWidth = 2.6; ctx.stroke();
+
+      ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(mapRX(spot), mapVY(crrCur.am), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = accent; ctx.textAlign = 'right'; ctx.fillText('Am Put (CRR/LSM)', rpR, rpT + 12);
+      ctx.fillStyle = amber; ctx.fillText('Eu BSM Put', rpR, rpT + 26);
+
+      [70, 80, 90, 100, 110].forEach(function (sv) {
+        ctx.fillStyle = ink2; ctx.textAlign = 'center'; ctx.fillText('$' + sv, mapRX(sv), h - 10);
+      });
+    }
+  }
+
+  /* ==================== TOY #11: UNISWAP V3 LVR vs FEE APR (NARROW RANGE TRAP) ==================== */
+  function evalUniV3(k, sigma, dailyTurnover, feeBps) {
+    const E = 1.0 / (1.0 - 1.0 / Math.sqrt(k));
+    const f = feeBps / 10000.0;
+    const feeV2 = 365.0 * f * dailyTurnover;
+    const feeApr = feeV2 * E;
+    const lvrV2 = (sigma * sigma) / 8.0;
+    const lvrApr = lvrV2 * E;
+    const lnk = Math.log(k);
+    const exitsPerYr = (sigma * sigma) / (lnk * lnk);
+    const rebalDrag = 0.5 * f * exitsPerYr;
+    const totalTox = lvrApr + rebalDrag;
+    const netAfterRebal = feeApr - totalTox;
+    const beSigma = Math.sqrt(8.0 * feeV2);
+    return { E: E, feeApr: feeApr, lvrApr: lvrApr, exitsPerYr: exitsPerYr, rebalDrag: rebalDrag, totalTox: totalTox, netAfterRebal: netAfterRebal, beSigma: beSigma };
+  }
+
+  function renderToy11() {
+    const { widthK, sigmaPct, turnover, feeBps } = STATE.t11;
+    const isZh = STATE.lang === 'zh';
+    const sigma = sigmaPct / 100.0;
+    const pctBand = Math.round((widthK - 1.0) * 100);
+    document.getElementById('t11WidthOut').textContent = '±' + pctBand + '% (k=' + widthK.toFixed(2) + ')';
+    document.getElementById('t11SigmaOut').textContent = sigmaPct + '%';
+    document.getElementById('t11TurnOut').textContent = turnover.toFixed(2) + '×';
+
+    const cur = evalUniV3(widthK, sigma, turnover, feeBps);
+    document.getElementById('t11KpiEff').textContent = cur.E.toFixed(2) + '×';
+    document.getElementById('t11KpiEff').style.color = getCss('--accent');
+    document.getElementById('t11KpiRange').textContent = '[P₀/' + widthK.toFixed(2) + ', ' + widthK.toFixed(2) + '·P₀]';
+
+    document.getElementById('t11KpiFee').textContent = '+' + (cur.feeApr * 100).toFixed(1) + '%';
+    document.getElementById('t11KpiFee').style.color = getCss('--bull');
+    document.getElementById('t11KpiBeVol').textContent = (isZh ? '平衡波动率 σ*=' : 'Break-Even σ*=') + (cur.beSigma * 100).toFixed(0) + '%';
+
+    document.getElementById('t11KpiLvr').textContent = '−' + (cur.totalTox * 100).toFixed(1) + '%';
+    document.getElementById('t11KpiLvr').style.color = getCss('--bear');
+    document.getElementById('t11KpiExits').textContent = 'LVR ' + (cur.lvrApr * 100).toFixed(0) + '% + ' + Math.round(cur.exitsPerYr) + (isZh ? ' 次出界/年' : ' exits/yr');
+
+    const netEl = document.getElementById('t11KpiNet');
+    netEl.textContent = (cur.netAfterRebal >= 0 ? '+' : '−') + (Math.abs(cur.netAfterRebal) * 100).toFixed(1) + '%';
+    netEl.style.color = cur.netAfterRebal >= 0 ? getCss('--bull') : getCss('--bear');
+    document.getElementById('t11KpiTrap').textContent = cur.netAfterRebal < 0
+      ? (isZh ? '⚠ 触发窄区间陷阱 (Net < 0)!' : '⚠ NARROW RANGE TRAP ACTIVE!')
+      : (isZh ? '✓ 净收益为正 · 手续费覆盖毒流' : '✓ Positive Net Carry');
+
+    const cv = setupCanvas('toy11Canvas');
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
+          ink1 = getCss('--ink-1'), ink2 = getCss('--ink-2'), accent = getCss('--accent'),
+          bull = getCss('--bull'), bear = getCss('--bear'), amber = getCss('--amber');
+
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    const splitX = Math.floor(w * 0.56);
+    ctx.strokeStyle = rule; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(splitX + 0.5, 0); ctx.lineTo(splitX + 0.5, h); ctx.stroke();
+
+    /* Left Panel: Sweep k in [1.02, 2.00] on log(k-1) x-axis so tight ranges expand cleanly */
+    const lpL = 52, lpR = splitX - 16, lpT = 30, lpB = h - 30;
+    ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = ink2; ctx.textAlign = 'left';
+    ctx.fillText(isZh ? '窄区间陷阱扫描：手续费 vs LVR+重置 vs 净 APR' : 'NARROW RANGE TRAP: FEE APR vs LVR+REBAL vs NET APR', lpL, 17);
+
+    const kVals = [];
+    for (let i = 0; i <= 60; i++) {
+      const f = i / 60.0;
+      const k = 1.0 + 0.02 * Math.pow(50.0, f); // 1.02 .. 2.00 log-spaced!
+      kVals.push({ k: k, m: evalUniV3(k, sigma, turnover, feeBps) });
+    }
+    const mapKX = function (k) {
+      const u = Math.log((k - 1.0) / 0.02) / Math.log(50.0);
+      return lpL + Math.max(0, Math.min(1, u)) * (lpR - lpL);
+    };
+
+    // Scale Y cleanly to [-180%, +320%] so the positive hump and Narrow Range Trap cliff both read vividly
+    const yMin = -1.8, yMax = 3.2;
+    const mapAY = function (apr) {
+      const c = Math.max(yMin, Math.min(yMax, apr));
+      return lpB - ((c - yMin) / (yMax - yMin)) * (lpB - lpT);
+    };
+
+    const yZero = mapAY(0.0);
+    // Shade negative Net APR trap zone
+    ctx.fillStyle = bear; ctx.globalAlpha = 0.11;
+    ctx.fillRect(lpL, yZero, lpR - lpL, lpB - yZero);
+    ctx.globalAlpha = 1;
+
+    [-1.5, -1, -0.5, 0, 1, 2, 3].forEach(function (v) {
+      const y = mapAY(v);
+      ctx.strokeStyle = v === 0 ? ink2 : rule;
+      ctx.beginPath(); ctx.moveTo(lpL, y); ctx.lineTo(lpR, y); ctx.stroke();
+      ctx.fillStyle = v === 0 ? ink0 : ink2; ctx.textAlign = 'right';
+      ctx.fillText((v > 0 ? '+' : '') + (v * 100) + '%', lpL - 5, y + 3);
+    });
+
+    // Plot Fee APR (bull), Total Toxicity (bear), Net APR (accent)
+    function plotCurve(getter, col, lw) {
+      ctx.beginPath();
+      kVals.forEach(function (pt, idx) {
+        const x = mapKX(pt.k), y = mapAY(getter(pt.m));
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
+    }
+    plotCurve(function (m) { return m.feeApr; }, bull, 1.8);
+    plotCurve(function (m) { return m.totalTox; }, bear, 1.8);
+    plotCurve(function (m) { return m.netAfterRebal; }, accent, 2.8);
+
+    // Active k vertical cursor & dot
+    const curX = mapKX(widthK);
+    ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = amber;
+    ctx.beginPath(); ctx.moveTo(curX, lpT); ctx.lineTo(curX, lpB); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = cur.netAfterRebal >= 0 ? bull : bear;
+    ctx.beginPath(); ctx.arc(curX, mapAY(cur.netAfterRebal), 5.5, 0, Math.PI * 2); ctx.fill();
+
+    // Legend
+    ctx.fillStyle = bull; ctx.textAlign = 'right'; ctx.fillText('Fee APR', lpR, lpT + 12);
+    ctx.fillStyle = bear; ctx.fillText('LVR + Rebal', lpR, lpT + 25);
+    ctx.fillStyle = accent; ctx.fillText('Net LP APR', lpR, lpT + 38);
+
+    [1.02, 1.05, 1.15, 1.40, 2.00].forEach(function (kv) {
+      ctx.fillStyle = ink2; ctx.textAlign = 'center';
+      ctx.fillText('±' + Math.round((kv - 1) * 100) + '%', mapKX(kv), h - 10);
+    });
+
+    /* Right Panel: Concave Uniswap v3 LP Value vs Linear 50/50 HODL across P/P0 in [0.5, 1.7] */
+    const rpL = splitX + 44, rpR = w - 16, rpT = 30, rpB = h - 30;
+    ctx.fillStyle = ink2; ctx.textAlign = 'left';
+    ctx.fillText(isZh ? 'LP 凹性净值 vs 50/50 HODL (无常损失)' : 'UNISWAP V3 LP VALUE vs 50/50 HODL', rpL, 17);
+
+    const pa = 1.0 / widthK, pb = widthK;
+    const spA = Math.sqrt(pa), spB = Math.sqrt(pb);
+    // For V0 = 100 at P0 = 1: L = 100 / (2 - spA - 1/spB)
+    const L = 100.0 / ((1.0 - 1.0 / spB) + (1.0 - spA));
+    const x0 = L * (1.0 - 1.0 / spB), y0 = L * (1.0 - spA);
+
+    function vLpAt(p) {
+      if (p <= pa) return L * (1.0 / spA - 1.0 / spB) * p;
+      if (p >= pb) return L * (spB - spA);
+      return L * (2.0 * Math.sqrt(p) - p / spB - spA);
+    }
+
+    const mapPX = function (p) { return rpL + ((p - 0.5) / 1.2) * (rpR - rpL); };
+    const mapVY = function (v) { return rpB - ((Math.max(40, Math.min(145, v)) - 40) / 105.0) * (rpB - rpT); };
+
+    [50, 75, 100, 125, 140].forEach(function (vv) {
+      const y = mapVY(vv);
+      ctx.strokeStyle = rule; ctx.beginPath(); ctx.moveTo(rpL, y); ctx.lineTo(rpR, y); ctx.stroke();
+      ctx.fillStyle = ink2; ctx.textAlign = 'right'; ctx.fillText(vv, rpL - 5, y + 3);
+    });
+
+    // Active range [pa, pb] highlight band
+    const xa = mapPX(Math.max(0.5, pa)), xb = mapPX(Math.min(1.7, pb));
+    ctx.fillStyle = accent; ctx.globalAlpha = 0.10;
+    ctx.fillRect(xa, rpT, xb - xa, rpB - rpT);
+    ctx.globalAlpha = 1;
+
+    // 50/50 HODL tangent
+    ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = amber; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(mapPX(0.5), mapVY(x0 * 0.5 + y0));
+    ctx.lineTo(mapPX(1.7), mapVY(x0 * 1.7 + y0));
+    ctx.stroke(); ctx.restore();
+
+    // Concave LP value curve
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const p = 0.5 + (1.2 * i) / 60.0;
+      const x = mapPX(p), y = mapVY(vLpAt(p));
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = accent; ctx.lineWidth = 2.6; ctx.stroke();
+
+    ctx.fillStyle = amber; ctx.textAlign = 'left'; ctx.fillText('50/50 HODL', rpL + 6, rpT + 14);
+    ctx.fillStyle = accent; ctx.fillText('v3 LP (Short Γ)', rpL + 6, rpT + 28);
+
+    [0.5, 0.8, 1.0, 1.3, 1.6].forEach(function (pv) {
+      ctx.fillStyle = ink2; ctx.textAlign = 'center'; ctx.fillText(pv.toFixed(1) + '×', mapPX(pv), h - 10);
+    });
+  }
+
+  /* ==================== TOY #12: LAYER-3 NEWS 16:00 ET & 2008 GAUSSIAN COPULA CDO ==================== */
+  function lgammaExact(z) {
+    const p = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
+      -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    const zm = z - 1.0;
+    let x = p[0];
+    for (let i = 1; i < 9; i++) x += p[i] / (zm + i);
+    const t = zm + 7.5;
+    return 0.5 * Math.log(2.0 * Math.PI) + (zm + 0.5) * Math.log(t) - t + Math.log(x);
+  }
+
+  function evalCdoGaussianCopula(rho) {
+    const N = 125, pd = 0.05, rec = 0.40, lgd = 1.0 - rec;
+    const thresh = normPpf(pd);
+    const sRho = Math.sqrt(rho), s1m = Math.sqrt(1.0 - rho);
+    const pmf = new Float64Array(N + 1);
+    const nGrid = 80, zMin = -6.0, zMax = 6.0, dz = (zMax - zMin) / nGrid;
+    const logFactN = lgammaExact(N + 1.0);
+    const invSqrt2Pi = 1.0 / Math.sqrt(2.0 * Math.PI);
+
+    for (let g = 0; g <= nGrid; g++) {
+      const z = zMin + g * dz;
+      const wTrap = (g === 0 || g === nGrid) ? 0.5 : 1.0;
+      const wz = wTrap * dz * invSqrt2Pi * Math.exp(-0.5 * z * z);
+      const pCond = normCdf((thresh - sRho * z) / s1m);
+      if (pCond <= 1e-12) { pmf[0] += wz; continue; }
+      if (pCond >= 1.0 - 1e-12) { pmf[N] += wz; continue; }
+      const qCond = 1.0 - pCond;
+      const mode = Math.min(N, Math.floor((N + 1) * pCond));
+      const pm = Math.exp(logFactN - lgammaExact(mode + 1.0) - lgammaExact(N - mode + 1.0)
+        + mode * Math.log(pCond) + (N - mode) * Math.log(qCond));
+      pmf[mode] += wz * pm;
+      const rUp = pCond / qCond, rDn = qCond / pCond;
+      let val = pm;
+      for (let k = mode; k < N; k++) {
+        val *= ((N - k) / (k + 1.0)) * rUp;
+        if (val < 1e-25) break;
+        pmf[k + 1] += wz * val;
+      }
+      val = pm;
+      for (let k = mode; k > 0; k--) {
+        val *= (k / (N - k + 1.0)) * rDn;
+        if (val < 1e-25) break;
+        pmf[k - 1] += wz * val;
+      }
+    }
+
+    function trancheEl(att, det) {
+      let el = 0.0;
+      const width = det - att;
+      for (let k = 0; k <= N; k++) {
+        const lk = lgd * (k / N);
+        if (lk > att) el += pmf[k] * Math.min(width, lk - att);
+      }
+      return el / width;
+    }
+    return {
+      pmf: pmf,
+      eq: trancheEl(0.00, 0.03),
+      mezz: trancheEl(0.03, 0.07),
+      snr: trancheEl(0.07, 0.15),
+      aaa: trancheEl(0.15, 0.30)
+    };
+  }
+
+  let t12CdoSweepCache = null;
+  function getT12CdoSweep() {
+    if (t12CdoSweepCache) return t12CdoSweepCache;
+    const arr = [];
+    for (let i = 0; i <= 28; i++) {
+      const rho = 0.05 + i * 0.025;
+      const r = evalCdoGaussianCopula(rho);
+      arr.push({ rho: rho, eq: r.eq, mezz: r.mezz, aaa: r.aaa });
+    }
+    t12CdoSweepCache = arr;
+    return arr;
+  }
+
+  function formatEtMin(m) {
+    const hh = Math.floor(m / 60), mm = m % 60;
+    return hh + ':' + (mm < 10 ? '0' + mm : String(mm)) + ' ET';
+  }
+
+  function renderToy12() {
+    const { mode, timeMin, rho, altOverlay } = STATE.t12;
+    const isZh = STATE.lang === 'zh';
+    const postCutoff = timeMin > 960; // Strict > 16:00 ET cutoff!
+    const cdo = evalCdoGaussianCopula(rho);
+
+    document.getElementById('t12TimeOut').textContent = formatEtMin(timeMin);
+    document.getElementById('t12RhoOut').textContent = rho.toFixed(2);
+
+    // Always populate all 4 KPIs cleanly across both dimensions
+    const effEl = document.getElementById('t12Kpi1');
+    effEl.textContent = postCutoff ? 'T+2 Deferred' : 'T+1 Next Open';
+    effEl.style.color = postCutoff ? getCss('--amber') : getCss('--bull');
+    document.getElementById('t12Sub1').textContent = postCutoff
+      ? (isZh ? '晚于 16:00 ET 收盘截断' : '> 16:00 ET → Post-Close')
+      : (isZh ? '早于等于 16:00 ET 收盘' : '≤ 16:00 ET → Pre-Close');
+
+    document.getElementById('t12Kpi2').textContent = '_perturb = 0.0';
+    document.getElementById('t12Kpi2').style.color = getCss('--bull');
+    document.getElementById('t12Sub2').textContent = isZh ? '223 条 → 64 独立簇 (32+32)' : '223 Raw → 64 Clusters (32+32)';
+
+    const eqEl = document.getElementById('t12Kpi3');
+    eqEl.textContent = (cdo.eq * 100).toFixed(1) + '%';
+    eqEl.style.color = getCss('--accent');
+    document.getElementById('t12Sub3').textContent = isZh ? 'Long-ρ (ρ↑ 损失反降)' : 'Long-ρ (EL falls as ρ↑)';
+
+    const aaaEl = document.getElementById('t12Kpi4');
+    aaaEl.textContent = (cdo.aaa * 100).toFixed(2) + '%';
+    aaaEl.style.color = cdo.aaa > 0.015 ? getCss('--bear') : getCss('--amber');
+    document.getElementById('t12Sub4').textContent = isZh ? 'Short-ρ (ρ↑ AAA 激增)' : 'Short-ρ (EL surges as ρ↑)';
+
+    const cv = setupCanvas('toy12Canvas');
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const bg = getCss('--code-bg'), rule = getCss('--rule'), ink0 = getCss('--ink-0'),
+          ink2 = getCss('--ink-2'), accent = getCss('--accent'), bull = getCss('--bull'),
+          bear = getCss('--bear'), amber = getCss('--amber'), violet = getCss('--violet');
+
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    const splitX = Math.floor(w * 0.54);
+    ctx.strokeStyle = rule; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(splitX + 0.5, 0); ctx.lineTo(splitX + 0.5, h); ctx.stroke();
+
+    if (mode === 'news') {
+      /* Mode A Left: 16:00 ET Cutoff Timeline & 20-Day Cluster Compression */
+      const lpL = 22, lpR = splitX - 18, lpT = 30;
+      ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.fillStyle = ink2; ctx.textAlign = 'left';
+      ctx.fillText(isZh ? 'NYSE 16:00 ET 因果截断线 & 20 交易日聚类' : 'NYSE 16:00 ET CAUSAL WALL & 20D CLUSTERS', lpL, 17);
+
+      const tlY = 74, tlH = 26;
+      const mapTM = function (m) { return lpL + ((m - 940) / 40.0) * (lpR - lpL); };
+      const xWall = mapTM(960);
+
+      // Pre-close zone (15:40..16:00) vs Post-close zone (16:00..16:20)
+      ctx.fillStyle = bull; ctx.globalAlpha = 0.16; ctx.fillRect(lpL, tlY, xWall - lpL, tlH);
+      ctx.fillStyle = amber; ctx.fillRect(xWall, tlY, lpR - xWall, tlH);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = rule; ctx.strokeRect(lpL, tlY, lpR - lpL, tlH);
+
+      // 16:00 ET Wall
+      ctx.strokeStyle = bear; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(xWall, tlY - 18); ctx.lineTo(xWall, tlY + tlH + 14); ctx.stroke();
+      ctx.fillStyle = bear; ctx.textAlign = 'center';
+      ctx.fillText('16:00 ET CLOSE WALL', xWall, tlY - 22);
+
+      // Active Headline Timestamp Pin
+      const xPin = mapTM(timeMin);
+      ctx.fillStyle = postCutoff ? amber : bull;
+      ctx.beginPath(); ctx.arc(xPin, tlY + tlH / 2, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = ink0; ctx.textAlign = 'center';
+      ctx.fillText(formatEtMin(timeMin) + ' → ' + (postCutoff ? 'T+2' : 'T+1'), Math.min(lpR - 46, Math.max(lpL + 46, xPin)), tlY + tlH + 26);
+
+      ctx.fillStyle = bull; ctx.textAlign = 'left'; ctx.fillText('15:40 (T+1)', lpL, tlY + 16);
+      ctx.fillStyle = amber; ctx.textAlign = 'right'; ctx.fillText('(T+2) 16:20', lpR, tlY + 16);
+
+      // Bottom Left: 20-Day Independent Event Cluster Deduplication visual (223 -> 64)
+      const clY = 166;
+      ctx.fillStyle = ink2; ctx.textAlign = 'left';
+      ctx.fillText(isZh ? '20 交易日聚类压缩（防止同一利空重复计票）' : '20-DAY CLUSTERING: 223 RAW → 64 INDEPENDENT', lpL, clY - 10);
+
+      // Draw 3 realistic burst clusters (raw ticks -> 1 cluster block each)
+      const clusters = [
+        { x0: 0.04, raw: [0.05, 0.08, 0.12, 0.16, 0.20], lbl: 'C1 (5 hits)' },
+        { x0: 0.37, raw: [0.39, 0.43, 0.48, 0.53], lbl: 'C2 (4 hits)' },
+        { x0: 0.68, raw: [0.70, 0.74, 0.78, 0.82, 0.86, 0.90], lbl: 'C3 (6 hits)' }
+      ];
+      ctx.strokeStyle = rule; ctx.beginPath(); ctx.moveTo(lpL, clY + 28); ctx.lineTo(lpR, clY + 28); ctx.stroke();
+      clusters.forEach(function (cl) {
+        const bx = lpL + cl.x0 * (lpR - lpL);
+        const bw = (cl.raw[cl.raw.length - 1] - cl.x0 + 0.05) * (lpR - lpL);
+        ctx.fillStyle = accent; ctx.globalAlpha = 0.15; ctx.fillRect(bx, clY + 4, bw, 46); ctx.globalAlpha = 1;
+        ctx.strokeStyle = accent; ctx.strokeRect(bx, clY + 4, bw, 46);
+        cl.raw.forEach(function (rx) {
+          const tx = lpL + rx * (lpR - lpL);
+          ctx.fillStyle = bear; ctx.fillRect(tx, clY + 12, 3, 14);
+        });
+        ctx.fillStyle = ink0; ctx.textAlign = 'center';
+        ctx.fillText(cl.lbl, bx + bw / 2, clY + 44);
+      });
+      ctx.fillStyle = bull; ctx.textAlign = 'left';
+      ctx.fillText('Gate 1: _perturb=0.0 · BH-FDR q=0.0083', lpL, h - 14);
+
+      /* Mode A Right: Audited Pre-2020 Portfolio Comparison (No-New-Buy vs Forced-Sell) */
+      const rpL = splitX + 16, rpR = w - 14, rpT = 34, rpB = h - 24;
+      ctx.fillStyle = ink2; ctx.textAlign = 'left';
+      ctx.fillText(isZh ? '扣 10bp 回测：禁新买 vs 强卖踏空' : 'PRE-2020 (10bp): NO-NEW-BUY vs FORCED', rpL, 17);
+
+      const bars = [
+        { lbl: isZh ? '基准 Base' : 'Baseline', cagr: 11.58, sr: 'SR 0.595', col: ink2, act: false },
+        { lbl: isZh ? '禁新买 NNB' : 'No-New-Buy', cagr: 12.00, sr: 'SR 0.612 ✓', col: bull, act: !altOverlay },
+        { lbl: isZh ? '强卖 Forced' : 'Forced-Sell', cagr: 9.61, sr: '−239bp', col: bear, act: altOverlay },
+        { lbl: isZh ? '偷跑 Leaky' : 'Leaky T+0', cagr: 14.32, sr: 'FAIL G1', col: violet, act: false }
+      ];
+      const rowH = (rpB - rpT - 20) / bars.length;
+      const lblW = 78, maxW = Math.max(40, rpR - rpL - lblW - 116);
+      bars.forEach(function (b, idx) {
+        const y = rpT + idx * rowH + 6;
+        const bh = Math.max(18, rowH - 18);
+        ctx.fillStyle = b.act ? ink0 : ink2; ctx.textAlign = 'right';
+        ctx.fillText(b.lbl, rpL + lblW - 6, y + bh * 0.68);
+        const bw = (b.cagr / 16.0) * maxW;
+        ctx.fillStyle = b.col; ctx.globalAlpha = b.act ? 0.95 : 0.58;
+        ctx.fillRect(rpL + lblW, y, bw, bh);
+        ctx.globalAlpha = 1;
+        if (b.act) { ctx.strokeStyle = ink0; ctx.lineWidth = 1.5; ctx.strokeRect(rpL + lblW, y, bw, bh); ctx.lineWidth = 1; }
+        ctx.fillStyle = b.col; ctx.textAlign = 'left';
+        ctx.fillText(b.cagr.toFixed(1) + '% · ' + b.sr, rpL + lblW + bw + 6, y + bh * 0.68);
+      });
+      ctx.fillStyle = amber; ctx.textAlign = 'left';
+      ctx.fillText(isZh ? '38 笔强卖：MaxDD −52.4% → −59.0%' : '38 forced sales: MaxDD −52.4% → −59.0%', rpL, h - 14);
+    } else {
+      /* Mode B Left: Gaussian Copula Opposite-Sign Correlation Sweep (rho: 0.05 -> 0.75) */
+      const sweep = getT12CdoSweep();
+      const lpL = 46, lpR = splitX - 42, lpT = 30, lpB = h - 30;
+      ctx.font = '700 10px "SF Mono", ui-monospace, Menlo, monospace';
+      ctx.fillStyle = ink2; ctx.textAlign = 'left';
+      ctx.fillText(isZh ? '2008 CDO 相关性悖论：0–3% 劣后(左) vs AAA(右)' : 'CDO ρ PARADOX: EQUITY 0–3% (L) vs AAA 15–30% (R)', lpL, 17);
+
+      const mapRX = function (r) { return lpL + ((r - 0.05) / 0.70) * (lpR - lpL); };
+      const mapEqY = function (el) { return lpB - (Math.min(0.85, el) / 0.85) * (lpB - lpT); };
+      const mapAaaY = function (el) { return lpB - (Math.min(0.05, el) / 0.05) * (lpB - lpT); };
+
+      [0.0, 0.20, 0.40, 0.60, 0.80].forEach(function (v) {
+        const y = mapEqY(v);
+        ctx.strokeStyle = rule; ctx.beginPath(); ctx.moveTo(lpL, y); ctx.lineTo(lpR, y); ctx.stroke();
+        ctx.fillStyle = accent; ctx.textAlign = 'right'; ctx.fillText((v * 100).toFixed(0) + '%', lpL - 5, y + 3);
+      });
+      [0.0, 0.01, 0.02, 0.03, 0.04, 0.05].forEach(function (v) {
+        const y = mapAaaY(v);
+        ctx.fillStyle = bear; ctx.textAlign = 'left'; ctx.fillText((v * 100).toFixed(0) + '%', lpR + 5, y + 3);
+      });
+
+      // Equity 0-3% curve (falls as rho rises!)
+      ctx.beginPath();
+      sweep.forEach(function (pt, i) {
+        const x = mapRX(pt.rho), y = mapEqY(pt.eq);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = accent; ctx.lineWidth = 2.6; ctx.stroke();
+
+      // Super-Senior AAA 15-30% curve (surges as rho rises!)
+      ctx.beginPath();
+      sweep.forEach(function (pt, i) {
+        const x = mapRX(pt.rho), y = mapAaaY(pt.aaa);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = bear; ctx.lineWidth = 2.6; ctx.stroke();
+
+      // Active rho crosshair & dots
+      const cx = mapRX(rho);
+      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = amber;
+      ctx.beginPath(); ctx.moveTo(cx, lpT); ctx.lineTo(cx, lpB); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(cx, mapEqY(cdo.eq), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = bear; ctx.beginPath(); ctx.arc(cx, mapAaaY(cdo.aaa), 5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = accent; ctx.textAlign = 'left'; ctx.fillText('Equity 0–3% (↓)', lpL + 6, lpT + 14);
+      ctx.fillStyle = bear; ctx.fillText('AAA 15–30% (↑)', lpL + 6, lpT + 28);
+
+      [0.05, 0.25, 0.45, 0.65, 0.75].forEach(function (rv) {
+        ctx.fillStyle = ink2; ctx.textAlign = 'center'; ctx.fillText('ρ=' + rv.toFixed(2), mapRX(rv), h - 10);
+      });
+
+      /* Mode B Right: Live Portfolio Loss Distribution P(Loss = k) & Tail Mass Beyond 15% AAA */
+      const rpL = splitX + 24, rpR = w - 16, rpT = 30, rpB = h - 38;
+      ctx.fillStyle = ink2; ctx.textAlign = 'left';
+      ctx.fillText(isZh ? 'N=125 资产池违约损失分布 (守恒均值 3.0%)' : 'N=125 PORTFOLIO LOSS PMF (CONSERVED EL = 3.0%)', rpL, 17);
+
+      // Bin loss from 0% to 30% in 25 bins (1.2% wide each)
+      const nBins = 25, binW = 0.30 / nBins;
+      const bins = new Float64Array(nBins);
+      let tailOver15 = 0.0;
+      for (let k = 0; k <= 125; k++) {
+        const lk = 0.60 * (k / 125.0);
+        if (lk > 0.15) tailOver15 += cdo.pmf[k];
+        const b = Math.min(nBins - 1, Math.floor(lk / binW));
+        bins[b] += cdo.pmf[k];
+      }
+      let maxBin = 0.05;
+      for (let b = 0; b < nBins; b++) maxBin = Math.max(maxBin, bins[b]);
+      const colW = (rpR - rpL) / nBins;
+      for (let b = 0; b < nBins; b++) {
+        const lossMid = (b + 0.5) * binW;
+        const bh = (bins[b] / maxBin) * (rpB - rpT - 12);
+        ctx.fillStyle = lossMid < 0.03 ? accent : (lossMid < 0.15 ? amber : bear);
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(rpL + b * colW + 1, rpB - bh, Math.max(2, colW - 2), bh);
+      }
+      ctx.globalAlpha = 1;
+
+      // 15% AAA attachment wall
+      const x15 = rpL + (0.15 / 0.30) * (rpR - rpL);
+      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = bear;
+      ctx.beginPath(); ctx.moveTo(x15, rpT); ctx.lineTo(x15, rpB); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = bear; ctx.textAlign = 'left';
+      ctx.fillText('AAA 15% · P(L>15%)=' + (tailOver15 * 100).toFixed(2) + '%', x15 + 4, rpT + 14);
+
+      if (altOverlay) {
+        ctx.fillStyle = violet; ctx.textAlign = 'left';
+        ctx.fillText('Student-t (ν=5, ρ=0.25): AAA 37.4 vs 11.1 bps (3.4×)', rpL, h - 10);
+      } else {
+        ctx.fillStyle = ink2; ctx.textAlign = 'left';
+        ctx.fillText('0%  3% Eq     15% Super-Senior AAA          30%+', rpL, h - 10);
+      }
+    }
+  }
+
   /* ==================== SIDEBAR & ESSAY SWITCHER ==================== */
   function renderSidebars() {
     const meta = ESSAY_META[STATE.essay];
@@ -5664,6 +7977,10 @@ input[type="range"].distill-range::-moz-range-thumb {
     else if (STATE.essay === 'essay6') renderToy6();
     else if (STATE.essay === 'essay7') renderToy7();
     else if (STATE.essay === 'essay8') renderToy8();
+    else if (STATE.essay === 'essay9') renderToy9();
+    else if (STATE.essay === 'essay10') renderToy10();
+    else if (STATE.essay === 'essay11') renderToy11();
+    else if (STATE.essay === 'essay12') renderToy12();
   }
 
   function switchEssay(id, scrollTop) {
@@ -5970,6 +8287,108 @@ input[type="range"].distill-range::-moz-range-thumb {
     renderToy8();
   });
 
+  // Toy 9 events
+  function setT9Arch(arch) {
+    STATE.t9.arch = arch;
+    document.getElementById('t9ArchPadded').classList.toggle('active', arch === 'padded');
+    document.getElementById('t9ArchUnpadded').classList.toggle('active', arch === 'unpadded');
+    document.getElementById('t9ArchMutex').classList.toggle('active', arch === 'mutex');
+    renderToy9();
+  }
+  document.getElementById('t9ArchPadded').addEventListener('click', function () { setT9Arch('padded'); });
+  document.getElementById('t9ArchUnpadded').addEventListener('click', function () { setT9Arch('unpadded'); });
+  document.getElementById('t9ArchMutex').addEventListener('click', function () { setT9Arch('mutex'); });
+  document.getElementById('t9Jitter').addEventListener('input', function (e) {
+    STATE.t9.jitterPct = parseFloat(e.target.value);
+    renderToy9();
+  });
+  document.getElementById('t9Rate').addEventListener('input', function (e) {
+    STATE.t9.rateKps = parseInt(e.target.value, 10);
+    renderToy9();
+  });
+
+  // Toy 10 events
+  document.getElementById('t10ModeSnowball').addEventListener('click', function () {
+    STATE.t10.mode = 'snowball';
+    this.classList.add('active');
+    document.getElementById('t10ModeLsm').classList.remove('active');
+    renderToy10();
+  });
+  document.getElementById('t10ModeLsm').addEventListener('click', function () {
+    STATE.t10.mode = 'lsm';
+    this.classList.add('active');
+    document.getElementById('t10ModeSnowball').classList.remove('active');
+    renderToy10();
+  });
+  document.getElementById('t10Spot').addEventListener('input', function (e) {
+    STATE.t10.spot = parseInt(e.target.value, 10);
+    renderToy10();
+  });
+  document.getElementById('t10Vol').addEventListener('input', function (e) {
+    STATE.t10.volPct = parseInt(e.target.value, 10);
+    renderToy10();
+  });
+  document.getElementById('t10Ki').addEventListener('input', function (e) {
+    STATE.t10.kiPct = parseInt(e.target.value, 10);
+    renderToy10();
+  });
+
+  // Toy 11 events
+  document.getElementById('t11Width').addEventListener('input', function (e) {
+    STATE.t11.widthK = parseFloat(e.target.value);
+    renderToy11();
+  });
+  document.getElementById('t11Sigma').addEventListener('input', function (e) {
+    STATE.t11.sigmaPct = parseInt(e.target.value, 10);
+    renderToy11();
+  });
+  document.getElementById('t11Turn').addEventListener('input', function (e) {
+    STATE.t11.turnover = parseFloat(e.target.value);
+    renderToy11();
+  });
+  document.getElementById('t11Fee5').addEventListener('click', function () {
+    STATE.t11.feeBps = 5;
+    this.classList.add('active');
+    document.getElementById('t11Fee30').classList.remove('active');
+    renderToy11();
+  });
+  document.getElementById('t11Fee30').addEventListener('click', function () {
+    STATE.t11.feeBps = 30;
+    this.classList.add('active');
+    document.getElementById('t11Fee5').classList.remove('active');
+    renderToy11();
+  });
+
+  // Toy 12 events
+  function setT12Mode(mode) {
+    STATE.t12.mode = mode;
+    document.getElementById('t12ModeNews').classList.toggle('active', mode === 'news');
+    document.getElementById('t12ModeCdo').classList.toggle('active', mode === 'cdo');
+    renderToy12();
+  }
+  document.getElementById('t12ModeNews').addEventListener('click', function () { setT12Mode('news'); });
+  document.getElementById('t12ModeCdo').addEventListener('click', function () { setT12Mode('cdo'); });
+  document.getElementById('t12Time').addEventListener('input', function (e) {
+    STATE.t12.timeMin = parseInt(e.target.value, 10);
+    setT12Mode('news');
+  });
+  document.getElementById('t12Rho').addEventListener('input', function (e) {
+    STATE.t12.rho = parseFloat(e.target.value);
+    setT12Mode('cdo');
+  });
+  document.getElementById('t12PolicySafe').addEventListener('click', function () {
+    STATE.t12.altOverlay = false;
+    this.classList.add('active');
+    document.getElementById('t12PolicyAlt').classList.remove('active');
+    renderToy12();
+  });
+  document.getElementById('t12PolicyAlt').addEventListener('click', function () {
+    STATE.t12.altOverlay = true;
+    this.classList.add('active');
+    document.getElementById('t12PolicySafe').classList.remove('active');
+    renderToy12();
+  });
+
   // Studio postMessage bridge (syncs theme/market/lang when opened inside Flagship Stage Modal)
   window.addEventListener('message', function (ev) {
     if (!ev || !ev.data || typeof ev.data !== 'object') return;
@@ -5982,8 +8401,19 @@ input[type="range"].distill-range::-moz-range-thumb {
     }
   });
 
+  let resizeTimer = null;
+  function scheduleCanvasRedraw() {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      requestAnimationFrame(redrawActiveToy);
+    }, 60);
+  }
   window.addEventListener('scroll', updateScrollProgress, { passive: true });
-  window.addEventListener('resize', redrawActiveToy);
+  window.addEventListener('resize', scheduleCanvasRedraw);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(scheduleCanvasRedraw);
+    document.querySelectorAll('.fig-canvas-wrap').forEach(function (el) { ro.observe(el); });
+  }
 
   /* ==================== BOOT ==================== */
   (function boot() {
@@ -6002,5 +8432,6 @@ input[type="range"].distill-range::-moz-range-thumb {
   })();
 })();
 </script>
+<script defer src="../design-system/qs_nav_shell.js"></script>
 </body>
 </html>

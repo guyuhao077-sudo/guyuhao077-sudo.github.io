@@ -1,11 +1,16 @@
-/* Offline-First Service Worker · GU YUHAO Quant Lab (v7-05546415) */
-const CACHE_NAME = 'quant-lab-v7-05546415';
+/* Offline-First Service Worker · GU YUHAO Quant Lab (v8-e87b4b53) */
+const CACHE_NAME = 'quant-lab-v8-e87b4b53';
 const CORE_SHELL = [
   "./",
   "./index.html",
+  "./404.html",
   "./favicon.svg",
+  "./icon-180.png",
+  "./icon-192.png",
+  "./icon-512.png",
   "./manifest.webmanifest",
-  "./design-system/studio_theme.css"
+  "./design-system/studio_theme.css",
+  "./design-system/qs_nav_shell.js"
 ];
 
 self.addEventListener('install', function (event) {
@@ -26,6 +31,29 @@ self.addEventListener('activate', function (event) {
       );
     }).then(function () {
       return self.clients.claim();
+    })
+  );
+});
+
+self.addEventListener('message', function (event) {
+  const data = event.data || {};
+  if (data.type !== 'PRECACHE_CORE' || !Array.isArray(data.urls)) return;
+  const replyPort = event.ports && event.ports[0];
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(function (cache) {
+      let cached = 0;
+      return Promise.all(
+        data.urls.map(function (u) {
+          return fetch(u, { cache: 'no-cache' }).then(function (res) {
+            if (res && res.ok) {
+              cached++;
+              return cache.put(u, res.clone());
+            }
+          }).catch(function () {});
+        })
+      ).then(function () {
+        if (replyPort) replyPort.postMessage({ ok: true, cached: cached, total: data.urls.length });
+      });
     })
   );
 });

@@ -204,7 +204,7 @@ uvicorn backend.main:app --host 127.0.0.1 --port 8780 &amp; npm run dev -- --hos
     <div class="panel-body">
       <div class="media-grid">
         <div class="video-frame">
-          <video controls playsinline preload="metadata" src="assets/mv-preview.mp4"></video>
+          <video controls playsinline preload="none" src="assets/mv-preview.mp4"></video>
         </div>
         <div style="display:flex;flex-direction:column;gap:10px;">
           <h3 style="margin:0;font-size:17px;">《雨夜城市》HyperFrames 程序化动画 MV 预览</h3>
@@ -476,5 +476,6 @@ HTML5 Canvas draw(t) + GSAP Timeline ──► Frame-by-Frame Capture ──► 
   } catch (e) { applyTheme('dark'); applyMarket('us'); }
 })();
 </script>
+<script defer src="../design-system/qs_nav_shell.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "name": "GU YUHAO · Quantitative Systems & Market Microstructure Lab",
   "short_name": "Quant Lab",
-  "description": "39 zero-CDN interactive quantitative research systems across 5 institutional desks: WebGL2 SVI surface, live Coinbase L2 LOB & Triangular Arb, FIX 4.2/SBE, Snowball/Heston/LSM Web Workers, DeFi v3 LVR, News PIT Risk, and 10-Stage Quant Arena.",
+  "description": "42 zero-CDN interactive quantitative research systems across 5 institutional desks: WebGL2 SVI, live Coinbase L2 & CF Edge equity proxy, Alpha101 Formula Sandbox, Credit/CDO Copula, Black-Litterman/HRP, FIX/SBE, Snowball/Heston/LSM Web Workers, DeFi v3 LVR, News PIT Risk, 12 Essays, and 10-Stage Quant Arena.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -16,22 +16,40 @@
   ],
   "icons": [
     {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "./favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ],
   "shortcuts": [
     {
-      "name": "Quant Desk v3",
+      "name": "Quant Desk v3 (Live Markets)",
       "short_name": "Desk v3",
       "url": "./12-public-demos/quant_desk_demo.html"
     },
     {
-      "name": "Trading Floor Wall",
-      "short_name": "Floor Wall",
-      "url": "./36-trading-floor-wall/trading_floor_wall.html"
+      "name": "Alpha101 Formula Sandbox",
+      "short_name": "Alpha101",
+      "url": "./37-alpha101-formula-sandbox/alpha_sandbox_lab.html"
     },
     {
       "name": "BM25 Guide & 10-Stage Arena",

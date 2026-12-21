@@ -1,28 +1,40 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-market="us">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="color-scheme" content="dark light" />
 <meta name="referrer" content="no-referrer" />
-<title>GU YUHAO · Quantitative Systems Engineering Portfolio &amp; Printable CV</title>
-<meta name="description" content="30-second Executive Overview & Printable 1-2 Page Quantitative Systems Engineering Portfolio / CV — 31 pure-static quant systems, 3 open-source packages, verified machine-precision parity." />
+<title>GU YUHAO · Quantitative Systems Engineering Portfolio &amp; Printable CV (Flagship v8)</title>
+<meta name="description" content="30-second Executive Overview & Printable 1-2 Page Quantitative Systems Engineering Portfolio / CV — Flagship v8: 42 pure-static quant systems across 5 Institutional Desks, 12 Distill technical essays, 3 CI-green open-source packages, offline PWA & live multi-market proxy." />
 <script>
 (function () {
+  /* Read-only boot sync with studio-* preferences. Never writes localStorage on initial load. */
+  var root = document.documentElement;
   try {
     var savedTheme = localStorage.getItem('studio-theme');
     if (savedTheme === 'light' || savedTheme === 'dark') {
-      document.documentElement.setAttribute('data-theme', savedTheme);
+      root.setAttribute('data-theme', savedTheme);
     }
-    var savedLang = localStorage.getItem('portfolio-cv-lang');
+    var savedMarket = localStorage.getItem('studio-market');
+    if (savedMarket === 'cn' || savedMarket === 'us') {
+      root.setAttribute('data-market', savedMarket);
+    }
+    var savedLang = localStorage.getItem('studio-lang');
+    if (savedLang !== 'zh' && savedLang !== 'en') {
+      var legacyLang = localStorage.getItem('portfolio-cv-lang');
+      if (legacyLang === 'zh' || legacyLang === 'en') savedLang = legacyLang;
+    }
     if (savedLang === 'zh' || savedLang === 'en') {
-      document.documentElement.setAttribute('data-lang', savedLang);
-      document.documentElement.lang = savedLang === 'zh' ? 'zh-CN' : 'en';
+      root.setAttribute('data-lang', savedLang);
+      root.lang = savedLang === 'zh' ? 'zh-CN' : 'en';
     } else {
-      document.documentElement.setAttribute('data-lang', 'en');
+      root.setAttribute('data-lang', 'en');
+      root.lang = 'en';
     }
   } catch (e) {
-    document.documentElement.setAttribute('data-lang', 'en');
+    root.setAttribute('data-lang', 'en');
+    root.lang = 'en';
   }
 })();
 </script>
@@ -49,6 +61,9 @@
   --amber-line: rgba(245, 158, 11, 0.34);
   --violet: #a78bfa;
   --violet-soft: rgba(167, 139, 250, 0.13);
+  --violet-line: rgba(167, 139, 250, 0.34);
+  --market-up: #10b981;
+  --market-down: #ef4444;
   --bar-bg: rgba(7, 9, 14, 0.90);
   --sheet-shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
   --font-sans: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -77,8 +92,21 @@ html[data-theme="light"] {
   --amber-line: rgba(180, 83, 9, 0.30);
   --violet: #6d28d9;
   --violet-soft: rgba(109, 40, 217, 0.09);
+  --violet-line: rgba(109, 40, 217, 0.30);
+  --market-up: #047857;
+  --market-down: #dc2626;
   --bar-bg: rgba(252, 251, 247, 0.92);
   --sheet-shadow: 0 20px 60px rgba(15, 23, 42, 0.12);
+}
+
+html[data-market="cn"] {
+  --market-up: #ef4444;
+  --market-down: #10b981;
+}
+
+html[data-theme="light"][data-market="cn"] {
+  --market-up: #dc2626;
+  --market-down: #047857;
 }
 
 *, *::before, *::after {
@@ -112,12 +140,23 @@ html[data-lang="zh"] .t-en { display: none !important; }
   font-variant-numeric: tabular-nums;
 }
 
+code {
+  font-family: var(--font-mono);
+  font-size: 0.91em;
+  padding: 0 3px;
+  background: var(--bg-inset);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  color: var(--ink-0);
+  overflow-wrap: anywhere;
+}
+
 /* ==================== TOP ACTION BAR (HIDDEN IN PRINT) ==================== */
 .action-bar {
   position: sticky;
   top: 0;
   z-index: 50;
-  height: 52px;
+  min-height: 52px;
   background: var(--bar-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -126,9 +165,9 @@ html[data-lang="zh"] .t-en { display: none !important; }
 
 .action-bar__inner {
   max-width: 1120px;
-  height: 100%;
+  min-height: 52px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 6px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -169,7 +208,7 @@ html[data-lang="zh"] .t-en { display: none !important; }
 .bar-tag {
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--ink-2);
   white-space: nowrap;
   overflow: hidden;
@@ -189,6 +228,7 @@ html[data-lang="zh"] .t-en { display: none !important; }
   border: 1px solid var(--rule-strong);
   border-radius: 3px;
   overflow: hidden;
+  max-width: 100%;
 }
 
 .bar-btn {
@@ -198,15 +238,15 @@ html[data-lang="zh"] .t-en { display: none !important; }
   background: var(--bg-card);
   color: var(--ink-0);
   height: 30px;
-  padding: 0 11px;
+  padding: 0 10px;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   text-decoration: none;
   transition: background 0.15s ease, color 0.15s ease;
   white-space: nowrap;
@@ -224,6 +264,7 @@ html[data-lang="zh"] .t-en { display: none !important; }
   background: var(--accent);
   color: #04101a;
   border-color: transparent;
+  border-radius: 3px;
 }
 
 html[data-theme="light"] .bar-btn--accent {
@@ -233,6 +274,11 @@ html[data-theme="light"] .bar-btn--accent {
 .bar-btn--accent:hover {
   filter: brightness(1.08);
   background: var(--accent);
+}
+
+.bar-btn--outline {
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
 }
 
 .bar-btn--lang {
@@ -250,16 +296,16 @@ html[data-theme="light"] .bar-btn--accent {
   background: var(--bg-sheet);
   border: 1px solid var(--rule-strong);
   box-shadow: var(--sheet-shadow);
-  padding: 34px 38px 32px;
+  padding: 32px 36px 30px;
 }
 
 /* Header */
 .cv-header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 20px;
+  gap: 18px;
   align-items: end;
-  padding-bottom: 18px;
+  padding-bottom: 16px;
   border-bottom: 2px solid var(--ink-0);
 }
 
@@ -267,18 +313,18 @@ html[data-theme="light"] .bar-btn--accent {
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent);
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .cv-name {
   margin: 0;
-  font-size: 32px;
+  font-size: 31px;
   font-weight: 780;
   letter-spacing: -0.025em;
-  line-height: 1.05;
+  line-height: 1.08;
   color: var(--ink-0);
 }
 
@@ -291,8 +337,8 @@ html[data-theme="light"] .bar-btn--accent {
 }
 
 .cv-role {
-  margin: 7px 0 0;
-  font-size: 14.5px;
+  margin: 6px 0 0;
+  font-size: 13.5px;
   font-weight: 520;
   color: var(--ink-1);
 }
@@ -305,12 +351,14 @@ html[data-theme="light"] .bar-btn--accent {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--ink-1);
+  min-width: 0;
 }
 
 .cv-meta a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
+  overflow-wrap: anywhere;
 }
 
 .cv-meta a:hover {
@@ -326,7 +374,7 @@ html[data-theme="light"] .bar-btn--accent {
   color: var(--bull);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
 }
 
 /* Headline 4-KPI Strip */
@@ -340,8 +388,9 @@ html[data-theme="light"] .bar-btn--accent {
 }
 
 .kpi-cell {
-  padding: 13px 15px;
+  padding: 12px 14px;
   border-right: 1px solid var(--rule);
+  min-width: 0;
 }
 
 .kpi-cell:last-child {
@@ -350,7 +399,7 @@ html[data-theme="light"] .bar-btn--accent {
 
 .kpi-val {
   font-family: var(--font-mono);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 760;
   letter-spacing: -0.02em;
   color: var(--ink-0);
@@ -358,6 +407,7 @@ html[data-theme="light"] .bar-btn--accent {
 }
 
 .kpi-val--cyan { color: var(--accent); }
+.kpi-val--violet { color: var(--violet); }
 .kpi-val--bull { color: var(--bull); }
 .kpi-val--amber { color: var(--amber); }
 
@@ -373,28 +423,32 @@ html[data-theme="light"] .bar-btn--accent {
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--ink-2);
+  line-height: 1.35;
 }
 
 /* Section Typography */
 .cv-sec {
-  margin-top: 24px;
+  margin-top: 22px;
 }
 
 .sec-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   padding-bottom: 6px;
-  margin-bottom: 12px;
+  margin-bottom: 11px;
   border-bottom: 1px solid var(--rule-strong);
+  break-after: avoid;
+  page-break-after: avoid;
 }
 
 .sec-title {
   margin: 0;
   font-size: 13px;
   font-weight: 760;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-0);
   display: flex;
@@ -415,9 +469,9 @@ html[data-theme="light"] .bar-btn--accent {
 }
 
 .exec-summary {
-  margin: 0 0 14px;
-  font-size: 13.5px;
-  line-height: 1.62;
+  margin: 0 0 13px;
+  font-size: 13.3px;
+  line-height: 1.6;
   color: var(--ink-1);
 }
 
@@ -426,22 +480,28 @@ html[data-theme="light"] .bar-btn--accent {
   font-weight: 660;
 }
 
-/* 6-Desk Architecture Grid */
+/* 5-Desk Institutional Architecture Grid (3 top + 2 wider bottom via 6-col grid) */
 .desk-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
 }
 
 .desk-card {
+  grid-column: span 2;
   background: var(--bg-card);
   border: 1px solid var(--rule);
-  padding: 12px 13px;
+  padding: 11px 13px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
   break-inside: avoid;
   page-break-inside: avoid;
+}
+
+.desk-card--wide {
+  grid-column: span 3;
 }
 
 .desk-top {
@@ -460,25 +520,27 @@ html[data-theme="light"] .bar-btn--accent {
   padding: 1px 6px;
   border: 1px solid var(--accent-line);
   background: var(--accent-soft);
+  white-space: nowrap;
 }
 
 .desk-count {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 9.8px;
   color: var(--ink-2);
+  text-align: right;
 }
 
 .desk-name {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 13.2px;
   font-weight: 700;
   color: var(--ink-0);
 }
 
 .desk-desc {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.48;
+  font-size: 11.8px;
+  line-height: 1.46;
   color: var(--ink-1);
   flex: 1;
 }
@@ -486,7 +548,7 @@ html[data-theme="light"] .bar-btn--accent {
 .desk-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
   margin-top: 3px;
 }
 
@@ -500,8 +562,9 @@ html[data-theme="light"] .bar-btn--accent {
   color: var(--ink-1);
   text-decoration: none;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 9.8px;
   transition: border-color 0.14s ease, color 0.14s ease;
+  white-space: nowrap;
 }
 
 .mini-link:hover {
@@ -509,21 +572,48 @@ html[data-theme="light"] .bar-btn--accent {
   color: var(--accent);
 }
 
+.mini-link--new {
+  border-color: var(--accent-line);
+  color: var(--ink-0);
+}
+
+.vault-ribbon {
+  margin-top: 9px;
+  padding: 7px 12px;
+  border: 1px dashed var(--rule-strong);
+  background: var(--bg-inset);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-1);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.vault-ribbon strong {
+  color: var(--ink-0);
+}
+
 /* 3 Open-Source Packages */
 .oss-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 11px;
+  gap: 10px;
 }
 
 .oss-card {
   background: var(--bg-card);
   border: 1px solid var(--rule-strong);
   border-top: 2px solid var(--accent);
-  padding: 13px 14px;
+  padding: 12px 13px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
+  min-width: 0;
   break-inside: avoid;
   page-break-inside: avoid;
 }
@@ -535,15 +625,17 @@ html[data-theme="light"] .bar-btn--accent {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .oss-name {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12.6px;
   font-weight: 750;
   color: var(--ink-0);
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .oss-name:hover {
@@ -553,16 +645,17 @@ html[data-theme="light"] .bar-btn--accent {
 
 .oss-lang {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 9.8px;
   font-weight: 700;
   color: var(--ink-2);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
 .oss-desc {
   margin: 0;
-  font-size: 12.2px;
-  line-height: 1.48;
+  font-size: 12px;
+  line-height: 1.46;
   color: var(--ink-1);
   flex: 1;
 }
@@ -570,12 +663,12 @@ html[data-theme="light"] .bar-btn--accent {
 .chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 
 .chip {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 9.8px;
   font-weight: 600;
   padding: 2px 6px;
   border: 1px solid var(--rule);
@@ -608,13 +701,15 @@ html[data-theme="light"] .bar-btn--accent {
   padding-top: 6px;
   border-top: 1px solid var(--rule);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10.2px;
+  gap: 8px;
 }
 
 .oss-foot a {
   color: var(--accent);
   text-decoration: none;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .oss-foot a:hover {
@@ -625,13 +720,14 @@ html[data-theme="light"] .bar-btn--accent {
 .hl-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .hl-card {
   background: var(--bg-card);
   border: 1px solid var(--rule);
-  padding: 13px 15px;
+  padding: 12px 14px;
+  min-width: 0;
   break-inside: avoid;
   page-break-inside: avoid;
 }
@@ -641,14 +737,15 @@ html[data-theme="light"] .bar-btn--accent {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 7px 10px;
+  margin-bottom: 7px;
 }
 
 .hl-title-wrap {
   display: flex;
-  align-items: center;
-  gap: 9px;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
 }
 
 .hl-idx {
@@ -656,11 +753,12 @@ html[data-theme="light"] .bar-btn--accent {
   font-size: 11px;
   font-weight: 700;
   color: var(--accent);
+  flex-shrink: 0;
 }
 
 .hl-title {
   margin: 0;
-  font-size: 14px;
+  font-size: 13.6px;
   font-weight: 720;
   color: var(--ink-0);
 }
@@ -668,22 +766,23 @@ html[data-theme="light"] .bar-btn--accent {
 .hl-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
 }
 
 .launch-link {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
+  gap: 4px;
+  padding: 2px 8px;
   border: 1px solid var(--accent-line);
   background: var(--accent-soft);
   color: var(--accent);
   text-decoration: none;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 650;
-  transition: background 0.14s ease;
+  transition: background 0.14s ease, color 0.14s ease;
+  white-space: nowrap;
 }
 
 .launch-link:hover {
@@ -693,9 +792,9 @@ html[data-theme="light"] .bar-btn--accent {
 
 .pmr-grid {
   display: grid;
-  grid-template-columns: 1fr 1.15fr 1.05fr;
-  gap: 12px;
-  padding-top: 8px;
+  grid-template-columns: 0.92fr 1.12fr 1.16fr;
+  gap: 11px;
+  padding-top: 7px;
   border-top: 1px solid var(--rule);
 }
 
@@ -705,7 +804,7 @@ html[data-theme="light"] .bar-btn--accent {
 
 .pmr-k {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 9.4px;
   font-weight: 750;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -719,9 +818,10 @@ html[data-theme="light"] .bar-btn--accent {
 
 .pmr-v {
   margin: 0;
-  font-size: 12.2px;
-  line-height: 1.48;
+  font-size: 12px;
+  line-height: 1.46;
   color: var(--ink-1);
+  overflow-wrap: break-word;
 }
 
 .pmr-v strong {
@@ -730,17 +830,22 @@ html[data-theme="light"] .bar-btn--accent {
 }
 
 /* Technical Stack & Quantitative Discipline Matrix */
+.matrix-wrap {
+  width: 100%;
+  max-width: 100%;
+}
+
 .matrix-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.2px;
+  font-size: 12px;
   border: 1px solid var(--rule);
 }
 
 .matrix-table th,
 .matrix-table td {
   text-align: left;
-  padding: 8px 11px;
+  padding: 7px 10px;
   border-bottom: 1px solid var(--rule);
   border-right: 1px solid var(--rule);
   vertical-align: top;
@@ -758,7 +863,7 @@ html[data-theme="light"] .bar-btn--accent {
 .matrix-table th {
   background: var(--bg-inset);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10.2px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -773,12 +878,14 @@ html[data-theme="light"] .bar-btn--accent {
 
 .matrix-stack {
   font-family: var(--font-mono);
-  font-size: 11.3px;
+  font-size: 11px;
   color: var(--ink-0);
+  overflow-wrap: break-word;
 }
 
 .matrix-proof {
   color: var(--ink-1);
+  overflow-wrap: break-word;
 }
 
 .matrix-table tr {
@@ -788,45 +895,95 @@ html[data-theme="light"] .bar-btn--accent {
 
 /* Footer */
 .cv-footer {
-  margin-top: 22px;
-  padding-top: 12px;
+  margin-top: 20px;
+  padding-top: 11px;
   border-top: 1px solid var(--rule-strong);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 12px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10.3px;
   color: var(--ink-2);
 }
 
 .cv-footer a {
   color: var(--accent);
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
-/* ==================== RESPONSIVE ==================== */
+/* ==================== RESPONSIVE (DESKTOP -> MOBILE 390px, 0px OVERFLOW) ==================== */
 @media (max-width: 960px) {
-  .sheet { padding: 24px 20px; }
+  .sheet { padding: 22px 18px; }
   .cv-header { grid-template-columns: 1fr; }
   .cv-meta { align-items: flex-start; }
-  .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpi-cell { border-bottom: 1px solid var(--rule); }
-  .desk-grid, .oss-grid, .pmr-grid { grid-template-columns: 1fr; }
+  .kpi-cell:nth-child(2n) { border-right: 0; }
+  .desk-grid { grid-template-columns: 1fr; }
+  .desk-card, .desk-card--wide { grid-column: auto; }
+  .oss-grid, .pmr-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {
-  .action-bar { height: auto; padding: 8px 0; }
-  .action-bar__inner { flex-direction: column; align-items: stretch; }
+  .sheet-wrap { margin: 12px auto 32px; padding: 0 10px; }
+  .sheet { padding: 16px 14px; }
+  .action-bar__inner { flex-direction: column; align-items: stretch; padding: 8px 12px; gap: 8px; }
   .bar-tag { display: none; }
-  .bar-controls { justify-content: flex-start; }
+  .bar-controls { justify-content: flex-start; gap: 6px; }
+  .bar-btn { font-size: 10.5px; padding: 0 8px; }
+  .cv-name { font-size: 24px; }
+  .cv-name-sub { display: inline-block; margin-left: 6px; font-size: 15px; }
+  .kpi-strip { grid-template-columns: 1fr; }
+  .kpi-cell { border-right: 0; }
+  .kpi-cell:last-child { border-bottom: 0; }
+  .sec-title { font-size: 12px; letter-spacing: 0.06em; }
+  .hl-title { font-size: 13px; }
+  .mini-link { white-space: normal; }
+  .launch-link { white-space: normal; }
+
+  /* Mobile cardified table to guarantee 0px horizontal overflow at 390px */
+  .matrix-table,
+  .matrix-table tbody,
+  .matrix-table tr,
+  .matrix-table td {
+    display: block;
+    width: 100%;
+  }
+  .matrix-table thead {
+    display: none;
+  }
+  .matrix-table {
+    border: 0;
+  }
+  .matrix-table tr {
+    border: 1px solid var(--rule);
+    background: var(--bg-card);
+    margin-bottom: 8px;
+    padding: 8px 10px;
+  }
+  .matrix-table tr:last-child {
+    margin-bottom: 0;
+  }
+  .matrix-table td {
+    border: 0;
+    padding: 3px 0;
+  }
+  .matrix-domain {
+    white-space: normal;
+    font-size: 12.2px;
+    padding-bottom: 4px !important;
+    border-bottom: 1px solid var(--rule) !important;
+    margin-bottom: 3px;
+  }
 }
 
-/* ==================== @MEDIA PRINT PERFECTION (1-2 PAGE BOARDROOM PDF) ==================== */
+/* ==================== @MEDIA PRINT PERFECTION (CLEAN 2-PAGE A4 / LETTER PDF) ==================== */
 @page {
   size: A4 portrait;
-  margin: 10mm 11mm;
+  margin: 8mm 9.5mm;
 }
 
 @media print {
@@ -838,10 +995,17 @@ html[data-theme="light"] .bar-btn--accent {
   html, body {
     background: #ffffff !important;
     color: #0d1117 !important;
-    font-size: 9.2pt !important;
-    line-height: 1.38 !important;
+    font-size: 8.1pt !important;
+    line-height: 1.28 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
+  code {
+    background: #f8fafc !important;
+    border: 0.5pt solid #cbd5e1 !important;
+    color: #0f172a !important;
+    font-size: 7.4pt !important;
   }
 
   .sheet-wrap {
@@ -858,8 +1022,15 @@ html[data-theme="light"] .bar-btn--accent {
   }
 
   .cv-header {
-    padding-bottom: 9pt !important;
-    border-bottom: 1.5pt solid #0d1117 !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    gap: 10pt !important;
+    padding-bottom: 6pt !important;
+    border-bottom: 1.4pt solid #0d1117 !important;
+  }
+
+  .cv-kicker {
+    font-size: 7.2pt !important;
+    margin-bottom: 2pt !important;
   }
 
   .cv-kicker,
@@ -873,84 +1044,151 @@ html[data-theme="light"] .bar-btn--accent {
   }
 
   .cv-name {
-    font-size: 20pt !important;
+    font-size: 17.5pt !important;
     color: #0d1117 !important;
   }
 
   .cv-name-sub {
-    font-size: 12pt !important;
+    font-size: 11pt !important;
     color: #475569 !important;
   }
 
-  .cv-role,
+  .cv-role {
+    margin-top: 3pt !important;
+    font-size: 8.6pt !important;
+    color: #334155 !important;
+  }
+
+  .cv-meta {
+    gap: 2pt !important;
+    font-size: 7.2pt !important;
+    align-items: flex-end !important;
+  }
+
   .exec-summary,
   .desk-desc,
   .oss-desc,
   .pmr-v,
   .matrix-proof,
-  .kpi-lbl {
+  .kpi-lbl,
+  .vault-ribbon {
     color: #334155 !important;
   }
 
   .kpi-strip {
     background: #f8fafc !important;
-    border: 0.75pt solid #cbd5e1 !important;
+    border: 0.65pt solid #cbd5e1 !important;
     border-top: 0 !important;
     grid-template-columns: repeat(4, 1fr) !important;
   }
 
   .kpi-cell {
-    padding: 7pt 8pt !important;
-    border-right: 0.75pt solid #cbd5e1 !important;
+    padding: 5pt 6.5pt !important;
+    border-right: 0.65pt solid #cbd5e1 !important;
     border-bottom: 0 !important;
   }
 
   .kpi-val {
-    font-size: 13pt !important;
+    font-size: 11pt !important;
     color: #0d1117 !important;
+  }
+
+  .kpi-lbl {
+    margin-top: 1.5pt !important;
+    font-size: 7.5pt !important;
   }
 
   .kpi-sub, .sec-note, .desk-count, .oss-lang, .pmr-k, .cv-footer {
     color: #64748b !important;
+    font-size: 6.7pt !important;
   }
 
   .cv-sec {
-    margin-top: 12pt !important;
+    margin-top: 7.5pt !important;
+  }
+
+  .cv-sec--break {
+    break-before: page !important;
+    page-break-before: always !important;
+    margin-top: 0 !important;
   }
 
   .sec-head {
-    margin-bottom: 7pt !important;
-    padding-bottom: 3pt !important;
+    margin-bottom: 4.5pt !important;
+    padding-bottom: 2pt !important;
     border-bottom: 0.75pt solid #0d1117 !important;
   }
 
   .sec-title {
-    font-size: 9.5pt !important;
+    font-size: 8.6pt !important;
     color: #0d1117 !important;
   }
 
+  .exec-summary {
+    margin-bottom: 6pt !important;
+    font-size: 7.7pt !important;
+    line-height: 1.29 !important;
+  }
+
   .desk-grid {
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 6pt !important;
+    grid-template-columns: repeat(6, 1fr) !important;
+    gap: 5pt !important;
+  }
+
+  .desk-card {
+    grid-column: span 2 !important;
+  }
+
+  .desk-card--wide {
+    grid-column: span 3 !important;
   }
 
   .oss-grid {
     grid-template-columns: repeat(3, 1fr) !important;
-    gap: 6pt !important;
+    gap: 5pt !important;
   }
 
   .desk-card,
-  .oss-card,
+  .oss-card {
+    background: #ffffff !important;
+    border: 0.65pt solid #cbd5e1 !important;
+    padding: 5.5pt 6.5pt !important;
+    gap: 3.5pt !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
   .hl-card {
     background: #ffffff !important;
-    border: 0.75pt solid #cbd5e1 !important;
-    padding: 7pt 8pt !important;
+    border: 0.65pt solid #cbd5e1 !important;
+    padding: 4.5pt 6pt !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
   .oss-card {
-    border-top: 1.5pt solid #0d1117 !important;
+    border-top: 1.4pt solid #0d1117 !important;
+  }
+
+  .desk-name {
+    font-size: 8.2pt !important;
+  }
+
+  .oss-name {
+    font-size: 8.2pt !important;
+  }
+
+  .desk-links {
+    gap: 2.5pt !important;
+    margin-top: 1.5pt !important;
+  }
+
+  .vault-ribbon {
+    margin-top: 5pt !important;
+    padding: 4pt 7pt !important;
+    background: #f8fafc !important;
+    border: 0.6pt dashed #94a3b8 !important;
+    font-size: 7pt !important;
   }
 
   .desk-id,
@@ -959,55 +1197,89 @@ html[data-theme="light"] .bar-btn--accent {
   .launch-link,
   .cv-meta-pill {
     background: #f8fafc !important;
-    border: 0.6pt solid #94a3b8 !important;
+    border: 0.5pt solid #94a3b8 !important;
     color: #0f172a !important;
-    font-size: 7.5pt !important;
+    font-size: 6.5pt !important;
+    padding: 1pt 3.5pt !important;
   }
 
   .hl-list {
-    gap: 6pt !important;
+    gap: 4pt !important;
+  }
+
+  .hl-top {
+    margin-bottom: 3pt !important;
+    gap: 4pt !important;
   }
 
   .hl-title {
-    font-size: 9.8pt !important;
+    font-size: 8.2pt !important;
     color: #0d1117 !important;
   }
 
   .pmr-grid {
-    grid-template-columns: 1fr 1.15fr 1.05fr !important;
-    gap: 8pt !important;
-    padding-top: 5pt !important;
-    border-top: 0.6pt solid #e2e8f0 !important;
+    grid-template-columns: 0.92fr 1.12fr 1.16fr !important;
+    gap: 5.5pt !important;
+    padding-top: 3pt !important;
+    border-top: 0.5pt solid #e2e8f0 !important;
   }
 
-  .pmr-v, .desk-desc, .oss-desc, .exec-summary {
-    font-size: 8.4pt !important;
-    line-height: 1.34 !important;
+  .pmr-v {
+    font-size: 7.05pt !important;
+    line-height: 1.21 !important;
+  }
+
+  .desk-desc, .oss-desc {
+    font-size: 7.4pt !important;
+    line-height: 1.25 !important;
   }
 
   .matrix-table {
-    border: 0.75pt solid #cbd5e1 !important;
-    font-size: 8.2pt !important;
+    display: table !important;
+    border: 0.65pt solid #cbd5e1 !important;
+    font-size: 7.1pt !important;
+  }
+
+  .matrix-table thead {
+    display: table-header-group !important;
+  }
+
+  .matrix-table tbody {
+    display: table-row-group !important;
+  }
+
+  .matrix-table tr {
+    display: table-row !important;
+    border: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .matrix-table th,
+  .matrix-table td {
+    display: table-cell !important;
+    padding: 2.8pt 5pt !important;
+    border: 0.55pt solid #cbd5e1 !important;
   }
 
   .matrix-table th {
     background: #f1f5f9 !important;
     color: #0f172a !important;
-    padding: 5pt 7pt !important;
-    border-color: #cbd5e1 !important;
+    font-size: 6.7pt !important;
   }
 
   .matrix-table td {
-    padding: 5pt 7pt !important;
-    border-color: #cbd5e1 !important;
     color: #1e293b !important;
   }
 
+  .matrix-stack {
+    font-size: 6.75pt !important;
+  }
+
   .cv-footer {
-    margin-top: 10pt !important;
-    padding-top: 6pt !important;
-    border-top: 0.75pt solid #94a3b8 !important;
-    font-size: 7.8pt !important;
+    margin-top: 5.5pt !important;
+    padding-top: 4pt !important;
+    border-top: 0.65pt solid #94a3b8 !important;
+    font-size: 6.8pt !important;
   }
 }
 </style>
@@ -1023,8 +1295,8 @@ html[data-theme="light"] .bar-btn--accent {
         <span class="t-zh">&larr; 返回旗舰首页</span>
       </a>
       <span class="bar-tag">
-        <span class="t-en">EXECUTIVE PORTFOLIO &amp; PRINTABLE CV · 30s OVERVIEW</span>
-        <span class="t-zh">量化工程履历与可打印 PDF 简历 · 30 秒速览</span>
+        <span class="t-en">FLAGSHIP V8 · EXECUTIVE PORTFOLIO &amp; PRINTABLE CV · 30s OVERVIEW</span>
+        <span class="t-zh">FLAGSHIP V8 · 量化工程履历与可打印 PDF 简历 · 30 秒速览</span>
       </span>
     </div>
     <div class="bar-controls">
@@ -1038,12 +1310,12 @@ html[data-theme="light"] .bar-btn--accent {
         </button>
       </div>
       <button class="bar-btn bar-btn--accent" id="printBtn" type="button">
-        <span class="t-en">Print / Save PDF (⌘P)</span>
-        <span class="t-zh">打印 / 导出 PDF (⌘P)</span>
+        <span class="t-en">Print / Save PDF (&#8984;P)</span>
+        <span class="t-zh">打印 / 导出 PDF (&#8984;P)</span>
       </button>
-      <a class="bar-btn" href="https://github.com/guyuhao077-sudo" target="_blank" rel="noopener">
-        <span class="t-en">GitHub Profile &#8599;</span>
-        <span class="t-zh">GitHub 主页 &#8599;</span>
+      <a class="bar-btn bar-btn--outline" href="https://github.com/guyuhao077-sudo" target="_blank" rel="noopener">
+        <span class="t-en">GitHub &#8599;</span>
+        <span class="t-zh">GitHub &#8599;</span>
       </a>
     </div>
   </div>
@@ -1056,15 +1328,15 @@ html[data-theme="light"] .bar-btn--accent {
     <section class="cv-header">
       <div>
         <div class="cv-kicker">
-          <span class="t-en">QUANTITATIVE SYSTEMS ENGINEERING PORTFOLIO · PRINT-READY EXECUTIVE CV</span>
-          <span class="t-zh">量化系统工程作品集 · 可打印双语技术简历</span>
+          <span class="t-en">FLAGSHIP V8 · QUANTITATIVE SYSTEMS PORTFOLIO · PRINT-READY CV</span>
+          <span class="t-zh">FLAGSHIP V8 · 量化系统工程作品集 · 可打印双语技术简历</span>
         </div>
         <h1 class="cv-name">
           GU YUHAO<span class="cv-name-sub">顾郁昊</span>
         </h1>
         <p class="cv-role">
-          <span class="t-en">Quantitative Infrastructure · Market Microstructure · PIT Research Hygiene · Risk &amp; Execution Systems</span>
-          <span class="t-zh">量化基础设施 · 市场微观结构 · PIT 防泄露研究审计 · 风控与算法执行系统</span>
+          <span class="t-en">Low-Latency Microstructure · Derivatives &amp; FICC Credit · Alpha &amp; DeFi · PIT FinML · 3-Layer Risk</span>
+          <span class="t-zh">低延迟撮合微结构 · 衍生品与 FICC 信用 · Alpha 与链上套利 · PIT 金融机器学习 · 三层风控系统</span>
         </p>
       </div>
       <div class="cv-meta">
@@ -1077,12 +1349,12 @@ html[data-theme="light"] .bar-btn--accent {
           <a href="https://github.com/guyuhao077-sudo" target="_blank" rel="noopener">github.com/guyuhao077-sudo</a>
         </div>
         <div>
-          <span class="t-en">ARCHITECTURE:</span><span class="t-zh">技术架构:</span>
-          <span>Rust · Python · DuckDB · WebGL2 · Zero CDN</span>
+          <span class="t-en">RUNTIME:</span><span class="t-zh">技术底座:</span>
+          <span>Rust · Python · DuckDB · WebGL2 · Blob Workers · Offline PWA</span>
         </div>
         <span class="cv-meta-pill">
-          <span class="t-en">31 VERIFIED SYSTEMS · 3 OSS PACKAGES</span>
-          <span class="t-zh">31 套可验证系统 · 3 个开源工程包</span>
+          <span class="t-en">42 SYSTEMS · 5 DESKS · 3 OSS · LIVE EDGE PROXY</span>
+          <span class="t-zh">42 套系统 · 5 大研究台 · 3 开源包 · 实时边缘代理</span>
         </span>
       </div>
     </section>
@@ -1092,186 +1364,190 @@ html[data-theme="light"] .bar-btn--accent {
       <div class="kpi-cell">
         <div class="kpi-val kpi-val--cyan">34.5M ops/s</div>
         <div class="kpi-lbl">
-          <span class="t-en">Pure std Rust FIFO LOB</span>
-          <span class="t-zh">纯标准库 Rust FIFO 订单簿</span>
+          <span class="t-en">Rust FIFO LOB &amp; Wire Protocols</span>
+          <span class="t-zh">Rust FIFO 撮合与二进制协议</span>
         </div>
-        <div class="kpi-sub">3.73e-13 Rust ↔ JS parity · O(1)</div>
+        <div class="kpi-sub">40B SBE (4.45&times;) · SPSC P99.99 3.01 &mu;s vs 875 &mu;s</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-val kpi-val--violet">508k paths/s</div>
+        <div class="kpi-lbl">
+          <span class="t-en">Multi-Core Worker Exotics MC</span>
+          <span class="t-zh">多核 Worker 奇异期权蒙特卡洛</span>
+        </div>
+        <div class="kpi-sub">50k paths ~108 ms · LSM 2.73e-11 · NSS 3.98e-13</div>
       </div>
       <div class="kpi-cell">
         <div class="kpi-val kpi-val--bull">20/20 · F1 1.000</div>
         <div class="kpi-lbl">
-          <span class="t-en">AST PIT Lookahead Linter</span>
-          <span class="t-zh">AST 回测前视泄露静态审计</span>
+          <span class="t-en">AST PIT Linter &amp; Purged FinML</span>
+          <span class="t-zh">AST 前视审计与净化交叉验证</span>
         </div>
-        <div class="kpi-sub">1.69 ms/file · DSR parity 5.55e-17</div>
+        <div class="kpi-sub">DSR 5.55e-17 · Purged CV 0.798 &rarr; 0.507</div>
       </div>
       <div class="kpi-cell">
-        <div class="kpi-val kpi-val--amber">19.59% &rarr; 0.01%</div>
+        <div class="kpi-val kpi-val--amber">&minus;52.3% &rarr; &minus;23.3%</div>
         <div class="kpi-lbl">
-          <span class="t-en">$25K Whole-Share Cash Drag</span>
-          <span class="t-zh">$25K 整数股组合现金拖累</span>
+          <span class="t-en">Causal Macro Risk &amp; MILP Opt</span>
+          <span class="t-zh">因果宏观降仓与整数股优化</span>
         </div>
-        <div class="kpi-sub">HiGHS MILP · 4.4&times; TE cut · halt-safe</div>
-      </div>
-      <div class="kpi-cell">
-        <div class="kpi-val kpi-val--bull">&minus;52.3% &rarr; &minus;23.3%</div>
-        <div class="kpi-lbl">
-          <span class="t-en">Pre-2020 SPY Max Drawdown</span>
-          <span class="t-zh">Pre-2020 标普最大回撤压降</span>
-        </div>
-        <div class="kpi-sub">Causal t&minus;1 overlay · 25/25 &plusmn;20% plateau</div>
+        <div class="kpi-sub">25/25 &plusmn;20% plateau · $25K drag 19.59% &rarr; 0.01%</div>
       </div>
     </section>
 
-    <!-- SECTION 01: EXECUTIVE SUMMARY & 6-DESK ARCHITECTURE MAP -->
+    <!-- SECTION 01: EXECUTIVE SUMMARY & 5 INSTITUTIONAL RESEARCH DESKS -->
     <section class="cv-sec">
       <div class="sec-head">
         <h2 class="sec-title">
           <span class="sec-num">01</span>
-          <span class="t-en">Executive Summary &amp; 6-Desk Architecture Map</span>
-          <span class="t-zh">30 秒总览与 6 大量化研究台架构地图</span>
+          <span class="t-en">Executive Summary &amp; 5 Institutional Research Desks</span>
+          <span class="t-zh">30 秒总览与 5 大机构级量化研究台架构</span>
         </h2>
         <span class="sec-note">
-          <span class="t-en">31 PURE-STATIC SYSTEMS · BIT-EXACT KERNELS</span>
-          <span class="t-zh">31 套纯静态系统 · 比特级跨语言对齐</span>
+          <span class="t-en">42 PURE-STATIC SYSTEMS · 12 ESSAYS · OFFLINE PWA</span>
+          <span class="t-zh">42 套纯静态系统 · 12 篇长文 · 离线 PWA</span>
         </span>
       </div>
 
       <p class="exec-summary">
         <span class="t-en">
-          An independent, end-to-end <strong>31-system Quantitative Engineering Lab</strong> spanning matching-engine microstructure, fixed-income/derivatives pricing, cross-sectional alpha optimization, point-in-time (PIT) FinML validation, and institutional pre-trade risk operations. Every mathematical engine is implemented in <strong>Rust or Python</strong>, verified via deterministic test suites under strict <strong>Pre-2020 PIT isolation</strong>, and mirrored in <strong>zero-CDN interactive browser laboratories</strong> to machine precision (<code>1e-13</code>–<code>1e-17</code>).
+          An independent, end-to-end <strong>42-system Quantitative Engineering Platform (Flagship v8)</strong> organized across <strong>5 Institutional Research Desks</strong> (plus a collapsed <strong>11-exhibit Legacy Prototype Vault</strong>), <strong>12 Distill-style interactive technical essays (Vol. I–XII)</strong>, and <strong>3 CI-green open-source packages</strong>. Powered by <strong>Rust, Python, DuckDB, WebGL2, and multi-core Blob Web Workers</strong> under strict <strong>Pre-2020 PIT isolation</strong>, with <strong>zero external CDNs</strong>, an <strong>offline-capable PWA</strong> shell, and a <strong>live Cloudflare Edge read-only equity proxy + Coinbase L2 WebSocket</strong>.
         </span>
         <span class="t-zh">
-          独立构建的端到端 <strong>31 套量化工程实验室</strong>，完整覆盖撮合微观结构、衍生品与固收定价、截面多因子/统计套利、PIT 金融机器学习防泄露以及盘前风控与清算对账。所有核心算法均由 <strong>Rust / Python</strong> 参考内核实现，在严格 <strong>Pre-2020 时点隔离</strong>下通过自动化测试与灵敏度平台检验，并以 <strong>零外部 CDN</strong> 形式在浏览器端复刻至机器精度（<code>1e-13</code>–<code>1e-17</code>）。
+          独立构建的端到端 <strong>42 套量化工程平台（Flagship v8）</strong>，系统划分为 <strong>5 大机构级量化研究台</strong>（另含折叠收纳的 <strong>11 展品历史原型库</strong>），配套 <strong>12 篇 Distill 风格交互技术长文（Vol. I–XII）</strong> 与 <strong>3 个 CI 全绿开源工程包</strong>。全部数学内核以 <strong>Rust / Python / DuckDB / WebGL2 / 多核 Blob Web Workers</strong> 在严格 <strong>Pre-2020 PIT 时点隔离</strong>下达成跨语言机器精度对齐，提供 <strong>零外部 CDN、离线可用 PWA</strong> 以及 <strong>Cloudflare Edge 只读行情代理 + Coinbase L2 实时盘口流</strong>。
         </span>
       </p>
 
       <div class="desk-grid">
-        <!-- D1 -->
+        <!-- DESK 01 -->
         <div class="desk-card">
           <div class="desk-top">
             <span class="desk-id">DESK 01</span>
-            <span class="desk-count">MICROSTRUCTURE</span>
+            <span class="desk-count">EXEC, WIRE &amp; COMMAND</span>
           </div>
           <h3 class="desk-name">
-            <span class="t-en">Microstructure &amp; Execution</span>
-            <span class="t-zh">微观结构与算法执行</span>
+            <span class="t-en">Microstructure, Protocols &amp; Command</span>
+            <span class="t-zh">微结构执行、底层协议与指挥台</span>
           </h3>
           <p class="desk-desc">
-            <span class="t-en">Tick-level FIFO L2 order book, Coinbase WSS live feed, Avellaneda–Stoikov quoting, Almgren–Chriss curved slicing, and Perold implementation shortfall.</span>
-            <span class="t-zh">逐笔 FIFO L2 撮合簿、Coinbase WSS 实时盘口、A–S 做市报价、Almgren–Chriss 最优拆单与 Perold 执行滑点归因。</span>
+            <span class="t-en">Rust FIFO L2 LOB (34.5M ops/s), FIX 4.2 / 40B SBE (4.45&times; tighter) &amp; 64B padded SPSC (P99.99 3.01 &mu;s), Almgren–Chriss slicing, BM25 Guide + 10-Stage Arena (1000 XP), Quant Desk v3 (US/HK/CN/Crypto), 6-Exchange Ambient Wall &amp; 12 Distill Essays.</span>
+            <span class="t-zh">Rust FIFO 撮合簿（34.5M ops/s）、FIX 4.2 / 40B SBE（紧缩 4.45&times;）与 64B 对齐无锁 SPSC（P99.99 3.01 &mu;s）、AC 拆单、BM25 导览与 10 关面试台（1000 XP）、Quant Desk v3、6 交易所副屏墙与 12 篇长文。</span>
           </p>
           <div class="desk-links">
             <a class="mini-link" href="../14-lob-market-maker/lob_simulator.html">14 · LOB</a>
+            <a class="mini-link mini-link--new" href="../30-fix-sbe-low-latency/fix_latency_lab.html">30 · FIX/SBE</a>
             <a class="mini-link" href="../17-almgren-chriss-execution/execution_lab.html">17 · Exec</a>
-            <a class="mini-link" href="../19-attribution-shortfall-lab/attribution_lab.html">19 · Shortfall</a>
+            <a class="mini-link mini-link--new" href="../33-quant-guide-arena/quant_guide_arena.html">33 · Arena</a>
+            <a class="mini-link mini-link--new" href="../36-trading-floor-wall/trading_floor_wall.html">36 · Wall</a>
+            <a class="mini-link" href="../12-public-demos/quant_desk_demo.html">12 · Desk v3</a>
+            <a class="mini-link" href="../20-technical-essays/essays.html">20 · Vol.I–XII</a>
           </div>
         </div>
 
-        <!-- D2 -->
+        <!-- DESK 02 -->
         <div class="desk-card">
           <div class="desk-top">
             <span class="desk-id">DESK 02</span>
-            <span class="desk-count">DERIVATIVES &amp; RATES</span>
+            <span class="desk-count">DERIVATIVES &amp; FICC</span>
           </div>
           <h3 class="desk-name">
-            <span class="t-en">Derivatives &amp; Fixed Income</span>
-            <span class="t-zh">衍生品与固定收益</span>
+            <span class="t-en">Derivatives, Exotics &amp; FICC Credit</span>
+            <span class="t-zh">衍生品、奇异期权与 FICC 信用</span>
           </h3>
           <p class="desk-desc">
-            <span class="t-en">Nelson–Siegel–Svensson yield curve, Key Rate Duration &amp; 60/40 rate-shock stress, WebGL2 SVI no-arbitrage surface, dynamic Delta-hedging &amp; multi-leg payoffs.</span>
-            <span class="t-zh">NSS 收益率曲线、关键期限久期与 60/40 利率冲击、WebGL2 SVI 无套利波动率曲面、动态 Delta 对冲与多腿期权乐高。</span>
+            <span class="t-en">WebGL2 Gatheral SVI surface, multi-core Blob Web Workers (50k MC paths in ~108 ms, 508k paths/s) for Snowball Gamma Flip, Heston &amp; American Put LSM (2.73e-11), Dynamic Delta-Hedging, NSS Curve (3.98e-13) &amp; Merton/CDS/Gaussian-vs-Student-t Copula CDO.</span>
+            <span class="t-zh">WebGL2 SVI 无套利曲面、多核 Blob Workers（5 万路径 ~108 ms，508k paths/s）求解雪球 Gamma 反转/Heston/美式 LSM（2.73e-11）、动态 Delta 对冲、NSS 曲线（3.98e-13）与 Merton/CDS/2008 高斯 vs t-Copula CDO。</span>
           </p>
           <div class="desk-links">
+            <a class="mini-link mini-link--new" href="../34-exotic-snowball-heston-lsm/exotic_snowball_lab.html">34 · Snowball</a>
+            <a class="mini-link mini-link--new" href="../38-credit-cds-cdo-copula/credit_cdo_lab.html">38 · CDS/CDO</a>
             <a class="mini-link" href="../25-fixed-income-yield-curve/yield_curve_lab.html">25 · NSS</a>
-            <a class="mini-link" href="../21-dynamic-delta-hedging/delta_hedging_lab.html">21 · Gamma</a>
+            <a class="mini-link" href="../21-dynamic-delta-hedging/delta_hedging_lab.html">21 · SVI/Delta</a>
             <a class="mini-link" href="../09-options-lego-builder/options_lego.html">09 · Lego</a>
           </div>
         </div>
 
-        <!-- D3 -->
+        <!-- DESK 03 -->
         <div class="desk-card">
           <div class="desk-top">
             <span class="desk-id">DESK 03</span>
-            <span class="desk-count">ALPHA &amp; STATARB</span>
+            <span class="desk-count">ALPHA, ARB &amp; DEFI</span>
           </div>
           <h3 class="desk-name">
-            <span class="t-en">Alpha, StatArb &amp; Portfolio</span>
-            <span class="t-zh">截面 Alpha、统计套利与组合</span>
+            <span class="t-en">Alpha, Arbitrage, DeFi &amp; Portfolio</span>
+            <span class="t-zh">公式化 Alpha、套利、链上与组合</span>
           </h3>
           <p class="desk-desc">
-            <span class="t-en">Barra constrained QP with L1 turnover deadband, causal t&minus;1 Kalman pairs &amp; OU half-life cointegration, HiGHS whole-share MILP / ERC &amp; multi-market Quant Desk.</span>
-            <span class="t-zh">Barra 约束 QP 与 L1 换手死区、因果 t&minus;1 卡尔曼配对与 OU 协整、HiGHS 整数股优化与 4 工作区多市场交易台。</span>
+            <span class="t-en">Pre-2020 Alpha101 zero-<code>eval</code> AST sandbox, Barra ADMM QP (4.04e-09 vs SciPy), Whole-Share MILP ($25K drag 19.59%&rarr;0.01%), Black–Litterman &amp; HRP Dendrogram, Bellman–Ford Tri-Arb (13 Coinbase pairs, 1.78e-15), Uniswap v3 LVR &amp; Perp Funding (0.00e+00), Kalman &amp; CTA.</span>
+            <span class="t-zh">Pre-2020 Alpha101 零 <code>eval</code> AST 沙盒、Barra ADMM QP（4.04e-09）、整数股 MILP（$25K 现金拖累 19.59%&rarr;0.01%）、BL &amp; HRP 树状图、Bellman–Ford 三角套利（13 币对 1.78e-15）、Uniswap v3 LVR（0.00e+00）、卡尔曼与 CTA。</span>
           </p>
           <div class="desk-links">
+            <a class="mini-link mini-link--new" href="../37-alpha101-formula-sandbox/alpha_sandbox_lab.html">37 · Alpha101</a>
+            <a class="mini-link mini-link--new" href="../39-black-litterman-hrp/bl_hrp_lab.html">39 · BL/HRP</a>
             <a class="mini-link" href="../22-factor-barra-optimizer/factor_barra_lab.html">22 · Barra</a>
-            <a class="mini-link" href="../26-stat-arb-kalman-pairs/stat_arb_lab.html">26 · Kalman</a>
             <a class="mini-link" href="../16-portfolio-optimizer/portfolio_optimizer.html">16 · MILP</a>
+            <a class="mini-link mini-link--new" href="../31-triangular-arb-bellman-ford/triangular_arb_lab.html">31 · Tri-Arb</a>
+            <a class="mini-link mini-link--new" href="../35-defi-amm-perp-funding/defi_perp_lab.html">35 · DeFi/LVR</a>
+            <a class="mini-link" href="../26-stat-arb-kalman-pairs/stat_arb_lab.html">26 · Kalman</a>
+            <a class="mini-link" href="../27-commodities-cta-trend/commodities_cta_lab.html">27 · CTA</a>
           </div>
         </div>
 
-        <!-- D4 -->
-        <div class="desk-card">
+        <!-- DESK 04 -->
+        <div class="desk-card desk-card--wide">
           <div class="desk-top">
             <span class="desk-id">DESK 04</span>
-            <span class="desk-count">FINML &amp; PIT</span>
+            <span class="desk-count">FINML &amp; PIT HYGIENE</span>
           </div>
           <h3 class="desk-name">
-            <span class="t-en">FinML &amp; PIT Hygiene</span>
-            <span class="t-zh">金融机器学习与 PIT 审计</span>
+            <span class="t-en">Point-in-Time Anti-Leakage &amp; FinML Hygiene</span>
+            <span class="t-zh">PIT 时点防泄露与金融机器学习验证</span>
           </h3>
           <p class="desk-desc">
-            <span class="t-en">Zero-dependency Python AST lookahead linter (PIT-001..007), Deflated Sharpe Ratio, Purged/Embargoed CPCV PBO, causal HMM regime filters, and PIT data lake.</span>
-            <span class="t-zh">零依赖 Python AST 前视审计（PIT-001..007）、压缩夏普 DSR、净化交叉验证 PBO、因果 HMM 状态机与 PIT 数据湖。</span>
+            <span class="t-en"><code>backtest-pit-doctor</code> zero-dep Python AST linter (20/20 adversarial benchmark, F1 1.000, DSR 5.55e-17), Triple-Barrier &amp; Meta-Labeling + Purged K-Fold (0.798&rarr;0.507 noise leak caught), strictly causal <code>t&minus;1</code> HMM &amp; CPCV PBO overfitting probability, and PIT research lake architecture.</span>
+            <span class="t-zh"><code>backtest-pit-doctor</code> 零依赖 Python AST 前视审计（20/20 对抗集 F1 1.000，DSR 误差 5.55e-17）、三重障碍与元标签 + 净化 K 折（捕获纯噪声虚高 0.798&rarr;0.507）、严格因果 <code>t&minus;1</code> HMM 与 CPCV PBO 过拟合检验及 PIT 数据湖拓扑。</span>
           </p>
           <div class="desk-links">
             <a class="mini-link" href="../15-pit-doctor-oss/pit_doctor_studio.html">15 · PIT AST</a>
-            <a class="mini-link" href="../23-cpcv-hmm-validation/cpcv_hmm_lab.html">23 · CPCV</a>
-            <a class="mini-link" href="../11-creative-showcase/quant_lake_showcase.html">11 · Lake</a>
+            <a class="mini-link" href="../28-finml-triple-barrier/finml_lab.html">28 · FinML/Purged</a>
+            <a class="mini-link" href="../23-cpcv-hmm-validation/cpcv_hmm_lab.html">23 · CPCV/HMM</a>
+            <a class="mini-link" href="../11-creative-showcase/quant_lake_showcase.html">11 · PIT Lake</a>
           </div>
         </div>
 
-        <!-- D5 -->
-        <div class="desk-card">
+        <!-- DESK 05 -->
+        <div class="desk-card desk-card--wide">
           <div class="desk-top">
             <span class="desk-id">DESK 05</span>
-            <span class="desk-count">RISK &amp; OPS</span>
+            <span class="desk-count">3-LAYER RISK &amp; OPS</span>
           </div>
           <h3 class="desk-name">
-            <span class="t-en">Risk, Margin &amp; Recon Ops</span>
-            <span class="t-zh">风控防火墙与清算运维</span>
+            <span class="t-en">3-Layer Decoupled Risk, Attribution &amp; Execution Ops</span>
+            <span class="t-zh">三层解耦风控、业绩归因与实盘运维中台</span>
           </h3>
           <p class="desk-desc">
-            <span class="t-en">7-Gate pre-trade risk firewall with Kill-Switch, exact Reg-T 25% vs PM 15% margin cliff, 3-way T+1 custody recon, EVT-GPD fat-tail modeling &amp; causal macro shield.</span>
-            <span class="t-zh">7 道盘前风控闸门与一键熔断、Reg-T 25% vs PM 15% 强平悬崖、T+1 三方对账、EVT-GPD 极值尾部与因果宏观保护层。</span>
+            <span class="t-en">EVT-GPD causal macro vol-target overlay (MaxDD &minus;52.3%&rarr;&minus;23.3%, 25/25 &plusmn;20% plateau), Layer-3 News 16:00 ET No-New-Buy Charter (<code>_perturb_after = 0.0</code>, 12.00% vs forced-sell 9.61%), 7-Gate pre-trade firewall (10.6 &mu;s), Reg-T/PM margin cliff (5.55e-17), T+1 3-way recon &amp; Perold shortfall.</span>
+            <span class="t-zh">EVT-GPD 因果宏观降仓保护（MaxDD &minus;52.3%&rarr;&minus;23.3%，25/25 灵敏度平台）、第 3 层新闻 16:00 ET 禁新买宪章（零未来扰动，12.00% vs 强卖 9.61%）、7 道盘前防火墙（10.6 &mu;s）、Reg-T 强平公式（5.55e-17）、T+1 三方对账与 Perold 滑点瀑布。</span>
           </p>
           <div class="desk-links">
+            <a class="mini-link mini-link--new" href="../32-news-pit-risk-layer/news_pit_lab.html">32 · News L3</a>
+            <a class="mini-link" href="../18-evt-macro-risk-engine/evt_risk_lab.html">18 · EVT Macro</a>
             <a class="mini-link" href="../24-pretrade-risk-recon/risk_firewall_lab.html">24 · Firewall</a>
-            <a class="mini-link" href="../18-evt-macro-risk-engine/evt_risk_lab.html">18 · EVT</a>
+            <a class="mini-link" href="../19-attribution-shortfall-lab/attribution_lab.html">19 · Shortfall</a>
             <a class="mini-link" href="../02-portfolio-xray/portfolio_xray.html">02 · X-Ray</a>
           </div>
         </div>
+      </div>
 
-        <!-- D6 -->
-        <div class="desk-card">
-          <div class="desk-top">
-            <span class="desk-id">DESK 06</span>
-            <span class="desk-count">ESSAYS &amp; VISUALS</span>
-          </div>
-          <h3 class="desk-name">
-            <span class="t-en">Technical Essays &amp; Media</span>
-            <span class="t-zh">技术长文与代码驱动影像</span>
-          </h3>
-          <p class="desk-desc">
-            <span class="t-en">8 Distill-style interactive technical essays with live embedded math sandboxes, 25s code-driven HTML/MP4 launch trailer, and strategy genome museum.</span>
-            <span class="t-zh">8 篇 Distill 交互式深度技术长文（内嵌实时求解器）、25 秒代码驱动宣传片（Canvas + MP4）与策略基因博物馆。</span>
-          </p>
-          <div class="desk-links">
-            <a class="mini-link" href="../20-technical-essays/essays.html">20 · Essays</a>
-            <a class="mini-link" href="../06-launch-trailer/trailer.html">06 · Trailer</a>
-            <a class="mini-link" href="../12-public-demos/quant_desk_demo.html">12 · Desk</a>
-          </div>
-        </div>
+      <div class="vault-ribbon">
+        <span>
+          <span class="t-en"><strong>+ Collapsed 11-Exhibit Legacy Prototype Vault</strong> (42 Pure-Static Systems Total)</span>
+          <span class="t-zh"><strong>+ 折叠收纳 11 展品历史原型库</strong>（全站共 42 套纯静态交互系统）</span>
+        </span>
+        <span>
+          <span class="t-en">Offline-Capable PWA · Live Cloudflare Edge Read-Only Equity Proxy + Coinbase L2 WSS</span>
+          <span class="t-zh">离线可用 PWA · Cloudflare Edge 只读行情代理 + Coinbase L2 实时流</span>
+        </span>
       </div>
     </section>
 
@@ -1280,8 +1556,8 @@ html[data-theme="light"] .bar-btn--accent {
       <div class="sec-head">
         <h2 class="sec-title">
           <span class="sec-num">02</span>
-          <span class="t-en">Open-Source Quantitative Infrastructure Packages</span>
-          <span class="t-zh">3 个核心开源量化基础设施包</span>
+          <span class="t-en">3 CI-Green Open-Source Quantitative Infrastructure Packages</span>
+          <span class="t-zh">3 个 CI 全绿开源量化基础设施包</span>
         </h2>
         <span class="sec-note">
           <span class="t-en">MIT LICENSED · AUTOMATED CI · ZERO BLOAT</span>
@@ -1298,13 +1574,13 @@ html[data-theme="light"] .bar-btn--accent {
           </div>
           <p class="oss-desc">
             <span class="t-en">Zero-dependency Python AST linter catching lookahead leaks (<code>shift(-k)</code>, <code>BDay</code> holiday drift, unlagged filings, fill-forward traps) + Deflated Sharpe Ratio inflation audit.</span>
-            <span class="t-zh">零第三方依赖 Python AST 静态审计引擎：精准捕获 <code>shift(-k)</code>、<code>BDay</code> 假日漂移、停牌跳空等 7 类前视泄露与 5 类 DSR 多重检验过拟合。</span>
+            <span class="t-zh">零第三方依赖 Python AST 静态审计引擎：精准捕获 <code>shift(-k)</code>、<code>BDay</code> 假日漂移、未滞后公告与停牌填充等前视泄露 + DSR 多重检验审计。</span>
           </p>
           <div class="chip-row">
             <span class="chip chip--bull">20/20 · F1 1.000</span>
             <span class="chip chip--cyan">DSR 5.55e-17</span>
             <span class="chip">1.69 ms/file</span>
-            <span class="chip">GitHub Action + pre-commit</span>
+            <span class="chip">Action + pre-commit</span>
           </div>
           <div class="oss-foot">
             <span>7 PIT + 5 MET Rules</span>
@@ -1319,7 +1595,7 @@ html[data-theme="light"] .bar-btn--accent {
             <span class="oss-lang">PURE STD RUST</span>
           </div>
           <p class="oss-desc">
-            <span class="t-en">Pure <code>std</code> Rust price-time FIFO Limit Order Book matching engine paired with Avellaneda–Stoikov optimal market-making reservation price &amp; inventory-skew quoting.</span>
+            <span class="t-en">Pure <code>std</code> Rust price-time FIFO Limit Order Book matching engine paired with Avellaneda–Stoikov reservation price &amp; inventory-skew optimal market-making quotes.</span>
             <span class="t-zh">零外部 Crate 的纯 <code>std</code> Rust 价格-时间优先 FIFO 限价订单簿引擎，结合 Avellaneda–Stoikov 保留价与库存偏斜最优做市报价模型。</span>
           </p>
           <div class="chip-row">
@@ -1341,8 +1617,8 @@ html[data-theme="light"] .bar-btn--accent {
             <span class="oss-lang">SCIPY HIGHS + PY</span>
           </div>
           <p class="oss-desc">
-            <span class="t-en">Whole-share integer portfolio rounding solver via SciPy HiGHS MILP + zero-dep Greedy tracking-error minimizer, enforcing strict <code>frozen_weight</code> halt-safety invariants.</span>
-            <span class="t-zh">面向中小资金账户的整数股组合分配求解器：结合 SciPy HiGHS 混合整数规划与零依赖贪心 TE 最小化，内置停牌股 <code>frozen_weight</code> 铁律防线。</span>
+            <span class="t-en">Whole-share integer portfolio allocation solver via SciPy HiGHS MILP + zero-dep Greedy tracking-error minimizer, enforcing strict <code>frozen_weight</code> halt-safety invariants.</span>
+            <span class="t-zh">面向中小资金账户的整数股组合求解器：结合 SciPy HiGHS 混合整数规划与零依赖贪心 TE 最小化，内置停牌股 <code>frozen_weight</code> 锁仓防线。</span>
           </p>
           <div class="chip-row">
             <span class="chip chip--amber">$25K: 19.59% &rarr; 0.01%</span>
@@ -1358,13 +1634,13 @@ html[data-theme="light"] .bar-btn--accent {
       </div>
     </section>
 
-    <!-- SECTION 03: 5 SIGNATURE ENGINEERING HIGHLIGHTS -->
-    <section class="cv-sec">
+    <!-- SECTION 03: 5 SIGNATURE ENGINEERING HIGHLIGHTS (CLEAN PAGE 2 START IN PRINT) -->
+    <section class="cv-sec cv-sec--break">
       <div class="sec-head">
         <h2 class="sec-title">
           <span class="sec-num">03</span>
-          <span class="t-en">Signature Engineering Highlights (Problem &rarr; Method &rarr; Verified Result)</span>
-          <span class="t-zh">5 项代表性量化工程成果（痛点 &rarr; 方法 &rarr; 实证结果）</span>
+          <span class="t-en">5 Institutional Engineering Highlights (Problem &rarr; Method &rarr; Verified Result)</span>
+          <span class="t-zh">5 项机构级量化工程成果（痛点 &rarr; 方法 &rarr; 实证结果）</span>
         </h2>
         <span class="sec-note">
           <span class="t-en">DIRECT INTERACTIVE LAB LAUNCH LINKS</span>
@@ -1379,37 +1655,35 @@ html[data-theme="light"] .bar-btn--accent {
             <div class="hl-title-wrap">
               <span class="hl-idx">H1</span>
               <h3 class="hl-title">
-                <span class="t-en">Tick-Level FIFO L2 Order Book &amp; Avellaneda–Stoikov Market Maker</span>
-                <span class="t-zh">逐笔 FIFO L2 限价订单簿与 Avellaneda–Stoikov 做市引擎</span>
+                <span class="t-en">Low-Latency Microstructure, Wire Protocols &amp; Lock-Free SPSC</span>
+                <span class="t-zh">低延迟撮合微结构、二进制订单协议与无锁 SPSC 队列</span>
               </h3>
             </div>
             <div class="hl-actions">
-              <a class="launch-link" href="../14-lob-market-maker/lob_simulator.html">
-                <span class="t-en">Launch LOB Lab &#8599;</span>
-                <span class="t-zh">打开 LOB 实验室 &#8599;</span>
-              </a>
+              <a class="launch-link" href="../14-lob-market-maker/lob_simulator.html">14 · LOB &#8599;</a>
+              <a class="launch-link" href="../30-fix-sbe-low-latency/fix_latency_lab.html">30 · FIX/SBE &#8599;</a>
             </div>
           </div>
           <div class="pmr-grid">
             <div class="pmr-col">
               <div class="pmr-k"><span class="t-en">Problem</span><span class="t-zh">工程痛点</span></div>
               <p class="pmr-v">
-                <span class="t-en">Bar-level backtests assume zero queue delay and symmetric fills, masking adverse selection and inventory blowups during volatility spikes.</span>
-                <span class="t-zh">传统 K 线回测忽略排队优先级与逆向选择，在剧烈波动期严重低估库存风险与滑点磨损。</span>
+                <span class="t-en">Bar-level sims hide queue priority and adverse selection; ASCII FIX parsing overhead and 64B MESI cache-line false sharing explode tail latency.</span>
+                <span class="t-zh">K 线回测掩盖排队优先级与逆向选择；ASCII FIX 解析开销及 64B MESI 缓存行伪共享导致实盘尾延迟飙升。</span>
               </p>
             </div>
             <div class="pmr-col">
               <div class="pmr-k"><span class="t-en">Method</span><span class="t-zh">核心方案</span></div>
               <p class="pmr-v">
-                <span class="t-en">Built a pure <code>std</code> Rust O(1) FIFO matching kernel mirrored in TypedArray JS with live Coinbase L2 WebSocket replay and inventory-skewed A–S quotes.</span>
-                <span class="t-zh">采用纯 <code>std</code> Rust 实现 O(1) 价格档位 FIFO 撮合，并在浏览器端用 TypedArray 镜像对接 Coinbase L2 实时流与 A–S 偏斜报价。</span>
+                <span class="t-en">Engineered a pure <code>std</code> Rust FIFO LOB + Avellaneda–Stoikov quoter mirrored in TypedArray JS, plus exact Tag 9/10 FIX 4.2 vs 40B SBE binary wire codec &amp; 64B cache-line padded lock-free SPSC ring.</span>
+                <span class="t-zh">以纯 <code>std</code> Rust 打造 FIFO 订单簿与 A–S 偏斜报价并在浏览器镜像，叠加精确 FIX 4.2 / 40B SBE 二进制协议对比及 64B 对齐无锁 SPSC 环形队列实验。</span>
               </p>
             </div>
             <div class="pmr-col">
               <div class="pmr-k pmr-k--res"><span class="t-en">Verified Result</span><span class="t-zh">实证结果</span></div>
               <p class="pmr-v">
-                <span class="t-en"><strong>34.5M ops/s</strong> Rust throughput; <strong>3.73e-13</strong> max reservation-price parity between Rust and browser; Ubuntu + macOS CI green.</span>
-                <span class="t-zh">Rust 吞吐达 <strong>34.5M ops/s</strong>；Rust 与浏览器双端保留价对齐误差 <strong>3.73e-13</strong>；Ubuntu + macOS CI 全绿。</span>
+                <span class="t-en"><strong>34.5M ops/s</strong> Rust LOB; <strong>3.73e-13</strong> Rust&harr;JS A–S parity; 40B SBE <strong>4.45&times;</strong> tighter than FIX 4.2; padded SPSC <strong>P99.99 3.01 &mu;s</strong> vs <strong>875 &mu;s</strong> false-sharing.</span>
+                <span class="t-zh">Rust 撮合 <strong>34.5M ops/s</strong>，双端 A–S 误差 <strong>3.73e-13</strong>；40B SBE 体积紧缩 <strong>4.45&times;</strong>；64B 对齐无锁环 <strong>P99.99 3.01 &mu;s</strong>（伪共享 <strong>875 &mu;s</strong>）。</span>
               </p>
             </div>
           </div>
@@ -1421,37 +1695,36 @@ html[data-theme="light"] .bar-btn--accent {
             <div class="hl-title-wrap">
               <span class="hl-idx">H2</span>
               <h3 class="hl-title">
-                <span class="t-en">Point-in-Time AST Backtest Linter &amp; Multiple-Testing DSR Firewall</span>
-                <span class="t-zh">PIT 回测防泄露 AST 静态审计与多重检验 DSR 防火墙</span>
+                <span class="t-en">Derivatives, Multi-Core Exotics &amp; FICC Credit Copula Lab</span>
+                <span class="t-zh">衍生品、多核奇异期权蒙特卡洛与 FICC 信用关联违约台</span>
               </h3>
             </div>
             <div class="hl-actions">
-              <a class="launch-link" href="../15-pit-doctor-oss/pit_doctor_studio.html">
-                <span class="t-en">Launch PIT Doctor &#8599;</span>
-                <span class="t-zh">打开 PIT 审计台 &#8599;</span>
-              </a>
+              <a class="launch-link" href="../34-exotic-snowball-heston-lsm/exotic_snowball_lab.html">34 · Snowball/LSM &#8599;</a>
+              <a class="launch-link" href="../38-credit-cds-cdo-copula/credit_cdo_lab.html">38 · CDS/CDO &#8599;</a>
+              <a class="launch-link" href="../25-fixed-income-yield-curve/yield_curve_lab.html">25 · NSS &#8599;</a>
             </div>
           </div>
           <div class="pmr-grid">
             <div class="pmr-col">
               <div class="pmr-k"><span class="t-en">Problem</span><span class="t-zh">工程痛点</span></div>
               <p class="pmr-v">
-                <span class="t-en">Subtle lookahead bugs (<code>shift(-1)</code>, <code>BDay(1)</code> holiday skew, forward-filled halts) and p-hacked trial counts inflate paper Sharpe into mirage alpha.</span>
-                <span class="t-zh">隐蔽的未来函数（<code>shift(-1)</code>、<code>BDay</code> 假日错位、停牌前向填充）与海量试错导致的夏普膨胀极易造成假 Alpha 上线。</span>
+                <span class="t-en">Path-dependent Autocallable Snowball Gamma flips, stochastic-vol smiles, early-exercise American Puts, and 2008 Gaussian-copula tail-blind CDO tranches fail under single-thread Black–Scholes approximations.</span>
+                <span class="t-zh">雪球敲入 Gamma 反转、随机波动率微笑、美式提前行权与 2008 高斯 Copula 低估联合违约尾险，在单线程 BSM 近似下全面失真。</span>
               </p>
             </div>
             <div class="pmr-col">
               <div class="pmr-k"><span class="t-en">Method</span><span class="t-zh">核心方案</span></div>
               <p class="pmr-v">
-                <span class="t-en">Authored a zero-dependency Python AST analyzer (<code>PIT-001..007</code>) plus Bailey–López de Prado Deflated Sharpe Ratio engine (<code>MET-001..005</code>) with CI Action.</span>
-                <span class="t-zh">编写零依赖 Python AST 语法树扫描器（7 条 PIT 规则）与 DSR 统计门禁（5 条 MET 规则），封装为 GitHub Action 与 pre-commit 钩子。</span>
+                <span class="t-en">Built WebGL2 Gatheral SVI no-arbitrage surface, inline multi-core Blob Web Workers for Snowball/Heston/LSM pricing, Nelson–Siegel–Svensson KRD curves, and Merton/CDS/Gaussian-vs-Student-t Copula CDO tranche stress.</span>
+                <span class="t-zh">构建 WebGL2 Gatheral SVI 无套利曲面、零外链多核 Blob Web Workers 并行定价（雪球/Heston/LSM）、NSS 关键期限久期曲线及 Merton/CDS/高斯 vs Student-t Copula CDO 压测。</span>
               </p>
             </div>
             <div class="pmr-col">
               <div class="pmr-k pmr-k--res"><span class="t-en">Verified Result</span><span class="t-zh">实证结果</span></div>
               <p class="pmr-v">
-                <span class="t-en"><strong>20/20</strong> adversarial corpus (<strong>Precision 100% · Recall 100% · F1 1.000</strong>) in <strong>1.69 ms/file</strong>; Py↔JS DSR parity <strong>5.55e-17</strong>.</span>
-                <span class="t-zh">20 份对抗评测集取得 <strong>F1 1.000（20/20）</strong>，单文件耗时 <strong>1.69 ms</strong>；Python 与 JS 双端 DSR 误差 <strong>5.55e-17</strong>。</span>
+                <span class="t-en"><strong>50k MC paths</strong> in <strong>~108 ms</strong> (<strong>508k paths/s</strong>); American Put LSM parity <strong>2.73e-11</strong>; NSS curve parity <strong>3.98e-13</strong>; quantifies Student-t senior CDO tail jump vs Gaussian copula.</span>
+                <span class="t-zh">并行 <strong>5 万条路径仅 ~108 ms</strong>（<strong>508k paths/s</strong>）；美式 LSM 对齐误差 <strong>2.73e-11</strong>；NSS 曲线误差 <strong>3.98e-13</strong>；量化 Student-t 相对高斯 Copula 的优先层尾险跃迁。</span>
               </p>
             </div>
           </div>
@@ -1463,41 +1736,37 @@ html[data-theme="light"] .bar-btn--accent {
             <div class="hl-title-wrap">
               <span class="hl-idx">H3</span>
               <h3 class="hl-title">
-                <span class="t-en">Whole-Share MILP Allocation &amp; Barra Constrained QP Factor Neutralizer</span>
-                <span class="t-zh">整数股 MILP 组合求解与 Barra 约束凸优化因子降噪器</span>
+                <span class="t-en">Formulaic Alpha, Cross-Venue Arbitrage, DeFi LVR &amp; Portfolio Optimization</span>
+                <span class="t-zh">公式化 Alpha101、三角/永续套利、Uniswap v3 LVR 与组合凸优化</span>
               </h3>
             </div>
             <div class="hl-actions">
-              <a class="launch-link" href="../16-portfolio-optimizer/portfolio_optimizer.html">
-                <span class="t-en">Whole-Share MILP &#8599;</span>
-                <span class="t-zh">整数股优化 &#8599;</span>
-              </a>
-              <a class="launch-link" href="../22-factor-barra-optimizer/factor_barra_lab.html">
-                <span class="t-en">Barra QP Lab &#8599;</span>
-                <span class="t-zh">Barra 凸优化 &#8599;</span>
-              </a>
+              <a class="launch-link" href="../37-alpha101-formula-sandbox/alpha_sandbox_lab.html">37 · Alpha101 &#8599;</a>
+              <a class="launch-link" href="../39-black-litterman-hrp/bl_hrp_lab.html">39 · BL/HRP &#8599;</a>
+              <a class="launch-link" href="../31-triangular-arb-bellman-ford/triangular_arb_lab.html">31 · Tri-Arb &#8599;</a>
+              <a class="launch-link" href="../35-defi-amm-perp-funding/defi_perp_lab.html">35 · DeFi &#8599;</a>
             </div>
           </div>
           <div class="pmr-grid">
             <div class="pmr-col">
               <div class="pmr-k"><span class="t-en">Problem</span><span class="t-zh">工程痛点</span></div>
               <p class="pmr-v">
-                <span class="t-en">Naive share flooring strands ~20% idle cash on smaller accounts; unconstrained alpha portfolios leak unintended Beta/sector bets and churn fees.</span>
-                <span class="t-zh">向下取整买股在中小资金账户上造成近 20% 现金闲置；无约束多空组合暴露大量行业与 Beta 风险并产生高换手磨损。</span>
+                <span class="t-en">Unconstrained alpha leaks Beta/sector bets; naive share flooring wastes ~20% cash; MVO inverts noisy covariances; narrow DeFi LP ranges bleed to LVR toxic flow and 3-hop arb evaporates under fees.</span>
+                <span class="t-zh">无约束 Alpha 混入行业/Beta 暴露，向下取整造成近 20% 现金闲置，传统 MVO 对协方差噪声敏感，窄区间 AMM 遭 LVR 毒流收割且三跳套利被手续费吞噬。</span>
               </p>
             </div>
             <div class="pmr-col">
               <div class="pmr-k"><span class="t-en">Method</span><span class="t-zh">核心方案</span></div>
               <p class="pmr-v">
-                <span class="t-en">Built SciPy HiGHS MILP + zero-dep Greedy TE solver with <code>frozen_weight</code> halt safety, plus live browser ADMM Barra QP with Beta/Sector neutrality and L1 turnover deadband.</span>
-                <span class="t-zh">实现 HiGHS MILP 与停牌锁仓 <code>frozen_weight</code> 分配器，并构建浏览器端 ADMM Barra 求解器（Beta/行业中性 + L1 换手锁仓死区）。</span>
+                <span class="t-en">Shipped Pre-2020 Alpha101 zero-<code>eval</code> AST PIT sandbox, Barra ADMM QP, HiGHS Whole-Share MILP, Black–Litterman &amp; López de Prado HRP dendrogram, Bellman–Ford live Coinbase Arb, Uniswap v3 LVR/Perp Funding, Kalman StatArb &amp; CTA TSMOM.</span>
+                <span class="t-zh">打造 Pre-2020 Alpha101 零 <code>eval</code> AST 沙盒、Barra ADMM QP、HiGHS 整数股 MILP、BL 与 HRP 层次风险平价、Bellman–Ford 实盘币对套利、Uniswap v3 LVR/资金费率、卡尔曼与 CTA。</span>
               </p>
             </div>
             <div class="pmr-col">
               <div class="pmr-k pmr-k--res"><span class="t-en">Verified Result</span><span class="t-zh">实证结果</span></div>
               <p class="pmr-v">
-                <span class="t-en">$25K cash drag cut <strong>19.59% &rarr; 0.01%</strong> (<strong>4.4&times;</strong> TE reduction); Barra QP collapses factor risk <strong>17.4% &rarr; 0.4%</strong> (<strong>99.6%</strong> idio alpha).</span>
-                <span class="t-zh">$25K 现金拖累从 <strong>19.59% 降至 0.01%</strong>（跟踪误差降 <strong>4.4&times;</strong>）；Barra 将因子风险从 <strong>17.4% 压至 0.4%</strong>（99.6% 纯 Alpha）。</span>
+                <span class="t-en">Barra QP <strong>4.04e-09</strong> vs SciPy; $25K MILP drag <strong>19.59%&rarr;0.01%</strong>; Bellman–Ford across <strong>13</strong> live Coinbase pairs (<strong>1.78e-15</strong>); Uniswap v3 <code>LVR = (&sigma;&sup2;/8)&middot;E</code> &amp; Perp Funding <strong>0.00e+00</strong> parity.</span>
+                <span class="t-zh">Barra ADMM 与 SciPy 误差 <strong>4.04e-09</strong>；$25K 整股拖累 <strong>19.59%&rarr;0.01%</strong>；<strong>13</strong> 组 Coinbase 实盘币对三角套利误差 <strong>1.78e-15</strong>；<code>LVR = (&sigma;&sup2;/8)&middot;E</code> 与永续费率 <strong>0.00e+00</strong> 对齐。</span>
               </p>
             </div>
           </div>
@@ -1509,41 +1778,37 @@ html[data-theme="light"] .bar-btn--accent {
             <div class="hl-title-wrap">
               <span class="hl-idx">H4</span>
               <h3 class="hl-title">
-                <span class="t-en">7-Gate Pre-Trade Risk Firewall, NSS Yield Curve Shock &amp; Causal Macro Shield</span>
-                <span class="t-zh">7 道盘前风控防火墙、NSS 利率曲线冲击与因果宏观保护层</span>
+                <span class="t-en">PIT Anti-Leakage, FinML Validation &amp; 3-Layer Decoupled Risk Architecture</span>
+                <span class="t-zh">PIT 防泄露审计、金融机器学习验证与三层解耦风控体系</span>
               </h3>
             </div>
             <div class="hl-actions">
-              <a class="launch-link" href="../24-pretrade-risk-recon/risk_firewall_lab.html">
-                <span class="t-en">Risk Firewall &#8599;</span>
-                <span class="t-zh">盘前防火墙 &#8599;</span>
-              </a>
-              <a class="launch-link" href="../25-fixed-income-yield-curve/yield_curve_lab.html">
-                <span class="t-en">NSS Curve Lab &#8599;</span>
-                <span class="t-zh">固收利率台 &#8599;</span>
-              </a>
+              <a class="launch-link" href="../15-pit-doctor-oss/pit_doctor_studio.html">15 · PIT AST &#8599;</a>
+              <a class="launch-link" href="../28-finml-triple-barrier/finml_lab.html">28 · FinML &#8599;</a>
+              <a class="launch-link" href="../32-news-pit-risk-layer/news_pit_lab.html">32 · News L3 &#8599;</a>
+              <a class="launch-link" href="../24-pretrade-risk-recon/risk_firewall_lab.html">24 · Firewall &#8599;</a>
             </div>
           </div>
           <div class="pmr-grid">
             <div class="pmr-col">
               <div class="pmr-k"><span class="t-en">Problem</span><span class="t-zh">工程痛点</span></div>
               <p class="pmr-v">
-                <span class="t-en">Fat-finger orders, Reg-T margin cliffs, T+1 ghost fills, +100bp duration shocks, and Normal-tail underestimation (38% ES99 miss) destroy live books.</span>
-                <span class="t-zh">乌龙指委托、Reg-T 强平悬崖、T+1 幽灵成交、+100bp 利率平行冲击与正态分布低估肥尾（低估 ES99 达 38%）是实盘头号杀手。</span>
+                <span class="t-en">Lookahead bugs, overlapping-label K-Fold leakage, post-close news peeking, panic forced-selling, and fat-finger / Reg-T margin cliffs fabricate backtest Sharpe and blow up live books.</span>
+                <span class="t-zh">前视泄露、重叠标签随机 K 折虚高、盘后新闻偷看未来、利空恐慌强卖以及乌龙指/Reg-T 强平悬崖，既制造虚假夏普又摧毁实盘。</span>
               </p>
             </div>
             <div class="pmr-col">
               <div class="pmr-k"><span class="t-en">Method</span><span class="t-zh">核心方案</span></div>
               <p class="pmr-v">
-                <span class="t-en">Engineered a 7-rule order firewall + Kill-Switch, exact Reg-T 25% vs PM 15% cliff math, 3-way T+1 recon, NSS KRD/carry stress, and EVT-GPD causal <code>t&minus;1</code> vol-target shield.</span>
-                <span class="t-zh">打造 7 道盘前校验 + Kill-Switch、解析强平公式与三方 T+1 对账，结合 NSS 关键期限久期冲击与 EVT-GPD 因果 <code>t&minus;1</code> 宏观波动率缩放。</span>
+                <span class="t-en">Unified <code>backtest-pit-doctor</code> AST + DSR linter, Triple-Barrier &amp; Purged K-Fold, Causal <code>t&minus;1</code> HMM &amp; CPCV PBO, EVT-GPD macro overlay, Layer-3 News 16:00 ET No-New-Buy Charter, and 7-Gate Firewall + T+1 Recon.</span>
+                <span class="t-zh">统一构建 <code>backtest-pit-doctor</code> AST+DSR 门禁、三重障碍与净化 K 折、因果 HMM/CPCV PBO、EVT-GPD 宏观降仓、第 3 层 16:00 ET 禁新买宪章及 7 闸门防火墙 + T+1 对账。</span>
               </p>
             </div>
             <div class="pmr-col">
               <div class="pmr-k pmr-k--res"><span class="t-en">Verified Result</span><span class="t-zh">实证结果</span></div>
               <p class="pmr-v">
-                <span class="t-en">Blocks +18% fat-finger in <strong>10.6 &mu;s</strong> (<code>REJECT_ORDER</code>); Reg-T cliff parity <strong>5.55e-17</strong>; Pre-2020 SPY MaxDD <strong>&minus;52.30% &rarr; &minus;23.33%</strong> (25/25 &plusmn;20% plateau).</span>
-                <span class="t-zh"><strong>10.6 &mu;s</strong> 毫秒前拦截 +18% 乌龙指（<code>REJECT_ORDER</code>）；强平公式精度 <strong>5.55e-17</strong>；SPY 回撤 <strong>&minus;52.30% &rarr; &minus;23.33%</strong>（±20% 平台 25/25 通过）。</span>
+                <span class="t-en">AST <strong>20/20 (F1 1.000)</strong>, DSR <strong>5.55e-17</strong>; Purged CV catches noise leak <strong>0.798&rarr;0.507</strong>; EVT MaxDD <strong>&minus;52.3%&rarr;&minus;23.3%</strong> (<strong>25/25</strong> plateau); News L3 <code>_perturb_after = 0.0</code>, <strong>12.00%</strong> vs forced-sell <strong>9.61%</strong>; Firewall <strong>10.6 &mu;s</strong>.</span>
+                <span class="t-zh">AST <strong>20/20（F1 1.000）</strong>、DSR <strong>5.55e-17</strong>；净化 CV 识破纯噪声 <strong>0.798&rarr;0.507</strong>；EVT 回撤 <strong>&minus;52.3%&rarr;&minus;23.3%</strong>（<strong>25/25</strong> 平台）；新闻层零扰动 <strong>12.00%</strong> 优于强卖 <strong>9.61%</strong>；防火墙 <strong>10.6 &mu;s</strong>。</span>
               </p>
             </div>
           </div>
@@ -1555,41 +1820,37 @@ html[data-theme="light"] .bar-btn--accent {
             <div class="hl-title-wrap">
               <span class="hl-idx">H5</span>
               <h3 class="hl-title">
-                <span class="t-en">Causal t&minus;1 Kalman StatArb Pairs &amp; Distill-Style Interactive Technical Essays</span>
-                <span class="t-zh">因果 t&minus;1 卡尔曼统计套利配对与 Distill 交互式深度技术长文</span>
+                <span class="t-en">Interactive Onboarding, 12 Essays &amp; Command Surfaces</span>
+                <span class="t-zh">零后端知识导览、12 篇 Distill 长文与多市场指挥终端</span>
               </h3>
             </div>
             <div class="hl-actions">
-              <a class="launch-link" href="../26-stat-arb-kalman-pairs/stat_arb_lab.html">
-                <span class="t-en">Kalman StatArb &#8599;</span>
-                <span class="t-zh">卡尔曼套利 &#8599;</span>
-              </a>
-              <a class="launch-link" href="../20-technical-essays/essays.html">
-                <span class="t-en">Essays Vol. I–VIII &#8599;</span>
-                <span class="t-zh">深度长文集 &#8599;</span>
-              </a>
+              <a class="launch-link" href="../33-quant-guide-arena/quant_guide_arena.html">33 · Guide/Arena &#8599;</a>
+              <a class="launch-link" href="../20-technical-essays/essays.html">20 · Vol.I–XII &#8599;</a>
+              <a class="launch-link" href="../12-public-demos/quant_desk_demo.html">12 · Desk v3 &#8599;</a>
+              <a class="launch-link" href="../36-trading-floor-wall/trading_floor_wall.html">36 · Floor Wall &#8599;</a>
             </div>
           </div>
           <div class="pmr-grid">
             <div class="pmr-col">
               <div class="pmr-k"><span class="t-en">Problem</span><span class="t-zh">工程痛点</span></div>
               <p class="pmr-v">
-                <span class="t-en">Static OLS hedge ratios drift and leak full-sample betas; quantitative blog posts rarely ship live, falsifiable equations alongside reproducible benchmarks.</span>
-                <span class="t-zh">静态 OLS 对冲比率易漂移且隐含全样本前视泄露；多数技术文章缺乏可拖拽、可证伪的实时数值验证器。</span>
+                <span class="t-en">Large quant repositories overwhelm first-time reviewers; static technical posts lack falsifiable solvers; multi-market desks stall without live feeds or offline portability.</span>
+                <span class="t-zh">大型量化库新手上手门槛高；静态博客缺少可证伪实时求解器；多市场终端缺乏实时行情代理与离线便携能力。</span>
               </p>
             </div>
             <div class="pmr-col">
               <div class="pmr-k"><span class="t-en">Method</span><span class="t-zh">核心方案</span></div>
               <p class="pmr-v">
-                <span class="t-en">Implemented strictly causal <code>t&minus;1</code> state-space Kalman filtering + Engle–Granger / OU half-life diagnostics, documented across 8 bilingual Distill-style interactive essays.</span>
-                <span class="t-zh">构建严格因果 <code>t&minus;1</code> 状态空间卡尔曼滤波与 OU 半衰期协整诊断，并在 8 篇双语 Distill 风格交互长文中完整推导与嵌入求解器。</span>
+                <span class="t-en">Engineered a zero-backend client BM25 Knowledge Guide + 10-Stage Quant Interview Arena, 12 bilingual Distill interactive essays, Quant Desk v3 over Cloudflare Edge Proxy + Coinbase WSS, Cyber Trading Floor Wall &amp; Offline PWA.</span>
+                <span class="t-zh">构建零后端浏览器 BM25 知识导览 + 10 关量化面试闯关台、12 篇双语 Distill 交互长文、对接 Cloudflare Edge 代理与 Coinbase WSS 的 Quant Desk v3、交易大厅副屏墙及离线 PWA。</span>
               </p>
             </div>
             <div class="pmr-col">
               <div class="pmr-k pmr-k--res"><span class="t-en">Verified Result</span><span class="t-zh">实证结果</span></div>
               <p class="pmr-v">
-                <span class="t-en"><strong>0.0</strong> future perturbation leakage across <strong>3,021</strong> Pre-2020 trading days; <strong>Vol. I–VIII</strong> live widgets pass automated Playwright &amp; privacy audits.</span>
-                <span class="t-zh">横跨 <strong>3,021</strong> 个 Pre-2020 交易日实现 <strong>0.0</strong> 未来扰动泄露；<strong>Vol. I–VIII</strong> 全部交互沙盒通过 Playwright 与隐私防火墙验收。</span>
+                <span class="t-en">Sub-ms BM25 discovery + <strong>10-Stage (1000 XP)</strong> live math arena; <strong>Vol. I–XII</strong> essays with live sandboxes; Quant Desk v3 covers live <strong>US/HK/CN/Crypto</strong>; Ambient Wall tracks <strong>6 IANA exchanges</strong> with <strong>0px</strong> flicker.</span>
+                <span class="t-zh">亚毫秒 BM25 检索与 <strong>10 关（1000 XP）</strong>实算闯关；<strong>Vol. I–XII</strong> 全部附实时沙盒；Quant Desk v3 覆盖 <strong>美/港/A 股/加密</strong>；副屏墙精准追踪 <strong>6 大 IANA 交易所</strong>且 <strong>0px</strong> 零抖动。</span>
               </p>
             </div>
           </div>
@@ -1611,50 +1872,52 @@ html[data-theme="light"] .bar-btn--accent {
         </span>
       </div>
 
-      <table class="matrix-table">
-        <thead>
-          <tr>
-            <th style="width:21%"><span class="t-en">Domain</span><span class="t-zh">工程维度</span></th>
-            <th style="width:37%"><span class="t-en">Core Stack &amp; Tooling</span><span class="t-zh">核心技术栈与工具链</span></th>
-            <th style="width:42%"><span class="t-en">Quantitative Discipline &amp; Verification Proof</span><span class="t-zh">量化纪律与实证标准</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="matrix-domain"><span class="t-en">Low-Latency Systems</span><span class="t-zh">低延迟核心系统</span></td>
-            <td class="matrix-stack">Rust (pure std, zero-dep), TypedArray JS, WebSockets</td>
-            <td class="matrix-proof"><span class="t-en">O(1) FIFO price-level book @ 34.5M ops/s; deterministic event replay with 3.73e-13 cross-language parity.</span><span class="t-zh">O(1) 档位 FIFO 撮合达 34.5M ops/s；确定性事件回放与跨语言 3.73e-13 对齐。</span></td>
-          </tr>
-          <tr>
-            <td class="matrix-domain"><span class="t-en">Numerical &amp; Optimization</span><span class="t-zh">数值计算与凸优化</span></td>
-            <td class="matrix-stack">Python, NumPy, SciPy (HiGHS MILP, QP/ADMM), EVT-GPD</td>
-            <td class="matrix-proof"><span class="t-en">Whole-share integer rounding, Barra Beta/Sector neutral QP + L1 deadband, NSS curve, SVI no-arbitrage, Kalman/OU.</span><span class="t-zh">整数股 MILP、Barra 中性约束与 L1 死区、NSS 曲线、SVI 无套利曲面与因果卡尔曼滤波。</span></td>
-          </tr>
-          <tr>
-            <td class="matrix-domain"><span class="t-en">PIT Data &amp; Stat Hygiene</span><span class="t-zh">PIT 数据与统计防伪</span></td>
-            <td class="matrix-stack">DuckDB (ASOF JOIN), Polars, Python AST, DSR / CPCV / HMM</td>
-            <td class="matrix-proof"><span class="t-en">Strict t&minus;1 / T+1 filing lags, 0.0 future-perturbation check, Pre-2020 isolation, &plusmn;20% sensitivity plateau gating.</span><span class="t-zh">严守 t&minus;1 / 公告 T+1 时滞、0.0 未来扰动检测、Pre-2020 隔离与 &plusmn;20% 参数灵敏度平台门禁。</span></td>
-          </tr>
-          <tr>
-            <td class="matrix-domain"><span class="t-en">Interactive Graphics</span><span class="t-zh">交互图形与零依赖前端</span></td>
-            <td class="matrix-stack">WebGL2 / GLSL, HiDPI 2D Canvas, SVG, WebAudio Synth</td>
-            <td class="matrix-proof"><span class="t-en">Zero external CDNs across all 31 exhibits; real-time 3D volatility surfaces, live order books &amp; code-driven MP4 films.</span><span class="t-zh">全站 31 个系统零外部 CDN；实时 WebGL2 波动率曲面、活盘口渲染与代码驱动宣传片。</span></td>
-          </tr>
-          <tr>
-            <td class="matrix-domain"><span class="t-en">Edge, CI &amp; Governance</span><span class="t-zh">边缘服务与质量门禁</span></td>
-            <td class="matrix-stack">Cloudflare Workers, Playwright E2E, Pytest, GitHub Actions</td>
-            <td class="matrix-proof"><span class="t-en">Read-only 15s-cached CORS proxy, fail-closed static privacy firewall, automated multi-OS CI &amp; browser E2E suites.</span><span class="t-zh">只读 15 秒边缘缓存行情代理、失败即阻断隐私防火墙、跨系统 CI 与 Playwright 端到端回归。</span></td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="matrix-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th style="width:21%"><span class="t-en">Domain</span><span class="t-zh">工程维度</span></th>
+              <th style="width:37%"><span class="t-en">Core Stack &amp; Tooling</span><span class="t-zh">核心技术栈与工具链</span></th>
+              <th style="width:42%"><span class="t-en">Quantitative Discipline &amp; Verification Proof</span><span class="t-zh">量化纪律与实证标准</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="matrix-domain"><span class="t-en">Low-Latency &amp; Wire</span><span class="t-zh">低延迟与二进制协议</span></td>
+              <td class="matrix-stack">Rust (pure std), FIX 4.2, 40B SBE, 64B Padded SPSC, Coinbase L2 WSS</td>
+              <td class="matrix-proof"><span class="t-en">34.5M ops/s FIFO LOB; 3.73e-13 A–S parity; 4.45&times; tighter SBE; P99.99 3.01 &mu;s lock-free ring.</span><span class="t-zh">34.5M ops/s 撮合与 3.73e-13 对齐；40B SBE 紧缩 4.45&times;；无锁队列 P99.99 3.01 &mu;s。</span></td>
+            </tr>
+            <tr>
+              <td class="matrix-domain"><span class="t-en">Pricing, Credit &amp; Opt</span><span class="t-zh">衍生品、信用与凸优化</span></td>
+              <td class="matrix-stack">Python, SciPy HiGHS MILP, Barra ADMM QP, Blob Web Workers, WebGL2 SVI, BL/HRP</td>
+              <td class="matrix-proof"><span class="t-en">50k MC paths ~108 ms (508k/s); LSM 2.73e-11; NSS 3.98e-13; Barra 4.04e-09; MILP $25K 19.59%&rarr;0.01%; Copula CDO.</span><span class="t-zh">5 万路径 ~108 ms（508k/s）；LSM 2.73e-11；NSS 3.98e-13；Barra 4.04e-09；MILP 19.59%&rarr;0.01%；Copula CDO。</span></td>
+            </tr>
+            <tr>
+              <td class="matrix-domain"><span class="t-en">PIT, FinML &amp; 3-Layer Risk</span><span class="t-zh">PIT 防泄露与三层风控</span></td>
+              <td class="matrix-stack">DuckDB ASOF JOIN, Polars, Zero-eval AST, DSR/CPCV/Purged CV, Causal HMM, EVT-GPD</td>
+              <td class="matrix-proof"><span class="t-en">AST 20/20 (F1 1.000); Purged CV 0.798&rarr;0.507; EVT &minus;52.3%&rarr;&minus;23.3% (25/25); News 16:00 ET _perturb_after=0.0.</span><span class="t-zh">AST 20/20（F1 1.000）；净化 CV 0.798&rarr;0.507；EVT 25/25 平台；新闻层 16:00 ET 零扰动。</span></td>
+            </tr>
+            <tr>
+              <td class="matrix-domain"><span class="t-en">Zero-CDN UX &amp; PWA</span><span class="t-zh">零依赖交互与离线 PWA</span></td>
+              <td class="matrix-stack">WebGL2 / GLSL, HiDPI Canvas, Client BM25, 6 IANA Clocks, Offline PWA, EN/中文 Sync</td>
+              <td class="matrix-proof"><span class="t-en">Zero external CDNs across all 42 systems &amp; 12 essays; 10-Stage Arena (1000 XP); 0px flicker Ambient Wall.</span><span class="t-zh">全站 42 套系统与 12 篇长文零外部 CDN；10 关面试台（1000 XP）；6 交易所副屏墙 0px 抖动。</span></td>
+            </tr>
+            <tr>
+              <td class="matrix-domain"><span class="t-en">Edge Proxy &amp; QA CI</span><span class="t-zh">边缘代理与质量门禁</span></td>
+              <td class="matrix-stack">Cloudflare Workers Read-Only Proxy, Playwright E2E, Pytest, GitHub Actions</td>
+              <td class="matrix-proof"><span class="t-en">Live multi-market US/HK/CN/Crypto feed, fail-closed privacy firewall, multi-OS CI &amp; print-media regression.</span><span class="t-zh">美/港/A 股/加密只读边缘行情代理、失败即阻断隐私防火墙、跨系统 CI 与打印介质自动回归。</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- FOOTER -->
     <footer class="cv-footer">
       <div>
         <strong>GU YUHAO</strong> ·
-        <span class="t-en">Quantitative Systems Engineering Portfolio &amp; Printable CV</span>
-        <span class="t-zh">量化系统工程履历与可打印简历</span>
+        <span class="t-en">Flagship v8 Quantitative Systems Portfolio &amp; Printable CV (42 Systems · 5 Desks · 3 OSS · Offline PWA)</span>
+        <span class="t-zh">Flagship v8 量化系统工程履历与可打印简历（42 套系统 · 5 大研究台 · 3 开源包 · 离线 PWA）</span>
       </div>
       <div>
         <a href="https://guyuhao077-sudo.github.io/" target="_blank" rel="noopener">https://guyuhao077-sudo.github.io</a>
@@ -1680,6 +1943,7 @@ html[data-theme="light"] .bar-btn--accent {
   var printBtn = document.getElementById('printBtn');
 
   function syncThemeLabel() {
+    if (!themeLabel) return;
     var isLight = root.getAttribute('data-theme') === 'light';
     var isZh = root.getAttribute('data-lang') === 'zh';
     if (isLight) {
@@ -1689,32 +1953,45 @@ html[data-theme="light"] .bar-btn--accent {
     }
   }
 
-  function applyTheme(t) {
+  function applyTheme(t, persist) {
     if (t !== 'light' && t !== 'dark') return;
     root.setAttribute('data-theme', t);
-    try { localStorage.setItem('studio-theme', t); } catch (e) {}
+    if (persist) {
+      try { localStorage.setItem('studio-theme', t); } catch (e) {}
+    }
     syncThemeLabel();
   }
 
-  function applyLang(l) {
+  function applyMarket(m, persist) {
+    if (m !== 'cn' && m !== 'us') return;
+    root.setAttribute('data-market', m);
+    if (persist) {
+      try { localStorage.setItem('studio-market', m); } catch (e) {}
+    }
+  }
+
+  function applyLang(l, persist) {
     if (l !== 'en' && l !== 'zh') return;
     root.setAttribute('data-lang', l);
     root.lang = l === 'zh' ? 'zh-CN' : 'en';
-    try { localStorage.setItem('portfolio-cv-lang', l); } catch (e) {}
+    if (persist) {
+      /* Only write studio-lang on explicit user click — never on initial load. */
+      try { localStorage.setItem('studio-lang', l); } catch (e) {}
+    }
     syncThemeLabel();
   }
 
   if (langBtn) {
     langBtn.addEventListener('click', function () {
       var cur = root.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
-      applyLang(cur === 'en' ? 'zh' : 'en');
+      applyLang(cur === 'en' ? 'zh' : 'en', true);
     });
   }
 
   if (themeBtn) {
     themeBtn.addEventListener('click', function () {
       var cur = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-      applyTheme(cur === 'dark' ? 'light' : 'dark');
+      applyTheme(cur === 'dark' ? 'light' : 'dark', true);
     });
   }
 
@@ -1726,12 +2003,30 @@ html[data-theme="light"] .bar-btn--accent {
 
   window.addEventListener('message', function (ev) {
     if (!ev || !ev.data) return;
-    if (ev.data.type === 'studio-theme') applyTheme(ev.data.theme);
-    if (ev.data.type === 'studio-lang') applyLang(ev.data.lang);
+    if (ev.data.type === 'studio-theme') {
+      if (ev.data.theme) applyTheme(ev.data.theme, false);
+      if (ev.data.market) applyMarket(ev.data.market, false);
+    } else if (ev.data.type === 'studio-market') {
+      applyMarket(ev.data.market, false);
+    } else if (ev.data.type === 'studio-lang') {
+      applyLang(ev.data.lang, false);
+    }
+  });
+
+  window.addEventListener('storage', function (ev) {
+    if (!ev) return;
+    if (ev.key === 'studio-theme' && (ev.newValue === 'dark' || ev.newValue === 'light')) {
+      applyTheme(ev.newValue, false);
+    } else if (ev.key === 'studio-market' && (ev.newValue === 'cn' || ev.newValue === 'us')) {
+      applyMarket(ev.newValue, false);
+    } else if (ev.key === 'studio-lang' && (ev.newValue === 'en' || ev.newValue === 'zh')) {
+      applyLang(ev.newValue, false);
+    }
   });
 
   syncThemeLabel();
 })();
 </script>
+<script defer src="../design-system/qs_nav_shell.js"></script>
 </body>
 </html>

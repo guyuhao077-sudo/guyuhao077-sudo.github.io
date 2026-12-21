@@ -1,0 +1,4121 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-market="us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>M38 · Credit Derivatives, Merton Default Distance &amp; 2008 Gaussian Copula CDO Crisis Lab · Quant Ecosystem Studio</title>
+  <style>
+    /* Standalone fallback design tokens when studio_theme.css is absent */
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --qs-canvas: #08090c; --qs-bg: #0b0c10; --qs-surface-1: #0f1115; --qs-surface-2: #13151b;
+      --qs-surface-3: #181b22; --qs-surface-hover: #1e212a; --qs-surface-inset: #050608;
+      --qs-glass: rgba(15, 17, 21, 0.84);
+      --qs-line-1: rgba(255, 255, 255, 0.06); --qs-line-2: rgba(255, 255, 255, 0.11); --qs-line-3: rgba(255, 255, 255, 0.18);
+      --qs-line-focus: rgba(139, 147, 255, 0.55);
+      --qs-text-1: #eceef2; --qs-text-2: #b4bac5; --qs-text-3: #8a919e; --qs-text-4: #5d6472;
+      --qs-accent: #8b93ff; --qs-accent-strong: #6e78ff; --qs-accent-soft: rgba(139, 147, 255, 0.13);
+      --qs-bull: #34d399; --qs-bull-soft: rgba(52, 211, 153, 0.13); --qs-bull-line: rgba(52, 211, 153, 0.36);
+      --qs-bear: #ff6b7a; --qs-bear-soft: rgba(255, 107, 122, 0.13); --qs-bear-line: rgba(255, 107, 122, 0.36);
+      --qs-warn: #f7b955; --qs-warn-soft: rgba(247, 185, 85, 0.13); --qs-warn-line: rgba(247, 185, 85, 0.36);
+      --qs-info: #5cb8ff; --qs-info-soft: rgba(92, 184, 255, 0.13); --qs-info-line: rgba(92, 184, 255, 0.34);
+      --qs-chart-1: #8b93ff; --qs-chart-2: #3fd6d0; --qs-chart-3: #f7b955; --qs-chart-4: #ff6b7a; --qs-chart-5: #5cb8ff;
+      --qs-grid: rgba(255, 255, 255, 0.055); --qs-axis: rgba(255, 255, 255, 0.20);
+      --qs-tooltip-bg: rgba(8, 9, 12, 0.95);
+      --qs-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --qs-font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --qs-canvas: #f3f4f6; --qs-bg: #f8f9fb; --qs-surface-1: #ffffff; --qs-surface-2: #ffffff;
+      --qs-surface-3: #f2f4f7; --qs-surface-hover: #edf0f4; --qs-surface-inset: #e8ebf0;
+      --qs-glass: rgba(255, 255, 255, 0.88);
+      --qs-line-1: rgba(13, 15, 20, 0.08); --qs-line-2: rgba(13, 15, 20, 0.13); --qs-line-3: rgba(13, 15, 20, 0.20);
+      --qs-line-focus: rgba(85, 96, 240, 0.50);
+      --qs-text-1: #0d0f14; --qs-text-2: #2b303b; --qs-text-3: #5a6170; --qs-text-4: #7c8392;
+      --qs-accent: #5560f0; --qs-accent-strong: #4b55e6; --qs-accent-soft: rgba(85, 96, 240, 0.10);
+      --qs-bull: #0f9f6c; --qs-bull-soft: rgba(15, 159, 108, 0.10); --qs-bull-line: rgba(15, 159, 108, 0.34);
+      --qs-bear: #d8364a; --qs-bear-soft: rgba(216, 54, 74, 0.09); --qs-bear-line: rgba(216, 54, 74, 0.32);
+      --qs-warn: #c9840f; --qs-warn-soft: rgba(201, 132, 15, 0.11); --qs-warn-line: rgba(201, 132, 15, 0.34);
+      --qs-info: #2b8be0; --qs-info-soft: rgba(43, 139, 224, 0.10); --qs-info-line: rgba(43, 139, 224, 0.32);
+      --qs-chart-1: #5560f0; --qs-chart-2: #0fa7a0; --qs-chart-3: #d48a0c; --qs-chart-4: #d8364a; --qs-chart-5: #2b8be0;
+      --qs-grid: rgba(13, 15, 20, 0.065); --qs-axis: rgba(13, 15, 20, 0.22);
+      --qs-tooltip-bg: rgba(255, 255, 255, 0.97);
+    }
+    [data-market="cn"] {
+      --qs-bull: #ff6b7a; --qs-bull-soft: rgba(255, 107, 122, 0.13); --qs-bull-line: rgba(255, 107, 122, 0.36);
+      --qs-bear: #34d399; --qs-bear-soft: rgba(52, 211, 153, 0.13); --qs-bear-line: rgba(52, 211, 153, 0.36);
+    }
+    [data-theme="light"][data-market="cn"] {
+      --qs-bull: #d8364a; --qs-bull-soft: rgba(216, 54, 74, 0.09); --qs-bull-line: rgba(216, 54, 74, 0.32);
+      --qs-bear: #0f9f6c; --qs-bear-soft: rgba(15, 159, 108, 0.10); --qs-bear-line: rgba(15, 159, 108, 0.34);
+    }
+  </style>
+  <link rel="stylesheet" href="../design-system/studio_theme.css">
+  <script>
+    /* Read-only theme/market/lang boot sync (NEVER overwrites localStorage on initial load) */
+    (function () {
+      var root = document.documentElement;
+      try {
+        var t = localStorage.getItem('studio-theme');
+        if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+        var m = localStorage.getItem('studio-market');
+        if (m === 'cn' || m === 'us') root.setAttribute('data-market', m);
+        var l = localStorage.getItem('studio-lang');
+        if (l === 'en' || l === 'zh') root.setAttribute('lang', l === 'en' ? 'en' : 'zh-CN');
+      } catch (_) {}
+      window.addEventListener('message', function (e) {
+        var d = e.data || {};
+        if (d.type === 'studio-theme') {
+          if (d.theme === 'light' || d.theme === 'dark') root.setAttribute('data-theme', d.theme);
+          if (d.market === 'cn' || d.market === 'us') root.setAttribute('data-market', d.market);
+          if (window.__creditSyncExternal) window.__creditSyncExternal();
+        } else if (d.type === 'studio-market' && (d.market === 'cn' || d.market === 'us')) {
+          root.setAttribute('data-market', d.market);
+          if (window.__creditSyncExternal) window.__creditSyncExternal();
+        } else if (d.type === 'studio-lang' && (d.lang === 'zh' || d.lang === 'en')) {
+          root.setAttribute('lang', d.lang === 'en' ? 'en' : 'zh-CN');
+          if (window.__creditSyncExternal) window.__creditSyncExternal(d.lang);
+        }
+      });
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body.cr-body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--qs-canvas);
+      color: var(--qs-text-1);
+      font-family: var(--qs-font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    .mono, .num {
+      font-family: var(--qs-font-mono);
+      font-variant-numeric: tabular-nums slashed-zero;
+      font-feature-settings: "tnum" 1, "zero" 1;
+    }
+    .micro {
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      color: var(--qs-text-3);
+    }
+
+    /* Sticky 52px Swiss Editorial Masthead */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      min-height: 52px;
+      background: var(--qs-glass);
+      backdrop-filter: saturate(150%) blur(14px);
+      -webkit-backdrop-filter: saturate(150%) blur(14px);
+      border-bottom: 1px solid var(--qs-line-1);
+    }
+    .masthead-inner {
+      max-width: 1460px;
+      min-height: 52px;
+      margin: 0 auto;
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mast-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .mast-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      color: var(--qs-text-2);
+      text-decoration: none;
+      padding: 4px 8px;
+      border: 1px solid var(--qs-line-2);
+      border-radius: 5px;
+      background: var(--qs-surface-2);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+    .back-link:hover {
+      color: var(--qs-text-1);
+      border-color: var(--qs-line-3);
+      background: var(--qs-surface-hover);
+      text-decoration: none;
+    }
+    .mast-sep { width: 1px; height: 15px; background: var(--qs-line-2); flex-shrink: 0; }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--qs-font-mono);
+      font-weight: 700;
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      color: var(--qs-text-1);
+      white-space: nowrap;
+    }
+    .brand-sq {
+      width: 7px;
+      height: 7px;
+      background: var(--qs-accent);
+      border-radius: 1px;
+      flex-shrink: 0;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--qs-bull-line);
+      background: var(--qs-bull-soft);
+      color: var(--qs-bull);
+      white-space: nowrap;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .ctrl-group {
+      display: inline-flex;
+      border: 1px solid var(--qs-line-2);
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--qs-surface-inset);
+    }
+    .ctrl-btn {
+      height: 26px;
+      padding: 0 8px;
+      border: 0;
+      background: transparent;
+      color: var(--qs-text-3);
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .ctrl-btn:hover { color: var(--qs-text-1); }
+    .ctrl-btn.is-active {
+      background: var(--qs-surface-2);
+      color: var(--qs-text-1);
+    }
+
+    /* Main Container */
+    .shell {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 18px 48px;
+    }
+
+    /* Editorial Hero */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 0 16px;
+      border-bottom: 1px solid var(--qs-line-1);
+      margin-bottom: 16px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hero-title {
+      margin: 4px 0 0;
+      font-size: clamp(20px, 2.2vw, 27px);
+      font-weight: 650;
+      letter-spacing: -0.022em;
+      line-height: 1.2;
+      color: var(--qs-text-1);
+    }
+    .hero-sub {
+      margin: 0;
+      max-width: 900px;
+      font-size: 13px;
+      color: var(--qs-text-2);
+      line-height: 1.55;
+    }
+
+    /* 3-Tab Switcher */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-1);
+      color: var(--qs-text-2);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease, color 160ms ease;
+    }
+    .tab-btn:hover {
+      border-color: var(--qs-line-3);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-1);
+    }
+    .tab-btn.is-active {
+      border-color: var(--qs-line-focus);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-1);
+      box-shadow: 0 0 0 1px var(--qs-line-focus), 0 8px 24px -12px rgba(110, 120, 255, 0.35);
+    }
+    .tab-btn__left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .tab-btn__kicker {
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--qs-accent);
+    }
+    .tab-btn__title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: inherit;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tab-btn__sub {
+      font-size: 11.5px;
+      color: var(--qs-text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tab-kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 4px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-inset);
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      color: var(--qs-text-3);
+      flex-shrink: 0;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.is-active { display: block; }
+
+    /* Presets Strip */
+    .preset-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-1);
+    }
+    .preset-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .preset-btn {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-2);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 140ms ease;
+    }
+    .preset-btn:hover {
+      border-color: var(--qs-line-3);
+      background: var(--qs-surface-hover);
+      color: var(--qs-text-1);
+    }
+    .preset-btn.is-active {
+      border-color: var(--qs-line-focus);
+      background: var(--qs-accent-soft);
+      color: var(--qs-accent);
+      font-weight: 600;
+    }
+    .preset-btn--danger.is-active,
+    .preset-btn--danger:hover {
+      border-color: var(--qs-bear-line);
+      background: var(--qs-bear-soft);
+      color: var(--qs-bear);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-1);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .kpi-card--accent { border-color: var(--qs-line-focus); background: linear-gradient(180deg, var(--qs-accent-soft), var(--qs-surface-1) 65%); }
+    .kpi-card--bear { border-color: var(--qs-bear-line); background: linear-gradient(180deg, var(--qs-bear-soft), var(--qs-surface-1) 65%); }
+    .kpi-card--bull { border-color: var(--qs-bull-line); background: linear-gradient(180deg, var(--qs-bull-soft), var(--qs-surface-1) 65%); }
+    .kpi-label {
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      color: var(--qs-text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-val {
+      font-family: var(--qs-font-mono);
+      font-size: 19px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--qs-text-1);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-sub {
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      color: var(--qs-text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .c-bull { color: var(--qs-bull); }
+    .c-bear { color: var(--qs-bear); }
+    .c-warn { color: var(--qs-warn); }
+    .c-info { color: var(--qs-info); }
+    .c-accent { color: var(--qs-accent); }
+
+    /* Workspace 2-Column Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 336px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .stage {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* Panel / Card */
+    .panel {
+      border-radius: 11px;
+      border: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-1);
+      overflow: hidden;
+      min-width: 0;
+    }
+    .panel-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--qs-line-1);
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--qs-text-1);
+      margin: 0;
+    }
+    .panel-meta {
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      color: var(--qs-text-3);
+    }
+    .panel-body {
+      padding: 12px 14px;
+    }
+
+    /* Controls & Sliders */
+    .ctrl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .slider-label {
+      font-size: 12px;
+      color: var(--qs-text-2);
+      font-weight: 500;
+    }
+    .slider-val {
+      font-family: var(--qs-font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--qs-text-1);
+    }
+    input[type="range"].cr-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--qs-surface-3);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].cr-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--qs-accent);
+      border: 2px solid var(--qs-surface-1);
+      box-shadow: 0 0 0 1px var(--qs-line-focus);
+      cursor: pointer;
+    }
+    input[type="range"].cr-range--danger::-webkit-slider-thumb {
+      background: var(--qs-bear);
+      box-shadow: 0 0 0 1px var(--qs-bear-line);
+    }
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--qs-font-mono);
+      font-size: 9.5px;
+      color: var(--qs-text-4);
+    }
+
+    /* Inset Subcard (KMV Inverse & Crisis Multiplier) */
+    .inset-box {
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-inset);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .field label {
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--qs-text-3);
+    }
+    .cr-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-1);
+      color: var(--qs-text-1);
+      font-family: var(--qs-font-mono);
+      font-size: 12px;
+    }
+    .cr-input:focus {
+      outline: none;
+      border-color: var(--qs-line-focus);
+      box-shadow: 0 0 0 2px var(--qs-accent-soft);
+    }
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      flex: 1;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-1);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 140ms ease;
+    }
+    .action-btn:hover { background: var(--qs-surface-hover); border-color: var(--qs-line-3); }
+    .action-btn--primary {
+      background: var(--qs-accent-strong);
+      border-color: transparent;
+      color: #fff;
+    }
+    .action-btn--primary:hover { background: var(--qs-accent); }
+    .kv-mini {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px solid var(--qs-line-1);
+    }
+    .kv-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .kv-item__k { font-family: var(--qs-font-mono); font-size: 10px; color: var(--qs-text-3); }
+    .kv-item__v { font-family: var(--qs-font-mono); font-size: 12.5px; font-weight: 600; color: var(--qs-text-1); }
+
+    /* Pillar inputs for Tab 2 */
+    .pillar-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 68px;
+      align-items: center;
+      gap: 8px;
+    }
+    .pillar-tag {
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--qs-accent);
+    }
+    .seg-row {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .seg-pill {
+      flex: 1;
+      min-width: 44px;
+      height: 27px;
+      padding: 0 8px;
+      border-radius: 5px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-inset);
+      color: var(--qs-text-3);
+      font-family: var(--qs-font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-pill.is-active {
+      border-color: var(--qs-line-focus);
+      background: var(--qs-accent-soft);
+      color: var(--qs-accent);
+    }
+
+    /* Charts Grid & Canvas Containers */
+    .charts-2col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      min-width: 0;
+    }
+    .canvas-box--tall { height: 330px; }
+    .canvas-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      color: var(--qs-text-3);
+    }
+    .lg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .lg-swatch {
+      width: 10px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .lg-swatch--dash {
+      height: 0;
+      border-top: 2px dashed currentColor;
+      background: transparent !important;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cr-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .cr-table th {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--qs-text-3);
+      white-space: nowrap;
+    }
+    .cr-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--qs-line-1);
+      color: var(--qs-text-2);
+      white-space: nowrap;
+    }
+    .cr-table th.r, .cr-table td.r {
+      text-align: right;
+      font-family: var(--qs-font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .cr-table tr:hover td { background: var(--qs-surface-hover); }
+    .cr-table tr.is-highlight td {
+      background: var(--qs-accent-soft);
+      color: var(--qs-text-1);
+      font-weight: 600;
+    }
+    .cr-table tr.is-danger td {
+      background: var(--qs-bear-soft);
+      color: var(--qs-text-1);
+    }
+    .cr-table tr.is-total td {
+      border-top: 1px solid var(--qs-line-3);
+      border-bottom: 0;
+      background: var(--qs-surface-2);
+      color: var(--qs-text-1);
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      height: 19px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-family: var(--qs-font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-2);
+      white-space: nowrap;
+    }
+    .badge--bull { border-color: var(--qs-bull-line); background: var(--qs-bull-soft); color: var(--qs-bull); }
+    .badge--bear { border-color: var(--qs-bear-line); background: var(--qs-bear-soft); color: var(--qs-bear); }
+    .badge--warn { border-color: var(--qs-warn-line); background: var(--qs-warn-soft); color: var(--qs-warn); }
+    .badge--accent { border-color: var(--qs-line-focus); background: var(--qs-accent-soft); color: var(--qs-accent); }
+
+    /* Plain-Chinese Institutional Guide */
+    .guide-card {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--qs-line-1);
+      border-left: 3px solid var(--qs-accent);
+      background: var(--qs-surface-1);
+    }
+    .guide-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .guide-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--qs-line-1);
+      background: var(--qs-surface-2);
+    }
+    .guide-item h4 {
+      margin: 0 0 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--qs-text-1);
+    }
+    .guide-item p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--qs-text-2);
+      line-height: 1.55;
+    }
+
+    /* Footer */
+    .foot {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--qs-line-1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--qs-font-mono);
+      font-size: 10.5px;
+      color: var(--qs-text-3);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1180px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .charts-2col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+      .tab-bar { grid-template-columns: 1fr; }
+      .guide-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .shell { padding: 12px 12px 36px; }
+      .masthead-inner { padding: 6px 12px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-val { font-size: 16px; }
+      .canvas-box { height: 260px; }
+      .canvas-box--tall { height: 275px; }
+      .status-pill { display: none; }
+      .brand-mark { font-size: 10.5px; }
+    }
+  </style>
+</head>
+<body class="cr-body qs-root">
+
+  <!-- Sticky Masthead -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="mast-left">
+        <a class="back-link" href="../index.html" data-i18n="nav_back">← Studio</a>
+        <span class="mast-sep"></span>
+        <span class="brand-mark"><span class="brand-sq"></span><span data-i18n="brand_title">M38 · CREDIT &amp; CDO COPULA LAB</span></span>
+        <span class="status-pill" id="telemetryPill"><span class="dot"></span><span id="telemetryText">EXACT QUADRATURE · 0 MC NOISE</span></span>
+      </div>
+      <div class="mast-right">
+        <div class="ctrl-group" role="group" aria-label="Language">
+          <button type="button" class="ctrl-btn" id="btnLangZh" data-set-lang="zh">中文</button>
+          <button type="button" class="ctrl-btn" id="btnLangEn" data-set-lang="en">EN</button>
+        </div>
+        <div class="ctrl-group" role="group" aria-label="Market convention">
+          <button type="button" class="ctrl-btn" id="btnMktUs" data-set-market="us">US</button>
+          <button type="button" class="ctrl-btn" id="btnMktCn" data-set-market="cn">CN</button>
+        </div>
+        <div class="ctrl-group" role="group" aria-label="Theme">
+          <button type="button" class="ctrl-btn" id="btnThemeDark" data-set-theme="dark">DARK</button>
+          <button type="button" class="ctrl-btn" id="btnThemeLight" data-set-theme="light">LIGHT</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="micro" data-i18n="hero_kicker">MODULE 38 · INSTITUTIONAL FICC CREDIT QUANT STACK</span>
+            <span class="badge badge--accent">MERTON · ISDA CDS · N=125 COPULA</span>
+          </div>
+          <h1 class="hero-title" data-i18n="hero_title">信用衍生品、Merton 违约距离与 2008 高斯 Copula CDO 危机实验室</h1>
+        </div>
+      </div>
+      <p class="hero-sub" data-i18n="hero_sub">
+        与 Module 25 无风险利率曲线共同构成机构 FICC 定价双柱：从公司股权看涨期权结构模型（Merton / KMV 反推）、单名 CDS 违约强度自助法（CS01 &amp; JTD），直击 2008 华尔街危机核心——高斯 Copula 相关性飙升与零尾部相关性如何让“AAA”超优先级 CDO 瞬间爆仓。
+      </p>
+    </section>
+
+    <!-- 3-Tab Navigation -->
+    <nav class="tab-bar" role="tablist">
+      <button type="button" class="tab-btn is-active" id="tabBtnMerton" data-tab="merton" role="tab" aria-selected="true">
+        <span class="tab-btn__left">
+          <span class="tab-btn__kicker">TAB 01 · STRUCTURAL CREDIT</span>
+          <span class="tab-btn__title" data-i18n="tab1_title">Merton 违约距离 &amp; KMV 反推</span>
+          <span class="tab-btn__sub" data-i18n="tab1_sub">股权 = 资产看涨期权 · 2D 牛顿反解 (V0, σV)</span>
+        </span>
+        <span class="tab-kbd">1</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabBtnCds" data-tab="cds" role="tab" aria-selected="false">
+        <span class="tab-btn__left">
+          <span class="tab-btn__kicker">TAB 02 · SINGLE-NAME CDS</span>
+          <span class="tab-btn__title" data-i18n="tab2_title">CDS 违约强度自助法 &amp; CS01 / JTD</span>
+          <span class="tab-btn__sub" data-i18n="tab2_sub">分段常违约强度 λ(t) · 生存曲线 Q(t) · 首付款</span>
+        </span>
+        <span class="tab-kbd">2</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabBtnCdo" data-tab="cdo" role="tab" aria-selected="false">
+        <span class="tab-btn__left">
+          <span class="tab-btn__kicker">TAB 03 · 2008 CDO CRISIS LAB</span>
+          <span class="tab-btn__title" data-i18n="tab3_title">高斯 Copula vs Student-t CDO 分层危机</span>
+          <span class="tab-btn__sub" data-i18n="tab3_sub">N=125 精确二项卷积 · 相关性悖论 · AAA 尾部爆雷</span>
+        </span>
+        <span class="tab-kbd">3</span>
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: MERTON STRUCTURAL CREDIT MODEL & KMV INVERSE CALIBRATION     -->
+    <!-- =================================================================== -->
+    <section class="tab-panel is-active" id="panelMerton">
+      <div class="preset-bar">
+        <div class="preset-group">
+          <span class="micro" data-i18n="presets_lbl">SCENARIO PRESETS</span>
+          <button type="button" class="preset-btn" data-merton-preset="ig_fortress" data-i18n="mp_ig">AA 低杠杆堡垒</button>
+          <button type="button" class="preset-btn is-active" data-merton-preset="bbb_corp" data-i18n="mp_bbb">BBB 投资级企业</button>
+          <button type="button" class="preset-btn" data-merton-preset="hy_lbo" data-i18n="mp_hy">BB 高收益 LBO</button>
+          <button type="button" class="preset-btn preset-btn--danger" data-merton-preset="distressed" data-i18n="mp_dist">CCC 违约悬崖边缘</button>
+        </div>
+        <span class="badge badge--bull" id="mertonConservBadge">E + B = V0 · ε = 0.0e+0</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-card--accent">
+          <span class="kpi-label" data-i18n="mk_eq">Equity Call E</span>
+          <span class="kpi-val" id="mkEqVal">$42.73M</span>
+          <span class="kpi-sub" id="mkEqSub">Δ = N(d1) = 0.991</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-i18n="mk_debt">Risky Debt B</span>
+          <span class="kpi-val" id="mkDebtVal">$57.27M</span>
+          <span class="kpi-sub" id="mkDebtSub">Default Put = $0.09M</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-i18n="mk_dd">Distance-to-Default DD</span>
+          <span class="kpi-val" id="mkDdVal">2.10 σ</span>
+          <span class="kpi-sub" id="mkDdSub">Phys DD = 2.24 σ</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-i18n="mk_pd">PD (RN / Phys)</span>
+          <span class="kpi-val" id="mkPdVal">1.80%</span>
+          <span class="kpi-sub" id="mkPdSub">1Y 1.80% · 5Y 14.3%</span>
+        </div>
+        <div class="kpi-card kpi-card--bear">
+          <span class="kpi-label" data-i18n="mk_spread">Implied Credit Spread</span>
+          <span class="kpi-val" id="mkSpreadVal">15.0 bp</span>
+          <span class="kpi-sub" id="mkSpreadSub">LGD = 8.4% · Yield 4.65%</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-i18n="mk_vol">Equity Vol σE</span>
+          <span class="kpi-val" id="mkVolVal">57.99%</span>
+          <span class="kpi-sub" id="mkVolSub">σE / σV = 2.32×</span>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <div class="panel">
+            <div class="panel-hdr">
+              <h2 class="panel-title" data-i18n="m_params_hdr">公司资产负债表参数</h2>
+              <span class="panel-meta">V0 · D · T · σV</span>
+            </div>
+            <div class="panel-body ctrl-list">
+              <div class="slider-row">
+                <div class="slider-top"><span class="slider-label" data-i18n="sl_v0">资产价值 V0 ($M)</span><span class="slider-val" id="valV0">$100.0M</span></div>
+                <input type="range" class="cr-range" id="slV0" min="50" max="200" step="1" value="100">
+              </div>
+              <div class="slider-row">
+                <div class="slider-top"><span class="slider-label" data-i18n="sl_d">到期债务面值 D ($M)</span><span class="slider-val" id="valD">$60.0M</span></div>
+                <input type="range" class="cr-range" id="slD" min="20" max="140" step="1" value="60">
+              </div>
+              <div class="slider-row">
+                <div class="slider-top"><span class="slider-label" data-i18n="sl_t">债务到期期限 T (年)</span><span class="slider-val" id="valT">1.0 Y</span></div>
+                <input type="range" class="cr-range" id="slT" min="0.5" max="10" step="0.5" value="1">
+              </div>
+              <div class="slider-row">
+                <div class="slider-top"><span class="slider-label" data-i18n="sl_sigv">资产波动率 σV (%)</span><span class="slider-val" id="valSigV">25.0%</span></div>
+                <input type="range" class="cr-range" id="slSigV" min="10" max="70" step="0.5" value="25">
+              </div>
+              <div class="slider-row">
+                <div class="slider-top"><span class="slider-label" data-i18n="sl_r">无风险利率 r (%)</span><span class="slider-val" id="valR">4.50%</span></div>
+                <input type="range" class="cr-range" id="slR" min="0" max="10" step="0.25" value="4.5">
+              </div>
+              <div class="slider-row">
+                <div class="slider-top"><span class="slider-label" data-i18n="sl_mu">资产真实漂移 μ (%)</span><span class="slider-val" id="valMu">8.00%</span></div>
+                <input type="range" class="cr-range" id="slMu" min="-5" max="20" step="0.5" value="8">
+              </div>
+            </div>
+          </div>
+
+          <!-- Live KMV Inverse Calibration Solver -->
+          <div class="panel">
+            <div class="panel-hdr">
+              <h2 class="panel-title" data-i18n="kmv_hdr">Moody's KMV 逆向校准器</h2>
+              <span class="badge badge--accent">2D NEWTON</span>
+            </div>
+            <div class="panel-body">
+              <div class="inset-box">
+                <span class="micro" data-i18n="kmv_desc">输入公开股价市值 E 与股权波动率 σE，反解隐含资产价值 V0 与 σV</span>
+                <div class="input-grid-2">
+                  <div class="field">
+                    <label for="inKmvE" data-i18n="kmv_e_lbl">Equity E ($M)</label>
+                    <input type="number" class="cr-input" id="inKmvE" step="0.1" min="0.5" value="42.73">
+                  </div>
+                  <div class="field">
+                    <label for="inKmvSigE" data-i18n="kmv_sige_lbl">Equity Vol σE (%)</label>
+                    <input type="number" class="cr-input" id="inKmvSigE" step="0.1" min="1" value="57.99">
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="action-btn action-btn--primary" id="btnKmvSolve" data-i18n="kmv_solve">反解 (V0, σV)</button>
+                  <button type="button" class="action-btn" id="btnKmvApply" data-i18n="kmv_apply">同步回模型</button>
+                </div>
+                <div class="kv-mini">
+                  <div class="kv-item"><span class="kv-item__k">SOLVED V0</span><span class="kv-item__v c-accent" id="kmvOutV0">$100.00M</span></div>
+                  <div class="kv-item"><span class="kv-item__k">SOLVED σV</span><span class="kv-item__v c-accent" id="kmvOutSigV">25.00%</span></div>
+                  <div class="kv-item"><span class="kv-item__k">SOLVED DD (RN)</span><span class="kv-item__v" id="kmvOutDd">2.098 σ</span></div>
+                  <div class="kv-item"><span class="kv-item__k">RESIDUAL / ITERS</span><span class="kv-item__v c-bull" id="kmvOutRes">0.0e+0 (4 it)</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="stage">
+          <div class="charts-2col">
+            <div class="panel">
+              <div class="panel-hdr">
+                <h3 class="panel-title" data-i18n="ch1a_title">到期资产对数正态分布 vs 债务违约壁垒 D</h3>
+                <div class="legend-bar">
+                  <span class="lg-item"><span class="lg-swatch" style="background:var(--qs-chart-1)"></span><span data-i18n="lg_rn_pdf">风险中性 Q</span></span>
+                  <span class="lg-item"><span class="lg-swatch lg-swatch--dash" style="color:var(--qs-chart-2)"></span><span data-i18n="lg_phys_pdf">真实测度 P</span></span>
+                  <span class="lg-item"><span class="lg-swatch" style="background:var(--qs-bear)"></span><span data-i18n="lg_def_tail">违约尾部 V_T &lt; D</span></span>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="canvas-box"><canvas id="canvasMertonDist"></canvas></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-hdr">
+                <h3 class="panel-title" data-i18n="ch1b_title">信用利差与违约概率 vs 杠杆率 D/V0</h3>
+                <div class="legend-bar">
+                  <span class="lg-item"><span class="lg-swatch" style="background:var(--qs-bear)"></span><span data-i18n="lg_spread">利差 (bps)</span></span>
+                  <span class="lg-item"><span class="lg-swatch" style="background:var(--qs-chart-3)"></span><span data-i18n="lg_pd">PD_RN (%)</span></span>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="canvas-box"><canvas id="canvasMertonLev"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Structural Balance Sheet Breakdown Table -->
+          <div class="panel">
+            <div class="panel-hdr">
+              <h3 class="panel-title" data-i18n="m_tbl_title">结构信用估值与期限违约距离对照表</h3>
+              <span class="panel-meta">E = V0·N(d1) − D·e^(−rT)·N(d2)</span>
+            </div>
+            <div class="table-wrap">
+              <table class="cr-table" id="mertonTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="mt_h1">指标 / 期限</th>
+                    <th class="r" data-i18n="mt_h2">风险中性测度 (Q)</th>
+                    <th class="r" data-i18n="mt_h3">真实物理测度 (P)</th>
+                    <th class="r" data-i18n="mt_h4">结构含义</th>
+                  </tr>
+                </thead>
+                <tbody id="mertonTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <article class="guide-card">
+        <div class="guide-hdr">
+          <span class="micro" data-i18n="guide_kicker">PLAIN-LANGUAGE INSTITUTIONAL BRIEF · 人话拆解</span>
+          <span class="badge">MERTON (1974) · KMV</span>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <h4 data-i18n="g1_t1">1. 股票本质是一张看涨期权</h4>
+            <p data-i18n="g1_p1">有限责任制度下，到期如果公司资产 V_T 大于债务 D，股东还债拿走剩余 V_T − D；如果 V_T &lt; D，股东直接宣布破产，损失封顶为 0。这就是一张执行价等于债务面值 D 的欧式看涨期权，而债权人等于买了无风险国债同时卖出一张“违约看跌期权”。</p>
+          </div>
+          <div class="guide-item">
+            <h4 data-i18n="g1_t2">2. 违约距离 DD 与信用利差悬崖</h4>
+            <p data-i18n="g1_p2">DD 衡量公司资产距离破产线还有多少个标准差。杠杆率 D/V0 低于 50% 时利差几乎趴在地板上；一旦杠杆冲过 75% 或资产波动率飙升，隐含利差会像期权 Gamma 一样陡峭拉升，形成“信用悬崖”。</p>
+          </div>
+          <div class="guide-item">
+            <h4 data-i18n="g1_t3">3. 为什么穆迪 KMV 要用 2D 牛顿反推？</h4>
+            <p data-i18n="g1_p3">现实中没人能直接看到公司全部资产的市场价值 V0 和波动率 σV，只能看到公开股票市值 E 与股价波动率 σE。联立期权定价与伊藤引理波动率方程，用 2D 牛顿法可在 5 步内反解出真实资产安全垫，比评级机构提前数月预警违约。</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: SINGLE-NAME CDS PRICING, HAZARD BOOTSTRAP & CS01 / JTD       -->
+    <!-- =================================================================== -->
+    <section class="tab-panel" id="panelCds">
+      <div class="preset-bar">
+        <div class="preset-group">
+          <span class="micro" data-i18n="cds_presets_lbl">CREDIT CURVE REGIMES</span>
+          <button type="button" class="preset-btn is-active" data-cds-preset="ig" data-i18n="cp_ig">IG AA/BBB 正常陡峭</button>
+          <button type="button" class="preset-btn" data-cds-preset="hy" data-i18n="cp_hy">HY BB 高收益曲线</button>
+          <button type="button" class="preset-btn preset-btn--danger" data-cds-preset="ccc" data-i18n="cp_ccc">CCC 困境倒挂曲线!</button>
+        </div>
+        <span class="badge badge--bull" id="cdsResidualBadge">PV_Prot − PV_Prem = 0.0e+0</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-card--accent">
+          <span class="kpi-label" data-i18n="ck_par">Par CDS Spread</span>
+          <span class="kpi-val" id="ckParVal">65.0 bp</span>
+          <span class="kpi-sub" id="ckParSub">Tenor 5Y · λ≈1.08%</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-i18n="ck_rpv01">Risky Annuity RPV01</span>
+          <span class="kpi-val" id="ckRpvVal">4.3661 yr</span>
+          <span class="kpi-sub" id="ckRpvSub">Survival Q(5Y) = 93.7%</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-i18n="ck_upf">Upfront Points</span>
+          <span class="kpi-val" id="ckUpfVal">-1.528%</span>
+          <span class="kpi-sub" id="ckUpfSub">MtM -$152,813 vs 100bp</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-i18n="ck_cs01">Credit DV01 (CS01)</span>
+          <span class="kpi-val" id="ckCs01Val">$4,425 /bp</span>
+          <span class="kpi-sub" id="ckCs01Sub">Analytic $4,366 /bp</span>
+        </div>
+        <div class="kpi-card kpi-card--bear">
+          <span class="kpi-label" data-i18n="ck_jtd">Jump-to-Default (JTD)</span>
+          <span class="kpi-val" id="ckJtdVal">$6.15M</span>
+          <span class="kpi-sub" id="ckJtdSub">N·(1−R) − MtM</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-i18n="ck_shape">Curve Regime</span>
+          <span class="kpi-val" id="ckShapeVal">STEEP</span>
+          <span class="kpi-sub" id="ckShapeSub">10Y−1Y = +80 bp</span>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <div class="panel">
+            <div class="panel-hdr">
+              <h2 class="panel-title" data-i18n="cds_curve_hdr">CDS 利差期限结构 (bps)</h2>
+              <span class="panel-meta">1Y · 3Y · 5Y · 7Y · 10Y</span>
+            </div>
+            <div class="panel-body ctrl-list">
+              <div class="pillar-row">
+                <span class="pillar-tag">1Y</span>
+                <input type="range" class="cr-range" id="slCds1" min="5" max="2500" step="1" value="22">
+                <input type="number" class="cr-input" id="inCds1" min="1" max="5000" step="1" value="22">
+              </div>
+              <div class="pillar-row">
+                <span class="pillar-tag">3Y</span>
+                <input type="range" class="cr-range" id="slCds3" min="5" max="2500" step="1" value="42">
+                <input type="number" class="cr-input" id="inCds3" min="1" max="5000" step="1" value="42">
+              </div>
+              <div class="pillar-row">
+                <span class="pillar-tag">5Y</span>
+                <input type="range" class="cr-range" id="slCds5" min="5" max="2500" step="1" value="65">
+                <input type="number" class="cr-input" id="inCds5" min="1" max="5000" step="1" value="65">
+              </div>
+              <div class="pillar-row">
+                <span class="pillar-tag">7Y</span>
+                <input type="range" class="cr-range" id="slCds7" min="5" max="2500" step="1" value="84">
+                <input type="number" class="cr-input" id="inCds7" min="1" max="5000" step="1" value="84">
+              </div>
+              <div class="pillar-row">
+                <span class="pillar-tag">10Y</span>
+                <input type="range" class="cr-range" id="slCds10" min="5" max="2500" step="1" value="102">
+                <input type="number" class="cr-input" id="inCds10" min="1" max="5000" step="1" value="102">
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-hdr">
+              <h2 class="panel-title" data-i18n="cds_trade_hdr">合约与市场假设</h2>
+              <span class="panel-meta">ISDA STD</span>
+            </div>
+            <div class="panel-body ctrl-list">
+              <div class="slider-row">
+                <div class="slider-top"><span class="slider-label" data-i18n="sl_rec">回收率 Recovery R (%)</span><span class="slider-val" id="valCdsRec">40%</span></div>
+                <input type="range" class="cr-range" id="slCdsRec" min="10" max="80" step="5" value="40">
+              </div>
+              <div class="slider-row">
+                <div class="slider-top"><span class="slider-label" data-i18n="sl_cdsr">无风险贴现率 r (%)</span><span class="slider-val" id="valCdsR">4.50%</span></div>
+                <input type="range" class="cr-range" id="slCdsR" min="0" max="10" step="0.25" value="4.5">
+              </div>
+              <div class="slider-row">
+                <div class="slider-top"><span class="slider-label" data-i18n="sl_notional">名义本金 Notional ($M)</span><span class="slider-val" id="valCdsNot">$10.0M</span></div>
+                <input type="range" class="cr-range" id="slCdsNot" min="1" max="100" step="1" value="10">
+              </div>
+              <div class="field">
+                <label data-i18n="cds_cpn_lbl">ISDA 标准票息 Running Coupon</label>
+                <div class="seg-row" id="cdsCouponGroup">
+                  <button type="button" class="seg-pill is-active" data-cds-cpn="100">100 bp (IG)</button>
+                  <button type="button" class="seg-pill" data-cds-cpn="500">500 bp (HY)</button>
+                </div>
+              </div>
+              <div class="field">
+                <label data-i18n="cds_tenor_lbl">估值期限 Trade Maturity</label>
+                <div class="seg-row" id="cdsTenorGroup">
+                  <button type="button" class="seg-pill" data-cds-tenor="1">1Y</button>
+                  <button type="button" class="seg-pill" data-cds-tenor="3">3Y</button>
+                  <button type="button" class="seg-pill is-active" data-cds-tenor="5">5Y</button>
+                  <button type="button" class="seg-pill" data-cds-tenor="7">7Y</button>
+                  <button type="button" class="seg-pill" data-cds-tenor="10">10Y</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="stage">
+          <div class="charts-2col">
+            <div class="panel">
+              <div class="panel-hdr">
+                <h3 class="panel-title" data-i18n="ch2a_title">CDS 信用利差期限结构 (1Y – 10Y)</h3>
+                <div class="legend-bar">
+                  <span class="lg-item"><span class="lg-swatch" style="background:var(--qs-chart-1)"></span><span data-i18n="lg_cds_par">Par Spread (bps)</span></span>
+                  <span class="lg-item"><span class="lg-swatch lg-swatch--dash" style="color:var(--qs-chart-3)"></span><span data-i18n="lg_cds_std">标准票息 c_std</span></span>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="canvas-box"><canvas id="canvasCdsTerm"></canvas></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-hdr">
+                <h3 class="panel-title" data-i18n="ch2b_title">自助法远期违约强度 λ(t) &amp; 生存概率 Q(t)</h3>
+                <div class="legend-bar">
+                  <span class="lg-item"><span class="lg-swatch" style="background:var(--qs-bear)"></span><span data-i18n="lg_haz">远期 λ(t) (% p.a.)</span></span>
+                  <span class="lg-item"><span class="lg-swatch" style="background:var(--qs-bull)"></span><span data-i18n="lg_surv">生存概率 Q(t) (%)</span></span>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="canvas-box"><canvas id="canvasCdsHazard"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-hdr">
+              <h3 class="panel-title" data-i18n="cds_tbl_title">自助法节点台账 (精确季度保费 + 连续违约保护积分)</h3>
+              <span class="panel-meta">Upfront = (s − c_std) · RPV01</span>
+            </div>
+            <div class="table-wrap">
+              <table class="cr-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="ct_h1">期限</th>
+                    <th class="r" data-i18n="ct_h2">Par 利差 (bp)</th>
+                    <th class="r" data-i18n="ct_h3">远期 λ(t)</th>
+                    <th class="r" data-i18n="ct_h4">生存率 Q(T)</th>
+                    <th class="r" data-i18n="ct_h5">累计违约 PD</th>
+                    <th class="r">RPV01 (yr)</th>
+                    <th class="r" data-i18n="ct_h7">保护腿 PV</th>
+                    <th class="r" data-i18n="ct_h8">首付 Upfront</th>
+                    <th class="r" data-i18n="ct_h9">定价残差</th>
+                  </tr>
+                </thead>
+                <tbody id="cdsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <article class="guide-card">
+        <div class="guide-hdr">
+          <span class="micro" data-i18n="guide_kicker">PLAIN-LANGUAGE INSTITUTIONAL BRIEF · 人话拆解</span>
+          <span class="badge">ISDA BIG BANG · HAZARD BOOTSTRAP</span>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <h4 data-i18n="g2_t1">1. 为什么困境公司 CDS 曲线会“倒挂”？</h4>
+            <p data-i18n="g2_p1">正常企业越远越难预测，利差越长越高；但濒临破产的公司（CCC）眼下 1 年内资金链断裂概率最高，如果熬过前两年往往已债务重组“上岸”，所以 1Y 利差高于 10Y，反推出首年远期违约强度 λ1 暴涨。</p>
+          </div>
+          <div class="guide-item">
+            <h4 data-i18n="g2_t2">2. 什么是 Upfront 首付款与 RPV01？</h4>
+            <p data-i18n="g2_p2">2009 年 ISDA 改革后，所有北美 CDS 强制用 100bp（IG）或 500bp（HY）固定票息交易。市场公允利差 s 与标准票息的差额乘以风险年金 RPV01，在成交首日一次性现金结算，这就是 Upfront（正数表示买保护方先付现金）。</p>
+          </div>
+          <div class="guide-item">
+            <h4 data-i18n="g2_t3">3. CS01 vs JTD：两种截然不同的风险</h4>
+            <p data-i18n="g2_p3">CS01 是利差平行上移 1bp 带来的逐日盯市盈亏（类似债券 DV01）；JTD（瞬时违约跳变）则是明天突然暴雷时拿到的赔付 N·(1−R) 减去已经浮盈在账上的 MtM——困境名字因为首付已很高，剩余 JTD 反而收窄。</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: 2008 GAUSSIAN COPULA VS STUDENT-T CDO TRANCHE CRISIS LAB     -->
+    <!-- =================================================================== -->
+    <section class="tab-panel" id="panelCdo">
+      <div class="preset-bar">
+        <div class="preset-group">
+          <span class="micro" data-i18n="cdo_presets_lbl">CRISIS LAB PRESETS (N = 125 CDX.IG)</span>
+          <button type="button" class="preset-btn is-active" id="presetCdoCalm" data-cdo-preset="calm_2007" data-i18n="cdo_p1">2007 危机前平静 (ρ=0.15)</button>
+          <button type="button" class="preset-btn" id="presetCdoRho" data-cdo-preset="corr_shock" data-i18n="cdo_p2">纯相关性冲击 (PD不变, ρ=0.60)</button>
+          <button type="button" class="preset-btn preset-btn--danger" id="presetCdoLehman" data-cdo-preset="lehman_2008" data-i18n="cdo_p3">2008 雷曼崩盘 (PD=8%, ρ=0.60)</button>
+          <button type="button" class="preset-btn preset-btn--danger" id="presetCdoMelt" data-cdo-preset="meltdown" data-i18n="cdo_p4">系统性尾部熔断 (ρ=0.75)</button>
+        </div>
+        <span class="badge badge--bull" id="cdoConservBadge">∑ EL_Tranche = EL_Port · ε = 0.0e+0</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label" data-i18n="dk_port">Portfolio Exp Loss</span>
+          <span class="kpi-val" id="dkPortVal">1.800%</span>
+          <span class="kpi-sub" id="dkPortSub">(1−R)·PD · 99% ES 7.9%</span>
+        </div>
+        <div class="kpi-card kpi-card--bull">
+          <span class="kpi-label" data-i18n="dk_eq">Equity (0–3%) · Long ρ</span>
+          <span class="kpi-val" id="dkEqVal">46.74%</span>
+          <span class="kpi-sub" id="dkEqSub">Spread 1,284 bp</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-i18n="dk_sr">Senior (10–15%) · AA</span>
+          <span class="kpi-val" id="dkSrVal">0.304%</span>
+          <span class="kpi-sub" id="dkSrSub">Spread 6.1 bp</span>
+        </div>
+        <div class="kpi-card kpi-card--bear">
+          <span class="kpi-label" data-i18n="dk_ss">Super-Sr "AAA" (15–30%)</span>
+          <span class="kpi-val" id="dkSsVal">0.014%</span>
+          <span class="kpi-sub" id="dkSsSub">Gauss 0.3bp vs t4 14.7bp</span>
+        </div>
+        <div class="kpi-card kpi-card--accent">
+          <span class="kpi-label" data-i18n="dk_ss100">Combined AAA (15–100%)</span>
+          <span class="kpi-val" id="dkSs100Val">0.003%</span>
+          <span class="kpi-sub" id="dkSs100Sub">P(Loss &gt; 15%) = 0.08%</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-i18n="dk_tail">Tail Dependence λU</span>
+          <span class="kpi-val" id="dkTailVal">0% vs 11.7%</span>
+          <span class="kpi-sub" id="dkTailSub">Gaussian λU≡0 · t(ν=4)</span>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <div class="panel">
+            <div class="panel-hdr">
+              <h2 class="panel-title" data-i18n="cdo_params_hdr">Copula 资产池参数 (N = 125)</h2>
+              <span class="panel-meta">GAUSS-HERMITE · 100pt</span>
+            </div>
+            <div class="panel-body ctrl-list">
+              <div class="slider-row">
+                <div class="slider-top">
+                  <span class="slider-label" data-i18n="sl_rho">系统相关性 Correlation ρ</span>
+                  <span class="slider-val c-bear" id="valRho">0.15</span>
+                </div>
+                <input type="range" class="cr-range cr-range--danger" id="slRho" min="0" max="0.85" step="0.01" value="0.15">
+                <div class="slider-ticks"><span>0.00 (Indep)</span><span>0.15 (2007)</span><span>0.60 (2008)</span><span>0.85</span></div>
+              </div>
+              <div class="slider-row">
+                <div class="slider-top">
+                  <span class="slider-label" data-i18n="sl_pd">单名 5Y 违约概率 PD (%)</span>
+                  <span class="slider-val" id="valPd">3.0%</span>
+                </div>
+                <input type="range" class="cr-range" id="slPd" min="0.5" max="25" step="0.5" value="3">
+                <div class="slider-ticks"><span>0.5% (AAA)</span><span>3% (IG)</span><span>8% (08)</span><span>25% (HY)</span></div>
+              </div>
+              <div class="slider-row">
+                <div class="slider-top">
+                  <span class="slider-label" data-i18n="sl_cdo_rec">组合回收率 Recovery R (%)</span>
+                  <span class="slider-val" id="valCdoRec">40%</span>
+                </div>
+                <input type="range" class="cr-range" id="slCdoRec" min="15" max="70" step="5" value="40">
+              </div>
+              <div class="slider-row">
+                <div class="slider-top">
+                  <span class="slider-label" data-i18n="sl_nu">Student-t 自由度 ν (厚尾)</span>
+                  <span class="slider-val" id="valNu">ν = 4</span>
+                </div>
+                <input type="range" class="cr-range" id="slNu" min="3" max="20" step="1" value="4">
+                <div class="slider-ticks"><span>ν=3 (Fat)</span><span>ν=4 (Std)</span><span>ν=10</span><span>ν=20 (Near-N)</span></div>
+              </div>
+              <div class="slider-row">
+                <div class="slider-top">
+                  <span class="slider-label" data-i18n="sl_cdo_t">合约期限 T (年)</span>
+                  <span class="slider-val" id="valCdoT">5.0 Y</span>
+                </div>
+                <input type="range" class="cr-range" id="slCdoT" min="3" max="10" step="1" value="5">
+              </div>
+            </div>
+          </div>
+
+          <!-- Crisis Diagnosis Box -->
+          <div class="panel">
+            <div class="panel-hdr">
+              <h2 class="panel-title" data-i18n="crisis_box_hdr">相关性悖论与模型盲区诊断</h2>
+              <span class="badge badge--bear" id="crisisRegimeBadge">CALM BASELINE</span>
+            </div>
+            <div class="panel-body">
+              <div class="inset-box">
+                <div class="kv-mini" style="border-top:0; padding-top:0;">
+                  <div class="kv-item">
+                    <span class="kv-item__k" data-i18n="cb_mult">AAA 较 ρ=0.15 膨胀</span>
+                    <span class="kv-item__v c-bear" id="cbExplosionMult">1.0×</span>
+                  </div>
+                  <div class="kv-item">
+                    <span class="kv-item__k" data-i18n="cb_tgap">t(ν) / Gauss 低估倍数</span>
+                    <span class="kv-item__v c-warn" id="cbTGaussMult">51.2×</span>
+                  </div>
+                  <div class="kv-item">
+                    <span class="kv-item__k" data-i18n="cb_eqdelta">Equity 较 ρ=0.15 变化</span>
+                    <span class="kv-item__v c-bull" id="cbEqDelta">0.0%</span>
+                  </div>
+                  <div class="kv-item">
+                    <span class="kv-item__k" data-i18n="cb_avgsp">隐含单名平均利差</span>
+                    <span class="kv-item__v" id="cbSingleSpread">37 bp</span>
+                  </div>
+                </div>
+                <p id="crisisNarration" style="margin:2px 0 0; font-size:11.5px; color:var(--qs-text-2); line-height:1.5;">
+                  在 ρ=0.15 时高斯模型认为 AAA 超优先级 (15–30%) 几乎零违约；但只要相关性飙升或改用厚尾 Student-t，尾部违约扎堆将令 AAA 预期损失暴涨数十至数百倍。
+                </p>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="stage">
+          <div class="charts-2col">
+            <div class="panel">
+              <div class="panel-hdr">
+                <h3 class="panel-title" data-i18n="ch3a_title">组合损失分布 P(L = k/N)：高斯 vs Student-t</h3>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div class="legend-bar">
+                    <span class="lg-item"><span class="lg-swatch" style="background:var(--qs-chart-1)"></span>Gaussian</span>
+                    <span class="lg-item"><span class="lg-swatch" style="background:var(--qs-bear)"></span>Student-t</span>
+                  </div>
+                  <div class="ctrl-group">
+                    <button type="button" class="ctrl-btn is-active" id="btnScaleLin" data-dist-scale="linear">LIN</button>
+                    <button type="button" class="ctrl-btn" id="btnScaleLog" data-dist-scale="log">LOG</button>
+                  </div>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="canvas-box canvas-box--tall"><canvas id="canvasCdoDist"></canvas></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-hdr">
+                <h3 class="panel-title" data-i18n="ch3b_title">相关性悖论扫描 (ρ: 0.00 → 0.85)</h3>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div class="legend-bar">
+                    <span class="lg-item"><span class="lg-swatch" style="background:var(--qs-bull)"></span>0–3% Eq</span>
+                    <span class="lg-item"><span class="lg-swatch" style="background:var(--qs-chart-3)"></span>3–7% JrM</span>
+                    <span class="lg-item"><span class="lg-swatch" style="background:var(--qs-chart-5)"></span>10–15% Sr</span>
+                    <span class="lg-item"><span class="lg-swatch" style="background:var(--qs-bear)"></span>15–30% AAA</span>
+                  </div>
+                  <div class="ctrl-group">
+                    <button type="button" class="ctrl-btn is-active" id="btnSweepEl" data-sweep-mode="el">EL%</button>
+                    <button type="button" class="ctrl-btn" id="btnSweepSp" data-sweep-mode="spread">BPS</button>
+                  </div>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="canvas-box canvas-box--tall"><canvas id="canvasCdoSweep"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full CDX Tranche Waterfall Table -->
+          <div class="panel">
+            <div class="panel-hdr">
+              <h3 class="panel-title" data-i18n="cdo_tbl_title">CDX.IG N=125 分层瀑布定价表 (高斯精确卷积 · Vasicek LHP · Student-t 厚尾)</h3>
+              <span class="panel-meta">X_i = √ρ·Z + √(1−ρ)·ε_i</span>
+            </div>
+            <div class="table-wrap">
+              <table class="cr-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="dt_h1">分层 Tranche</th>
+                    <th data-i18n="dt_h2">评级</th>
+                    <th class="r" data-i18n="dt_h3">高斯 N=125 EL%</th>
+                    <th class="r">Vasicek LHP EL%</th>
+                    <th class="r" data-i18n="dt_h5">高斯利差 (bp)</th>
+                    <th class="r" data-i18n="dt_h6">Student-t EL%</th>
+                    <th class="r" data-i18n="dt_h7">Student-t 利差</th>
+                    <th class="r" data-i18n="dt_h8">t / 高斯 倍数</th>
+                    <th class="r" data-i18n="dt_h9">击穿概率 P(&gt;A)</th>
+                  </tr>
+                </thead>
+                <tbody id="cdoTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <article class="guide-card">
+        <div class="guide-hdr">
+          <span class="micro" data-i18n="guide_kicker">PLAIN-LANGUAGE INSTITUTIONAL BRIEF · 人话拆解</span>
+          <span class="badge badge--bear">2008 WALL STREET FORMULA · LI (2000)</span>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <h4 data-i18n="g3_t1">1. 总损失守恒：相关性不造风险，只搬运风险</h4>
+            <p data-i18n="g3_p1">无论相关性 ρ 怎么调，整个 125 只债券组合的期望总损失永远严格等于 (1−R)·PD，各分层加权期望损失之和恒等于组合总损失。相关性改变的只是损失分布的胖瘦：ρ 越低越像钟形，ρ 越高越呈“要么全安好、要么一起崩”的双峰。</p>
+          </div>
+          <div class="guide-item">
+            <h4 data-i18n="g3_t2">2. 相关性悖论：为何 ρ 暴涨反倒救了最毒的股权层？</h4>
+            <p data-i18n="g3_p2">股权层 (0–3%) 只扛前几笔违约：独立时几乎必然掉进 2–3 笔违约导致亏损；但当 ρ 飙升，极端好年景“0 违约”概率上升，而崩盘时损失超出 3% 后全由上层买单！因此股权层天然“做多相关性”，而“AAA”超优先级天然“裸空相关性”，ρ 从 0.15 跳到 0.60 会让 AAA 损失膨胀数十至上百倍。</p>
+          </div>
+          <div class="guide-item">
+            <h4 data-i18n="g3_t3">3. 高斯 Copula 的致命盲点：λU = 0</h4>
+            <p data-i18n="g3_p3">高斯 Copula 在数学上有一个反直觉性质：只要 ρ &lt; 1，极端尾部联合违约系数 λU 恒等于 0——它默认危机最惨烈时资产反而会分道扬镳。换用自由度 ν=4 的 Student-t Copula 引入正尾部相关性后，即便在 2007 平静参数下，AAA 超优先级的真实风险也是高斯模型的几十倍。</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="foot">
+      <span>Quant Ecosystem Studio · Module 38 · Pure Deterministic Engine (Cody erfc · 2D KMV Newton · ISDA Hazard Bootstrap · 100pt Gauss-Hermite N=125 Convolution)</span>
+      <span id="footParity">ZERO EXTERNAL CDN · PYTHON ↔ JS EXACT PARITY &lt; 1e-10</span>
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- PURE JS NUMERICAL ENGINE (Bit-Level Parity with credit_cdo_engine.py) -->
+  <!-- ===================================================================== -->
+  <script id="credit-cdo-engine">
+  (function (root) {
+    'use strict';
+
+    const SQRT2 = Math.SQRT2;
+    const SQRT2PI = Math.sqrt(2.0 * Math.PI);
+    const INV_SQRT2PI = 1.0 / SQRT2PI;
+    const SQRT_PI = Math.sqrt(Math.PI);
+    const INV_SQRT_PI = 1.0 / SQRT_PI;
+
+    const STANDARD_CDX_TRANCHES = [
+      { id: 'equity',   name: 'Equity',           label: '0%–3%',   rating: 'NR / Equity', att: 0.00, det: 0.03 },
+      { id: 'jr_mezz',  name: 'Junior Mezzanine', label: '3%–7%',   rating: 'BB / BBB-',   att: 0.03, det: 0.07 },
+      { id: 'sr_mezz',  name: 'Senior Mezzanine', label: '7%–10%',  rating: 'A-',          att: 0.07, det: 0.10 },
+      { id: 'senior',   name: 'Senior',           label: '10%–15%', rating: 'AA',          att: 0.10, det: 0.15 },
+      { id: 'super_sr', name: 'Super-Senior',     label: '15%–30%', rating: 'AAA',         att: 0.15, det: 0.30 },
+      { id: 'ultra_sr', name: 'Ultra-Senior',     label: '30%–100%',rating: 'AAA+',        att: 0.30, det: 1.00 }
+    ];
+
+    function erfcExact(x) {
+      const ax = Math.abs(x);
+      if (ax <= 0.46875) {
+        const y = x * x;
+        const num = ((((1.85777706184603153e-1 * y + 3.16112374387056560e00) * y
+          + 1.13864154151050156e02) * y + 3.77485237685302021e02) * y + 3.20937758913846947e03);
+        const den = ((((y + 2.36012909523441209e01) * y + 2.44024637934444173e02) * y
+          + 1.28261652607737228e03) * y + 2.84423683343917062e03);
+        return 1.0 - (x * num / den);
+      }
+      if (ax <= 4.0) {
+        const num = (((((((2.15311535474403846e-8 * ax + 5.64188496988670089e-1) * ax
+          + 8.88314979438837594e00) * ax + 6.61191906371416295e01) * ax
+          + 2.98635138197400131e02) * ax + 8.81952221241769090e02) * ax
+          + 1.71204761263407058e03) * ax + 2.05107837782607147e03) * ax + 1.23033935479799725e03;
+        const den = (((((((ax + 1.57449261107098347e01) * ax + 1.17693950891312499e02) * ax
+          + 5.37181101862009858e02) * ax + 1.62138957456669019e03) * ax
+          + 3.29079923573345963e03) * ax + 4.36261909014324716e03) * ax
+          + 3.43936767414372164e03) * ax + 1.23033935480374942e03;
+        const res = Math.exp(-ax * ax) * (num / den);
+        return x >= 0.0 ? res : 2.0 - res;
+      }
+      if (ax >= 26.5) {
+        return x > 0.0 ? 0.0 : 2.0;
+      }
+      const y = 1.0 / (ax * ax);
+      const num = ((((1.63153871373020978e-2 * y + 3.05326634961232344e-1) * y
+        + 3.60344899949804439e-1) * y + 1.25781726111229246e-1) * y
+        + 1.60837851487422766e-2) * y + 6.58749161529837803e-4;
+      const den = ((((y + 2.56852019228982242e00) * y + 1.87295284992346047e00) * y
+        + 5.27905102951428412e-1) * y + 6.05183413124413191e-2) * y + 2.33520497626869185e-3;
+      const res = (Math.exp(-ax * ax) / ax) * (0.56418958354775628695 - y * num / den);
+      return x >= 0.0 ? res : 2.0 - res;
+    }
+
+    function erfExact(x) { return 1.0 - erfcExact(x); }
+    function normPdf(x) { return INV_SQRT2PI * Math.exp(-0.5 * x * x); }
+    function normCdf(x) { return 0.5 * erfcExact(-x / SQRT2); }
+
+    function normInvCdf(p) {
+      if (p <= 0.0) return -38.0;
+      if (p >= 1.0) return 38.0;
+      const a1 = -3.969683028665376e01, a2 = 2.209460984245205e02, a3 = -2.759285104469687e02;
+      const a4 = 1.383577518672690e02, a5 = -3.066479806614716e01, a6 = 2.506628277459239e00;
+      const b1 = -5.447609879822406e01, b2 = 1.615858368580409e02, b3 = -1.556989798598866e02;
+      const b4 = 6.680131188771972e01, b5 = -1.328068155288572e01;
+      const c1 = -7.784894002430293e-03, c2 = -3.223964580411365e-01, c3 = -2.400758277161838e00;
+      const c4 = -2.549732539343734e00, c5 = 4.374664141464968e00, c6 = 2.938163982698783e00;
+      const d1 = 7.784695709041462e-03, d2 = 3.224671290700398e-01, d3 = 2.445134137142996e00;
+      const d4 = 3.754408661907416e00;
+      const plow = 0.02425, phigh = 1.0 - plow;
+      let x, q, r;
+      if (p < plow) {
+        q = Math.sqrt(-2.0 * Math.log(p));
+        x = (((((c1 * q + c2) * q + c3) * q + c4) * q + c5) * q + c6) /
+            ((((d1 * q + d2) * q + d3) * q + d4) * q + 1.0);
+      } else if (p <= phigh) {
+        q = p - 0.5;
+        r = q * q;
+        x = (((((a1 * r + a2) * r + a3) * r + a4) * r + a5) * r + a6) * q /
+            (((((b1 * r + b2) * r + b3) * r + b4) * r + b5) * r + 1.0);
+      } else {
+        q = Math.sqrt(-2.0 * Math.log(1.0 - p));
+        x = -(((((c1 * q + c2) * q + c3) * q + c4) * q + c5) * q + c6) /
+             ((((d1 * q + d2) * q + d3) * q + d4) * q + 1.0);
+      }
+      for (let i = 0; i < 2; i++) {
+        const err = normCdf(x) - p;
+        const pdf = normPdf(x);
+        if (pdf > 1e-300) {
+          const u = err / pdf;
+          x -= u / (1.0 + 0.5 * x * u);
+        }
+      }
+      return x;
+    }
+
+    function lgammaExact(z) {
+      const p = [
+        0.99999999999980993,
+        676.5203681218851,
+        -1259.1392167224028,
+        771.32342877765313,
+        -176.61502916214059,
+        12.507343278686905,
+        -0.13857109526572012,
+        9.9843695780195716e-6,
+        1.5056327351493116e-7
+      ];
+      if (z < 0.5) {
+        return Math.log(Math.PI / Math.sin(Math.PI * z)) - lgammaExact(1.0 - z);
+      }
+      const zm = z - 1.0;
+      let x = p[0];
+      for (let i = 1; i < 9; i++) x += p[i] / (zm + i);
+      const t = zm + 7.5;
+      return 0.5 * Math.log(2.0 * Math.PI) + (zm + 0.5) * Math.log(t) - t + Math.log(x);
+    }
+
+    function betacf(a, b, x) {
+      const fpmin = 1e-300;
+      const qab = a + b, qap = a + 1.0, qam = a - 1.0;
+      let c = 1.0;
+      let d = 1.0 - qab * x / qap;
+      if (Math.abs(d) < fpmin) d = fpmin;
+      d = 1.0 / d;
+      let h = d;
+      for (let m = 1; m <= 200; m++) {
+        const m2 = 2 * m;
+        let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+        d = 1.0 + aa * d; if (Math.abs(d) < fpmin) d = fpmin;
+        c = 1.0 + aa / c; if (Math.abs(c) < fpmin) c = fpmin;
+        d = 1.0 / d;
+        h *= d * c;
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+        d = 1.0 + aa * d; if (Math.abs(d) < fpmin) d = fpmin;
+        c = 1.0 + aa / c; if (Math.abs(c) < fpmin) c = fpmin;
+        d = 1.0 / d;
+        const delta = d * c;
+        h *= delta;
+        if (Math.abs(delta - 1.0) < 3e-15) break;
+      }
+      return h;
+    }
+
+    function betaincReg(a, b, x) {
+      if (x <= 0.0) return 0.0;
+      if (x >= 1.0) return 1.0;
+      const bt = Math.exp(
+        lgammaExact(a + b) - lgammaExact(a) - lgammaExact(b) +
+        a * Math.log(x) + b * Math.log(1.0 - x)
+      );
+      if (x < (a + 1.0) / (a + b + 2.0)) return bt * betacf(a, b, x) / a;
+      return 1.0 - bt * betacf(b, a, 1.0 - x) / b;
+    }
+
+    function studentTPdf(x, nu) {
+      const logC = lgammaExact(0.5 * (nu + 1.0)) - lgammaExact(0.5 * nu) - 0.5 * Math.log(nu * Math.PI);
+      return Math.exp(logC - 0.5 * (nu + 1.0) * Math.log(1.0 + (x * x) / nu));
+    }
+
+    function studentTCdf(x, nu) {
+      if (x === 0.0) return 0.5;
+      const z = nu / (nu + x * x);
+      const ib = 0.5 * betaincReg(0.5 * nu, 0.5, z);
+      return x > 0.0 ? 1.0 - ib : ib;
+    }
+
+    function studentTInvCdf(p, nu) {
+      if (p <= 0.0) return -1e6;
+      if (p >= 1.0) return 1e6;
+      if (Math.abs(p - 0.5) < 1e-16) return 0.0;
+      if (p > 0.5) return -studentTInvCdf(1.0 - p, nu);
+      const z = normInvCdf(p);
+      const g1 = (z * z * z + z) / (4.0 * nu);
+      const g2 = (5.0 * Math.pow(z, 5) + 16.0 * Math.pow(z, 3) + 3.0 * z) / (96.0 * nu * nu);
+      let x = z + g1 + g2;
+      let hi = 0.0;
+      let lo = Math.min(x - 1.0, -2.0);
+      while (studentTCdf(lo, nu) > p) lo *= 2.0;
+      if (x <= lo || x >= hi) x = 0.5 * (lo + hi);
+      for (let it = 0; it < 60; it++) {
+        const f = studentTCdf(x, nu) - p;
+        if (Math.abs(f) < 1e-15 * Math.max(p, 1e-15)) break;
+        if (f < 0.0) lo = x; else hi = x;
+        const pdf = studentTPdf(x, nu);
+        if (pdf > 1e-300) {
+          const xn = x - f / pdf;
+          if (xn > lo && xn < hi) {
+            const dx = Math.abs(xn - x);
+            x = xn;
+            if (dx < 1e-14 * Math.max(1.0, Math.abs(x))) break;
+            continue;
+          }
+        }
+        x = 0.5 * (lo + hi);
+        if (Math.abs(hi - lo) < 1e-14 * Math.max(1.0, Math.abs(x))) break;
+      }
+      return x;
+    }
+
+    function studentTTailDependence(rho, nu) {
+      if (rho >= 1.0) return 1.0;
+      if (rho <= -1.0) return 0.0;
+      const arg = -Math.sqrt(((nu + 1.0) * (1.0 - rho)) / (1.0 + rho));
+      return 2.0 * studentTCdf(arg, nu + 1.0);
+    }
+
+    const _ghCache = Object.create(null);
+    const _glCache = Object.create(null);
+    const _chiCache = Object.create(null);
+
+    function gaussHermiteNormal(n) {
+      if (_ghCache[n]) return _ghCache[n];
+      const pim4 = 0.7511255444649425;
+      const m = (n + 1) >> 1;
+      const xs = new Array(n);
+      const ws = new Array(n);
+      let z = 0.0;
+      for (let i = 1; i <= m; i++) {
+        if (i === 1) z = Math.sqrt(2.0 * n + 1.0) - 1.85575 * Math.pow(2.0 * n + 1.0, -0.16667);
+        else if (i === 2) z -= 1.14 * Math.pow(n, 0.426) / z;
+        else if (i === 3) z = 1.86 * z - 0.86 * xs[0];
+        else if (i === 4) z = 1.91 * z - 0.91 * xs[1];
+        else z = 2.0 * z - xs[i - 3];
+        let pp = 1.0;
+        for (let it = 0; it < 30; it++) {
+          let p1 = pim4, p2 = 0.0;
+          for (let j = 1; j <= n; j++) {
+            const p3 = p2;
+            p2 = p1;
+            p1 = z * Math.sqrt(2.0 / j) * p2 - Math.sqrt((j - 1.0) / j) * p3;
+          }
+          pp = Math.sqrt(2.0 * n) * p2;
+          const z1 = z;
+          z = z1 - p1 / pp;
+          if (Math.abs(z - z1) <= 1e-15) break;
+        }
+        xs[i - 1] = z;
+        xs[n - i] = -z;
+        const w = 2.0 / (pp * pp);
+        ws[i - 1] = w;
+        ws[n - i] = w;
+      }
+      const zs = new Array(n);
+      const pw = new Array(n);
+      for (let i = 0; i < n; i++) {
+        zs[i] = SQRT2 * xs[i];
+        pw[i] = ws[i] * INV_SQRT_PI;
+      }
+      const out = { zs, ws: pw };
+      _ghCache[n] = out;
+      return out;
+    }
+
+    function gaussLegendre(n) {
+      if (_glCache[n]) return _glCache[n];
+      const xs = new Array(n);
+      const ws = new Array(n);
+      const m = (n + 1) >> 1;
+      for (let i = 1; i <= m; i++) {
+        let z = Math.cos(Math.PI * (i - 0.25) / (n + 0.5));
+        let pp = 1.0;
+        for (let it = 0; it < 30; it++) {
+          let p1 = 1.0, p2 = 0.0;
+          for (let j = 1; j <= n; j++) {
+            const p3 = p2;
+            p2 = p1;
+            p1 = ((2.0 * j - 1.0) * z * p2 - (j - 1.0) * p3) / j;
+          }
+          pp = n * (z * p1 - p2) / (z * z - 1.0);
+          const z1 = z;
+          z = z1 - p1 / pp;
+          if (Math.abs(z - z1) <= 1e-15) break;
+        }
+        xs[i - 1] = -z;
+        xs[n - i] = z;
+        const w = 2.0 / ((1.0 - z * z) * pp * pp);
+        ws[i - 1] = w;
+        ws[n - i] = w;
+      }
+      const out = { xs, ws };
+      _glCache[n] = out;
+      return out;
+    }
+
+    function chiScaleQuad(nu, n) {
+      n = n || 40;
+      const key = nu.toFixed(6) + ':' + n;
+      if (_chiCache[key]) return _chiCache[key];
+      const tPeak = Math.sqrt(Math.max(0.5, 0.5 * (nu - 1.0)));
+      const tMin = Math.max(0.0, tPeak - 7.0);
+      const tMax = tPeak + 7.0;
+      const gl = gaussLegendre(n);
+      const half = 0.5 * (tMax - tMin);
+      const mid = 0.5 * (tMax + tMin);
+      const logG = lgammaExact(0.5 * nu);
+      const sFac = Math.sqrt(2.0 / nu);
+      const scales = [];
+      const weights = [];
+      for (let i = 0; i < n; i++) {
+        const t = mid + half * gl.xs[i];
+        if (t <= 0.0) continue;
+        const wt = half * gl.ws[i] * 2.0 * Math.exp((nu - 1.0) * Math.log(t) - t * t - logG);
+        scales.push(t * sFac);
+        weights.push(wt);
+      }
+      const out = { scales, weights };
+      _chiCache[key] = out;
+      return out;
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. Merton Forward & KMV 2D Newton-Raphson Inverse Solver
+    // -------------------------------------------------------------------------
+    function mertonForward(V0, D, T, sigmaV, r, mu) {
+      mu = (mu === undefined || mu === null) ? 0.08 : Number(mu);
+      V0 = Number(V0); D = Number(D); T = Number(T); sigmaV = Number(sigmaV); r = Number(r);
+      const sqrtT = Math.sqrt(T);
+      const volT = sigmaV * sqrtT;
+      const pvD = D * Math.exp(-r * T);
+      const logVD = Math.log(V0 / D);
+
+      const d1 = (logVD + (r + 0.5 * sigmaV * sigmaV) * T) / volT;
+      const d2 = d1 - volT;
+      const nd1 = normCdf(d1);
+      const nd2 = normCdf(d2);
+      const nmd1 = normCdf(-d1);
+      const nmd2 = normCdf(-d2);
+
+      const equity = V0 * nd1 - pvD * nd2;
+      const defaultPut = Math.max(0.0, pvD * nmd2 - V0 * nmd1);
+      const debt = V0 - equity;
+
+      const ddRn = d2;
+      const ddPhys = (logVD + (mu - 0.5 * sigmaV * sigmaV) * T) / volT;
+      const d1Phys = ddPhys + volT;
+      const pdRn = nmd2;
+      const pdPhys = normCdf(-ddPhys);
+
+      function horizonPd(h) {
+        const vh = sigmaV * Math.sqrt(h);
+        const ddq = (logVD + (r - 0.5 * sigmaV * sigmaV) * h) / vh;
+        const ddp = (logVD + (mu - 0.5 * sigmaV * sigmaV) * h) / vh;
+        return [ddq, normCdf(-ddq), ddp, normCdf(-ddp)];
+      }
+      const h1 = horizonPd(1.0);
+      const h5 = horizonPd(5.0);
+
+      const lossRatio = defaultPut / pvD;
+      const creditSpread = (lossRatio < 1e-4)
+        ? (-Math.log1p(-lossRatio) / T)
+        : (-Math.log(Math.max(1e-300, debt / pvD)) / T);
+      const debtYield = r + creditSpread;
+
+      const lgdRn = pdRn > 1e-15 ? Math.max(0.0, Math.min(1.0, defaultPut / (pvD * pdRn))) : 0.0;
+      let lgdPhys = 0.0;
+      if (pdPhys > 1e-15) {
+        const recPhys = (V0 * Math.exp(mu * T) / D) * (normCdf(-d1Phys) / pdPhys);
+        lgdPhys = Math.max(0.0, Math.min(1.0, 1.0 - recPhys));
+      }
+      const equityVol = equity > 1e-15 ? (V0 / equity) * nd1 * sigmaV : Infinity;
+
+      return {
+        V0: V0, D: D, T: T, sigma_V: sigmaV, r: r, mu: mu,
+        pv_D: pvD, leverage_ratio: D / V0, disc_leverage: pvD / V0,
+        d1: d1, d2: d2, equity: equity, debt: debt, default_put: defaultPut,
+        equity_plus_debt: equity + debt,
+        dd_rn: ddRn, dd_phys: ddPhys, pd_rn: pdRn, pd_phys: pdPhys,
+        dd_1y_rn: h1[0], pd_1y_rn: h1[1], dd_1y_phys: h1[2], pd_1y_phys: h1[3],
+        dd_5y_rn: h5[0], pd_5y_rn: h5[1], dd_5y_phys: h5[2], pd_5y_phys: h5[3],
+        debt_yield: debtYield, credit_spread: creditSpread, credit_spread_bps: creditSpread * 10000.0,
+        lgd_rn: lgdRn, lgd_phys: lgdPhys, recovery_rn: 1.0 - lgdRn,
+        equity_delta: nd1, equity_vol: equityVol,
+        vol_leverage: Number.isFinite(equityVol) ? equityVol / sigmaV : Infinity
+      };
+    }
+
+    function mertonInverseKmv(Eobs, sigmaEobs, D, T, r, mu, tol, maxIter) {
+      mu = (mu === undefined || mu === null) ? 0.08 : Number(mu);
+      tol = tol || 1e-13;
+      maxIter = maxIter || 80;
+      Eobs = Number(Eobs); sigmaEobs = Number(sigmaEobs); D = Number(D); T = Number(T); r = Number(r);
+
+      const sqrtT = Math.sqrt(T);
+      const pvD = D * Math.exp(-r * T);
+      const targetVSig = Eobs * sigmaEobs;
+      let V = Eobs + pvD;
+      let s = Math.max(0.01, Math.min(3.0, sigmaEobs * (Eobs / V)));
+
+      function evalF(vVal, sVal) {
+        const volT = sVal * sqrtT;
+        const d1 = (Math.log(vVal / D) + (r + 0.5 * sVal * sVal) * T) / volT;
+        const d2 = d1 - volT;
+        const nd1 = normCdf(d1);
+        const nd2 = normCdf(d2);
+        const pd1 = normPdf(d1);
+        return [vVal * nd1 - pvD * nd2 - Eobs, vVal * nd1 * sVal - targetVSig, d1, d2, nd1, pd1];
+      }
+
+      let converged = false, iters = 0;
+      let cur = evalF(V, s);
+      const scale1 = Math.max(1.0, Eobs);
+      const scale2 = Math.max(1.0, targetVSig);
+
+      for (let it = 1; it <= maxIter; it++) {
+        iters = it;
+        const f1 = cur[0], f2 = cur[1], d2 = cur[3], nd1 = cur[4], pd1 = cur[5];
+        const err = Math.max(Math.abs(f1) / scale1, Math.abs(f2) / scale2);
+        if (err < tol) { converged = true; break; }
+
+        const j11 = nd1;
+        const j12 = V * pd1 * sqrtT;
+        const j21 = s * nd1 + pd1 / sqrtT;
+        const j22 = V * (nd1 - d2 * pd1);
+        const det = j11 * j22 - j12 * j21;
+        if (Math.abs(det) < 1e-24) break;
+
+        const dV = -(j22 * f1 - j12 * f2) / det;
+        const ds = -(-j21 * f1 + j11 * f2) / det;
+
+        let alpha = 1.0;
+        const curNorm = (f1 / scale1) * (f1 / scale1) + (f2 / scale2) * (f2 / scale2);
+        let accepted = false;
+        for (let ls = 0; ls < 25; ls++) {
+          const Vn = V + alpha * dV;
+          const sn = s + alpha * ds;
+          if (Vn > Eobs * 1.000000001 && sn > 1e-6 && sn < 10.0) {
+            const nxt = evalF(Vn, sn);
+            const newNorm = (nxt[0] / scale1) * (nxt[0] / scale1) + (nxt[1] / scale2) * (nxt[1] / scale2);
+            if (newNorm < curNorm || newNorm < tol * tol) {
+              V = Vn; s = sn; cur = nxt; accepted = true; break;
+            }
+          }
+          alpha *= 0.5;
+        }
+        if (!accepted) break;
+      }
+
+      const finalErr = Math.max(Math.abs(cur[0]) / scale1, Math.abs(cur[1]) / scale2);
+      if (finalErr < 1e-11) converged = true;
+      const fwd = mertonForward(V, D, T, s, r, mu);
+      return {
+        converged: converged, iterations: iters, V0: V, sigma_V: s,
+        residual_E: Math.abs(fwd.equity - Eobs),
+        residual_sigma_E: Math.abs(fwd.equity_vol - sigmaEobs),
+        max_rel_residual: finalErr,
+        forward: fwd
+      };
+    }
+
+    function mertonLeverageCurve(V0, T, sigmaV, r, mu, nPoints) {
+      nPoints = nPoints || 51;
+      const out = [];
+      const lo = 0.15, hi = 1.05;
+      for (let i = 0; i < nPoints; i++) {
+        const lev = lo + (hi - lo) * (i / Math.max(1, nPoints - 1));
+        const res = mertonForward(V0, V0 * lev, T, sigmaV, r, mu);
+        out.push({
+          leverage: lev,
+          spread_bps: res.credit_spread_bps,
+          pd_rn: res.pd_rn,
+          dd_rn: res.dd_rn,
+          equity_vol: res.equity_vol
+        });
+      }
+      return out;
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Single-Name CDS Piecewise-Constant Hazard Bootstrapper, CS01 & JTD
+    // -------------------------------------------------------------------------
+    function intervalCdsIntegrals(tStart, tEnd, lam, qStart, r, recovery) {
+      const dt = tEnd - tStart;
+      const dfStart = Math.exp(-r * tStart);
+      const dfEnd = Math.exp(-r * tEnd);
+      const qEnd = qStart * Math.exp(-lam * dt);
+      const k = r + lam;
+      const kDt = k * dt;
+
+      let protFac;
+      if (Math.abs(kDt) < 1e-7) {
+        protFac = dt * (1.0 - 0.5 * kDt + (kDt * kDt) / 6.0);
+      } else {
+        protFac = (1.0 - Math.exp(-kDt)) / k;
+      }
+      const pvProt = (1.0 - recovery) * lam * dfStart * qStart * protFac;
+
+      const rpvSched = dt * dfEnd * qEnd;
+      let accrFac;
+      if (Math.abs(kDt) < 1e-4) {
+        accrFac = dt * dt * (0.5 - kDt / 3.0 + (kDt * kDt) / 8.0 - (kDt * kDt * kDt) / 30.0);
+      } else {
+        accrFac = (1.0 - Math.exp(-kDt) * (1.0 + kDt)) / (k * k);
+      }
+      const rpvAccr = lam * dfStart * qStart * accrFac;
+      return [pvProt, rpvSched + rpvAccr, qEnd];
+    }
+
+    function cdsLegsFromHazards(pillars, lambdas, Tmat, recovery, r, freq) {
+      freq = freq || 4;
+      const dt = 1.0 / freq;
+      const nSteps = Math.round(Tmat * freq);
+      let q = 1.0, pvProt = 0.0, rpv01 = 0.0, pIdx = 0;
+      const m = pillars.length;
+      for (let step = 0; step < nSteps; step++) {
+        const t0 = step * dt;
+        const t1 = (step + 1) * dt;
+        while (pIdx < m - 1 && t0 >= pillars[pIdx] - 1e-12) pIdx++;
+        const res = intervalCdsIntegrals(t0, t1, lambdas[pIdx], q, r, recovery);
+        pvProt += res[0];
+        rpv01 += res[1];
+        q = res[2];
+      }
+      const parSpread = rpv01 > 1e-15 ? pvProt / rpv01 : 0.0;
+      return {
+        pv_prot: pvProt, rpv01: rpv01, par_spread: parSpread,
+        par_spread_bps: parSpread * 10000.0, survival_T: q, cum_pd_T: 1.0 - q
+      };
+    }
+
+    function cdsBootstrapHazards(pillars, spreadsBps, recovery, r, freq) {
+      freq = freq || 4;
+      const pillarsF = pillars.map(Number);
+      const spreadsDec = spreadsBps.map(function (s) { return Number(s) / 10000.0; });
+      const m = pillarsF.length;
+      const dt = 1.0 / freq;
+      const lambdas = [], survivals = [], pvProts = [], rpv01s = [], residuals = [];
+      let noArbOk = true, cumProt = 0.0, cumRpv01 = 0.0, qPrev = 1.0, tPrev = 0.0;
+
+      for (let idx = 0; idx < m; idx++) {
+        const tCur = pillarsF[idx];
+        const sTarget = spreadsDec[idx];
+        const nSeg = Math.round((tCur - tPrev) * freq);
+
+        function segObj(lamVal) {
+          let qLoc = qPrev, pLoc = cumProt, rLoc = cumRpv01;
+          for (let k = 0; k < nSeg; k++) {
+            const ta = tPrev + k * dt;
+            const tb = ta + dt;
+            const iv = intervalCdsIntegrals(ta, tb, lamVal, qLoc, r, recovery);
+            pLoc += iv[0]; rLoc += iv[1]; qLoc = iv[2];
+          }
+          return [pLoc - sTarget * rLoc, pLoc, rLoc, qLoc];
+        }
+
+        const fLoRes = segObj(0.0);
+        let lamSol = 0.0;
+        if (fLoRes[0] > 1e-14) {
+          noArbOk = false;
+          lamSol = 0.0;
+        } else {
+          let lo = 0.0;
+          let hi = Math.max(0.05, 2.0 * sTarget / Math.max(1e-6, 1.0 - recovery));
+          let fHi = segObj(hi)[0];
+          for (let ex = 0; ex < 40; ex++) {
+            if (fHi >= 0.0) break;
+            hi *= 2.0;
+            fHi = segObj(hi)[0];
+          }
+          let a = lo, b = hi, fa = fLoRes[0], fb = fHi;
+          let c = a, fc = fa, dStep = b - a, eStep = dStep;
+          for (let it = 0; it < 100; it++) {
+            if ((fb > 0.0 && fc > 0.0) || (fb < 0.0 && fc < 0.0)) {
+              c = a; fc = fa; dStep = eStep = b - a;
+            }
+            if (Math.abs(fc) < Math.abs(fb)) {
+              a = b; b = c; c = a;
+              fa = fb; fb = fc; fc = fa;
+            }
+            const tolB = 2e-15 * Math.abs(b) + 1e-15;
+            const xm = 0.5 * (c - b);
+            if (Math.abs(xm) <= tolB || Math.abs(fb) <= 1e-15) break;
+            if (Math.abs(eStep) >= tolB && Math.abs(fa) > Math.abs(fb)) {
+              const sR = fb / fa;
+              let pQ, qQ;
+              if (a === c) {
+                pQ = 2.0 * xm * sR;
+                qQ = 1.0 - sR;
+              } else {
+                qQ = fa / fc;
+                const rQ = fb / fc;
+                pQ = sR * (2.0 * xm * qQ * (qQ - rQ) - (b - a) * (rQ - 1.0));
+                qQ = (qQ - 1.0) * (rQ - 1.0) * (sR - 1.0);
+              }
+              if (pQ > 0.0) qQ = -qQ;
+              pQ = Math.abs(pQ);
+              if (2.0 * pQ < Math.min(3.0 * xm * qQ - Math.abs(tolB * qQ), Math.abs(eStep * qQ))) {
+                eStep = dStep;
+                dStep = pQ / qQ;
+              } else {
+                dStep = xm; eStep = dStep;
+              }
+            } else {
+              dStep = xm; eStep = dStep;
+            }
+            a = b; fa = fb;
+            if (Math.abs(dStep) > tolB) b += dStep;
+            else b += (xm >= 0.0 ? tolB : -tolB);
+            fb = segObj(b)[0];
+          }
+          lamSol = b;
+        }
+        const sol = segObj(lamSol);
+        cumProt = sol[1]; cumRpv01 = sol[2]; qPrev = sol[3];
+        lambdas.push(lamSol);
+        survivals.push(qPrev);
+        pvProts.push(cumProt);
+        rpv01s.push(cumRpv01);
+        residuals.push(Math.abs(sol[0]));
+        tPrev = tCur;
+      }
+
+      const maxT = pillarsF[m - 1];
+      const nGrid = Math.round(maxT * 12);
+      const curveGrid = [];
+      let cumLam = 0.0, pIdx = 0;
+      for (let g = 0; g <= nGrid; g++) {
+        const t = g / 12.0;
+        if (g > 0) {
+          const tMid = (g - 0.5) / 12.0;
+          while (pIdx < m - 1 && tMid > pillarsF[pIdx] + 1e-12) pIdx++;
+          cumLam += lambdas[pIdx] / 12.0;
+        }
+        let hIdx = 0;
+        while (hIdx < m - 1 && t > pillarsF[hIdx] + 1e-12) hIdx++;
+        const qt = Math.exp(-cumLam);
+        curveGrid.push({ t: t, hazard: lambdas[hIdx], survival: qt, cum_pd: 1.0 - qt });
+      }
+
+      let maxRes = 0.0;
+      for (let i = 0; i < residuals.length; i++) if (residuals[i] > maxRes) maxRes = residuals[i];
+      return {
+        pillars: pillarsF, spreads_bps: spreadsBps.map(Number), recovery: recovery, r: r,
+        lambdas: lambdas, survivals: survivals,
+        cum_pds: survivals.map(function (q) { return 1.0 - q; }),
+        pv_prots: pvProts, rpv01s: rpv01s, residuals: residuals,
+        max_pricing_residual: maxRes, no_arb_ok: noArbOk, curve_grid: curveGrid
+      };
+    }
+
+    function cdsPriceTrade(pillars, spreadsBps, recovery, r, notional, tradeTenor, runningCouponBps, freq) {
+      notional = (notional === undefined || notional === null) ? 10000000.0 : Number(notional);
+      tradeTenor = (tradeTenor === undefined || tradeTenor === null) ? 5.0 : Number(tradeTenor);
+      runningCouponBps = (runningCouponBps === undefined || runningCouponBps === null) ? 100.0 : Number(runningCouponBps);
+      freq = freq || 4;
+
+      const boot = cdsBootstrapHazards(pillars, spreadsBps, recovery, r, freq);
+      const legs = cdsLegsFromHazards(boot.pillars, boot.lambdas, tradeTenor, recovery, r, freq);
+      const cStd = runningCouponBps / 10000.0;
+      const parSpread = legs.par_spread;
+      const rpv01 = legs.rpv01;
+      const pvProt = legs.pv_prot;
+      const pvPremPar = parSpread * rpv01;
+      const upfrontPct = pvProt - cStd * rpv01;
+      const upfrontFormulaPct = (parSpread - cStd) * rpv01;
+      const mtmUsd = notional * upfrontPct;
+
+      const bumped = spreadsBps.map(function (s) { return Number(s) + 1.0; });
+      const bootUp = cdsBootstrapHazards(pillars, bumped, recovery, r, freq);
+      const legsUp = cdsLegsFromHazards(bootUp.pillars, bootUp.lambdas, tradeTenor, recovery, r, freq);
+      const mtmUpUsd = notional * (legsUp.pv_prot - cStd * legsUp.rpv01);
+      const cs01Usd = mtmUpUsd - mtmUsd;
+      const cs01AnalyticUsd = notional * rpv01 * 1e-4;
+      const jtdUsd = notional * (1.0 - recovery) - mtmUsd;
+
+      const pillarRows = boot.pillars.map(function (tp, i) {
+        const sDec = boot.spreads_bps[i] / 10000.0;
+        return {
+          tenor: tp,
+          spread_bps: boot.spreads_bps[i],
+          hazard_pct: boot.lambdas[i] * 100.0,
+          survival_pct: boot.survivals[i] * 100.0,
+          cum_pd_pct: boot.cum_pds[i] * 100.0,
+          rpv01: boot.rpv01s[i],
+          pv_prot_pct: boot.pv_prots[i] * 100.0,
+          upfront_pct: (sDec - cStd) * boot.rpv01s[i] * 100.0,
+          residual: boot.residuals[i]
+        };
+      });
+
+      return {
+        bootstrap: boot, trade_tenor: tradeTenor, notional: notional,
+        running_coupon_bps: runningCouponBps, recovery: recovery, r: r,
+        par_spread: parSpread, par_spread_bps: parSpread * 10000.0,
+        rpv01: rpv01, pv_prot: pvProt, pv_prem_par: pvPremPar,
+        pricing_residual: Math.abs(pvProt - pvPremPar),
+        upfront_pct: upfrontPct, upfront_points: upfrontPct * 100.0,
+        upfront_formula_diff: Math.abs(upfrontPct - upfrontFormulaPct),
+        mtm_usd: mtmUsd, cs01_usd: cs01Usd, cs01_analytic_usd: cs01AnalyticUsd,
+        jtd_usd: jtdUsd, survival_T: legs.survival_T, cum_pd_T: legs.cum_pd_T,
+        approx_hazard: parSpread / Math.max(1e-9, 1.0 - recovery),
+        pillar_rows: pillarRows
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. One-Factor Gaussian Copula & Student-t Copula CDO Tranche Engine
+    // -------------------------------------------------------------------------
+    function binomialPmfRecursive(n, p) {
+      const dist = new Array(n + 1).fill(0.0);
+      if (p <= 0.0) { dist[0] = 1.0; return dist; }
+      if (p >= 1.0) { dist[n] = 1.0; return dist; }
+      const q = 1.0 - p;
+      dist[0] = 1.0;
+      for (let i = 1; i <= n; i++) {
+        for (let k = i; k >= 1; k--) {
+          dist[k] = dist[k] * q + dist[k - 1] * p;
+        }
+        dist[0] *= q;
+      }
+      return dist;
+    }
+
+    function binomialPmfModeAnchored(n, p) {
+      const out = new Array(n + 1).fill(0.0);
+      if (p <= 0.0) { out[0] = 1.0; return out; }
+      if (p >= 1.0) { out[n] = 1.0; return out; }
+      const q = 1.0 - p;
+      let mode = Math.floor((n + 1) * p);
+      if (mode > n) mode = n;
+      const logPm = lgammaExact(n + 1.0) - lgammaExact(mode + 1.0) - lgammaExact(n - mode + 1.0) +
+                    mode * Math.log(p) + (n - mode) * Math.log(q);
+      const pm = Math.exp(logPm);
+      out[mode] = pm;
+      const ratioUp = p / q;
+      const ratioDn = q / p;
+      let val = pm;
+      for (let k = mode; k < n; k++) {
+        val *= ((n - k) / (k + 1.0)) * ratioUp;
+        out[k + 1] = val;
+        if (val < 1e-300) break;
+      }
+      val = pm;
+      for (let k = mode; k > 0; k--) {
+        val *= (k / (n - k + 1.0)) * ratioDn;
+        out[k - 1] = val;
+        if (val < 1e-300) break;
+      }
+      return out;
+    }
+
+    function riskFreeAnnuity(T, r, freq) {
+      freq = freq || 4;
+      const dt = 1.0 / freq;
+      const nSteps = Math.round(T * freq);
+      let s = 0.0;
+      for (let k = 0; k < nSteps; k++) s += dt * Math.exp(-r * (k + 1) * dt);
+      return s;
+    }
+
+    function trancheFairSpreadAndUpfront(elTranchePct, T, r, freq, runningCouponBps) {
+      freq = freq || 4;
+      runningCouponBps = runningCouponBps || 500.0;
+      if (elTranchePct <= 1e-15) {
+        return { fair_spread_bps: 0.0, rpv01: riskFreeAnnuity(T, r, freq), upfront_500_pct: 0.0 };
+      }
+      const elClamped = elTranchePct >= 1.0 - 1e-12 ? (1.0 - 1e-12) : elTranchePct;
+      const lamEff = -Math.log(1.0 - elClamped) / T;
+      const legs = cdsLegsFromHazards([T], [lamEff], T, 0.0, r, freq);
+      const c500 = runningCouponBps / 10000.0;
+      return {
+        fair_spread_bps: legs.par_spread_bps,
+        rpv01: legs.rpv01,
+        upfront_500_pct: (legs.pv_prot - c500 * legs.rpv01) * 100.0
+      };
+    }
+
+    function summarizeLossPmf(lossPmf, nNames, recovery, T, r, tranches, pdTrue) {
+      const lgd = 1.0 - recovery;
+      let meanLoss = 0.0, meanLoss2 = 0.0, pmfSum = 0.0;
+      for (let k = 0; k <= nNames; k++) {
+        const prob = lossPmf[k];
+        const lk = lgd * (k / nNames);
+        pmfSum += prob;
+        meanLoss += prob * lk;
+        meanLoss2 += prob * lk * lk;
+      }
+      const stdLoss = Math.sqrt(Math.max(0.0, meanLoss2 - meanLoss * meanLoss));
+
+      let cum = 0.0, var99 = 0.0, es99Num = 0.0, es99Den = 0.0, foundVar = false;
+      const alpha = 0.99;
+      for (let k = 0; k <= nNames; k++) {
+        const prob = lossPmf[k];
+        const lk = lgd * (k / nNames);
+        cum += prob;
+        if (!foundVar && cum >= alpha) {
+          var99 = lk;
+          foundVar = true;
+          const tailPart = cum - alpha;
+          if (tailPart > 0.0) { es99Num += tailPart * lk; es99Den += tailPart; }
+        } else if (foundVar) {
+          es99Num += prob * lk;
+          es99Den += prob;
+        }
+      }
+      const es99 = es99Den > 1e-15 ? es99Num / es99Den : var99;
+
+      const trancheResults = [];
+      let sumTrancheEl = 0.0;
+      for (let i = 0; i < tranches.length; i++) {
+        const tr = tranches[i];
+        const att = tr.att, det = tr.det, width = det - att;
+        let elPort = 0.0, probAttach = 0.0, probDetach = 0.0;
+        for (let k = 0; k <= nNames; k++) {
+          const prob = lossPmf[k];
+          const lk = lgd * (k / nNames);
+          if (lk > att + 1e-15) {
+            probAttach += prob;
+            if (lk >= det - 1e-15) {
+              probDetach += prob;
+              elPort += prob * width;
+            } else {
+              elPort += prob * (lk - att);
+            }
+          }
+        }
+        const elPct = width > 0.0 ? elPort / width : 0.0;
+        sumTrancheEl += elPort;
+        const sp = trancheFairSpreadAndUpfront(elPct, T, r);
+        trancheResults.push({
+          id: tr.id, name: tr.name, label: tr.label, rating: tr.rating,
+          att: att, det: det, width: width,
+          el_portfolio: elPort, el_tranche_pct: elPct,
+          fair_spread_bps: sp.fair_spread_bps, rpv01: sp.rpv01,
+          upfront_500_pct: sp.upfront_500_pct,
+          prob_attach: probAttach, prob_detach: probDetach
+        });
+      }
+
+      const ssAtt = 0.15, ssDet = 1.00, ssWidth = ssDet - ssAtt;
+      let ssElPort = 0.0, ssProbAtt = 0.0;
+      for (let k = 0; k <= nNames; k++) {
+        const prob = lossPmf[k];
+        const lk = lgd * (k / nNames);
+        if (lk > ssAtt + 1e-15) {
+          ssProbAtt += prob;
+          ssElPort += prob * Math.min(ssWidth, lk - ssAtt);
+        }
+      }
+      const ssElPct = ssElPort / ssWidth;
+      const ssSp = trancheFairSpreadAndUpfront(ssElPct, T, r);
+      const analyticEl = lgd * pdTrue;
+
+      return {
+        n_names: nNames, pd: pdTrue, recovery: recovery, T: T, r: r,
+        loss_pmf: lossPmf.slice(), pmf_sum: pmfSum,
+        expected_portfolio_loss: meanLoss, analytic_portfolio_loss: analyticEl,
+        quadrature_el_err: Math.abs(meanLoss - analyticEl),
+        sum_tranche_el: sumTrancheEl,
+        conservation_err: Math.abs(sumTrancheEl - meanLoss),
+        portfolio_loss_std: stdLoss, var_99: var99, es_99: es99,
+        tranches: trancheResults,
+        super_senior_15_100: {
+          att: ssAtt, det: ssDet, width: ssWidth,
+          el_portfolio: ssElPort, el_tranche_pct: ssElPct,
+          fair_spread_bps: ssSp.fair_spread_bps, prob_attach: ssProbAtt
+        }
+      };
+    }
+
+    function vasicekLhpTranches(pd, rho, recovery, T, r, tranches) {
+      recovery = (recovery === undefined || recovery === null) ? 0.40 : recovery;
+      T = (T === undefined || T === null) ? 5.0 : T;
+      r = (r === undefined || r === null) ? 0.045 : r;
+      const trList = tranches || STANDARD_CDX_TRANCHES;
+      const lgd = 1.0 - recovery;
+      const c = normInvCdf(pd);
+      const outTranches = [];
+      let sumEl = 0.0;
+
+      if (rho <= 1e-12) {
+        const lDet = lgd * pd;
+        for (let i = 0; i < trList.length; i++) {
+          const tr = trList[i];
+          const width = tr.det - tr.att;
+          const elPort = Math.max(0.0, Math.min(lDet, tr.det) - tr.att);
+          const elPct = elPort / width;
+          sumEl += elPort;
+          const sp = trancheFairSpreadAndUpfront(elPct, T, r);
+          outTranches.push({ id: tr.id, label: tr.label, el_portfolio: elPort, el_tranche_pct: elPct, fair_spread_bps: sp.fair_spread_bps });
+        }
+        return { expected_portfolio_loss: lDet, sum_tranche_el: sumEl, conservation_err: Math.abs(sumEl - lDet), tranches: outTranches };
+      }
+
+      const sr = Math.sqrt(rho);
+      const s1 = Math.sqrt(1.0 - rho);
+      const gl = gaussLegendre(48);
+
+      function lhpZ(lossLevel) {
+        if (lossLevel <= 0.0) return 12.0;
+        if (lossLevel >= lgd) return -12.0;
+        return (c - s1 * normInvCdf(lossLevel / lgd)) / sr;
+      }
+
+      for (let i = 0; i < trList.length; i++) {
+        const tr = trList[i];
+        const att = tr.att, det = tr.det, width = det - att;
+        let elPort = 0.0;
+        if (att < lgd) {
+          const effDet = Math.min(det, lgd);
+          const zA = Math.min(12.0, Math.max(-12.0, lhpZ(att)));
+          const zD = Math.min(12.0, Math.max(-12.0, lhpZ(effDet)));
+          const elWipe = (det <= lgd ? width : (effDet - att)) * normCdf(zD);
+          let elPart = 0.0;
+          if (zA > zD + 1e-15) {
+            const half = 0.5 * (zA - zD);
+            const mid = 0.5 * (zA + zD);
+            for (let q = 0; q < gl.xs.length; q++) {
+              const z = mid + half * gl.xs[q];
+              const lz = lgd * normCdf((c - sr * z) / s1);
+              elPart += half * gl.ws[q] * Math.max(0.0, lz - att) * normPdf(z);
+            }
+          }
+          elPort = elWipe + elPart;
+        }
+        const elPct = elPort / width;
+        sumEl += elPort;
+        const sp = trancheFairSpreadAndUpfront(elPct, T, r);
+        outTranches.push({ id: tr.id, label: tr.label, el_portfolio: elPort, el_tranche_pct: elPct, fair_spread_bps: sp.fair_spread_bps });
+      }
+      const analyticEl = lgd * pd;
+      return { expected_portfolio_loss: analyticEl, sum_tranche_el: sumEl, conservation_err: Math.abs(sumEl - analyticEl), tranches: outTranches };
+    }
+
+    function cdoGaussianCopula(pd, rho, recovery, nNames, T, r, tranches, useRecursive, nQuad) {
+      recovery = (recovery === undefined || recovery === null) ? 0.40 : Number(recovery);
+      nNames = nNames || 125;
+      T = (T === undefined || T === null) ? 5.0 : Number(T);
+      r = (r === undefined || r === null) ? 0.045 : Number(r);
+      const trList = tranches || STANDARD_CDX_TRANCHES;
+      if (useRecursive === undefined) useRecursive = true;
+      nQuad = nQuad || 100;
+
+      const pmfFn = useRecursive ? binomialPmfRecursive : binomialPmfModeAnchored;
+      let lossPmf;
+      if (rho <= 1e-12) {
+        lossPmf = pmfFn(nNames, pd);
+      } else {
+        const c = normInvCdf(pd);
+        const sr = Math.sqrt(rho);
+        const s1 = Math.sqrt(1.0 - rho);
+        const gh = gaussHermiteNormal(nQuad);
+        lossPmf = new Array(nNames + 1).fill(0.0);
+        for (let q = 0; q < gh.zs.length; q++) {
+          const w = gh.ws[q];
+          if (w < 1e-300) continue;
+          const pCond = normCdf((c - sr * gh.zs[q]) / s1);
+          const cPmf = pmfFn(nNames, pCond);
+          for (let k = 0; k <= nNames; k++) lossPmf[k] += w * cPmf[k];
+        }
+      }
+      const res = summarizeLossPmf(lossPmf, nNames, recovery, T, r, trList, pd);
+      res.model = 'gaussian';
+      res.rho = rho;
+      res.tail_dependence = 0.0;
+      res.lhp = vasicekLhpTranches(pd, rho, recovery, T, r, trList);
+      return res;
+    }
+
+    function cdoStudentTCopula(pd, rho, nu, recovery, nNames, T, r, tranches, nQuadZ, nQuadW) {
+      nu = (nu === undefined || nu === null) ? 4.0 : Number(nu);
+      recovery = (recovery === undefined || recovery === null) ? 0.40 : Number(recovery);
+      nNames = nNames || 125;
+      T = (T === undefined || T === null) ? 5.0 : Number(T);
+      r = (r === undefined || r === null) ? 0.045 : Number(r);
+      const trList = tranches || STANDARD_CDX_TRANCHES;
+      nQuadZ = nQuadZ || 64;
+      nQuadW = nQuadW || 40;
+
+      const cT = studentTInvCdf(pd, nu);
+      const sr = Math.sqrt(rho);
+      const s1 = Math.sqrt(1.0 - rho);
+      const chi = chiScaleQuad(nu, nQuadW);
+      const gh = gaussHermiteNormal(nQuadZ);
+      const lossPmf = new Array(nNames + 1).fill(0.0);
+
+      if (rho <= 1e-12) {
+        for (let i = 0; i < chi.scales.length; i++) {
+          const ws = chi.weights[i];
+          if (ws < 1e-300) continue;
+          const pCond = normCdf(cT * chi.scales[i]);
+          const cPmf = binomialPmfModeAnchored(nNames, pCond);
+          for (let k = 0; k <= nNames; k++) lossPmf[k] += ws * cPmf[k];
+        }
+      } else {
+        for (let i = 0; i < chi.scales.length; i++) {
+          const ws = chi.weights[i];
+          if (ws < 1e-300) continue;
+          const cEff = cT * chi.scales[i];
+          for (let q = 0; q < gh.zs.length; q++) {
+            const wTot = ws * gh.ws[q];
+            if (wTot < 1e-300) continue;
+            const pCond = normCdf((cEff - sr * gh.zs[q]) / s1);
+            const cPmf = binomialPmfModeAnchored(nNames, pCond);
+            for (let k = 0; k <= nNames; k++) lossPmf[k] += wTot * cPmf[k];
+          }
+        }
+      }
+
+      const res = summarizeLossPmf(lossPmf, nNames, recovery, T, r, trList, pd);
+      res.model = 'student_t';
+      res.rho = rho;
+      res.nu = nu;
+      res.tail_dependence = studentTTailDependence(rho, nu);
+      return res;
+    }
+
+    function cdoCorrelationSweep(pd, recovery, nNames, T, r, rhos) {
+      recovery = (recovery === undefined || recovery === null) ? 0.40 : Number(recovery);
+      nNames = nNames || 125;
+      T = (T === undefined || T === null) ? 5.0 : Number(T);
+      r = (r === undefined || r === null) ? 0.045 : Number(r);
+      if (!rhos) {
+        rhos = [];
+        for (let i = 0; i <= 34; i++) rhos.push(Math.round(i * 25) / 1000);
+      }
+      const pts = [];
+      for (let i = 0; i < rhos.length; i++) {
+        const rho = rhos[i];
+        const g = cdoGaussianCopula(pd, rho, recovery, nNames, T, r, STANDARD_CDX_TRANCHES, false, 80);
+        const byId = Object.create(null);
+        for (let j = 0; j < g.tranches.length; j++) byId[g.tranches[j].id] = g.tranches[j];
+        pts.push({
+          rho: rho,
+          equity_el_pct: byId.equity.el_tranche_pct,
+          jr_mezz_el_pct: byId.jr_mezz.el_tranche_pct,
+          sr_mezz_el_pct: byId.sr_mezz.el_tranche_pct,
+          senior_el_pct: byId.senior.el_tranche_pct,
+          super_sr_el_pct: byId.super_sr.el_tranche_pct,
+          super_15_100_el_pct: g.super_senior_15_100.el_tranche_pct,
+          equity_spread_bps: byId.equity.fair_spread_bps,
+          jr_mezz_spread_bps: byId.jr_mezz.fair_spread_bps,
+          senior_spread_bps: byId.senior.fair_spread_bps,
+          super_sr_spread_bps: byId.super_sr.fair_spread_bps,
+          super_15_100_spread_bps: g.super_senior_15_100.fair_spread_bps
+        });
+      }
+      return pts;
+    }
+
+    root.CreditCdoEngine = {
+      STANDARD_CDX_TRANCHES: STANDARD_CDX_TRANCHES,
+      erfcExact: erfcExact,
+      erfExact: erfExact,
+      normPdf: normPdf,
+      normCdf: normCdf,
+      normInvCdf: normInvCdf,
+      lgammaExact: lgammaExact,
+      betaincReg: betaincReg,
+      studentTPdf: studentTPdf,
+      studentTCdf: studentTCdf,
+      studentTInvCdf: studentTInvCdf,
+      studentTTailDependence: studentTTailDependence,
+      gaussHermiteNormal: gaussHermiteNormal,
+      gaussLegendre: gaussLegendre,
+      chiScaleQuad: chiScaleQuad,
+      mertonForward: mertonForward,
+      mertonInverseKmv: mertonInverseKmv,
+      mertonLeverageCurve: mertonLeverageCurve,
+      cdsLegsFromHazards: cdsLegsFromHazards,
+      cdsBootstrapHazards: cdsBootstrapHazards,
+      cdsPriceTrade: cdsPriceTrade,
+      binomialPmfRecursive: binomialPmfRecursive,
+      binomialPmfModeAnchored: binomialPmfModeAnchored,
+      vasicekLhpTranches: vasicekLhpTranches,
+      cdoGaussianCopula: cdoGaussianCopula,
+      cdoStudentTCopula: cdoStudentTCopula,
+      cdoCorrelationSweep: cdoCorrelationSweep
+    };
+  })(typeof globalThis !== 'undefined' ? globalThis : window);
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE STUDIO UI, i18n, HiDPI DEBOUNCED CANVASES & PRESETS       -->
+  <!-- ===================================================================== -->
+  <script id="credit-cdo-ui">
+  (function () {
+    'use strict';
+    const E = window.CreditCdoEngine;
+
+    const I18N = {
+      zh: {
+        nav_back: '← Studio',
+        brand_title: 'M38 · CREDIT & CDO COPULA LAB',
+        hero_kicker: 'MODULE 38 · 机构级 FICC 信用衍生品与结构化信用实验室',
+        hero_title: '信用衍生品、Merton 违约距离与 2008 高斯 Copula CDO 危机实验室',
+        hero_sub: '与 Module 25 无风险利率曲线共同构成机构 FICC 定价双柱：从公司股权看涨期权结构模型（Merton / KMV 反推）、单名 CDS 违约强度自助法（CS01 & JTD），直击 2008 华尔街危机核心——高斯 Copula 相关性飙升与零尾部相关性如何让“AAA”超优先级 CDO 瞬间爆仓。',
+        tab1_title: 'Merton 违约距离 & KMV 反推',
+        tab1_sub: '股权 = 资产看涨期权 · 2D 牛顿反解 (V0, σV)',
+        tab2_title: 'CDS 违约强度自助法 & CS01 / JTD',
+        tab2_sub: '分段常违约强度 λ(t) · 生存曲线 Q(t) · 首付款',
+        tab3_title: '高斯 Copula vs Student-t CDO 分层危机',
+        tab3_sub: 'N=125 精确二项卷积 · 相关性悖论 · AAA 尾部爆雷',
+        presets_lbl: '经典情境预设',
+        mp_ig: 'AA 低杠杆堡垒', mp_bbb: 'BBB 投资级企业', mp_hy: 'BB 高收益 LBO', mp_dist: 'CCC 违约悬崖边缘',
+        mk_eq: '股权看涨期权 E', mk_debt: '风险债务价值 B', mk_dd: '违约距离 DD (RN)',
+        mk_pd: '违约概率 PD (RN)', mk_spread: '隐含信用利差 s', mk_vol: '股权波动率 σE',
+        m_params_hdr: '公司资产负债表参数',
+        sl_v0: '资产价值 V0 ($M)', sl_d: '到期债务面值 D ($M)', sl_t: '债务到期期限 T (年)',
+        sl_sigv: '资产波动率 σV (%)', sl_r: '无风险利率 r (%)', sl_mu: '资产真实漂移 μ (%)',
+        kmv_hdr: "Moody's KMV 逆向校准器",
+        kmv_desc: '输入公开股价市值 E 与股权波动率 σE，反解隐含资产价值 V0 与 σV',
+        kmv_e_lbl: '股权市值 E ($M)', kmv_sige_lbl: '股权波动率 σE (%)',
+        kmv_solve: '反解 (V0, σV)', kmv_apply: '同步回模型',
+        ch1a_title: '到期资产对数正态分布 vs 债务违约壁垒 D',
+        ch1b_title: '信用利差与违约概率 vs 杠杆率 D/V0',
+        lg_rn_pdf: '风险中性 Q', lg_phys_pdf: '真实测度 P', lg_def_tail: '违约尾部 V_T < D',
+        lg_spread: '利差 (bps)', lg_pd: 'PD_RN (%)',
+        m_tbl_title: '结构信用估值与期限违约距离对照表',
+        mt_h1: '指标 / 期限', mt_h2: '风险中性测度 (Q)', mt_h3: '真实物理测度 (P)', mt_h4: '结构含义',
+        guide_kicker: 'PLAIN-LANGUAGE INSTITUTIONAL BRIEF · 人话拆解',
+        g1_t1: '1. 股票本质是一张看涨期权',
+        g1_p1: '有限责任制度下，到期如果公司资产 V_T 大于债务 D，股东还债拿走剩余 V_T − D；如果 V_T < D，股东直接宣布破产，损失封顶为 0。这就是一张执行价等于债务面值 D 的欧式看涨期权，而债权人等于买了无风险国债同时卖出一张“违约看跌期权”。',
+        g1_t2: '2. 违约距离 DD 与信用利差悬崖',
+        g1_p2: 'DD 衡量公司资产距离破产线还有多少个标准差。杠杆率 D/V0 低于 50% 时利差几乎趴在地板上；一旦杠杆冲过 75% 或资产波动率飙升，隐含利差会像期权 Gamma 一样陡峭拉升，形成“信用悬崖”。',
+        g1_t3: '3. 为什么穆迪 KMV 要用 2D 牛顿反推？',
+        g1_p3: '现实中没人能直接看到公司全部资产的市场价值 V0 和波动率 σV，只能看到公开股票市值 E 与股价波动率 σE。联立期权定价与伊藤引理波动率方程，用 2D 牛顿法可在 5 步内反解出真实资产安全垫，比评级机构提前数月预警违约。',
+        cds_presets_lbl: '信用曲线形态预设',
+        cp_ig: 'IG AA/BBB 正常陡峭', cp_hy: 'HY BB 高收益曲线', cp_ccc: 'CCC 困境倒挂曲线!',
+        ck_par: 'Par CDS 利差', ck_rpv01: '风险年金 RPV01', ck_upf: '首付比例 Upfront',
+        ck_cs01: '信用久期 CS01', ck_jtd: '瞬时违约跳变 JTD', ck_shape: '曲线形态',
+        cds_curve_hdr: 'CDS 利差期限结构 (bps)', cds_trade_hdr: '合约与市场假设',
+        sl_rec: '回收率 Recovery R (%)', sl_cdsr: '无风险贴现率 r (%)', sl_notional: '名义本金 Notional ($M)',
+        cds_cpn_lbl: 'ISDA 标准票息 Running Coupon', cds_tenor_lbl: '估值期限 Trade Maturity',
+        ch2a_title: 'CDS 信用利差期限结构 (1Y – 10Y)',
+        ch2b_title: '自助法远期违约强度 λ(t) & 生存概率 Q(t)',
+        lg_cds_par: 'Par 利差 (bps)', lg_cds_std: '标准票息 c_std', lg_haz: '远期 λ(t) (% p.a.)', lg_surv: '生存概率 Q(t) (%)',
+        cds_tbl_title: '自助法节点台账 (精确季度保费 + 连续违约保护积分)',
+        ct_h1: '期限', ct_h2: 'Par 利差 (bp)', ct_h3: '远期 λ(t)', ct_h4: '生存率 Q(T)',
+        ct_h5: '累计违约 PD', ct_h7: '保护腿 PV', ct_h8: '首付 Upfront', ct_h9: '定价残差',
+        g2_t1: '1. 为什么困境公司 CDS 曲线会“倒挂”？',
+        g2_p1: '正常企业越远越难预测，利差越长越高；但濒临破产的公司（CCC）眼下 1 年内资金链断裂概率最高，如果熬过前两年往往已债务重组“上岸”，所以 1Y 利差高于 10Y，反推出首年远期违约强度 λ1 暴涨。',
+        g2_t2: '2. 什么是 Upfront 首付款与 RPV01？',
+        g2_p2: '2009 年 ISDA 改革后，所有北美 CDS 强制用 100bp（IG）或 500bp（HY）固定票息交易。市场公允利差 s 与标准票息的差额乘以风险年金 RPV01，在成交首日一次性现金结算，这就是 Upfront（正数表示买保护方先付现金）。',
+        g2_t3: '3. CS01 vs JTD：两种截然不同的风险',
+        g2_p3: 'CS01 是利差平行上移 1bp 带来的逐日盯市盈亏（类似债券 DV01）；JTD（瞬时违约跳变）则是明天突然暴雷时拿到的赔付 N·(1−R) 减去已经浮盈在账上的 MtM——困境名字因为首付已很高，剩余 JTD 反而收窄。',
+        cdo_presets_lbl: '2008 危机预设 (N = 125 CDX.IG)',
+        cdo_p1: '2007 危机前平静 (ρ=0.15)', cdo_p2: '纯相关性冲击 (PD不变, ρ=0.60)',
+        cdo_p3: '2008 雷曼崩盘 (PD=8%, ρ=0.60)', cdo_p4: '系统性尾部熔断 (ρ=0.75)',
+        dk_port: '组合期望总损失', dk_eq: '股权层 0–3% · 做多 ρ', dk_sr: '优先级 10–15% · AA',
+        dk_ss: '超优先 "AAA" (15–30%)', dk_ss100: '合并 AAA (15–100%)', dk_tail: '尾部相关性 λU',
+        cdo_params_hdr: 'Copula 资产池参数 (N = 125)',
+        sl_rho: '系统相关性 Correlation ρ', sl_pd: '单名 5Y 违约概率 PD (%)',
+        sl_cdo_rec: '组合回收率 Recovery R (%)', sl_nu: 'Student-t 自由度 ν (厚尾)', sl_cdo_t: '合约期限 T (年)',
+        crisis_box_hdr: '相关性悖论与模型盲区诊断',
+        cb_mult: 'AAA 较 ρ=0.15 膨胀', cb_tgap: 't(ν) / Gauss 低估倍数',
+        cb_eqdelta: 'Equity 较 ρ=0.15 变化', cb_avgsp: '隐含单名平均利差',
+        ch3a_title: '组合损失分布 P(L = k/N)：高斯 vs Student-t',
+        ch3b_title: '相关性悖论扫描 (ρ: 0.00 → 0.85)',
+        cdo_tbl_title: 'CDX.IG N=125 分层瀑布定价表 (高斯精确卷积 · Vasicek LHP · Student-t 厚尾)',
+        dt_h1: '分层 Tranche', dt_h2: '评级', dt_h3: '高斯 N=125 EL%',
+        dt_h5: '高斯利差 (bp)', dt_h6: 'Student-t EL%', dt_h7: 'Student-t 利差',
+        dt_h8: 't / 高斯 倍数', dt_h9: '击穿概率 P(>A)',
+        g3_t1: '1. 总损失守恒：相关性不造风险，只搬运风险',
+        g3_p1: '无论相关性 ρ 怎么调，整个 125 只债券组合的期望总损失永远严格等于 (1−R)·PD，各分层加权期望损失之和恒等于组合总损失。相关性改变的只是损失分布的胖瘦：ρ 越低越像钟形，ρ 越高越呈“要么全安好、要么一起崩”的双峰。',
+        g3_t2: '2. 相关性悖论：为何 ρ 暴涨反倒救了最毒的股权层？',
+        g3_p2: '股权层 (0–3%) 只扛前几笔违约：独立时几乎必然掉进 2–3 笔违约导致亏损；但当 ρ 飙升，极端好年景“0 违约”概率上升，而崩盘时损失超出 3% 后全由上层买单！因此股权层天然“做多相关性”，而“AAA”超优先级天然“裸空相关性”，ρ 从 0.15 跳到 0.60 会让 AAA 损失膨胀数十至上百倍。',
+        g3_t3: '3. 高斯 Copula 的致命盲点：λU = 0',
+        g3_p3: '高斯 Copula 在数学上有一个反直觉性质：只要 ρ < 1，极端尾部联合违约系数 λU 恒等于 0——它默认危机最惨烈时资产反而会分道扬镳。换用自由度 ν=4 的 Student-t Copula 引入正尾部相关性后，即便在 2007 平静参数下，AAA 超优先级的真实风险也是高斯模型的几十倍。'
+      },
+      en: {
+        nav_back: '← Studio',
+        brand_title: 'M38 · CREDIT & CDO COPULA LAB',
+        hero_kicker: 'MODULE 38 · INSTITUTIONAL FICC CREDIT QUANT STACK',
+        hero_title: 'Credit Derivatives, Merton Default Distance & 2008 Gaussian Copula CDO Crisis Lab',
+        hero_sub: 'Completes the institutional FICC stack alongside Module 25 NSS Yield Curve: Merton structural default distance & Moody\'s KMV 2D Newton calibration, ISDA single-name CDS hazard bootstrapping (CS01 & JTD), and exact N=125 Gaussian vs Student-t Copula CDO tranche crisis analytics.',
+        tab1_title: 'Merton Structural & KMV Calibration',
+        tab1_sub: 'Equity = Call on Firm Assets · 2D Newton (V0, σV)',
+        tab2_title: 'Single-Name CDS Bootstrap & CS01 / JTD',
+        tab2_sub: 'Piecewise-Constant λ(t) · Survival Q(t) · Upfront',
+        tab3_title: '2008 Gaussian vs Student-t Copula CDO Lab',
+        tab3_sub: 'Exact N=125 Convolution · Correlation Paradox · AAA Tail',
+        presets_lbl: 'SCENARIO PRESETS',
+        mp_ig: 'AA Low-Leverage Fortress', mp_bbb: 'BBB Corporate', mp_hy: 'BB Levered LBO', mp_dist: 'CCC Default Cliff',
+        mk_eq: 'Equity Call E', mk_debt: 'Risky Debt B', mk_dd: 'Distance-to-Default DD',
+        mk_pd: 'Default Prob PD (RN)', mk_spread: 'Implied Credit Spread', mk_vol: 'Equity Vol σE',
+        m_params_hdr: 'Firm Balance-Sheet Inputs',
+        sl_v0: 'Asset Value V0 ($M)', sl_d: 'Debt Face Value D ($M)', sl_t: 'Debt Maturity T (yr)',
+        sl_sigv: 'Asset Volatility σV (%)', sl_r: 'Risk-Free Rate r (%)', sl_mu: 'Physical Asset Drift μ (%)',
+        kmv_hdr: "Moody's KMV Inverse Calibration",
+        kmv_desc: 'Enter observable Equity Cap E & Vol σE to back out latent (V0, σV) to < 1e-12',
+        kmv_e_lbl: 'Equity Cap E ($M)', kmv_sige_lbl: 'Equity Vol σE (%)',
+        kmv_solve: 'Solve (V0, σV)', kmv_apply: 'Apply to Forward',
+        ch1a_title: 'Terminal Asset Log-Normal Density vs Debt Barrier D',
+        ch1b_title: 'Implied Credit Spread & PD vs Leverage Ratio D/V0',
+        lg_rn_pdf: 'Risk-Neutral Q', lg_phys_pdf: 'Physical P', lg_def_tail: 'Default Tail V_T < D',
+        lg_spread: 'Spread (bps)', lg_pd: 'PD_RN (%)',
+        m_tbl_title: 'Structural Credit Valuation & Multi-Horizon Default Distance Ledger',
+        mt_h1: 'Metric / Horizon', mt_h2: 'Risk-Neutral (Q)', mt_h3: 'Physical (P)', mt_h4: 'Structural Role',
+        guide_kicker: 'INSTITUTIONAL QUANT PRIMER',
+        g1_t1: '1. Equity Is a Call Option on Firm Assets',
+        g1_p1: 'Under limited liability, shareholders receive max(V_T − D, 0) at debt maturity—identical to a European call struck at Debt Face D. Risky bondholders hold risk-free debt minus a short default put.',
+        g1_t2: '2. Distance-to-Default & The Credit Cliff',
+        g1_p2: 'DD measures how many standard deviations firm assets sit above the default barrier. Spreads remain benign below 50% leverage, then surge nonlinearly like option gamma once leverage crosses ~75%.',
+        g1_t3: '3. Moody\'s KMV 2D Newton Calibration',
+        g1_p3: 'Total asset value V0 and asset volatility σV are unobservable. Solving the 2×2 BSM + Ito system from market equity E and σE backs out latent asset cushion months ahead of agency downgrades.',
+        cds_presets_lbl: 'CREDIT CURVE REGIMES',
+        cp_ig: 'IG AA/BBB Normal Steep', cp_hy: 'HY BB High Yield', cp_ccc: 'Distressed CCC Inverted!',
+        ck_par: 'Par CDS Spread', ck_rpv01: 'Risky Annuity RPV01', ck_upf: 'Upfront Points',
+        ck_cs01: 'Credit DV01 (CS01)', ck_jtd: 'Jump-to-Default (JTD)', ck_shape: 'Curve Shape',
+        cds_curve_hdr: 'CDS Par Spread Term Structure (bps)', cds_trade_hdr: 'Contract & Market Inputs',
+        sl_rec: 'Recovery Rate R (%)', sl_cdsr: 'Risk-Free Rate r (%)', sl_notional: 'Notional ($M)',
+        cds_cpn_lbl: 'ISDA Standard Running Coupon', cds_tenor_lbl: 'Trade Maturity',
+        ch2a_title: 'CDS Par Spread Term Structure (1Y – 10Y)',
+        ch2b_title: 'Bootstrapped Forward Hazard λ(t) & Survival Q(t)',
+        lg_cds_par: 'Par Spread (bps)', lg_cds_std: 'Running c_std', lg_haz: 'Forward λ(t) (% p.a.)', lg_surv: 'Survival Q(t) (%)',
+        cds_tbl_title: 'Bootstrapped Pillar Ledger (Quarterly Premium + Exact Continuous Protection)',
+        ct_h1: 'Tenor', ct_h2: 'Par Spread (bp)', ct_h3: 'Fwd λ(t)', ct_h4: 'Survival Q(T)',
+        ct_h5: 'Cum PD', ct_h7: 'Prot Leg PV', ct_h8: 'Upfront %', ct_h9: 'Residual',
+        g2_t1: '1. Why Distressed Credit Curves Invert',
+        g2_p1: 'Healthy issuers have upward-sloping curves. Distressed CCC issuers face acute near-term refinancing cliffs: surviving Year 1 implies restructuring, so 1Y spread exceeds 10Y and forward λ1 spikes.',
+        g2_t2: '2. Upfront Points & RPV01 Convention',
+        g2_p2: 'Post-2009 ISDA conventions fix running coupons at 100bp (IG) or 500bp (HY). The spread gap times Risky PV01 settles in cash at inception as Upfront Points = (s − c_std)·RPV01.',
+        g2_t3: '3. CS01 vs Jump-to-Default (JTD)',
+        g2_p3: 'CS01 tracks smooth +1bp parallel spread sensitivity via exact re-bootstrapping, while JTD = Notional·(1−R) − MtM measures instantaneous default jump PnL net of existing mark-to-market.',
+        cdo_presets_lbl: '2008 CRISIS PRESETS (N = 125 CDX.IG)',
+        cdo_p1: '2007 Calm Pre-Crisis (ρ=0.15)', cdo_p2: 'Pure ρ Shock (Fixed PD, ρ=0.60)',
+        cdo_p3: '2008 Lehman Spike (PD=8%, ρ=0.60)', cdo_p4: 'Systemic Meltdown (ρ=0.75)',
+        dk_port: 'Portfolio Exp Loss', dk_eq: 'Equity 0–3% · Long ρ', dk_sr: 'Senior 10–15% · AA',
+        dk_ss: 'Super-Sr "AAA" (15–30%)', dk_ss100: 'Combined AAA (15–100%)', dk_tail: 'Tail Dependence λU',
+        cdo_params_hdr: 'Copula Pool Parameters (N = 125)',
+        sl_rho: 'Factor Correlation ρ', sl_pd: 'Single-Name 5Y PD (%)',
+        sl_cdo_rec: 'Pool Recovery R (%)', sl_nu: 'Student-t d.o.f. ν (Tail)', sl_cdo_t: 'Maturity T (yr)',
+        crisis_box_hdr: 'Correlation Paradox & Tail Blind-Spot',
+        cb_mult: 'AAA vs ρ=0.15 Surge', cb_tgap: 't(ν) / Gauss Underpricing',
+        cb_eqdelta: 'Equity vs ρ=0.15 Shift', cb_avgsp: 'Implied Single-Name Spread',
+        ch3a_title: 'Portfolio Loss Density P(L = k/N): Gaussian vs Student-t',
+        ch3b_title: 'Correlation Paradox Sweep (ρ: 0.00 → 0.85)',
+        cdo_tbl_title: 'CDX.IG N=125 Tranche Waterfall (Gaussian Exact · Vasicek LHP · Student-t Tail)',
+        dt_h1: 'Tranche', dt_h2: 'Rating', dt_h3: 'Gauss N=125 EL%',
+        dt_h5: 'Gauss Spread (bp)', dt_h6: 'Student-t EL%', dt_h7: 'Student-t Spread',
+        dt_h8: 't / Gauss Ratio', dt_h9: 'P(Loss > A)',
+        g3_t1: '1. Loss Conservation: Correlation Moves Risk Upward',
+        g3_p1: 'Total expected portfolio loss is strictly invariant at (1−R)·PD, and tranche expected losses always sum exactly to portfolio loss. Higher ρ transforms a bell-shaped loss curve into a bimodal boom-or-bust distribution.',
+        g3_t2: '2. The Correlation Paradox: Equity Is Long ρ, AAA Is Short ρ',
+        g3_p2: 'Raising ρ increases the probability of zero defaults (helping Equity 0–3%) while capping Equity loss at 3% during crashes. The displaced risk floods into 10–15% and 15–30% "AAA" tranches, multiplying senior losses 20×–100×.',
+        g3_t3: '3. Gaussian Copula\'s Fatal Flaw: Zero Tail Dependence',
+        g3_p3: 'For any ρ < 1, the Gaussian Copula imposes λU = 0—extreme joint defaults vanish in the limit. Replacing it with a Student-t Copula (ν=4) exposes massive systemic senior risk even at calm 2007 parameters.'
+      }
+    };
+
+    const MERTON_PRESETS = {
+      ig_fortress: { V0: 100, D: 35, T: 1.0, sigma_V: 0.22, r: 0.045, mu: 0.085 },
+      bbb_corp:    { V0: 100, D: 60, T: 1.0, sigma_V: 0.25, r: 0.045, mu: 0.080 },
+      hy_lbo:      { V0: 100, D: 78, T: 3.0, sigma_V: 0.32, r: 0.045, mu: 0.075 },
+      distressed:  { V0: 100, D: 92, T: 1.0, sigma_V: 0.42, r: 0.045, mu: 0.040 }
+    };
+
+    const CDS_PRESETS = {
+      ig:  { spreads: [22, 42, 65, 84, 102],       recovery: 0.40, r: 0.045, coupon: 100, tenor: 5, notional: 10 },
+      hy:  { spreads: [165, 235, 310, 355, 390],   recovery: 0.40, r: 0.045, coupon: 500, tenor: 5, notional: 10 },
+      ccc: { spreads: [1450, 1180, 960, 840, 760], recovery: 0.25, r: 0.045, coupon: 500, tenor: 5, notional: 10 }
+    };
+
+    const CDO_PRESETS = {
+      calm_2007:   { pd: 0.03, rho: 0.15, recovery: 0.40, nu: 4, T: 5, r: 0.045 },
+      corr_shock:  { pd: 0.03, rho: 0.60, recovery: 0.40, nu: 4, T: 5, r: 0.045 },
+      lehman_2008: { pd: 0.08, rho: 0.60, recovery: 0.40, nu: 4, T: 5, r: 0.045 },
+      meltdown:    { pd: 0.12, rho: 0.75, recovery: 0.30, nu: 4, T: 5, r: 0.045 }
+    };
+
+    function readInitialLang() {
+      try {
+        const l = localStorage.getItem('studio-lang');
+        if (l === 'en' || l === 'zh') return l;
+      } catch (_) {}
+      return document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'zh';
+    }
+
+    const state = {
+      lang: readInitialLang(),
+      activeTab: 'merton',
+      merton: Object.assign({}, MERTON_PRESETS.bbb_corp),
+      mertonResult: null,
+      mertonCurve: null,
+      kmvResult: null,
+      cds: {
+        pillars: [1, 3, 5, 7, 10],
+        spreads: [22, 42, 65, 84, 102],
+        recovery: 0.40,
+        r: 0.045,
+        notionalM: 10,
+        coupon: 100,
+        tenor: 5
+      },
+      cdsResult: null,
+      cdo: Object.assign({}, CDO_PRESETS.calm_2007),
+      cdoDistScale: 'linear',
+      cdoSweepMode: 'el',
+      cdoGauss: null,
+      cdoStudentT: null,
+      cdoCalmRef: null,
+      cdoSweep: null,
+      cdoSweepCacheKey: '',
+      lastComputeMs: 0
+    };
+
+    function $(id) { return document.getElementById(id); }
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#8b93ff';
+    }
+
+    function fmtNum(v, d) { return Number(v).toFixed(d); }
+    function fmtPct(v, d) { return (v * 100).toFixed(d === undefined ? 2 : d) + '%'; }
+    function fmtBps(v) {
+      if (!Number.isFinite(v)) return '—';
+      if (v >= 1000) return Math.round(v).toLocaleString('en-US') + ' bp';
+      if (v >= 10) return v.toFixed(1) + ' bp';
+      return v.toFixed(2) + ' bp';
+    }
+    function fmtUsd(v) {
+      const sign = v < 0 ? '-' : '';
+      const av = Math.abs(v);
+      if (av >= 1e6) return sign + '$' + (av / 1e6).toFixed(2) + 'M';
+      return sign + '$' + Math.round(av).toLocaleString('en-US');
+    }
+
+    // -------------------------------------------------------------------------
+    // HiDPI Canvas Helper & Debounced ResizeObserver (Zero Flicker)
+    // -------------------------------------------------------------------------
+    const canvasDims = new WeakMap();
+    function prepCanvas(canvas) {
+      if (!canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const pw = Math.round(rect.width * dpr);
+      const ph = Math.round(rect.height * dpr);
+      const prev = canvasDims.get(canvas);
+      if (!prev || prev.pw !== pw || prev.ph !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
+        canvasDims.set(canvas, { pw: pw, ph: ph });
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      return { ctx: ctx, w: rect.width, h: rect.height };
+    }
+
+    function drawPillLabel(ctx, text, x, y, color, align) {
+      ctx.save();
+      ctx.font = '600 10px ' + cssVar('--qs-font-mono');
+      const tw = ctx.measureText(text).width;
+      const padX = 6, boxH = 17;
+      let bx = x;
+      if (align === 'right') bx = x - tw - padX * 2;
+      else if (align === 'center') bx = x - tw * 0.5 - padX;
+      ctx.fillStyle = cssVar('--qs-tooltip-bg');
+      ctx.strokeStyle = cssVar('--qs-line-2');
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(bx, y - boxH * 0.5, tw + padX * 2, boxH, 4) : ctx.rect(bx, y - boxH * 0.5, tw + padX * 2, boxH);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, bx + padX, y);
+      ctx.restore();
+    }
+
+    function drawGridAndAxes(ctx, pad, w, h, xTicks, yTicks, xFmt, yFmt) {
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const gridCol = cssVar('--qs-grid');
+      const axisCol = cssVar('--qs-axis');
+      const txtCol = cssVar('--qs-text-3');
+
+      ctx.strokeStyle = gridCol;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < yTicks.length; i++) {
+        const py = pad.t + ph * (1 - yTicks[i].frac);
+        ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+      }
+      for (let i = 0; i < xTicks.length; i++) {
+        const px = pad.l + pw * xTicks[i].frac;
+        ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
+      }
+      ctx.strokeStyle = axisCol;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t);
+      ctx.lineTo(pad.l, h - pad.b);
+      ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.stroke();
+
+      ctx.fillStyle = txtCol;
+      ctx.font = '10px ' + cssVar('--qs-font-mono');
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < yTicks.length; i++) {
+        const py = pad.t + ph * (1 - yTicks[i].frac);
+        ctx.fillText(yFmt(yTicks[i].val), pad.l - 7, py);
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let i = 0; i < xTicks.length; i++) {
+        const px = pad.l + pw * xTicks[i].frac;
+        ctx.fillText(xFmt(xTicks[i].val), px, h - pad.b + 6);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 1 COMPUTE & RENDER
+    // -------------------------------------------------------------------------
+    function computeMerton(syncKmvInputs) {
+      const t0 = performance.now();
+      const p = state.merton;
+      const res = E.mertonForward(p.V0, p.D, p.T, p.sigma_V, p.r, p.mu);
+      state.mertonResult = res;
+      state.mertonCurve = E.mertonLeverageCurve(p.V0, p.T, p.sigma_V, p.r, p.mu, 55);
+      if (syncKmvInputs) {
+        $('inKmvE').value = res.equity.toFixed(2);
+        $('inKmvSigE').value = (res.equity_vol * 100).toFixed(2);
+        state.kmvResult = E.mertonInverseKmv(res.equity, res.equity_vol, p.D, p.T, p.r, p.mu);
+      }
+      state.lastComputeMs = performance.now() - t0;
+      renderMerton();
+    }
+
+    function renderMerton() {
+      const m = state.mertonResult;
+      if (!m) return;
+      $('valV0').textContent = '$' + m.V0.toFixed(1) + 'M';
+      $('valD').textContent = '$' + m.D.toFixed(1) + 'M';
+      $('valT').textContent = m.T.toFixed(1) + ' Y';
+      $('valSigV').textContent = (m.sigma_V * 100).toFixed(1) + '%';
+      $('valR').textContent = (m.r * 100).toFixed(2) + '%';
+      $('valMu').textContent = (m.mu * 100).toFixed(2) + '%';
+
+      const consErr = Math.abs(m.equity_plus_debt - m.V0);
+      $('mertonConservBadge').textContent = 'E + B = V0 · ε = ' + consErr.toExponential(1);
+
+      $('mkEqVal').textContent = '$' + m.equity.toFixed(2) + 'M';
+      $('mkEqSub').textContent = 'Δ = N(d1) = ' + m.equity_delta.toFixed(4);
+      $('mkDebtVal').textContent = '$' + m.debt.toFixed(2) + 'M';
+      $('mkDebtSub').textContent = 'Put = $' + m.default_put.toFixed(2) + 'M · PV(D) $' + m.pv_D.toFixed(1) + 'M';
+      $('mkDdVal').textContent = m.dd_rn.toFixed(2) + ' σ';
+      $('mkDdSub').textContent = 'Phys DD = ' + m.dd_phys.toFixed(2) + ' σ';
+      $('mkPdVal').textContent = fmtPct(m.pd_rn, 2);
+      $('mkPdSub').textContent = '1Y ' + fmtPct(m.pd_1y_rn, 2) + ' · 5Y ' + fmtPct(m.pd_5y_rn, 1);
+      $('mkSpreadVal').textContent = fmtBps(m.credit_spread_bps);
+      $('mkSpreadSub').textContent = 'LGD ' + fmtPct(m.lgd_rn, 1) + ' · y ' + fmtPct(m.debt_yield, 2);
+      $('mkVolVal').textContent = Number.isFinite(m.equity_vol) ? fmtPct(m.equity_vol, 2) : '∞';
+      $('mkVolSub').textContent = 'σE / σV = ' + (Number.isFinite(m.vol_leverage) ? m.vol_leverage.toFixed(2) + '×' : '—');
+
+      if (state.kmvResult) {
+        const k = state.kmvResult;
+        $('kmvOutV0').textContent = '$' + k.V0.toFixed(3) + 'M';
+        $('kmvOutSigV').textContent = (k.sigma_V * 100).toFixed(3) + '%';
+        $('kmvOutDd').textContent = k.forward.dd_rn.toFixed(3) + ' σ';
+        $('kmvOutRes').textContent = k.max_rel_residual.toExponential(1) + ' (' + k.iterations + ' it)';
+      }
+
+      const isZh = state.lang === 'zh';
+      const rows = [
+        [isZh ? '当前期限 T (' + m.T.toFixed(1) + 'Y) 违约距离 DD' : 'Active Horizon T (' + m.T.toFixed(1) + 'Y) DD', m.dd_rn.toFixed(3) + ' σ', m.dd_phys.toFixed(3) + ' σ', isZh ? '资产均值距破产线 D 的标准差数' : 'Std devs above default barrier D'],
+        [isZh ? '当前期限 T 违约概率 PD' : 'Active Horizon T PD', fmtPct(m.pd_rn, 3), fmtPct(m.pd_phys, 3), 'PD = N(−DD)'],
+        [isZh ? '1 年期基准违约概率 (1Y PD)' : '1-Year Benchmark PD (1Y)', fmtPct(m.pd_1y_rn, 3), fmtPct(m.pd_1y_phys, 3), 'DD_1Y = ' + m.dd_1y_rn.toFixed(2) + ' σ (Q) / ' + m.dd_1y_phys.toFixed(2) + ' σ (P)'],
+        [isZh ? '5 年期基准违约概率 (5Y PD)' : '5-Year Benchmark PD (5Y)', fmtPct(m.pd_5y_rn, 3), fmtPct(m.pd_5y_phys, 3), 'DD_5Y = ' + m.dd_5y_rn.toFixed(2) + ' σ (Q) / ' + m.dd_5y_phys.toFixed(2) + ' σ (P)'],
+        [isZh ? '违约预期损失率 LGD' : 'Expected LGD (given V_T < D)', fmtPct(m.lgd_rn, 2), fmtPct(m.lgd_phys, 2), isZh ? '隐含回收率 RR = ' + fmtPct(m.recovery_rn, 2) : 'Implied Recovery = ' + fmtPct(m.recovery_rn, 2)],
+        [isZh ? '杠杆率 D/V0 与贴现杠杆 d̄' : 'Leverage D/V0 & Disc. Leverage', fmtPct(m.leverage_ratio, 2), fmtPct(m.disc_leverage, 2), 'B = PV(D) − Put = $' + m.debt.toFixed(2) + 'M']
+      ];
+      $('mertonTbody').innerHTML = rows.map(function (r) {
+        return '<tr><td>' + r[0] + '</td><td class="r">' + r[1] + '</td><td class="r">' + r[2] + '</td><td class="r" style="color:var(--qs-text-3)">' + r[3] + '</td></tr>';
+      }).join('');
+
+      updateTelemetry();
+      drawMertonDist();
+      drawMertonLev();
+    }
+
+    function drawMertonDist() {
+      const m = state.mertonResult;
+      const g = prepCanvas($('canvasMertonDist'));
+      if (!g || !m) return;
+      const ctx = g.ctx, w = g.w, h = g.h;
+      const pad = { l: 48, r: 18, t: 22, b: 32 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const sT = m.sigma_V * Math.sqrt(m.T);
+      const muQ = Math.log(m.V0) + (m.r - 0.5 * m.sigma_V * m.sigma_V) * m.T;
+      const muP = Math.log(m.V0) + (m.mu - 0.5 * m.sigma_V * m.sigma_V) * m.T;
+
+      const xMin = Math.max(1.0, Math.min(m.D * 0.45, Math.exp(Math.min(muQ, muP) - 3.2 * sT)));
+      const xMax = Math.max(m.D * 1.45, Math.exp(Math.max(muQ, muP) + 2.8 * sT));
+
+      function logNormPdf(x, meanLog) {
+        if (x <= 0) return 0;
+        const z = (Math.log(x) - meanLog) / sT;
+        return Math.exp(-0.5 * z * z) / (x * sT * Math.sqrt(2 * Math.PI));
+      }
+
+      const N = 220;
+      const xs = [], yQ = [], yP = [];
+      let yMax = 1e-9;
+      for (let i = 0; i <= N; i++) {
+        const x = xMin + (xMax - xMin) * (i / N);
+        const pq = logNormPdf(x, muQ);
+        const pp = logNormPdf(x, muP);
+        xs.push(x); yQ.push(pq); yP.push(pp);
+        if (pq > yMax) yMax = pq;
+        if (pp > yMax) yMax = pp;
+      }
+      yMax *= 1.15;
+
+      const toX = function (v) { return pad.l + ((v - xMin) / (xMax - xMin)) * pw; };
+      const toY = function (v) { return pad.t + ph * (1 - v / yMax); };
+
+      const xTicks = [0, 0.25, 0.5, 0.75, 1].map(function (f) { return { frac: f, val: xMin + f * (xMax - xMin) }; });
+      const yTicks = [0, 0.25, 0.5, 0.75, 1].map(function (f) { return { frac: f, val: f * yMax }; });
+      drawGridAndAxes(ctx, pad, w, h, xTicks, yTicks, function (v) { return '$' + Math.round(v) + 'M'; }, function (v) { return (v * 100).toFixed(1); });
+
+      // Shaded default tail (V_T < D) under Q density
+      const bearCol = cssVar('--qs-bear');
+      ctx.save();
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= N; i++) {
+        if (xs[i] > m.D) break;
+        const px = toX(xs[i]), py = toY(yQ[i]);
+        if (!started) { ctx.moveTo(px, pad.t + ph); ctx.lineTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      if (started) {
+        const dClamped = Math.min(xMax, Math.max(xMin, m.D));
+        ctx.lineTo(toX(dClamped), toY(logNormPdf(dClamped, muQ)));
+        ctx.lineTo(toX(dClamped), pad.t + ph);
+        ctx.closePath();
+        ctx.fillStyle = bearCol;
+        ctx.globalAlpha = 0.28;
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Physical density P (dashed)
+      ctx.save();
+      ctx.strokeStyle = cssVar('--qs-chart-2');
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const px = toX(xs[i]), py = toY(yP[i]);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Risk-Neutral density Q (solid)
+      ctx.save();
+      ctx.strokeStyle = cssVar('--qs-chart-1');
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const px = toX(xs[i]), py = toY(yQ[i]);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Debt Barrier D vertical line & E^Q[V_T] marker (non-overlapping pills + DD span)
+      const evq = m.V0 * Math.exp(m.r * m.T);
+      const hasD = m.D >= xMin && m.D <= xMax;
+      const hasE = evq >= xMin && evq <= xMax;
+      if (hasE) {
+        const ex = toX(evq);
+        ctx.save();
+        ctx.strokeStyle = cssVar('--qs-text-3');
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath(); ctx.moveTo(ex, pad.t + 18); ctx.lineTo(ex, pad.t + ph); ctx.stroke();
+        ctx.restore();
+        const eAlign = ex > w - 120 ? 'right' : 'left';
+        drawPillLabel(ctx, 'E[V_T]=$' + evq.toFixed(0) + 'M', ex + (eAlign === 'right' ? -6 : 6), pad.t + 11, cssVar('--qs-text-1'), eAlign);
+      }
+      if (hasD) {
+        const dx = toX(m.D);
+        ctx.save();
+        ctx.strokeStyle = bearCol;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(dx, pad.t); ctx.lineTo(dx, pad.t + ph); ctx.stroke();
+        ctx.restore();
+        const dAlign = dx > w - 160 ? 'right' : 'left';
+        drawPillLabel(ctx, 'D=$' + m.D.toFixed(0) + 'M · PD=' + fmtPct(m.pd_rn, 2), dx + (dAlign === 'right' ? -6 : 6), pad.t + 32, bearCol, dAlign);
+      }
+      if (hasD && hasE && evq > m.D * 1.05) {
+        const dx = toX(m.D), ex = toX(evq);
+        const midY = pad.t + ph * 0.56;
+        ctx.save();
+        ctx.strokeStyle = cssVar('--qs-accent');
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(dx + 4, midY); ctx.lineTo(ex - 4, midY); ctx.stroke();
+        ctx.restore();
+        drawPillLabel(ctx, 'DD=' + m.dd_rn.toFixed(2) + 'σ', 0.5 * (dx + ex), midY, cssVar('--qs-accent'), 'center');
+      }
+    }
+
+    function drawMertonLev() {
+      const m = state.mertonResult;
+      const curve = state.mertonCurve;
+      const g = prepCanvas($('canvasMertonLev'));
+      if (!g || !m || !curve) return;
+      const ctx = g.ctx, w = g.w, h = g.h;
+      const pad = { l: 54, r: 48, t: 22, b: 32 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const xMin = 0.15, xMax = 1.05;
+      let spMax = 200;
+      for (let i = 0; i < curve.length; i++) {
+        if (Number.isFinite(curve[i].spread_bps) && curve[i].spread_bps > spMax) spMax = curve[i].spread_bps;
+      }
+      spMax = Math.min(Math.max(spMax * 1.1, 250), 3500);
+
+      const toX = function (lev) { return pad.l + ((lev - xMin) / (xMax - xMin)) * pw; };
+      const toYSp = function (sp) { return pad.t + ph * (1 - Math.min(sp, spMax) / spMax); };
+      const toYPd = function (pd) { return pad.t + ph * (1 - Math.min(pd, 1.0)); };
+
+      const xTicks = [0.2, 0.4, 0.6, 0.8, 1.0].map(function (v) { return { frac: (v - xMin) / (xMax - xMin), val: v }; });
+      const yTicks = [0, 0.25, 0.5, 0.75, 1].map(function (f) { return { frac: f, val: f * spMax }; });
+      drawGridAndAxes(ctx, pad, w, h, xTicks, yTicks, function (v) { return Math.round(v * 100) + '%'; }, function (v) { return Math.round(v) + 'bp'; });
+
+      // Right axis labels for PD (0%..100%)
+      ctx.save();
+      ctx.fillStyle = cssVar('--qs-chart-3');
+      ctx.font = '10px ' + cssVar('--qs-font-mono');
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const f = i * 0.25;
+        ctx.fillText(Math.round(f * 100) + '%', w - pad.r + 6, pad.t + ph * (1 - f));
+      }
+      ctx.restore();
+
+      // PD curve (amber)
+      ctx.save();
+      ctx.strokeStyle = cssVar('--qs-chart-3');
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i < curve.length; i++) {
+        const px = toX(curve[i].leverage), py = toYPd(curve[i].pd_rn);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Spread curve (coral/bear)
+      const bearCol = cssVar('--qs-bear');
+      ctx.save();
+      ctx.strokeStyle = bearCol;
+      ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      for (let i = 0; i < curve.length; i++) {
+        const px = toX(curve[i].leverage), py = toYSp(curve[i].spread_bps);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Current firm marker
+      const curLev = Math.min(xMax, Math.max(xMin, m.leverage_ratio));
+      const cx = toX(curLev);
+      const cy = toYSp(m.credit_spread_bps);
+      ctx.save();
+      ctx.strokeStyle = cssVar('--qs-accent');
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, pad.t + ph); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = bearCol;
+      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = cssVar('--qs-surface-1');
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const lblAlign = cx > w - 165 ? 'right' : 'left';
+      const lblY = Math.min(pad.t + ph - 18, Math.max(pad.t + 14, cy - 16));
+      drawPillLabel(ctx, 'D/V0=' + fmtPct(m.leverage_ratio, 0) + ' · ' + fmtBps(m.credit_spread_bps), cx + (lblAlign === 'right' ? -8 : 8), lblY, cssVar('--qs-text-1'), lblAlign);
+      ctx.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 2 COMPUTE & RENDER (CDS)
+    // -------------------------------------------------------------------------
+    function computeCds() {
+      const t0 = performance.now();
+      const c = state.cds;
+      state.cdsResult = E.cdsPriceTrade(
+        c.pillars, c.spreads, c.recovery, c.r, c.notionalM * 1e6, c.tenor, c.coupon, 4
+      );
+      state.lastComputeMs = performance.now() - t0;
+      renderCds();
+    }
+
+    function renderCds() {
+      const res = state.cdsResult;
+      if (!res) return;
+      const boot = res.bootstrap;
+      const ids = ['1', '3', '5', '7', '10'];
+      for (let i = 0; i < 5; i++) {
+        $('slCds' + ids[i]).value = Math.min(2500, state.cds.spreads[i]);
+        $('inCds' + ids[i]).value = state.cds.spreads[i];
+      }
+      $('valCdsRec').textContent = Math.round(state.cds.recovery * 100) + '%';
+      $('valCdsR').textContent = (state.cds.r * 100).toFixed(2) + '%';
+      $('valCdsNot').textContent = '$' + state.cds.notionalM.toFixed(1) + 'M';
+
+      $('cdsResidualBadge').textContent = 'PV_Prot − PV_Prem = ' + boot.max_pricing_residual.toExponential(1) + (boot.no_arb_ok ? '' : ' · ARB CLAMP');
+      $('cdsResidualBadge').className = 'badge ' + (boot.no_arb_ok ? 'badge--bull' : 'badge--warn');
+
+      $('ckParVal').textContent = fmtBps(res.par_spread_bps);
+      $('ckParSub').textContent = res.trade_tenor + 'Y · s/(1−R) ≈ ' + fmtPct(res.approx_hazard, 2);
+      $('ckRpvVal').textContent = res.rpv01.toFixed(4) + ' yr';
+      $('ckRpvSub').textContent = 'Survival Q(' + res.trade_tenor + 'Y) = ' + fmtPct(res.survival_T, 2);
+      $('ckUpfVal').textContent = (res.upfront_points >= 0 ? '+' : '') + res.upfront_points.toFixed(3) + '%';
+      $('ckUpfVal').className = 'kpi-val ' + (res.upfront_points > 0 ? 'c-bear' : 'c-bull');
+      $('ckUpfSub').textContent = 'MtM ' + fmtUsd(res.mtm_usd) + ' vs ' + res.running_coupon_bps + 'bp';
+      $('ckCs01Val').textContent = fmtUsd(res.cs01_usd) + ' /bp';
+      $('ckCs01Sub').textContent = 'Analytic ' + fmtUsd(res.cs01_analytic_usd) + ' /bp';
+      $('ckJtdVal').textContent = fmtUsd(res.jtd_usd);
+      $('ckJtdSub').textContent = 'N·(1−R) ' + fmtUsd(res.notional * (1 - res.recovery)) + ' − MtM';
+
+      const slope = boot.spreads_bps[4] - boot.spreads_bps[0];
+      let shape = 'FLAT', shapeCls = 'c-info';
+      if (slope > 15) { shape = state.lang === 'zh' ? '正常陡峭' : 'STEEP'; shapeCls = 'c-bull'; }
+      else if (slope < -15) { shape = state.lang === 'zh' ? '困境倒挂!' : 'INVERTED!'; shapeCls = 'c-bear'; }
+      $('ckShapeVal').textContent = shape;
+      $('ckShapeVal').className = 'kpi-val ' + shapeCls;
+      $('ckShapeSub').textContent = '10Y−1Y = ' + (slope >= 0 ? '+' : '') + slope.toFixed(0) + ' bp';
+
+      $('cdsTbody').innerHTML = res.pillar_rows.map(function (row) {
+        const active = Math.abs(row.tenor - res.trade_tenor) < 1e-6;
+        return '<tr class="' + (active ? 'is-highlight' : '') + '">' +
+          '<td class="mono">' + row.tenor + 'Y' + (active ? ' ★' : '') + '</td>' +
+          '<td class="r">' + row.spread_bps.toFixed(1) + '</td>' +
+          '<td class="r">' + row.hazard_pct.toFixed(2) + '%</td>' +
+          '<td class="r">' + row.survival_pct.toFixed(2) + '%</td>' +
+          '<td class="r">' + row.cum_pd_pct.toFixed(2) + '%</td>' +
+          '<td class="r">' + row.rpv01.toFixed(4) + '</td>' +
+          '<td class="r">' + row.pv_prot_pct.toFixed(3) + '%</td>' +
+          '<td class="r">' + (row.upfront_pct >= 0 ? '+' : '') + row.upfront_pct.toFixed(3) + '%</td>' +
+          '<td class="r c-bull">' + row.residual.toExponential(1) + '</td>' +
+          '</tr>';
+      }).join('');
+
+      updateTelemetry();
+      drawCdsTerm();
+      drawCdsHazard();
+    }
+
+    function drawCdsTerm() {
+      const res = state.cdsResult;
+      const g = prepCanvas($('canvasCdsTerm'));
+      if (!g || !res) return;
+      const ctx = g.ctx, w = g.w, h = g.h;
+      const pad = { l: 54, r: 22, t: 22, b: 32 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const pillars = res.bootstrap.pillars;
+      const spreads = res.bootstrap.spreads_bps;
+      let yMax = Math.max(res.running_coupon_bps * 1.15, 120);
+      for (let i = 0; i < spreads.length; i++) if (spreads[i] * 1.18 > yMax) yMax = spreads[i] * 1.18;
+
+      const toX = function (t) { return pad.l + ((t - 1) / 9) * pw; };
+      const toY = function (s) { return pad.t + ph * (1 - s / yMax); };
+      const xTicks = pillars.map(function (t) { return { frac: (t - 1) / 9, val: t }; });
+      const yTicks = [0, 0.25, 0.5, 0.75, 1].map(function (f) { return { frac: f, val: f * yMax }; });
+      drawGridAndAxes(ctx, pad, w, h, xTicks, yTicks, function (t) { return t + 'Y'; }, function (v) { return Math.round(v) + 'bp'; });
+
+      // Running coupon reference line
+      const cy = toY(res.running_coupon_bps);
+      ctx.save();
+      ctx.strokeStyle = cssVar('--qs-chart-3');
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(pad.l, cy); ctx.lineTo(w - pad.r, cy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = cssVar('--qs-chart-3');
+      ctx.font = '600 10px ' + cssVar('--qs-font-mono');
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('c_std = ' + res.running_coupon_bps + 'bp', w - pad.r - 4, cy - 5);
+      ctx.restore();
+
+      // Area under spread curve
+      const lineCol = spreads[0] > spreads[4] ? cssVar('--qs-bear') : cssVar('--qs-chart-1');
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(toX(pillars[0]), pad.t + ph);
+      for (let i = 0; i < pillars.length; i++) ctx.lineTo(toX(pillars[i]), toY(spreads[i]));
+      ctx.lineTo(toX(pillars[4]), pad.t + ph);
+      ctx.closePath();
+      ctx.fillStyle = lineCol;
+      ctx.globalAlpha = 0.14;
+      ctx.fill();
+      ctx.restore();
+
+      // Line & nodes
+      ctx.save();
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i < pillars.length; i++) {
+        const px = toX(pillars[i]), py = toY(spreads[i]);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      for (let i = 0; i < pillars.length; i++) {
+        const px = toX(pillars[i]), py = toY(spreads[i]);
+        const isSel = Math.abs(pillars[i] - res.trade_tenor) < 1e-6;
+        ctx.fillStyle = isSel ? cssVar('--qs-warn') : lineCol;
+        ctx.beginPath(); ctx.arc(px, py, isSel ? 5.5 : 4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = cssVar('--qs-surface-1');
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = cssVar('--qs-text-1');
+        ctx.font = (isSel ? '700 ' : '500 ') + '10px ' + cssVar('--qs-font-mono');
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(Math.round(spreads[i]) + '', px, py - 8);
+      }
+      ctx.restore();
+    }
+
+    function drawCdsHazard() {
+      const res = state.cdsResult;
+      const g = prepCanvas($('canvasCdsHazard'));
+      if (!g || !res) return;
+      const ctx = g.ctx, w = g.w, h = g.h;
+      const pad = { l: 50, r: 46, t: 22, b: 32 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const boot = res.bootstrap;
+      const grid = boot.curve_grid;
+      const maxT = boot.pillars[boot.pillars.length - 1];
+      let hMax = 0.02;
+      for (let i = 0; i < boot.lambdas.length; i++) if (boot.lambdas[i] * 1.2 > hMax) hMax = boot.lambdas[i] * 1.2;
+
+      const toX = function (t) { return pad.l + (t / maxT) * pw; };
+      const toYH = function (lam) { return pad.t + ph * (1 - lam / hMax); };
+      const toYQ = function (q) { return pad.t + ph * (1 - q); };
+
+      const xTicks = [0, 2, 4, 6, 8, 10].map(function (t) { return { frac: t / maxT, val: t }; });
+      const yTicks = [0, 0.25, 0.5, 0.75, 1].map(function (f) { return { frac: f, val: f * hMax * 100 }; });
+      drawGridAndAxes(ctx, pad, w, h, xTicks, yTicks, function (t) { return t + 'Y'; }, function (v) { return v.toFixed(1) + '%'; });
+
+      // Right axis: Survival Q(t) 0%..100%
+      const bullCol = cssVar('--qs-bull');
+      ctx.save();
+      ctx.fillStyle = bullCol;
+      ctx.font = '10px ' + cssVar('--qs-font-mono');
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const f = i * 0.25;
+        ctx.fillText(Math.round(f * 100) + '%', w - pad.r + 6, pad.t + ph * (1 - f));
+      }
+      ctx.restore();
+
+      // Stepped forward hazard rate bars/area
+      const bearCol = cssVar('--qs-bear');
+      ctx.save();
+      let tPrev = 0;
+      for (let i = 0; i < boot.pillars.length; i++) {
+        const tCur = boot.pillars[i];
+        const x0 = toX(tPrev), x1 = toX(tCur), yTop = toYH(boot.lambdas[i]);
+        ctx.fillStyle = bearCol;
+        ctx.globalAlpha = 0.22;
+        ctx.fillRect(x0, yTop, x1 - x0, pad.t + ph - yTop);
+        ctx.globalAlpha = 1.0;
+        ctx.strokeStyle = bearCol;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(x0, yTop);
+        ctx.lineTo(x1, yTop);
+        ctx.stroke();
+        tPrev = tCur;
+      }
+      ctx.restore();
+
+      // Smooth Survival Q(t) curve
+      ctx.save();
+      ctx.strokeStyle = bullCol;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i < grid.length; i++) {
+        const px = toX(grid[i].t), py = toYQ(grid[i].survival);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Mark trade maturity survival
+      const tx = toX(res.trade_tenor), ty = toYQ(res.survival_T);
+      ctx.fillStyle = bullCol;
+      ctx.beginPath(); ctx.arc(tx, ty, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = cssVar('--qs-surface-1');
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.font = '600 10px ' + cssVar('--qs-font-mono');
+      ctx.textAlign = tx > w - 130 ? 'right' : 'left';
+      ctx.fillText('Q(' + res.trade_tenor + 'Y)=' + fmtPct(res.survival_T, 1), tx + (tx > w - 130 ? -7 : 7), Math.max(pad.t + 12, ty - 7));
+      ctx.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 3 COMPUTE & RENDER (2008 GAUSSIAN COPULA VS STUDENT-T CDO LAB)
+    // -------------------------------------------------------------------------
+    function computeCdo() {
+      const t0 = performance.now();
+      const c = state.cdo;
+      state.cdoGauss = E.cdoGaussianCopula(c.pd, c.rho, c.recovery, 125, c.T, c.r, E.STANDARD_CDX_TRANCHES, true, 100);
+      state.cdoStudentT = E.cdoStudentTCopula(c.pd, c.rho, c.nu, c.recovery, 125, c.T, c.r, E.STANDARD_CDX_TRANCHES, 64, 40);
+      state.cdoCalmRef = E.cdoGaussianCopula(c.pd, 0.15, c.recovery, 125, c.T, c.r, E.STANDARD_CDX_TRANCHES, false, 80);
+
+      const sweepKey = [c.pd.toFixed(4), c.recovery.toFixed(4), c.T, c.r.toFixed(4)].join('|');
+      if (state.cdoSweepCacheKey !== sweepKey || !state.cdoSweep) {
+        state.cdoSweep = E.cdoCorrelationSweep(c.pd, c.recovery, 125, c.T, c.r);
+        state.cdoSweepCacheKey = sweepKey;
+      }
+      state.lastComputeMs = performance.now() - t0;
+      renderCdo();
+    }
+
+    function renderCdo() {
+      const g = state.cdoGauss, st = state.cdoStudentT, ref = state.cdoCalmRef;
+      if (!g || !st || !ref) return;
+      const c = state.cdo;
+
+      $('valRho').textContent = c.rho.toFixed(2);
+      $('valPd').textContent = (c.pd * 100).toFixed(1) + '%';
+      $('valCdoRec').textContent = Math.round(c.recovery * 100) + '%';
+      $('valNu').textContent = 'ν = ' + c.nu;
+      $('valCdoT').textContent = c.T.toFixed(1) + ' Y';
+      $('slRho').value = c.rho;
+      $('slPd').value = (c.pd * 100);
+      $('slCdoRec').value = Math.round(c.recovery * 100);
+      $('slNu').value = c.nu;
+      $('slCdoT').value = c.T;
+
+      $('cdoConservBadge').textContent = '∑ EL_Tranche = EL_Port · ε = ' + g.conservation_err.toExponential(1);
+
+      const eqG = g.tranches[0], srG = g.tranches[3], ssG = g.tranches[4];
+      const ssT = st.tranches[4], eqRef = ref.tranches[0], ssRef = ref.tranches[4];
+
+      $('dkPortVal').textContent = fmtPct(g.expected_portfolio_loss, 3);
+      $('dkPortSub').textContent = '(1−R)·PD · 99% ES ' + fmtPct(g.es_99, 1);
+
+      $('dkEqVal').textContent = fmtPct(eqG.el_tranche_pct, 2);
+      $('dkEqSub').textContent = fmtBps(eqG.fair_spread_bps) + ' · Upf ' + eqG.upfront_500_pct.toFixed(1) + '%';
+
+      $('dkSrVal').textContent = fmtPct(srG.el_tranche_pct, 3);
+      $('dkSrSub').textContent = 'Gauss ' + fmtBps(srG.fair_spread_bps) + ' · t' + c.nu + ' ' + fmtBps(st.tranches[3].fair_spread_bps);
+
+      $('dkSsVal').textContent = fmtPct(ssG.el_tranche_pct, ssG.el_tranche_pct < 0.01 ? 3 : 2);
+      $('dkSsSub').textContent = 'Gauss ' + fmtBps(ssG.fair_spread_bps) + ' vs t' + c.nu + ' ' + fmtBps(ssT.fair_spread_bps);
+
+      $('dkSs100Val').textContent = fmtPct(g.super_senior_15_100.el_tranche_pct, g.super_senior_15_100.el_tranche_pct < 0.01 ? 4 : 2);
+      $('dkSs100Sub').textContent = 'P(>15%) ' + fmtPct(g.super_senior_15_100.prob_attach, 2) + ' · ' + fmtBps(g.super_senior_15_100.fair_spread_bps);
+
+      $('dkTailVal').textContent = '0% vs ' + fmtPct(st.tail_dependence, 1);
+      $('dkTailSub').textContent = 'λU≡0 vs t(' + c.nu + ') · ES99 ' + fmtPct(st.es_99, 1);
+
+      // Crisis Diagnosis Box
+      const multVsCalm = ssRef.el_tranche_pct > 1e-12 ? (ssG.el_tranche_pct / ssRef.el_tranche_pct) : (ssG.el_tranche_pct > 1e-9 ? 999 : 1);
+      const tGap = ssG.el_tranche_pct > 1e-12 ? (ssT.el_tranche_pct / ssG.el_tranche_pct) : 1;
+      const eqDelta = (eqG.el_tranche_pct - eqRef.el_tranche_pct) * 100;
+      const singleSpBps = (-Math.log(1 - c.pd) / c.T) * (1 - c.recovery) * 10000;
+
+      $('cbExplosionMult').textContent = multVsCalm >= 100 ? Math.round(multVsCalm) + '×' : multVsCalm.toFixed(1) + '×';
+      $('cbTGaussMult').textContent = tGap >= 100 ? Math.round(tGap) + '×' : tGap.toFixed(1) + '×';
+      $('cbEqDelta').textContent = (eqDelta >= 0 ? '+' : '') + eqDelta.toFixed(1) + ' pp';
+      $('cbSingleSpread').textContent = Math.round(singleSpBps) + ' bp';
+
+      const regBadge = $('crisisRegimeBadge');
+      if (c.rho >= 0.55) {
+        regBadge.textContent = state.lang === 'zh' ? 'AAA 尾部爆雷区' : 'AAA TAIL CRISIS';
+        regBadge.className = 'badge badge--bear';
+      } else if (c.rho >= 0.30) {
+        regBadge.textContent = state.lang === 'zh' ? '相关性抬升区' : 'ELEVATED CORR';
+        regBadge.className = 'badge badge--warn';
+      } else {
+        regBadge.textContent = state.lang === 'zh' ? '2007 平静基线' : 'CALM BASELINE';
+        regBadge.className = 'badge badge--bull';
+      }
+
+      $('crisisNarration').textContent = state.lang === 'zh'
+        ? ('当前 ρ=' + c.rho.toFixed(2) + ' 下，AAA 超优先级 (15–30%) 期望损失相对 ρ=0.15 变动 ' +
+           (multVsCalm >= 10 ? Math.round(multVsCalm) : multVsCalm.toFixed(1)) + '×，而股权层 (0–3%) 反向变动 ' +
+           (eqDelta >= 0 ? '+' : '') + eqDelta.toFixed(1) + ' 个百分点；Student-t(ν=' + c.nu + ') 因 ' +
+           fmtPct(st.tail_dependence, 1) + ' 正尾部相关性给出 ' + fmtBps(ssT.fair_spread_bps) + ' 利差（高斯模型仅 ' +
+           fmtBps(ssG.fair_spread_bps) + '）。')
+        : ('At ρ=' + c.rho.toFixed(2) + ', AAA Super-Senior (15–30%) EL scales ' +
+           (multVsCalm >= 10 ? Math.round(multVsCalm) : multVsCalm.toFixed(1)) + '× vs ρ=0.15 while Equity (0–3%) moves ' +
+           (eqDelta >= 0 ? '+' : '') + eqDelta.toFixed(1) + ' pp. Student-t(ν=' + c.nu + ') with ' +
+           fmtPct(st.tail_dependence, 1) + ' tail dependence prices AAA at ' + fmtBps(ssT.fair_spread_bps) +
+           ' vs Gaussian ' + fmtBps(ssG.fair_spread_bps) + '.');
+
+      // Tranche Waterfall Table
+      const trHtml = g.tranches.map(function (tr, i) {
+        const lhpTr = g.lhp.tranches[i];
+        const tTr = st.tranches[i];
+        const ratio = tr.el_tranche_pct > 1e-10 ? (tTr.el_tranche_pct / tr.el_tranche_pct) : (tTr.el_tranche_pct > 1e-10 ? Infinity : 1.0);
+        const ratioStr = !Number.isFinite(ratio) ? '>1000×' : (ratio >= 100 ? Math.round(ratio) + '×' : ratio.toFixed(2) + '×');
+        const cls = tr.id === 'super_sr' ? 'is-danger' : (tr.id === 'equity' ? 'is-highlight' : '');
+        return '<tr class="' + cls + '">' +
+          '<td><strong class="mono">' + tr.label + '</strong> <span style="color:var(--qs-text-3)">' + tr.name + '</span></td>' +
+          '<td><span class="badge ' + (tr.id === 'super_sr' || tr.id === 'ultra_sr' ? 'badge--bear' : '') + '">' + tr.rating + '</span></td>' +
+          '<td class="r">' + fmtPct(tr.el_tranche_pct, tr.el_tranche_pct < 0.01 ? 4 : 2) + '</td>' +
+          '<td class="r">' + fmtPct(lhpTr.el_tranche_pct, lhpTr.el_tranche_pct < 0.01 ? 4 : 2) + '</td>' +
+          '<td class="r">' + fmtBps(tr.fair_spread_bps) + '</td>' +
+          '<td class="r c-warn">' + fmtPct(tTr.el_tranche_pct, tTr.el_tranche_pct < 0.01 ? 4 : 2) + '</td>' +
+          '<td class="r c-warn">' + fmtBps(tTr.fair_spread_bps) + '</td>' +
+          '<td class="r ' + (ratio > 2 ? 'c-bear' : '') + '">' + ratioStr + '</td>' +
+          '<td class="r">' + fmtPct(tr.prob_attach, 2) + '</td>' +
+          '</tr>';
+      }).join('');
+
+      const totRow = '<tr class="is-total">' +
+        '<td>' + (state.lang === 'zh' ? '全池守恒校验 ∑ W_j·EL_j' : 'Conservation Check ∑ W_j·EL_j') + '</td>' +
+        '<td><span class="badge badge--bull">EXACT</span></td>' +
+        '<td class="r">' + fmtPct(g.sum_tranche_el, 4) + '</td>' +
+        '<td class="r">' + fmtPct(g.lhp.sum_tranche_el, 4) + '</td>' +
+        '<td class="r">ε=' + g.conservation_err.toExponential(1) + '</td>' +
+        '<td class="r">' + fmtPct(st.sum_tranche_el, 4) + '</td>' +
+        '<td class="r">ε=' + st.conservation_err.toExponential(1) + '</td>' +
+        '<td class="r">1.00×</td>' +
+        '<td class="r">(1−R)·PD=' + fmtPct(g.analytic_portfolio_loss, 3) + '</td>' +
+        '</tr>';
+      $('cdoTbody').innerHTML = trHtml + totRow;
+
+      updateTelemetry();
+      drawCdoDist();
+      drawCdoSweep();
+    }
+
+    function drawCdoDist() {
+      const g = state.cdoGauss, st = state.cdoStudentT;
+      const cv = prepCanvas($('canvasCdoDist'));
+      if (!cv || !g || !st) return;
+      const ctx = cv.ctx, w = cv.w, h = cv.h;
+      const pad = { l: 52, r: 16, t: 24, b: 32 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const lgd = 1 - g.recovery;
+      const N = g.n_names;
+      const xMax = Math.min(lgd, Math.max(0.32, Math.min(0.60, g.es_99 * 1.45, st.es_99 * 1.35)));
+      const isLog = state.cdoDistScale === 'log';
+
+      // Filter k up to xMax; in linear mode auto-scale body when k=0 spike dominates (>2.5x interior peak)
+      const pts = [];
+      let yMaxAll = 1e-4, yMaxBody = 1e-4;
+      for (let k = 0; k <= N; k++) {
+        const lk = lgd * (k / N);
+        if (lk > xMax + 1e-9) break;
+        const pg = g.loss_pmf[k];
+        const pt = st.loss_pmf[k];
+        pts.push({ k: k, l: lk, pg: pg, pt: pt });
+        if (pg > yMaxAll) yMaxAll = pg;
+        if (pt > yMaxAll) yMaxAll = pt;
+        if (k >= 1) {
+          if (pg > yMaxBody) yMaxBody = pg;
+          if (pt > yMaxBody) yMaxBody = pt;
+        }
+      }
+      const clipZeroSpike = !isLog && (yMaxAll > 2.5 * yMaxBody);
+      const yMaxLin = (clipZeroSpike ? yMaxBody : yMaxAll) * 1.18;
+
+      const logMin = -5.0, logMax = 0.0; // 1e-5 .. 1.0
+      const toX = function (l) { return pad.l + (l / xMax) * pw; };
+      const toY = function (p) {
+        if (isLog) {
+          const lp = Math.max(logMin, Math.log10(Math.max(1e-12, p)));
+          return pad.t + ph * (1 - (lp - logMin) / (logMax - logMin));
+        }
+        return pad.t + ph * (1 - Math.min(p, yMaxLin) / yMaxLin);
+      };
+
+      const xTicks = [0, 0.25, 0.5, 0.75, 1].map(function (f) { return { frac: f, val: f * xMax }; });
+      const yTicks = isLog
+        ? [0, 0.2, 0.4, 0.6, 0.8, 1].map(function (f) { return { frac: f, val: logMin + f * (logMax - logMin) }; })
+        : [0, 0.25, 0.5, 0.75, 1].map(function (f) { return { frac: f, val: f * yMaxLin }; });
+      drawGridAndAxes(
+        ctx, pad, w, h, xTicks, yTicks,
+        function (v) { return (v * 100).toFixed(0) + '%'; },
+        isLog ? function (v) { return '1e' + Math.round(v); } : function (v) { return (v * 100).toFixed(1) + '%'; }
+      );
+
+      // Shaded AAA Super-Senior Zone (L > 15%)
+      const bearCol = cssVar('--qs-bear');
+      if (xMax > 0.15) {
+        const x15 = toX(0.15);
+        ctx.save();
+        ctx.fillStyle = bearCol;
+        ctx.globalAlpha = 0.09;
+        ctx.fillRect(x15, pad.t, pad.l + pw - x15, ph);
+        ctx.globalAlpha = 1.0;
+        ctx.fillStyle = bearCol;
+        ctx.font = '600 9.5px ' + cssVar('--qs-font-mono');
+        ctx.textAlign = 'right';
+        ctx.fillText('AAA ZONE (>15%)', w - pad.r - 6, pad.t + 14);
+        ctx.restore();
+      }
+
+      // Vertical dashed tranche boundaries: 3%, 7%, 10%, 15%, 30%
+      const bounds = [0.03, 0.07, 0.10, 0.15, 0.30];
+      ctx.save();
+      ctx.strokeStyle = cssVar('--qs-axis');
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.font = '9px ' + cssVar('--qs-font-mono');
+      ctx.fillStyle = cssVar('--qs-text-3');
+      ctx.textAlign = 'center';
+      for (let i = 0; i < bounds.length; i++) {
+        if (bounds[i] <= xMax) {
+          const bx = toX(bounds[i]);
+          ctx.beginPath(); ctx.moveTo(bx, pad.t); ctx.lineTo(bx, pad.t + ph); ctx.stroke();
+          ctx.fillText(Math.round(bounds[i] * 100) + '%', bx, pad.t - 5);
+        }
+      }
+      ctx.restore();
+
+      // Gaussian bars
+      const gCol = cssVar('--qs-chart-1');
+      const barW = Math.max(2, (pw / Math.max(10, pts.length)) * 0.72);
+      ctx.save();
+      ctx.fillStyle = gCol;
+      ctx.globalAlpha = 0.42;
+      for (let i = 0; i < pts.length; i++) {
+        const px = toX(pts[i].l);
+        const py = toY(pts[i].pg);
+        const bh = Math.max(0, pad.t + ph - py);
+        if (bh > 0.3) ctx.fillRect(px - barW * 0.5, py, barW, bh);
+      }
+      ctx.globalAlpha = 1.0;
+      ctx.strokeStyle = gCol;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const px = toX(pts[i].l), py = toY(pts[i].pg);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Student-t heavy-tail curve
+      ctx.save();
+      ctx.strokeStyle = bearCol;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const px = toX(pts[i].l), py = toY(pts[i].pt);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      if (clipZeroSpike && pts.length > 0) {
+        drawPillLabel(ctx, 'P(0 def) ↑ G ' + fmtPct(pts[0].pg, 1) + ' / t ' + fmtPct(pts[0].pt, 1), pad.l + 8, pad.t + 12, cssVar('--qs-text-1'), 'left');
+      }
+    }
+
+    function drawCdoSweep() {
+      const sw = state.cdoSweep;
+      const cv = prepCanvas($('canvasCdoSweep'));
+      if (!cv || !sw) return;
+      const ctx = cv.ctx, w = cv.w, h = cv.h;
+      const pad = { l: 54, r: 18, t: 24, b: 32 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const isSpread = state.cdoSweepMode === 'spread';
+      const series = [
+        { key: isSpread ? 'equity_spread_bps' : 'equity_el_pct',   col: cssVar('--qs-bull'),    label: '0–3% Eq' },
+        { key: isSpread ? 'jr_mezz_spread_bps' : 'jr_mezz_el_pct', col: cssVar('--qs-chart-3'), label: '3–7% JrM' },
+        { key: isSpread ? 'senior_spread_bps' : 'senior_el_pct',   col: cssVar('--qs-chart-5'), label: '10–15% Sr' },
+        { key: isSpread ? 'super_sr_spread_bps' : 'super_sr_el_pct', col: cssVar('--qs-bear'),  label: '15–30% AAA' }
+      ];
+
+      let yMax = isSpread ? 400 : 0.10;
+      for (let i = 0; i < sw.length; i++) {
+        for (let s = 0; s < series.length; s++) {
+          const v = sw[i][series[s].key];
+          if (v > yMax) yMax = v;
+        }
+      }
+      yMax = isSpread ? Math.min(Math.max(yMax * 1.08, 500), 6000) : Math.min(1.0, Math.max(yMax * 1.08, 0.2));
+
+      const xMin = 0.0, xMax = 0.85;
+      const toX = function (rho) { return pad.l + ((rho - xMin) / (xMax - xMin)) * pw; };
+      const toY = function (v) { return pad.t + ph * (1 - Math.min(v, yMax) / yMax); };
+
+      const xTicks = [0.0, 0.15, 0.30, 0.45, 0.60, 0.75, 0.85].map(function (v) { return { frac: v / xMax, val: v }; });
+      const yTicks = [0, 0.25, 0.5, 0.75, 1].map(function (f) { return { frac: f, val: f * yMax }; });
+      drawGridAndAxes(
+        ctx, pad, w, h, xTicks, yTicks,
+        function (v) { return v.toFixed(2); },
+        isSpread ? function (v) { return Math.round(v) + 'bp'; } : function (v) { return Math.round(v * 100) + '%'; }
+      );
+
+      // Highlight 2007 (0.15) & 2008 (0.60) reference bands
+      ctx.save();
+      ctx.fillStyle = cssVar('--qs-text-3');
+      ctx.font = '9.5px ' + cssVar('--qs-font-mono');
+      ctx.textAlign = 'center';
+      const x07 = toX(0.15), x08 = toX(0.60);
+      ctx.strokeStyle = cssVar('--qs-line-2');
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(x07, pad.t); ctx.lineTo(x07, pad.t + ph); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x08, pad.t); ctx.lineTo(x08, pad.t + ph); ctx.stroke();
+      ctx.fillText('2007', x07, pad.t - 6);
+      ctx.fillText('2008', x08, pad.t - 6);
+      ctx.restore();
+
+      // Plot series
+      for (let s = 0; s < series.length; s++) {
+        ctx.save();
+        ctx.strokeStyle = series[s].col;
+        ctx.lineWidth = (s === 0 || s === 3) ? 2.5 : 1.7;
+        ctx.beginPath();
+        for (let i = 0; i < sw.length; i++) {
+          const px = toX(sw[i].rho), py = toY(sw[i][series[s].key]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Active rho vertical cursor + dots for Equity (down) and Super-Senior (up)
+      const curX = toX(state.cdo.rho);
+      const g = state.cdoGauss;
+      const eqVal = isSpread ? g.tranches[0].fair_spread_bps : g.tranches[0].el_tranche_pct;
+      const ssVal = isSpread ? g.tranches[4].fair_spread_bps : g.tranches[4].el_tranche_pct;
+
+      ctx.save();
+      ctx.strokeStyle = cssVar('--qs-accent');
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(curX, pad.t); ctx.lineTo(curX, pad.t + ph); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const curAlign = curX > w - 135 ? 'right' : 'left';
+      const curOff = curAlign === 'right' ? -8 : 8;
+      [
+        { y: toY(eqVal), dy: -14, col: cssVar('--qs-bull'), txt: 'Eq ↓ ' + (isSpread ? Math.round(eqVal) + 'bp' : fmtPct(eqVal, 1)) },
+        { y: toY(ssVal), dy: -16, col: cssVar('--qs-bear'), txt: 'AAA ↑ ' + (isSpread ? (ssVal < 10 ? ssVal.toFixed(1) : Math.round(ssVal)) + 'bp' : fmtPct(ssVal, 2)) }
+      ].forEach(function (mPt) {
+        ctx.fillStyle = mPt.col;
+        ctx.beginPath(); ctx.arc(curX, mPt.y, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = cssVar('--qs-surface-1');
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        const ly = Math.min(pad.t + ph - 14, Math.max(pad.t + 14, mPt.y + mPt.dy));
+        drawPillLabel(ctx, mPt.txt, curX + curOff, ly, mPt.col, curAlign);
+      });
+      ctx.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // TELEMETRY, i18n, THEME & TAB MANAGEMENT
+    // -------------------------------------------------------------------------
+    function updateTelemetry() {
+      const ms = state.lastComputeMs;
+      $('telemetryText').textContent = 'EXACT QUADRATURE · ' + ms.toFixed(1) + ' MS · 0 MC NOISE';
+    }
+
+    function applyI18n() {
+      const dict = I18N[state.lang] || I18N.zh;
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k] !== undefined) el.textContent = dict[k];
+      });
+      document.documentElement.setAttribute('lang', state.lang === 'en' ? 'en' : 'zh-CN');
+      syncControlButtons();
+      if (state.activeTab === 'merton') renderMerton();
+      else if (state.activeTab === 'cds') renderCds();
+      else renderCdo();
+    }
+
+    function syncControlButtons() {
+      const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+      const market = document.documentElement.getAttribute('data-market') || 'us';
+      $('btnLangZh').classList.toggle('is-active', state.lang === 'zh');
+      $('btnLangEn').classList.toggle('is-active', state.lang === 'en');
+      $('btnMktUs').classList.toggle('is-active', market === 'us');
+      $('btnMktCn').classList.toggle('is-active', market === 'cn');
+      $('btnThemeDark').classList.toggle('is-active', theme === 'dark');
+      $('btnThemeLight').classList.toggle('is-active', theme === 'light');
+    }
+
+    function redrawActiveCanvases() {
+      if (state.activeTab === 'merton') { drawMertonDist(); drawMertonLev(); }
+      else if (state.activeTab === 'cds') { drawCdsTerm(); drawCdsHazard(); }
+      else { drawCdoDist(); drawCdoSweep(); }
+    }
+
+    function setActiveTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        const on = b.getAttribute('data-tab') === tab;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      $('panelMerton').classList.toggle('is-active', tab === 'merton');
+      $('panelCds').classList.toggle('is-active', tab === 'cds');
+      $('panelCdo').classList.toggle('is-active', tab === 'cdo');
+
+      if (tab === 'merton' && !state.mertonResult) computeMerton(true);
+      else if (tab === 'cds' && !state.cdsResult) computeCds();
+      else if (tab === 'cdo' && !state.cdoGauss) computeCdo();
+
+      requestAnimationFrame(redrawActiveCanvases);
+    }
+
+    // -------------------------------------------------------------------------
+    // EVENT BINDINGS
+    // -------------------------------------------------------------------------
+    function bindEvents() {
+      // Tabs + Keyboard shortcuts 1/2/3
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        b.addEventListener('click', function () { setActiveTab(b.getAttribute('data-tab')); });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.key === '1') setActiveTab('merton');
+        else if (e.key === '2') setActiveTab('cds');
+        else if (e.key === '3') setActiveTab('cdo');
+      });
+
+      // Lang / Market / Theme toggles (ONLY write localStorage on explicit user click!)
+      document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.lang = b.getAttribute('data-set-lang');
+          try { localStorage.setItem('studio-lang', state.lang); } catch (_) {}
+          applyI18n();
+        });
+      });
+      document.querySelectorAll('[data-set-market]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          const m = b.getAttribute('data-set-market');
+          document.documentElement.setAttribute('data-market', m);
+          try { localStorage.setItem('studio-market', m); } catch (_) {}
+          syncControlButtons();
+          redrawActiveCanvases();
+        });
+      });
+      document.querySelectorAll('[data-set-theme]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          const t = b.getAttribute('data-set-theme');
+          document.documentElement.setAttribute('data-theme', t);
+          try { localStorage.setItem('studio-theme', t); } catch (_) {}
+          syncControlButtons();
+          redrawActiveCanvases();
+        });
+      });
+
+      // Tab 1: Merton sliders & presets
+      function setMertonSlidersFromState() {
+        $('slV0').value = state.merton.V0;
+        $('slD').value = state.merton.D;
+        $('slT').value = state.merton.T;
+        $('slSigV').value = state.merton.sigma_V * 100;
+        $('slR').value = state.merton.r * 100;
+        $('slMu').value = state.merton.mu * 100;
+      }
+      document.querySelectorAll('[data-merton-preset]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          const key = b.getAttribute('data-merton-preset');
+          document.querySelectorAll('[data-merton-preset]').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+          state.merton = Object.assign({}, MERTON_PRESETS[key]);
+          setMertonSlidersFromState();
+          computeMerton(true);
+        });
+      });
+      [
+        ['slV0', 'V0', 1], ['slD', 'D', 1], ['slT', 'T', 1],
+        ['slSigV', 'sigma_V', 0.01], ['slR', 'r', 0.01], ['slMu', 'mu', 0.01]
+      ].forEach(function (item) {
+        $(item[0]).addEventListener('input', function (e) {
+          state.merton[item[1]] = parseFloat(e.target.value) * item[2];
+          computeMerton(true);
+        });
+      });
+
+      $('btnKmvSolve').addEventListener('click', function () {
+        const eObs = Math.max(0.1, parseFloat($('inKmvE').value) || 40);
+        const sEObs = Math.max(0.01, (parseFloat($('inKmvSigE').value) || 50) / 100);
+        state.kmvResult = E.mertonInverseKmv(eObs, sEObs, state.merton.D, state.merton.T, state.merton.r, state.merton.mu);
+        renderMerton();
+      });
+      $('btnKmvApply').addEventListener('click', function () {
+        const eObs = Math.max(0.1, parseFloat($('inKmvE').value) || 40);
+        const sEObs = Math.max(0.01, (parseFloat($('inKmvSigE').value) || 50) / 100);
+        state.kmvResult = E.mertonInverseKmv(eObs, sEObs, state.merton.D, state.merton.T, state.merton.r, state.merton.mu);
+        if (state.kmvResult && state.kmvResult.converged) {
+          state.merton.V0 = Math.min(200, Math.max(50, state.kmvResult.V0));
+          state.merton.sigma_V = Math.min(0.70, Math.max(0.10, state.kmvResult.sigma_V));
+          setMertonSlidersFromState();
+          computeMerton(false);
+        }
+      });
+
+      // Tab 2: CDS presets, curve inputs, trade controls
+      document.querySelectorAll('[data-cds-preset]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          const key = b.getAttribute('data-cds-preset');
+          const pr = CDS_PRESETS[key];
+          document.querySelectorAll('[data-cds-preset]').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+          state.cds.spreads = pr.spreads.slice();
+          state.cds.recovery = pr.recovery;
+          state.cds.r = pr.r;
+          state.cds.coupon = pr.coupon;
+          state.cds.tenor = pr.tenor;
+          state.cds.notionalM = pr.notional;
+          $('slCdsRec').value = Math.round(pr.recovery * 100);
+          $('slCdsR').value = pr.r * 100;
+          $('slCdsNot').value = pr.notional;
+          document.querySelectorAll('[data-cds-cpn]').forEach(function (x) { x.classList.toggle('is-active', Number(x.getAttribute('data-cds-cpn')) === pr.coupon); });
+          document.querySelectorAll('[data-cds-tenor]').forEach(function (x) { x.classList.toggle('is-active', Number(x.getAttribute('data-cds-tenor')) === pr.tenor); });
+          computeCds();
+        });
+      });
+
+      ['1', '3', '5', '7', '10'].forEach(function (tag, idx) {
+        $('slCds' + tag).addEventListener('input', function (e) {
+          state.cds.spreads[idx] = Math.max(1, parseFloat(e.target.value) || 1);
+          computeCds();
+        });
+        $('inCds' + tag).addEventListener('change', function (e) {
+          state.cds.spreads[idx] = Math.max(1, Math.min(5000, parseFloat(e.target.value) || 1));
+          computeCds();
+        });
+      });
+      $('slCdsRec').addEventListener('input', function (e) { state.cds.recovery = parseFloat(e.target.value) / 100; computeCds(); });
+      $('slCdsR').addEventListener('input', function (e) { state.cds.r = parseFloat(e.target.value) / 100; computeCds(); });
+      $('slCdsNot').addEventListener('input', function (e) { state.cds.notionalM = parseFloat(e.target.value); computeCds(); });
+      document.querySelectorAll('[data-cds-cpn]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.cds.coupon = Number(b.getAttribute('data-cds-cpn'));
+          document.querySelectorAll('[data-cds-cpn]').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+          computeCds();
+        });
+      });
+      document.querySelectorAll('[data-cds-tenor]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.cds.tenor = Number(b.getAttribute('data-cds-tenor'));
+          document.querySelectorAll('[data-cds-tenor]').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+          computeCds();
+        });
+      });
+
+      // Tab 3: CDO presets, sliders & chart toggles
+      document.querySelectorAll('[data-cdo-preset]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          const key = b.getAttribute('data-cdo-preset');
+          document.querySelectorAll('[data-cdo-preset]').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+          state.cdo = Object.assign({}, CDO_PRESETS[key]);
+          computeCdo();
+        });
+      });
+      $('slRho').addEventListener('input', function (e) { state.cdo.rho = parseFloat(e.target.value); computeCdo(); });
+      $('slPd').addEventListener('input', function (e) { state.cdo.pd = parseFloat(e.target.value) / 100; computeCdo(); });
+      $('slCdoRec').addEventListener('input', function (e) { state.cdo.recovery = parseFloat(e.target.value) / 100; computeCdo(); });
+      $('slNu').addEventListener('input', function (e) { state.cdo.nu = parseInt(e.target.value, 10); computeCdo(); });
+      $('slCdoT').addEventListener('input', function (e) { state.cdo.T = parseFloat(e.target.value); computeCdo(); });
+
+      document.querySelectorAll('[data-dist-scale]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.cdoDistScale = b.getAttribute('data-dist-scale');
+          document.querySelectorAll('[data-dist-scale]').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+          drawCdoDist();
+        });
+      });
+      document.querySelectorAll('[data-sweep-mode]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.cdoSweepMode = b.getAttribute('data-sweep-mode');
+          document.querySelectorAll('[data-sweep-mode]').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+          drawCdoSweep();
+        });
+      });
+
+      // Debounced ResizeObserver for zero-flicker HiDPI redraws
+      let resizeRaf = 0;
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(function () {
+          if (resizeRaf) cancelAnimationFrame(resizeRaf);
+          resizeRaf = requestAnimationFrame(function () {
+            resizeRaf = 0;
+            redrawActiveCanvases();
+          });
+        });
+        document.querySelectorAll('.canvas-box').forEach(function (box) { ro.observe(box); });
+      } else {
+        window.addEventListener('resize', function () {
+          if (resizeRaf) cancelAnimationFrame(resizeRaf);
+          resizeRaf = requestAnimationFrame(redrawActiveCanvases);
+        });
+      }
+    }
+
+    // External postMessage sync hook
+    window.__creditSyncExternal = function (langOpt) {
+      if (langOpt === 'zh' || langOpt === 'en') state.lang = langOpt;
+      applyI18n();
+    };
+
+    // Debug / E2E API
+    window.__creditCdoLab = {
+      getState: function () { return state; },
+      setTab: setActiveTab,
+      recomputeAll: function () { computeMerton(true); computeCds(); computeCdo(); }
+    };
+
+    // Boot
+    bindEvents();
+    computeMerton(true);
+    computeCds();
+    computeCdo();
+    applyI18n();
+  })();
+  </script>
+<script defer src="../design-system/qs_nav_shell.js"></script>
+</body>
+</html>
