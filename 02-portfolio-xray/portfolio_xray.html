@@ -1204,6 +1204,7 @@
       <div class="meta-chips" id="metaChips"></div>
     </div>
   </header>
+  <div id="qs-bookstrip" style="margin:10px 0 14px;"></div>
 
   <!-- Portfolio Builder -->
   <section class="panel">
@@ -3432,10 +3433,194 @@
     });
   }
 
+  // --- QSBook v1 Integration (Fallback Seed ◇ 02 & Lifecycle Stress Sink) ---
+  let qsStrip02 = null;
+
+  function findLastBarBefore02(asofIso) {
+    if (!asofIso) return BUNDLE.dates.length - 1;
+    let lo = 0, hi = BUNDLE.dates.length - 1, ans = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (BUNDLE.dates[mid] < asofIso) { ans = mid; lo = mid + 1; }
+      else { hi = mid - 1; }
+    }
+    return ans;
+  }
+
+  function priceAt02(asset, dIdx) {
+    if (!asset || !Array.isArray(asset.p)) return NaN;
+    const localIdx = dIdx - (asset.start || 0);
+    if (localIdx < 0 || localIdx >= asset.p.length) return NaN;
+    return Number(asset.p[localIdx]);
+  }
+
+  function statsAt02(sym, dIdx) {
+    const a = BUNDLE.assets[sym];
+    const spy = BUNDLE.assets["SPY"];
+    const px = priceAt02(a, dIdx);
+    const rets = [];
+    for (let d = Math.max(1, dIdx - 19); d <= dIdx; d++) {
+      const p0 = priceAt02(a, d - 1), p1 = priceAt02(a, d);
+      if (Number.isFinite(p0) && Number.isFinite(p1) && p0 > 0) rets.push(p1 / p0 - 1);
+    }
+    let vol20d = 0.014;
+    if (rets.length >= 5) {
+      const mu = rets.reduce((s, v) => s + v, 0) / rets.length;
+      const vr = rets.reduce((s, v) => s + (v - mu) * (v - mu), 0) / (rets.length - 1);
+      vol20d = Math.sqrt(Math.max(vr, 1e-8));
+    }
+    let sx = 0, sy = 0, sxx = 0, sxy = 0, cnt = 0;
+    for (let d = Math.max(1, dIdx - 59); d <= dIdx; d++) {
+      const p0 = priceAt02(a, d - 1), p1 = priceAt02(a, d);
+      const m0 = priceAt02(spy, d - 1), m1 = priceAt02(spy, d);
+      if (Number.isFinite(p0) && Number.isFinite(p1) && p0 > 0 && Number.isFinite(m0) && Number.isFinite(m1) && m0 > 0) {
+        const rx = m1 / m0 - 1, ry = p1 / p0 - 1;
+        sx += rx; sy += ry; sxx += rx * rx; sxy += rx * ry; cnt++;
+      }
+    }
+    let beta = 1.0;
+    if (cnt >= 10) {
+      const vx = sxx - (sx * sx) / cnt;
+      if (vx > 1e-12) beta = Math.max(-1.0, Math.min(3.0, (sxy - (sx * sy) / cnt) / vx));
+    }
+    return {
+      px: Number.isFinite(px) && px > 0 ? +px.toFixed(4) : 100.0,
+      vol20d: +vol20d.toFixed(6),
+      beta: +beta.toFixed(4)
+    };
+  }
+
+  function importBook02(book) {
+    if (!book || !Array.isArray(book.positions) || !book.positions.length) return;
+    const valid = [];
+    for (let i = 0; i < book.positions.length; i++) {
+      const p = book.positions[i] || {};
+      const sym = String(p.ticker || p.sym || "").trim().toUpperCase();
+      const aw = Math.abs(Number(p.w) || 0);
+      if (!sym || aw <= 0 || !BUNDLE.assets[sym]) continue;
+      valid.push({ ticker: sym, absW: aw });
+    }
+    if (valid.length < 2) return;
+    valid.sort((a, b) => b.absW - a.absW);
+    const top = valid.slice(0, 10);
+    const sum = top.reduce((s, x) => s + x.absW, 0) || 1;
+    state.activePreset = "custom";
+    state.holdings = top.map((x) => ({ ticker: x.ticker, weight: Math.max(1, Math.round((x.absW / sum) * 100)) }));
+    renderAll(true);
+    if (qsStrip02) qsStrip02.refresh();
+  }
+
+  function buildBookFrom02() {
+    const asof = (window.QSBook && window.QSBook.getAsOf()) || null;
+    const d1 = findLastBarBefore02(asof);
+    if (d1 < 20) return null;
+    const norm = E.normalizeWeights(state.holdings);
+    if (!norm || !norm.length) return null;
+    const positions = [];
+    for (let i = 0; i < norm.length; i++) {
+      const h = norm[i];
+      const a = BUNDLE.assets[h.ticker];
+      if (!a) continue;
+      const st = statsAt02(h.ticker, d1);
+      positions.push({
+        ticker: h.ticker,
+        sym: h.ticker,
+        w: +h.weight.toFixed(6),
+        qty: null,
+        px: st.px,
+        vol20d: st.vol20d,
+        advUsd: 350000000,
+        beta: st.beta,
+        sector: a.group || "EQUITY"
+      });
+    }
+    if (!positions.length) return null;
+    return {
+      v: 1,
+      station: "02",
+      trail: ["02"],
+      asof: asof,
+      seed: 20191231,
+      positions: positions,
+      meta: {
+        sourceLab: "02-portfolio-xray",
+        preset: state.activePreset,
+        dMinus1: BUNDLE.dates[d1],
+        dataCutoff: BUNDLE.meta.max_date
+      }
+    };
+  }
+
+  function syncPit02() {
+    const QB = window.QSBook;
+    if (!QB) return;
+    const asof = QB.getAsOf();
+    const d1 = findLastBarBefore02(asof);
+    const minDate = BUNDLE.meta.min_date;
+    if (asof && (asof <= minDate || d1 < 20)) {
+      QB.reportPit({
+        status: "PRE-COVERAGE",
+        coverageStart: minDate,
+        coverageEnd: BUNDLE.meta.max_date,
+        lastBarBeforeAsOf: null,
+        station: "02"
+      });
+    } else {
+      QB.reportPit({
+        status: "PIT-LIVE",
+        coverageStart: minDate,
+        coverageEnd: BUNDLE.meta.max_date,
+        lastBarBeforeAsOf: BUNDLE.dates[d1],
+        station: "02"
+      });
+    }
+    if (qsStrip02) qsStrip02.refresh();
+  }
+
+  function initQSBook02(QB) {
+    if (!QB || qsStrip02) return;
+    const mountEl = document.getElementById("qs-bookstrip");
+    if (mountEl) {
+      qsStrip02 = QB.mountStrip(mountEl, {
+        station: "02",
+        next: "22",
+        onImport: function (book) { importBook02(book); },
+        getResult: function () { return buildBookFrom02(); }
+      });
+    }
+    QB.registerVerifier(function () {
+      const t0 = performance.now();
+      const inPayload = JSON.stringify({ holdings: state.holdings, rebal: state.rebalMode, corr: state.corrMode, asof: QB.getAsOf() || null });
+      const r1 = state.lastResult;
+      const r2 = E.runFullXRay(BUNDLE, state.holdings, {
+        rebalMode: state.rebalMode,
+        corrMode: state.corrMode,
+        normThreshold: state.normThreshold,
+        crashThreshold: state.crashThreshold
+      });
+      function digest(r) {
+        const s = (r && r.strategies && r.strategies.user && r.strategies.user.stats) || {};
+        return JSON.stringify({ cagr: +(s.cagr || 0).toFixed(8), mdd: +(s.maxDD || 0).toFixed(8), sr: +(s.sharpe || 0).toFixed(8) });
+      }
+      return Promise.all([QB.sha256(inPayload), QB.sha256(digest(r1)), QB.sha256(digest(r2))]).then(function (hs) {
+        return { ok: hs[1] === hs[2], seed: 20191231, inHash: hs[0], outHash: hs[2], ms: Math.round(performance.now() - t0) };
+      });
+    });
+    window.addEventListener("qsbook:asof", syncPit02);
+    window.addEventListener("qsbook:change", function () { if (qsStrip02) qsStrip02.refresh(); });
+    syncPit02();
+  }
+
   initThemeAndMarket();
   initMetaAndControls();
   bindChartInteraction();
   renderAll(true);
+  if (window.QSBook) initQSBook02(window.QSBook);
+  else {
+    window.addEventListener("qsbook:ready", function () { initQSBook02(window.QSBook); }, { once: true });
+    window.addEventListener("qs:ready", function () { initQSBook02(window.QSBook); }, { once: true });
+  }
+  window.__qsLab02 = { importBook: importBook02, buildBook: buildBookFrom02 };
 })();
 </script>
 <script defer src="../design-system/qs_nav_shell.js"></script>

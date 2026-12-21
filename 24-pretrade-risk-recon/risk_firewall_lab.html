@@ -720,6 +720,7 @@ input[type="range"] {
     </div>
   </div>
 </header>
+<div id="qs-bookstrip"></div>
 
 <main class="shell">
   <section class="hero-head">
@@ -2405,6 +2406,7 @@ input[type="range"] {
     state.attackId = preset.id;
     state.killManual = Boolean(preset.kill_switch_manual);
     state.portOverride = Object.assign({}, preset.portfolio_override);
+    state.importedBook = null;
 
     $('#fw-sym').value = preset.order.symbol;
     $('#fw-side').value = preset.order.side;
@@ -2437,7 +2439,8 @@ input[type="range"] {
       nav_usd: 1000000.0,
       gross_notional_usd: state.portOverride.gross_notional_usd,
       net_notional_usd: state.portOverride.net_notional_usd,
-      intraday_dd_pct: parseFloat($('#fw-dd').value)
+      intraday_dd_pct: parseFloat($('#fw-dd').value),
+      positions: state.portOverride.positions || undefined
     };
     if (!Number.isFinite(port.intraday_dd_pct)) port.intraday_dd_pct = -0.35;
 
@@ -2466,7 +2469,9 @@ input[type="range"] {
     gaPill.textContent = fw.verdict + ' · ' + fw.action_code;
     gaPill.className = 'verdict-pill ' + (fw.verdict === 'APPROVED' ? 'verdict-pill--ok' : 'verdict-pill--danger');
     var atkPreset = E.ATTACK_PRESETS[state.attackId];
-    $('#ga-desc').textContent = atkPreset ? (state.lang === 'zh' ? atkPreset.desc_zh : atkPreset.desc_en) : '';
+    $('#ga-desc').textContent = state.importedBookDesc
+      ? (state.lang === 'zh' ? state.importedBookDesc.zh : state.importedBookDesc.en)
+      : (atkPreset ? (state.lang === 'zh' ? atkPreset.desc_zh : atkPreset.desc_en) : '');
     $('#ga-trace-meta').textContent = fw.passed_count + '/7 PASS · ' + fw.total_latency_us.toFixed(1) + ' µs';
 
     $('#kpi-fw-action').textContent = fw.action_code;
@@ -2614,6 +2619,7 @@ input[type="range"] {
     drawReconChart(rc);
 
     window.__lastFirewallState = { firewall: fw, margin: mg, recon: rc };
+    if (typeof syncPitAndStrip24 === 'function') syncPitAndStrip24();
   }
 
   /* ==================== EVENT BINDINGS ==================== */
@@ -2717,9 +2723,239 @@ input[type="range"] {
     });
   }
 
+  var stripCtrl24 = null;
+
+  function syncPitAndStrip24() {
+    if (!window.QSBook) return;
+    var asof = window.QSBook.getAsOf();
+    var book = state.importedBook || window.QSBook.get();
+    var refDate = asof || (book && book.asof) || null;
+    window.QSBook.reportPit({
+      status: 'PIT-SNAPSHOT',
+      station: '24',
+      lastBarBeforeAsOf: refDate,
+      note: 'Synthetic 7-gate pre-trade & Reg-T check anchored to Book snapshot'
+    });
+    if (stripCtrl24) stripCtrl24.refresh();
+  }
+
+  function importBook24(book) {
+    if (!book || !Array.isArray(book.positions) || !book.positions.length) return;
+    var navUsd = 1000000.0;
+    var grossUsd = 0.0;
+    var netUsd = 0.0;
+    var posMap = {};
+    var topPos = null;
+    var topAbsUsd = -1.0;
+
+    for (var i = 0; i < book.positions.length; i++) {
+      var p = book.positions[i] || {};
+      var sym = String(p.ticker || p.sym || '').trim().toUpperCase();
+      if (!sym) continue;
+      var w = Number(p.w);
+      if (!Number.isFinite(w)) continue;
+      var posUsd = w * navUsd;
+      posMap[sym] = (posMap[sym] || 0.0) + posUsd;
+      var absUsd = Math.abs(posUsd);
+      grossUsd += absUsd;
+      netUsd += posUsd;
+      if (absUsd > topAbsUsd) {
+        topAbsUsd = absUsd;
+        topPos = { sym: sym, w: w, posUsd: posUsd, raw: p };
+      }
+    }
+    if (!topPos) return;
+
+    var raw = topPos.raw;
+    var px = Math.max(0.01, Number(raw.px || raw.price || raw.markPx || 100.0));
+    var advUsd = Number(raw.advUsd || raw.adv_usd || 0);
+    var advShares = Number(raw.adv_shares || raw.advShares || (advUsd > 0 ? advUsd / px : 15000000.0));
+    advShares = Math.max(1000.0, Math.round(advShares));
+    var side = topPos.posUsd >= 0 ? 'BUY' : 'SELL';
+    var qty = Math.max(1, Math.round(Math.abs(topPos.posUsd) / px));
+    var halted = Boolean(raw.halted);
+
+    // Pre-trade portfolio excludes the order delta on topPos so post-trade matches full Book target
+    var prePosMap = Object.assign({}, posMap);
+    prePosMap[topPos.sym] = 0.0;
+    var preGross = Math.max(0.0, grossUsd - Math.abs(topPos.posUsd));
+    var preNet = netUsd - topPos.posUsd;
+
+    state.importedBook = book;
+    state.attackId = 'book_import';
+    state.killManual = false;
+    state.portOverride = {
+      gross_notional_usd: preGross,
+      net_notional_usd: preNet,
+      intraday_dd_pct: -0.35,
+      positions: prePosMap
+    };
+    state.importedBookDesc = {
+      en: 'Imported ' + book.positions.length + ' Book positions (from St.' + book.station + '): Gross ' + (grossUsd / navUsd).toFixed(2) + 'x, Net ' + (netUsd / navUsd >= 0 ? '+' : '') + (netUsd / navUsd).toFixed(2) + 'x, testing max single-name ' + topPos.sym + ' (' + (Math.abs(topPos.w) * 100).toFixed(2) + '%).',
+      zh: '已导入 Book ' + book.positions.length + ' 只持仓（来自站点 ' + book.station + '）：总敞口 ' + (grossUsd / navUsd).toFixed(2) + 'x、净敞口 ' + (netUsd / navUsd >= 0 ? '+' : '') + (netUsd / navUsd).toFixed(2) + 'x，审计最大单票 ' + topPos.sym + '（' + (Math.abs(topPos.w) * 100).toFixed(2) + '%）。'
+    };
+
+    $('#fw-sym').value = topPos.sym;
+    $('#fw-side').value = side;
+    $('#fw-qty').value = String(qty);
+    $('#fw-lpx').value = px.toFixed(2);
+    $('#fw-rpx').value = px.toFixed(2);
+    $('#fw-adv').value = String(advShares);
+    $('#fw-halted').checked = halted;
+    $('#fw-dd').value = '-0.35';
+
+    // Sync Gate B Reg-T leverage slider to Book gross exposure (clamped to slider domain [1.0, 6.5])
+    var bookGrossLev = Math.max(1.0, Math.min(6.5, grossUsd / navUsd));
+    $('#mg-lev').value = (Math.round(bookGrossLev * 10) / 10).toFixed(1);
+
+    $$('#ga-preset-row button').forEach(function (b) { b.classList.remove('is-on'); });
+    updateKillBtnLabel();
+    renderAll();
+  }
+
+  function buildBookFrom24() {
+    var st = window.__lastFirewallState;
+    if (!st || !st.firewall || !st.margin) return null;
+    var fw = st.firewall;
+    var mg = st.margin;
+    var cur = (window.QSBook && window.QSBook.get()) || state.importedBook;
+    var asof = (window.QSBook && window.QSBook.getAsOf()) || (cur && cur.asof) || null;
+    var positions;
+
+    if (cur && Array.isArray(cur.positions) && cur.positions.length) {
+      positions = cur.positions.map(function (p) {
+        var c = Object.assign({}, p);
+        if (!c.ticker && c.sym) c.ticker = String(c.sym);
+        return c;
+      });
+    } else {
+      var nav = fw.metrics.nav_usd || 1000000.0;
+      var basePos = { NVDA: 35000.0, MSFT: 72000.0, PEP: 60000.0, CALM: 45000.0, SPY: 180000.0, AAPL: 68000.0 };
+      basePos[fw.order.symbol] = fw.metrics.post_pos_usd;
+      positions = Object.keys(basePos).sort().map(function (sym) {
+        var usd = basePos[sym];
+        var isOrd = sym === fw.order.symbol;
+        var px = isOrd ? fw.order.limit_px : 100.0;
+        return {
+          ticker: sym,
+          sym: sym,
+          w: usd / nav,
+          qty: Math.round(usd / Math.max(0.01, px)),
+          px: px,
+          vol20d: 0.018,
+          advUsd: isOrd ? fw.order.adv_shares * px : 250000000.0,
+          beta: sym === 'PEP' ? 0.65 : (sym === 'NVDA' ? 1.45 : 1.05),
+          sector: sym === 'PEP' || sym === 'CALM' ? 'XLP' : (sym === 'SPY' ? 'SPY' : 'XLK')
+        };
+      });
+    }
+
+    var trail = (cur && Array.isArray(cur.trail)) ? cur.trail.slice() : [];
+    if (trail.indexOf('24') === -1) trail.push('24');
+    var prevMeta = (cur && cur.meta && typeof cur.meta === 'object') ? Object.assign({}, cur.meta) : {};
+    prevMeta.pretrade24 = {
+      verdict: fw.verdict,
+      action_code: fw.action_code,
+      passed_count: fw.passed_count,
+      failed_count: fw.failed_count,
+      triggered_rules: fw.triggered_rules.slice(),
+      post_gross_lev: Number(fw.metrics.post_gross_lev.toFixed(6)),
+      post_net_lev: Number(fw.metrics.post_net_lev.toFixed(6)),
+      max_single_weight_pct: Number(fw.metrics.post_single_weight_pct.toFixed(4)),
+      adv_part_pct: Number(fw.metrics.adv_part_pct.toFixed(6)),
+      regt_drop_to_call_pct: Number(mg.drop_to_margin_call_pct.toFixed(4)),
+      margin_regime: mg.regime,
+      recon_severity: st.recon ? st.recon.severity : 'CLEAN'
+    };
+
+    return {
+      v: 1,
+      station: '24',
+      trail: trail,
+      asof: asof,
+      seed: (cur && Number.isInteger(cur.seed)) ? cur.seed : 20191231,
+      positions: positions,
+      meta: prevMeta
+    };
+  }
+
+  function initQSBook24(QB) {
+    if (!QB || stripCtrl24) return;
+    var mountEl = document.getElementById('qs-bookstrip');
+    if (mountEl) {
+      stripCtrl24 = QB.mountStrip(mountEl, {
+        station: '24',
+        onImport: function (book) { importBook24(book); },
+        getResult: function () { return buildBookFrom24(); }
+      });
+    }
+
+    QB.registerVerifier(function () {
+      var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+      var st1 = window.__lastFirewallState;
+      var inPayload = JSON.stringify({
+        order: st1.firewall.order,
+        limits: st1.firewall.limits,
+        portOverride: state.portOverride,
+        mg: {
+          eq: parseFloat($('#mg-eq').value) || 100000,
+          lev: parseFloat($('#mg-lev').value) || 2.0,
+          maint: (parseFloat($('#mg-maint').value) || 25) / 100.0,
+          regime: state.mgRegime,
+          shocks: [parseFloat($('#mg-s1').value), parseFloat($('#mg-s2').value), parseFloat($('#mg-s3').value)]
+        },
+        reconScenario: state.reconScenario
+      });
+      var fw2 = E.evaluatePretradeFirewall(st1.firewall.order, {
+        nav_usd: 1000000.0,
+        gross_notional_usd: state.portOverride.gross_notional_usd,
+        net_notional_usd: state.portOverride.net_notional_usd,
+        intraday_dd_pct: st1.firewall.metrics.intraday_dd_pct,
+        positions: state.portOverride.positions || undefined
+      }, st1.firewall.limits);
+      var mg2 = E.evaluateMarginStress({
+        equity_usd: parseFloat($('#mg-eq').value) || 100000,
+        market_value_usd: (parseFloat($('#mg-eq').value) || 100000) * (parseFloat($('#mg-lev').value) || 2.0),
+        regime: state.mgRegime,
+        m_maint_override: (parseFloat($('#mg-maint').value) || 25) / 100.0,
+        daily_shocks_pct: [parseFloat($('#mg-s1').value), parseFloat($('#mg-s2').value), parseFloat($('#mg-s3').value)]
+      });
+      var rc2 = E.evaluateT1Reconciliation(state.reconScenario);
+      var out1 = JSON.stringify({ v: st1.firewall.verdict, r: st1.firewall.triggered_rules, g: st1.firewall.metrics.post_gross_lev.toFixed(8), dc: st1.margin.drop_to_margin_call_pct.toFixed(8), rc: st1.recon.cash_diff_usd.toFixed(4) });
+      var out2 = JSON.stringify({ v: fw2.verdict, r: fw2.triggered_rules, g: fw2.metrics.post_gross_lev.toFixed(8), dc: mg2.drop_to_margin_call_pct.toFixed(8), rc: rc2.cash_diff_usd.toFixed(4) });
+      return Promise.all([QB.sha256(inPayload), QB.sha256(out1), QB.sha256(out2)]).then(function (hashes) {
+        return {
+          ok: hashes[1] === hashes[2],
+          seed: 20191231,
+          inHash: hashes[0],
+          outHash: hashes[2],
+          ms: Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0)
+        };
+      });
+    });
+
+    var onAsof = function () { syncPitAndStrip24(); };
+    window.addEventListener('qsbook:asof', onAsof);
+    window.addEventListener('qsbook:change', function () { if (stripCtrl24) stripCtrl24.refresh(); });
+    syncPitAndStrip24();
+  }
+
   loadAttackPreset('clean_order');
+  var origLoadAttackPreset = loadAttackPreset;
+  loadAttackPreset = function (id) {
+    state.importedBookDesc = null;
+    origLoadAttackPreset(id);
+  };
   applyI18n();
   renderAll();
+
+  if (window.QSBook) initQSBook24(window.QSBook);
+  else {
+    window.addEventListener('qsbook:ready', function () { initQSBook24(window.QSBook); }, { once: true });
+    window.addEventListener('qs:ready', function () { initQSBook24(window.QSBook); }, { once: true });
+  }
+
+  window.__qsLab24 = { importBook: importBook24, buildBook: buildBookFrom24 };
 })();
 </script>
 <script defer src="../design-system/qs_nav_shell.js"></script>

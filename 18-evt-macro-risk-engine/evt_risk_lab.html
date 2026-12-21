@@ -660,6 +660,7 @@ table.ed-tbl tbody tr.is-selected { background: var(--amber-dim); }
     </div>
   </div>
 </header>
+<div id="qs-bookstrip"></div>
 
 <main class="shell">
 
@@ -1879,6 +1880,9 @@ table.ed-tbl tbody tr.is-selected { background: var(--amber-dim); }
     conf: 99,
     plateauMetric: 'es99_reduction_pct',
     hoverIdx: -1,
+    asof: null,
+    importedBook: null,
+    bookMeta: null,
     cfg: {
       target_vol: 0.12,
       vol_lookback: 20,
@@ -1996,44 +2000,91 @@ table.ed-tbl tbody tr.is-selected { background: var(--amber-dim); }
     document.getElementById('rng-cost').value = String(Math.round(state.cfg.cost_bps));
   }
 
+  function getPitCut18() {
+    var total = DATA.dates.length;
+    if (!state.asof) {
+      return { preCoverage: false, cutLen: total, lastBar: DATA.dates[total - 1] };
+    }
+    var cut = 0;
+    for (var i = 0; i < total; i++) {
+      if (DATA.dates[i] < state.asof) cut = i + 1;
+      else break;
+    }
+    if (cut < 25) {
+      return { preCoverage: true, cutLen: total, lastBar: cut > 0 ? DATA.dates[cut - 1] : null };
+    }
+    return { preCoverage: false, cutLen: cut, lastBar: DATA.dates[cut - 1] };
+  }
+
   function recomputeAll() {
     var port = portfolioMap[state.portfolioId];
-    var rets = port.returns;
-    var shy = DATA.shy_ret;
+    var pit = getPitCut18();
+    var dates = DATA.dates.slice(0, pit.cutLen);
+    var rets = port.returns.slice(0, pit.cutLen);
+    var shy = DATA.shy_ret.slice(0, pit.cutLen);
     var tail = E.computeFourTailModels(rets, state.cfg.evt_threshold_quantile);
     var overlay = E.runMacroOverlay(rets, shy, state.cfg);
-    var crises = E.evaluateCrisisWindows(DATA.dates, rets, overlay, DATA.crisis_windows);
+    var crises = E.evaluateCrisisWindows(dates, rets, overlay, DATA.crisis_windows);
     var plateau = E.computeSensitivityPlateau(rets, shy, state.cfg);
-    computed = { port: port, tail: tail, overlay: overlay, crises: crises, plateau: plateau };
+
+    // Live _perturb_after causality verification on active d-1 cutoff
+    var pertDiff = 0.0;
+    if (pit.cutLen < port.returns.length && pit.cutLen >= 25) {
+      var cutoffIdx = pit.cutLen - 1;
+      var ovFull = E.runMacroOverlay(port.returns, DATA.shy_ret, state.cfg);
+      var pertRets = E.perturbAfter(port.returns, cutoffIdx, -0.35);
+      var ovPert = E.runMacroOverlay(pertRets, DATA.shy_ret, state.cfg);
+      for (var ti = 0; ti <= cutoffIdx; ti++) {
+        var dW = Math.abs(ovFull.weights[ti] - ovPert.weights[ti]);
+        var dS = Math.abs(ovFull.vol_hat[ti] - ovPert.vol_hat[ti]);
+        if (dW > pertDiff) pertDiff = dW;
+        if (dS > pertDiff) pertDiff = dS;
+      }
+    }
+
+    computed = {
+      port: { id: port.id, short_en: port.short_en, short_zh: port.short_zh, name_en: port.name_en, name_zh: port.name_zh, returns: rets },
+      dates: dates,
+      pit: pit,
+      perturbAfterDiff: pertDiff,
+      tail: tail,
+      overlay: overlay,
+      crises: crises,
+      plateau: plateau
+    };
     updateActiveSlice();
     renderReadouts();
     renderAllCanvases();
+    if (typeof syncPitAndStrip18 === 'function') syncPitAndStrip18();
   }
 
   function updateActiveSlice() {
+    var dates = computed && computed.dates ? computed.dates : DATA.dates;
+    var lastIdx = dates.length - 1;
     if (state.crisisId === 'full') {
-      activeSlice = { startIdx: 0, endIdx: DATA.dates.length - 1, label: t('full_window') };
+      activeSlice = { startIdx: 0, endIdx: lastIdx, label: t('full_window') + (state.asof && !computed.pit.preCoverage ? (' [PIT ≤ ' + dates[lastIdx] + ']') : '') };
       return;
     }
     var cw = null;
     for (var i = 0; i < DATA.crisis_windows.length; i++) {
       if (DATA.crisis_windows[i].id === state.crisisId) { cw = DATA.crisis_windows[i]; break; }
     }
-    if (!cw) {
-      activeSlice = { startIdx: 0, endIdx: DATA.dates.length - 1, label: t('full_window') };
+    if (!cw || cw.start > dates[lastIdx]) {
+      activeSlice = { startIdx: 0, endIdx: lastIdx, label: t('full_window') + (state.asof && !computed.pit.preCoverage ? (' [PIT ≤ ' + dates[lastIdx] + ']') : '') };
       return;
     }
-    var sIdx = 0, eIdx = DATA.dates.length - 1;
-    for (var k = 0; k < DATA.dates.length; k++) {
-      if (DATA.dates[k] >= cw.start) { sIdx = k; break; }
+    var sIdx = 0, eIdx = lastIdx;
+    for (var k = 0; k < dates.length; k++) {
+      if (dates[k] >= cw.start) { sIdx = k; break; }
     }
-    for (var k2 = DATA.dates.length - 1; k2 >= 0; k2--) {
-      if (DATA.dates[k2] <= cw.end) { eIdx = k2; break; }
+    for (var k2 = dates.length - 1; k2 >= 0; k2--) {
+      if (dates[k2] <= cw.end) { eIdx = k2; break; }
     }
+    if (eIdx <= sIdx) { sIdx = 0; eIdx = lastIdx; }
     activeSlice = {
       startIdx: sIdx,
       endIdx: eIdx,
-      label: (state.lang === 'zh' ? cw.label_zh : cw.label_en) + ' (' + DATA.dates[sIdx] + ' .. ' + DATA.dates[eIdx] + ')'
+      label: (state.lang === 'zh' ? cw.label_zh : cw.label_en) + ' (' + dates[sIdx] + ' .. ' + dates[eIdx] + ')'
     };
   }
 
@@ -2124,7 +2175,7 @@ table.ed-tbl tbody tr.is-selected { background: var(--amber-dim); }
     document.getElementById('ft-equity-right').textContent =
       (state.lang === 'zh' ? '平均权益仓位 ' : 'Avg Exposure ') + fmtPct(ov.summary.avg_exposure, 1) +
       ' · SHY ' + fmtPct(ov.summary.avg_cash_shy, 1) +
-      ' · ' + (state.lang === 'zh' ? '防御天数 ' : 'Defensive ') + ov.summary.defensive_days + '/' + DATA.dates.length +
+      ' · ' + (state.lang === 'zh' ? '防御天数 ' : 'Defensive ') + ov.summary.defensive_days + '/' + computed.dates.length +
       ' (' + ov.summary.defensive_pct.toFixed(1) + '%) · ' + ov.summary.rebal_count + ' rebal';
 
     document.getElementById('ft-tail-left').textContent =
@@ -2439,10 +2490,11 @@ table.ed-tbl tbody tr.is-selected { background: var(--amber-dim); }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     var nTicks = Math.min(7, Math.max(3, Math.floor(plotW / 135)));
+    var activeDates = computed && computed.dates ? computed.dates : DATA.dates;
     for (var ti = 0; ti < nTicks; ti++) {
       var idx = Math.round((ti / (nTicks - 1)) * (len - 1));
       var tx = xOf(idx);
-      var ds = DATA.dates[sIdx + idx];
+      var ds = activeDates[sIdx + idx];
       ctx.fillText(len > 500 ? ds.slice(0, 7) : ds, tx, b3Top + b3H + 8);
     }
 
@@ -2472,11 +2524,12 @@ table.ed-tbl tbody tr.is-selected { background: var(--amber-dim); }
       ctx.strokeRect(txBox + 0.5, tyBox + 0.5, tipW - 1, tipH - 1);
 
       var giH = sIdx + hi;
+      var activeDatesH = computed && computed.dates ? computed.dates : DATA.dates;
       ctx.font = '600 10.5px ' + cssVar('--font-mono');
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillStyle = ink0;
-      ctx.fillText(DATA.dates[giH] + (defA[hi] ? ' · DEFENSIVE' : ' · NORMAL'), txBox + 8, tyBox + 7);
+      ctx.fillText(activeDatesH[giH] + (defA[hi] ? ' · DEFENSIVE' : ' · NORMAL'), txBox + 8, tyBox + 7);
       ctx.font = '10px ' + cssVar('--font-mono');
       ctx.fillStyle = accent;
       ctx.fillText('Overlay : ' + eqO[hi].toFixed(3) + '× (DD ' + fmtPct(ddO[hi], 1) + ')', txBox + 8, tyBox + 24);
@@ -3146,10 +3199,252 @@ table.ed-tbl tbody tr.is-selected { background: var(--amber-dim); }
     resizeTimer = setTimeout(renderAllCanvases, 60);
   });
 
+  var stripCtrl18 = null;
+
+  function syncPitAndStrip18() {
+    if (!window.QSBook) return;
+    var asof = window.QSBook.getAsOf();
+    var pit = computed && computed.pit ? computed.pit : getPitCut18();
+    var minD = DATA.dates[0];
+    var maxD = DATA.dates[DATA.dates.length - 1];
+    if (asof && (asof <= minD || pit.preCoverage)) {
+      window.QSBook.reportPit({
+        status: 'PRE-COVERAGE',
+        station: '18',
+        coverageStart: minD,
+        coverageEnd: maxD,
+        lastBarBeforeAsOf: pit.lastBar,
+        note: 'Requires >=25 daily bars < asof for EWMA warmup & POT GPD fit'
+      });
+    } else {
+      window.QSBook.reportPit({
+        status: 'PIT-LIVE',
+        station: '18',
+        coverageStart: minD,
+        coverageEnd: maxD,
+        lastBarBeforeAsOf: asof ? pit.lastBar : maxD
+      });
+    }
+    if (stripCtrl18) stripCtrl18.refresh();
+  }
+
+  function importBook18(book) {
+    if (!book || !Array.isArray(book.positions) || !book.positions.length) return;
+    state.importedBook = book;
+
+    var wSum = 0.0;
+    var absWSum = 0.0;
+    var betaWeighted = 0.0;
+    var volAnnWeighted = 0.0;
+    for (var i = 0; i < book.positions.length; i++) {
+      var p = book.positions[i] || {};
+      var w = Number(p.w) || 0.0;
+      var aw = Math.abs(w);
+      if (aw <= 0) continue;
+      wSum += w;
+      absWSum += aw;
+      var b = Number(p.beta != null ? p.beta : 1.0);
+      if (!Number.isFinite(b)) b = 1.0;
+      betaWeighted += w * b;
+      var vd = Number(p.vol20d || p.sigmaDaily || p.vol || 0.014);
+      var va = vd > 0.08 ? vd : vd * Math.sqrt(E.TRADING_DAYS_PER_YEAR);
+      volAnnWeighted += aw * va;
+    }
+    if (absWSum <= 1e-9) return;
+
+    var portBeta = Math.max(-2.0, Math.min(2.5, betaWeighted));
+    var portVolAnn = Math.max(0.05, Math.min(0.65, volAnnWeighted));
+    var spyRets = portfolioMap.spy.returns;
+    var s1Rets = (portfolioMap.s1 || portfolioMap.erc || portfolioMap.spy).returns;
+    var shyRets = DATA.shy_ret;
+
+    // Synthesize strictly causal daily return stream scaled by Book beta & residual sleeve vol
+    var spyVar = 0.0;
+    for (var si = 0; si < spyRets.length; si++) spyVar += spyRets[si] * spyRets[si];
+    var spyVolAnn = Math.sqrt((spyVar / spyRets.length) * E.TRADING_DAYS_PER_YEAR);
+    var sysVol = Math.abs(portBeta) * spyVolAnn;
+    var idioScale = portVolAnn > sysVol ? Math.min(1.5, Math.sqrt(portVolAnn * portVolAnn - sysVol * sysVol) / Math.max(0.10, spyVolAnn)) : 0.15;
+    var cashWeight = Math.max(0.0, 1.0 - absWSum);
+
+    var bookReturns = new Array(spyRets.length);
+    for (var t = 0; t < spyRets.length; t++) {
+      var idio = (s1Rets[t] - 0.85 * spyRets[t]) * idioScale;
+      bookReturns[t] = portBeta * spyRets[t] + idio + cashWeight * shyRets[t];
+    }
+
+    var targetVol = Math.max(0.06, Math.min(0.22, Math.round(portVolAnn * 0.75 * 200) / 200));
+    var bookPort = {
+      id: 'book',
+      short_en: 'Book (' + book.positions.length + 'p · β=' + portBeta.toFixed(2) + ')',
+      short_zh: 'Book (' + book.positions.length + '仓 · β=' + portBeta.toFixed(2) + ')',
+      name_en: 'Imported Book Stress Sleeve',
+      name_zh: '导入 Book 组合尾部压力袖套',
+      desc_en: 'Synthesized from Book weighted beta & vol exposure across Pre-2020 market history',
+      desc_zh: '基于导入 Book 加权 Beta 与波动率敞口构建的 Pre-2020 尾部压力序列',
+      default_target_vol: targetVol,
+      returns: bookReturns
+    };
+    portfolioMap.book = bookPort;
+    var exists = false;
+    for (var pi2 = 0; pi2 < DATA.portfolios.length; pi2++) {
+      if (DATA.portfolios[pi2].id === 'book') { DATA.portfolios[pi2] = bookPort; exists = true; break; }
+    }
+    if (!exists) DATA.portfolios.unshift(bookPort);
+
+    state.bookMeta = { beta: Number(portBeta.toFixed(4)), volAnn: Number(portVolAnn.toFixed(4)), grossW: Number(absWSum.toFixed(4)), netW: Number(wSum.toFixed(4)) };
+    state.portfolioId = 'book';
+    state.cfg.target_vol = targetVol;
+    state.hoverIdx = -1;
+    buildPills();
+    syncSlidersFromState();
+    recomputeAll();
+  }
+
+  function buildBookFrom18() {
+    if (!computed) return null;
+    var cur = (window.QSBook && window.QSBook.get()) || state.importedBook;
+    var asof = (window.QSBook && window.QSBook.getAsOf()) || (cur && cur.asof) || null;
+    var ov = computed.overlay;
+    var tail = computed.tail;
+    var lastIdx = computed.dates.length - 1;
+    var lastExposure = ov.weights[lastIdx];
+    var positions;
+
+    if (cur && Array.isArray(cur.positions) && cur.positions.length) {
+      positions = cur.positions.map(function (p) {
+        var cp = Object.assign({}, p);
+        if (!cp.ticker && cp.sym) cp.ticker = String(cp.sym);
+        return cp;
+      });
+    } else {
+      var pid = state.portfolioId.toUpperCase();
+      positions = [
+        { ticker: pid === 'SPY' ? 'SPY' : 'XLK', sym: pid === 'SPY' ? 'SPY' : 'XLK', w: Number((lastExposure).toFixed(6)), px: 100.0, vol20d: Number((ov.vol_hat[lastIdx] / Math.sqrt(252)).toFixed(6)), advUsd: 900000000.0, beta: 1.0, sector: 'XLK' }
+      ];
+      if (1.0 - lastExposure > 1e-6) {
+        positions.push({ ticker: 'SHY', sym: 'SHY', w: Number((1.0 - lastExposure).toFixed(6)), px: 84.0, vol20d: 0.001, advUsd: 500000000.0, beta: 0.0, sector: 'XLU' });
+      }
+    }
+
+    var trail = (cur && Array.isArray(cur.trail)) ? cur.trail.slice() : [];
+    if (trail.indexOf('18') === -1) trail.push('18');
+    var prevMeta = (cur && cur.meta && typeof cur.meta === 'object') ? Object.assign({}, cur.meta) : {};
+    prevMeta.evtMacro18 = {
+      portfolioId: state.portfolioId,
+      dMinus1Date: computed.dates[lastIdx],
+      nBars: computed.dates.length,
+      gpdXi: Number(tail.gpd.xi.toFixed(5)),
+      gpdVar99Pct: Number((tail.models_99.evt_gpd.var * 100.0).toFixed(4)),
+      gpdEs99Pct: Number((tail.models_99.evt_gpd.es * 100.0).toFixed(4)),
+      normalEs99Pct: Number((tail.models_99.normal.es * 100.0).toFixed(4)),
+      causalExposureWt: Number(lastExposure.toFixed(4)),
+      cashShyWt: Number((1.0 - lastExposure).toFixed(4)),
+      causalVolHatPct: Number((ov.vol_hat[lastIdx] * 100.0).toFixed(3)),
+      defensiveActive: Boolean(ov.defensive[lastIdx] === 1),
+      overlayMaxDdPct: Number((ov.overlay.max_dd * 100.0).toFixed(3)),
+      perturbAfterDiff: computed.perturbAfterDiff,
+      bookExposure: state.bookMeta
+    };
+
+    return {
+      v: 1,
+      station: '18',
+      trail: trail,
+      asof: asof,
+      seed: (cur && Number.isInteger(cur.seed)) ? cur.seed : 20191231,
+      positions: positions,
+      meta: prevMeta
+    };
+  }
+
+  function initQSBook18(QB) {
+    if (!QB || stripCtrl18) return;
+    state.asof = QB.getAsOf();
+    var mountEl = document.getElementById('qs-bookstrip');
+    if (mountEl) {
+      stripCtrl18 = QB.mountStrip(mountEl, {
+        station: '18',
+        onImport: function (book) { importBook18(book); },
+        getResult: function () { return buildBookFrom18(); }
+      });
+    }
+
+    QB.registerVerifier(function () {
+      var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+      var c1 = computed;
+      var inPayload = JSON.stringify({
+        portfolioId: state.portfolioId,
+        asof: state.asof,
+        cfg: state.cfg,
+        bookMeta: state.bookMeta
+      });
+      var port = portfolioMap[state.portfolioId];
+      var pit = getPitCut18();
+      var rets = port.returns.slice(0, pit.cutLen);
+      var shy = DATA.shy_ret.slice(0, pit.cutLen);
+      var tail2 = E.computeFourTailModels(rets, state.cfg.evt_threshold_quantile);
+      var ov2 = E.runMacroOverlay(rets, shy, state.cfg);
+      var lastI = rets.length - 1;
+      var enc = function (tl, ov, li) {
+        return JSON.stringify({
+          n: li + 1,
+          xi: tl.gpd.xi.toFixed(8),
+          v99: tl.models_99.evt_gpd.var.toFixed(8),
+          e99: tl.models_99.evt_gpd.es.toFixed(8),
+          wt: ov.weights[li].toFixed(8),
+          sh: ov.overlay.sharpe.toFixed(8),
+          dd: ov.overlay.max_dd.toFixed(8)
+        });
+      };
+      var s1 = enc(c1.tail, c1.overlay, c1.dates.length - 1);
+      var s2 = enc(tail2, ov2, lastI);
+      return Promise.all([QB.sha256(inPayload), QB.sha256(s1), QB.sha256(s2)]).then(function (h) {
+        return {
+          ok: h[1] === h[2] && c1.perturbAfterDiff === 0.0,
+          seed: 20191231,
+          inHash: h[0],
+          outHash: h[2],
+          ms: Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0)
+        };
+      });
+    });
+
+    var handleAsof = function () {
+      var next = QB.getAsOf();
+      if (next !== state.asof) {
+        state.asof = next;
+        state.hoverIdx = -1;
+        // Auto-frame crisis zoom if full window doesn't conflict, keeping equity canvas focused
+        if (next === '2008-09-15' && state.crisisId !== 'full') state.crisisId = 'gfc2008';
+        buildPills();
+        recomputeAll();
+      } else {
+        syncPitAndStrip18();
+      }
+    };
+    window.addEventListener('qsbook:asof', handleAsof);
+    window.addEventListener('qsbook:change', function () { if (stripCtrl18) stripCtrl18.refresh(); });
+    if (state.asof) recomputeAll();
+    else syncPitAndStrip18();
+  }
+
   // Boot
   applyThemeAndLangDOM();
   syncSlidersFromState();
   recomputeAll();
+
+  if (window.QSBook) initQSBook18(window.QSBook);
+  else {
+    window.addEventListener('qsbook:ready', function () { initQSBook18(window.QSBook); }, { once: true });
+    window.addEventListener('qs:ready', function () { initQSBook18(window.QSBook); }, { once: true });
+  }
+
+  window.__qsLab18 = {
+    getState: function () { return state; },
+    getComputed: function () { return computed; },
+    importBook: importBook18,
+    buildBook: buildBookFrom18
+  };
 })();
 </script>
 <script defer src="../design-system/qs_nav_shell.js"></script>

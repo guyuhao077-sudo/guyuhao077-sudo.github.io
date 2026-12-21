@@ -4,6 +4,8 @@
 //! Designed for bit-exact deterministic parity with the browser TypedArray engine
 //! (`lob_simulator.html` `<script id="lob-engine">`).
 
+pub mod golden;
+
 pub const TICK_SIZE: f64 = 0.01;
 pub const INV_TICK: f64 = 100.0;
 pub const BASE_TICK: i32 = 5000; // $50.00

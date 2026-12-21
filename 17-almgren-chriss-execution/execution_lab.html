@@ -761,6 +761,7 @@
       </div>
     </div>
   </header>
+  <div id="qs-bookstrip"></div>
 
   <main class="shell">
     <!-- Collapsible Plain-English Intuition Card -->
@@ -2940,11 +2941,13 @@
       drawTrajectoryChart(state.result);
       drawPriceChart(state.result);
       drawAttributionChart(state.result);
+      if (typeof syncPitAndStrip17 === 'function') syncPitAndStrip17();
     }
 
     function loadPreset(presetId) {
       const cfg = E.PRESETS[presetId];
       if (!cfg) return;
+      state.importedBook = null;
       state.presetId = presetId;
       state.params = Object.assign({}, cfg);
       state.seed = cfg.seed;
@@ -3104,20 +3107,188 @@
       });
     }
 
+    let stripCtrl17 = null;
+
+    function syncPitAndStrip17() {
+      if (!window.QSBook) return;
+      const asof = window.QSBook.getAsOf();
+      const book = state.importedBook || window.QSBook.get();
+      const refDate = asof || (book && book.asof) || null;
+      window.QSBook.reportPit({
+        status: 'PIT-SNAPSHOT',
+        station: '17',
+        lastBarBeforeAsOf: refDate,
+        note: 'Almgren–Chriss intraday optimal slicing schedule anchored to Book snapshot'
+      });
+      if (stripCtrl17) stripCtrl17.refresh();
+    }
+
+    function importBook17(book) {
+      if (!book || !Array.isArray(book.positions) || !book.positions.length) return;
+      const bookNavUsd = Number((book.meta && book.meta.aumUsd) || 10000000.0);
+      let absWSum = 0.0;
+      let weightedVolDaily = 0.0;
+      let aggAdvUsd = 0.0;
+      let weightedSpreadBps = 0.0;
+
+      for (let i = 0; i < book.positions.length; i++) {
+        const p = book.positions[i] || {};
+        const w = Math.abs(Number(p.w) || 0.0);
+        if (w <= 0) continue;
+        absWSum += w;
+        let v = Number(p.vol20d || p.sigmaDaily || p.vol || 0.018);
+        if (v > 0.08) v = v / Math.sqrt(252.0); // convert annualized vol to daily vol
+        weightedVolDaily += w * v;
+        const px = Math.max(0.01, Number(p.px || p.price || 100.0));
+        const advSh = Number(p.adv_shares || p.advShares || 0);
+        const advU = Number(p.advUsd || p.adv_usd || (advSh > 0 ? advSh * px : 120000000.0));
+        aggAdvUsd += Math.max(1000000.0, advU) * Math.min(1.0, w * 2.5);
+        const sp = Number(p.spreadBps || p.spread_bps || 2.0);
+        weightedSpreadBps += w * sp;
+      }
+      if (absWSum <= 0) return;
+
+      const avgVolDaily = Math.max(0.005, Math.min(0.08, weightedVolDaily / absWSum));
+      const avgSpreadBps = Math.max(0.5, Math.min(25.0, weightedSpreadBps / absWSum));
+      const s0 = 100.0; // normalized $100 arrival basket unit
+      const orderNotionalUsd = Math.max(5000000.0, Math.min(200000000.0, absWSum * bookNavUsd));
+      const xShares = Math.max(50000, Math.min(2000000, Math.round(orderNotionalUsd / s0 / 25000) * 25000));
+      const advShares = Math.max(1000000, Math.min(30000000, Math.round(Math.max(orderNotionalUsd * 6.0, aggAdvUsd) / s0 / 500000) * 500000));
+
+      state.importedBook = book;
+      state.presetId = 'book_import';
+      state.params.S0 = s0;
+      state.params.X = xShares;
+      state.params.ADV = advShares;
+      state.params.sigma_daily = avgVolDaily;
+      state.params.spread_bps = avgSpreadBps;
+      if (Number.isInteger(book.seed) && book.seed > 0) {
+        state.seed = (book.seed % 99991) + 1;
+      }
+
+      const btns = $('preset-group').querySelectorAll('button[data-preset]');
+      for (let i = 0; i < btns.length; i++) btns[i].classList.remove('btn--active');
+      syncSlidersFromState();
+      recomputeAndRender();
+    }
+
+    function buildBookFrom17() {
+      if (!state.result) return null;
+      const cur = (window.QSBook && window.QSBook.get()) || state.importedBook;
+      const asof = (window.QSBook && window.QSBook.getAsOf()) || (cur && cur.asof) || null;
+      const ac = state.result.algos.ac;
+      const twap = state.result.algos.twap;
+      const vwap = state.result.algos.vwap;
+      const pov = state.result.algos.pov;
+      const p = state.result.params;
+
+      let positions;
+      if (cur && Array.isArray(cur.positions) && cur.positions.length) {
+        positions = cur.positions.map((pos) => {
+          const c = Object.assign({}, pos);
+          if (!c.ticker && c.sym) c.ticker = String(c.sym);
+          return c;
+        });
+      } else {
+        positions = [
+          { ticker: 'AAPL', sym: 'AAPL', w: 0.25, px: 100.0, vol20d: p.sigma_daily, advUsd: p.ADV * p.S0 * 0.30, beta: 1.08, sector: 'XLK' },
+          { ticker: 'MSFT', sym: 'MSFT', w: 0.25, px: 100.0, vol20d: p.sigma_daily, advUsd: p.ADV * p.S0 * 0.30, beta: 1.02, sector: 'XLK' },
+          { ticker: 'JNJ', sym: 'JNJ', w: 0.25, px: 100.0, vol20d: p.sigma_daily * 0.75, advUsd: p.ADV * p.S0 * 0.20, beta: 0.72, sector: 'XLV' },
+          { ticker: 'PG', sym: 'PG', w: 0.25, px: 100.0, vol20d: p.sigma_daily * 0.70, advUsd: p.ADV * p.S0 * 0.20, beta: 0.65, sector: 'XLP' }
+        ];
+      }
+
+      const trail = (cur && Array.isArray(cur.trail)) ? cur.trail.slice() : [];
+      if (trail.indexOf('17') === -1) trail.push('17');
+      const prevMeta = (cur && cur.meta && typeof cur.meta === 'object') ? Object.assign({}, cur.meta) : {};
+      prevMeta.expectedIsBps = Number(ac.analytical.E_cost_bps.toFixed(4));
+      prevMeta.acExecution17 = {
+        expectedIsBps: Number(ac.analytical.E_cost_bps.toFixed(4)),
+        stdCostBps: Number(ac.analytical.Std_cost_bps.toFixed(4)),
+        realizedShortfallBps: Number(ac.realized.total_cost_bps.toFixed(4)),
+        spreadBps: Number(ac.realized.spread_cost_bps.toFixed(4)),
+        permImpactBps: Number(ac.realized.perm_cost_bps.toFixed(4)),
+        tempImpactBps: Number(ac.realized.temp_cost_bps.toFixed(4)),
+        timingDriftBps: Number(ac.realized.timing_cost_bps.toFixed(4)),
+        twapExpectedBps: Number(twap.analytical.E_cost_bps.toFixed(4)),
+        vwapExpectedBps: Number(vwap.analytical.E_cost_bps.toFixed(4)),
+        povExpectedBps: Number(pov.analytical.E_cost_bps.toFixed(4)),
+        participationAdvPct: Number(((p.X / p.ADV) * 100.0).toFixed(4)),
+        orderNotionalM: Number(((p.X * p.S0) / 1e6).toFixed(3)),
+        kappaT: Number(state.result.kappa_T.toFixed(4)),
+        slicesN: p.N
+      };
+
+      return {
+        v: 1,
+        station: '17',
+        trail: trail,
+        asof: asof,
+        seed: Math.trunc(state.seed),
+        positions: positions,
+        meta: prevMeta
+      };
+    }
+
+    function initQSBook17(QB) {
+      if (!QB || stripCtrl17) return;
+      const mountEl = $('qs-bookstrip');
+      if (mountEl) {
+        stripCtrl17 = QB.mountStrip(mountEl, {
+          station: '17',
+          onImport: (book) => { importBook17(book); },
+          getResult: () => buildBookFrom17()
+        });
+      }
+
+      QB.registerVerifier(() => {
+        const t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+        const inPayload = JSON.stringify({ params: state.params, seed: state.seed });
+        const r1 = state.result;
+        const r2 = E.simulateFourAlgos(state.params, state.seed);
+        const enc = (r) => JSON.stringify({
+          kt: r.kappa_T.toFixed(8),
+          ec: r.algos.ac.analytical.E_cost_bps.toFixed(8),
+          sc: r.algos.ac.analytical.Std_cost_bps.toFixed(8),
+          rc: r.algos.ac.realized.total_cost_bps.toFixed(8),
+          vw: r.algos.ac.realized.exec_vwap.toFixed(8)
+        });
+        return Promise.all([QB.sha256(inPayload), QB.sha256(enc(r1)), QB.sha256(enc(r2))]).then((h) => ({
+          ok: h[1] === h[2],
+          seed: Math.trunc(state.seed),
+          inHash: h[0],
+          outHash: h[2],
+          ms: Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0)
+        }));
+      });
+
+      window.addEventListener('qsbook:asof', () => { syncPitAndStrip17(); });
+      window.addEventListener('qsbook:change', () => { if (stripCtrl17) stripCtrl17.refresh(); });
+      syncPitAndStrip17();
+    }
+
     // Boot
     applyTranslations();
     syncSlidersFromState();
     bindEvents();
     recomputeAndRender();
 
+    if (window.QSBook) initQSBook17(window.QSBook);
+    else {
+      window.addEventListener('qsbook:ready', () => initQSBook17(window.QSBook), { once: true });
+      window.addEventListener('qs:ready', () => initQSBook17(window.QSBook), { once: true });
+    }
+
     // Expose safe read-only state hook for automated QA
     window.__acLab = {
       getState: () => state,
       loadPreset,
-      recomputeAndRender
+      recomputeAndRender,
+      importBook: importBook17,
+      buildBook: buildBookFrom17
     };
   })();
   </script>
-<script defer src="../design-system/qs_nav_shell.js"></script>
+  <script defer src="../design-system/qs_nav_shell.js"></script>
 </body>
 </html>

@@ -765,6 +765,7 @@ table.ed-tbl tfoot td {
     </div>
   </div>
 </header>
+<div id="qs-bookstrip" style="max-width:1440px;margin:0 auto;"></div>
 
 <main class="shell">
 
@@ -2083,12 +2084,13 @@ table.ed-tbl tfoot td {
     var sig = DATA.signals[STATE.signalId];
     var o = STATE.opt;
     var isLo = (o.mode === 'long_only');
-    var wPrev = isLo ? sig.w_prev_lo : sig.w_prev_dn;
+    var alphaUse = (Array.isArray(STATE.importedAlpha) && STATE.importedAlpha.length === DATA.assets.length) ? STATE.importedAlpha : sig.alpha_asof;
+    var wPrev = (Array.isArray(STATE.importedWPrev) && STATE.importedWPrev.length === DATA.assets.length) ? STATE.importedWPrev : (isLo ? sig.w_prev_lo : sig.w_prev_dn);
     var borrowEff = isLo ? 0.0 : o.borrow_base_bps;
 
     var t0 = performance.now();
     var activeRes = E.solveBarraQP({
-      alpha: sig.alpha_asof,
+      alpha: alphaUse,
       B: DATA.barra.B,
       F_cov: DATA.barra.F_cov,
       D_vec: DATA.barra.D_vec,
@@ -2112,7 +2114,7 @@ table.ed-tbl tfoot td {
 
     // Unconstrained comparison (same mode/lam/kappa/caps, but Beta & Sector neutrality OFF)
     var uncRes = (!o.beta_neutral && !o.sector_neutral) ? activeRes : E.solveBarraQP({
-      alpha: sig.alpha_asof,
+      alpha: alphaUse,
       B: DATA.barra.B,
       F_cov: DATA.barra.F_cov,
       D_vec: DATA.barra.D_vec,
@@ -2180,6 +2182,9 @@ table.ed-tbl tfoot td {
       b.textContent = STATE.lang === 'zh' ? s.short_zh : s.short_en;
       b.addEventListener('click', function () {
         STATE.signalId = sid;
+        STATE.importedAlpha = null;
+        STATE.importedWPrev = null;
+        STATE.importedBookSource = null;
         STATE.rebalH = s.default_h;
         STATE.diagH = s.default_h;
         recomputeOptimizer();
@@ -3569,12 +3574,153 @@ table.ed-tbl tfoot td {
     }
   }
 
+  /* ==================== QSBook v1 INTEGRATION (STATION 22 · BARRA QP) ==================== */
+  var qsStrip22 = null;
+
+  function importBook22(book) {
+    if (!book || !Array.isArray(book.positions) || !book.positions.length) return;
+    var sig = DATA.signals[STATE.signalId];
+    var mapIdx = {};
+    for (var i = 0; i < DATA.assets.length; i++) mapIdx[DATA.assets[i].ticker.toUpperCase()] = i;
+    var alphaArr = sig.alpha_asof.slice();
+    var matched = 0;
+    var hasShort = false;
+    var sumW = 0;
+    for (var j = 0; j < book.positions.length; j++) {
+      var p = book.positions[j] || {};
+      var sym = String(p.ticker || p.sym || '').trim().toUpperCase();
+      var idx = mapIdx[sym];
+      if (idx === undefined) continue;
+      var w = Number(p.w);
+      if (!Number.isFinite(w)) continue;
+      matched++;
+      if (w < -1e-6) hasShort = true;
+      sumW += w;
+      var tilt = Number.isFinite(Number(p.signal)) ? Number(p.signal) * 0.04 : (w * 0.65);
+      alphaArr[idx] = Math.max(-0.25, Math.min(0.25, tilt));
+    }
+    if (matched > 0) {
+      STATE.importedAlpha = alphaArr;
+      STATE.importedWPrev = null;
+      STATE.importedBookSource = book.station || '37';
+      if (!hasShort && sumW > 0.5) STATE.opt.mode = 'long_only';
+      else if (hasShort) STATE.opt.mode = 'dollar_neutral';
+      recomputeOptimizer();
+      renderAll();
+      if (qsStrip22) qsStrip22.refresh();
+    }
+  }
+
+  function buildBookFrom22() {
+    var act = STATE.computed && STATE.computed.active;
+    if (!act || !Array.isArray(act.w)) return null;
+    var cur = window.QSBook ? window.QSBook.get() : null;
+    var asof = window.QSBook ? window.QSBook.getAsOf() : null;
+    var trail = (cur && Array.isArray(cur.trail) && (cur.station === '37' || cur.station === '02')) ? cur.trail.slice() : [];
+    if (trail.indexOf('22') === -1) trail.push('22');
+    var positions = [];
+    for (var i = 0; i < DATA.assets.length; i++) {
+      var w = Number(act.w[i]);
+      if (!Number.isFinite(w) || Math.abs(w) < 1e-5) continue;
+      var a = DATA.assets[i];
+      var sec = DATA.sectors[a.sector_idx];
+      var volDaily = Math.max(0.005, (a.idio_vol || 0.22) / Math.sqrt(252.0));
+      positions.push({
+        ticker: a.ticker,
+        sym: a.ticker,
+        w: +w.toFixed(6),
+        qty: null,
+        px: Number(a.last_price) || 100.0,
+        vol20d: +volDaily.toFixed(6),
+        advUsd: 250000000,
+        beta: Number(a.beta) || 1.0,
+        sector: sec ? sec.id : 'TECH'
+      });
+    }
+    if (!positions.length) return null;
+    return {
+      v: 1,
+      station: '22',
+      trail: trail,
+      asof: asof,
+      seed: 20191231,
+      positions: positions,
+      meta: {
+        sourceLab: '22-factor-barra',
+        signalId: STATE.importedBookSource ? ('book:' + STATE.importedBookSource) : STATE.signalId,
+        mode: STATE.opt.mode,
+        portBeta: +(act.port_beta || 0).toFixed(4),
+        totalVol: +(act.total_vol || 0).toFixed(4),
+        grossLev: +(act.gross_leverage || 0).toFixed(4),
+        dataCutoff: DATA.meta.max_date
+      }
+    };
+  }
+
+  function syncPit22() {
+    var QB = window.QSBook;
+    if (!QB) return;
+    QB.reportPit({
+      status: 'PIT-SNAPSHOT',
+      coverageStart: DATA.meta.min_date,
+      coverageEnd: DATA.meta.max_date,
+      lastBarBeforeAsOf: DATA.meta.max_date,
+      station: '22',
+      note: 'Pre-aggregated Pre-2020 Barra factor covariance & horizon diagnostics.'
+    });
+    if (qsStrip22) qsStrip22.refresh();
+  }
+
+  function initQSBook22(QB) {
+    if (!QB || qsStrip22) return;
+    var mountEl = document.getElementById('qs-bookstrip');
+    if (mountEl) {
+      qsStrip22 = QB.mountStrip(mountEl, {
+        station: '22',
+        onImport: function (book) { importBook22(book); },
+        getResult: function () { return buildBookFrom22(); }
+      });
+    }
+    QB.registerVerifier(function () {
+      var t0 = performance.now();
+      var sig = DATA.signals[STATE.signalId];
+      var o = STATE.opt;
+      var isLo = (o.mode === 'long_only');
+      var alphaUse = (Array.isArray(STATE.importedAlpha) && STATE.importedAlpha.length === DATA.assets.length) ? STATE.importedAlpha : sig.alpha_asof;
+      var wPrev = isLo ? sig.w_prev_lo : sig.w_prev_dn;
+      var inPayload = JSON.stringify({ sig: STATE.signalId, imported: !!STATE.importedAlpha, opt: o });
+      var r1 = STATE.computed.active;
+      var r2 = E.solveBarraQP({
+        alpha: alphaUse, B: DATA.barra.B, F_cov: DATA.barra.F_cov, D_vec: DATA.barra.D_vec,
+        _sigmaFlat: SIGMA_FLAT, w_prev: wPrev, c_borrow_mult: BORROW_MULT,
+        sector_idx: SECTOR_IDX, n_sectors: N_SECTORS, lam: o.lam, kappa_bps: o.kappa_bps,
+        w_max: o.w_max, l_max: isLo ? 1.0 : o.l_max, borrow_base_bps: isLo ? 0.0 : o.borrow_base_bps,
+        mode: o.mode, beta_neutral: o.beta_neutral, sector_neutral: o.sector_neutral,
+        beta_tol: o.beta_tol, sector_tol: o.sector_tol
+      });
+      var o1 = JSON.stringify(r1.w.map(function (v) { return +v.toFixed(8); }));
+      var o2 = JSON.stringify(r2.w.map(function (v) { return +v.toFixed(8); }));
+      return Promise.all([QB.sha256(inPayload), QB.sha256(o1), QB.sha256(o2)]).then(function (hs) {
+        return { ok: hs[1] === hs[2], seed: 20191231, inHash: hs[0], outHash: hs[2], ms: Math.round(performance.now() - t0) };
+      });
+    });
+    window.addEventListener('qsbook:asof', syncPit22);
+    window.addEventListener('qsbook:change', function () { if (qsStrip22) qsStrip22.refresh(); });
+    syncPit22();
+  }
+
   /* ==================== BOOT ==================== */
   refreshPalette();
   recomputeOptimizer();
   applyI18N();
   renderAll();
   bindEvents();
+  if (window.QSBook) initQSBook22(window.QSBook);
+  else {
+    window.addEventListener('qsbook:ready', function () { initQSBook22(window.QSBook); }, { once: true });
+    window.addEventListener('qs:ready', function () { initQSBook22(window.QSBook); }, { once: true });
+  }
+  window.__qsLab22 = { importBook: importBook22, buildBook: buildBookFrom22 };
 })();
 
 </script>

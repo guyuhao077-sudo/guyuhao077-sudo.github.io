@@ -688,6 +688,127 @@
       color: var(--qs-text-3);
     }
   </style>
+  <style id="wasm-deck-css">
+    /* ===== §3 Deterministic 3-Way Verification & WASM Memory Deck (colours via page tokens only) ===== */
+    #wasm-deck {
+      --deck-ok: var(--lob-bid, #10b981);          /* emerald = cryptographic success only (never swapped by CN/US market) */
+      --deck-bad: var(--lob-ask, #f43f5e);
+      --deck-warn: var(--qs-warn, #e5a93c);
+      --deck-accent: var(--qs-info, #38bdf8);       /* cyan = interactive / live */
+      --deck-ink1: var(--qs-text-1);
+      --deck-ink2: var(--qs-text-2);
+      --deck-ink3: var(--qs-text-3);
+      --deck-line: var(--qs-line-2);
+      --deck-line-strong: var(--qs-line-3);
+      --deck-ease: 160ms cubic-bezier(.2, 0, 0, 1);
+      --deck-mono: var(--qs-font-mono, ui-monospace, Menlo, monospace);
+      font-family: var(--deck-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--deck-ink1);
+      background: var(--qs-surface-1);
+      border: 1px solid var(--deck-line-strong);
+      padding: 12px;
+      display: flex; flex-direction: column; gap: 12px;
+      min-width: 0;
+    }
+    @media (prefers-reduced-motion: reduce) { #wasm-deck { --deck-ease: 0ms; } }
+    #wasm-deck * { box-sizing: border-box; }
+    .dk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .dk-title { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+    .dk-meta { font-size: 10px; color: var(--deck-ink3); }
+    .dk-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .dk-tab {
+      font: 600 10.5px var(--deck-mono); letter-spacing: .06em; text-transform: uppercase;
+      padding: 5px 9px; border: 1px solid var(--deck-line); background: transparent; color: var(--deck-ink2);
+      cursor: pointer; border-radius: 0; min-height: 28px;
+    }
+    .dk-tab[aria-selected="true"] { border-color: var(--deck-accent); color: var(--deck-ink1); background: color-mix(in srgb, var(--deck-accent) 10%, transparent); }
+    .dk-tab .dk-chip { margin-left: 6px; font-weight: 700; }
+    .dk-chip.ok { color: var(--deck-ok); } .dk-chip.bad { color: var(--deck-bad); } .dk-chip.warn { color: var(--deck-warn); } .dk-chip.idle { color: var(--deck-ink3); }
+    .dk-cards { display: grid; grid-template-columns: minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr); align-items: stretch; }
+    .dk-eq { display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--deck-ink3); }
+    .dk-card { border: 1px solid var(--deck-line-strong); padding: 12px; min-height: 142px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .dk-card h3 { margin: 0; font: 700 10px var(--deck-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--deck-ink1); }
+    .dk-prov { font-size: 10px; color: var(--deck-ink3); min-height: 14px; overflow-wrap: anywhere; }
+    .dk-hash { margin: 0; font: 12px/1.5 var(--deck-mono); letter-spacing: .04em; user-select: all; cursor: copy; white-space: pre; overflow: hidden; }
+    .dk-hash .dk-diff { background: color-mix(in srgb, var(--deck-bad) 14%, transparent); color: var(--deck-bad); }
+    .dk-card.is-missing .dk-hash { color: var(--deck-warn); }
+    .dk-badge-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 40px; }
+    .dk-badge {
+      height: 40px; min-width: 232px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center;
+      font: 700 15px var(--deck-mono); border: 1px solid var(--deck-ink3); box-shadow: inset 0 0 0 2px transparent; color: var(--deck-ink3);
+      transition: color var(--deck-ease), border-color var(--deck-ease);
+    }
+    .dk-badge[data-state="ok"]   { color: var(--deck-ok);   border-color: var(--deck-ok);   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--deck-ok) 35%, transparent); }
+    .dk-badge[data-state="bad"]  { color: var(--deck-bad);  border-color: var(--deck-bad);  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--deck-bad) 35%, transparent); }
+    .dk-badge[data-state="warn"] { color: var(--deck-warn); border-color: var(--deck-warn); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--deck-warn) 35%, transparent); }
+    .dk-badge-cap { font-size: 11px; color: var(--deck-ink2); min-height: 16px; }
+    .dk-block { border-top: 1px solid var(--deck-line); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .dk-block > h4 { margin: 0; font: 700 10px var(--deck-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--deck-ink2); }
+    .dk-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 32px; }
+    .dk-btn {
+      font: 600 11px var(--deck-mono); letter-spacing: .04em; padding: 6px 12px; min-height: 32px;
+      border: 1px solid var(--deck-accent); background: transparent; color: var(--deck-ink1); cursor: pointer; border-radius: 0;
+      position: relative; overflow: hidden;
+    }
+    .dk-btn:hover { background: color-mix(in srgb, var(--deck-accent) 10%, transparent); }
+    .dk-btn[disabled] { opacity: .6; cursor: progress; }
+    .dk-btn .dk-prog { position: absolute; left: 0; bottom: 0; height: 1px; width: 0; background: var(--deck-accent); }
+    .dk-sel { font: 600 11px var(--deck-mono); padding: 5px 6px; min-height: 32px; background: transparent; color: var(--deck-ink1); border: 1px solid var(--deck-line-strong); border-radius: 0; }
+    .dk-bench-out { font-size: 12px; display: flex; gap: 16px; flex-wrap: wrap; min-height: 18px; }
+    .dk-bench-out b { font-weight: 700; }
+    .dk-note { font-size: 10px; color: var(--deck-ink3); min-height: 14px; }
+    .dk-tele { display: flex; gap: 22px; flex-wrap: wrap; font-size: 12px; min-height: 18px; }
+    .dk-hexwrap { display: grid; grid-template-columns: minmax(0,1fr) 260px; border: 1px solid var(--deck-line-strong); min-width: 0; }
+    .dk-hexview { position: relative; height: 270px; overflow: auto; background: var(--qs-surface-inset); outline: none; min-width: 0; }
+    .dk-hexview:focus-visible { box-shadow: inset 0 0 0 1px var(--deck-accent); }
+    .dk-hexspacer { position: relative; width: max-content; min-width: 100%; }
+    .dk-hexrows { position: absolute; left: 0; top: 0; white-space: pre; font: 12px/18px var(--deck-mono); }
+    .dk-hr { height: 18px; display: block; }
+    .dk-ofs { color: var(--deck-ink3); padding: 0 8px 0 6px; }
+    .dk-b { display: inline-block; width: 2ch; padding: 0; margin-right: 1ch; text-align: center; border-radius: 0; }
+    .dk-b.g8 { margin-right: calc(1ch + 8px); }
+    .dk-b:last-child { margin-right: 6px; }
+    .dk-r0 { background: color-mix(in srgb, var(--deck-ink2) 14%, transparent); }
+    .dk-r1 { background: color-mix(in srgb, var(--deck-ok) 14%, transparent); }
+    .dk-r2 { background: color-mix(in srgb, var(--deck-bad) 14%, transparent); }
+    .dk-r3 { background: color-mix(in srgb, var(--deck-accent) 14%, transparent); }
+    .dk-r4 { background: color-mix(in srgb, var(--deck-warn) 14%, transparent); }
+    .dk-rs { box-shadow: inset 2px 0 0 var(--deck-ink1); }
+    .dk-b.dk-hl { outline: 1px solid var(--deck-accent); outline-offset: -1px; }
+    .dk-b.dk-chg { text-decoration: underline; text-decoration-color: var(--deck-accent); }
+    .dk-dec { border-left: 1px solid var(--deck-line); padding: 8px 10px; font-size: 11px; display: flex; flex-direction: column; gap: 4px; overflow: auto; height: 270px; background: var(--qs-surface-1); }
+    .dk-dec .dk-dn { font-weight: 700; color: var(--deck-ink1); overflow-wrap: anywhere; }
+    .dk-dec .dk-dv { color: var(--deck-ink2); overflow-wrap: anywhere; }
+    .dk-dec .dk-sib { display: block; padding: 2px 4px; cursor: default; color: var(--deck-ink2); }
+    .dk-dec .dk-sib:hover, .dk-dec .dk-sib.is-cur { background: color-mix(in srgb, var(--deck-accent) 14%, transparent); color: var(--deck-ink1); }
+    .dk-legend { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .dk-lg { font: 600 10px var(--deck-mono); padding: 3px 7px; border: 1px solid var(--deck-line); color: var(--deck-ink1); cursor: pointer; background: transparent; border-radius: 0; min-height: 24px; }
+    .dk-lg.dk-r0 { background: color-mix(in srgb, var(--deck-ink2) 14%, transparent); } .dk-lg.dk-r1 { background: color-mix(in srgb, var(--deck-ok) 14%, transparent); }
+    .dk-lg.dk-r2 { background: color-mix(in srgb, var(--deck-bad) 14%, transparent); } .dk-lg.dk-r3 { background: color-mix(in srgb, var(--deck-accent) 14%, transparent); }
+    .dk-lg.dk-r4 { background: color-mix(in srgb, var(--deck-warn) 14%, transparent); }
+    .dk-follow { font-size: 10px; color: var(--deck-ink2); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+    @media (max-width: 959px) {
+      .dk-cards { grid-template-columns: minmax(0,1fr); }
+      .dk-eq { height: 24px; transform: rotate(90deg); }
+      .dk-card { min-height: 0; }
+      .dk-hexwrap { grid-template-columns: minmax(0,1fr); }
+      .dk-dec { border-left: 0; border-top: 1px solid var(--deck-line); height: auto; min-height: 120px; }
+      .dk-badge { min-width: 0; width: 100%; font-size: 13px; }
+    }
+    @media (max-width: 680px) {
+      .lob-topbar { flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
+      .lob-topbar-actions { flex-wrap: wrap; max-width: 100%; min-width: 0; }
+      .lob-pill--status { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+      .lob-shell { padding: 10px 10px 24px; max-width: 100vw; }
+      .lob-kpi-grid { grid-template-columns: minmax(0, 1fr); }
+      .lob-sliders-grid { grid-template-columns: minmax(0, 1fr); }
+      .lob-seg { flex-wrap: wrap; max-width: 100%; }
+      .lob-btn-group { flex-wrap: wrap; max-width: 100%; }
+      .lob-panel { padding: 10px; }
+      .lob-stage { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
 </head>
 <body class="lob-body">
 
@@ -920,6 +1041,81 @@
             <span>Rust Native: ~38.9M ops/s · 0.026 μs/ord</span>
           </div>
         </article>
+      </div>
+    </section>
+    <!-- §3 Deterministic 3-Way Verification & WASM Memory Deck -->
+    <section id="wasm-deck" aria-label="Deterministic 3-way SHA-256 verification and WASM linear memory inspector">
+      <div class="dk-head">
+        <span class="dk-title" data-zh="确定性三方校验 · DETERMINISTIC 3-WAY VERIFICATION" data-en="DETERMINISTIC 3-WAY VERIFICATION">DETERMINISTIC 3-WAY VERIFICATION</span>
+        <span class="dk-meta" id="dk-scn">scenario seed — · — orders</span>
+      </div>
+      <div class="dk-tabs" id="dk-tabs" role="tablist" aria-label="Deterministic regime">
+        <button class="dk-tab" role="tab" data-regime="calm" aria-selected="true">Calm<span class="dk-chip idle" data-chip="calm">…</span></button>
+        <button class="dk-tab" role="tab" data-regime="balanced" aria-selected="false">Balanced<span class="dk-chip idle" data-chip="balanced">…</span></button>
+        <button class="dk-tab" role="tab" data-regime="toxic" aria-selected="false">Toxic<span class="dk-chip idle" data-chip="toxic">…</span></button>
+      </div>
+      <div class="dk-cards">
+        <div class="dk-card" id="dk-card-rust">
+          <h3>RUST CI GOLDEN</h3>
+          <div class="dk-prov" id="dk-prov-rust">committed artifact</div>
+          <pre class="dk-hash" id="dk-hash-rust" title="click to copy">────────────────
+────────────────
+────────────────
+────────────────</pre>
+        </div>
+        <div class="dk-eq" aria-hidden="true">≡</div>
+        <div class="dk-card" id="dk-card-wasm">
+          <h3>C11 WASM (SoA)</h3>
+          <div class="dk-prov" id="dk-prov-wasm">in-browser · loading</div>
+          <pre class="dk-hash" id="dk-hash-wasm" title="click to copy">────────────────
+────────────────
+────────────────
+────────────────</pre>
+        </div>
+        <div class="dk-eq" aria-hidden="true">≡</div>
+        <div class="dk-card" id="dk-card-js">
+          <h3>JS TYPEDARRAY</h3>
+          <div class="dk-prov" id="dk-prov-js">in-browser</div>
+          <pre class="dk-hash" id="dk-hash-js" title="click to copy">────────────────
+────────────────
+────────────────
+────────────────</pre>
+        </div>
+      </div>
+      <div class="dk-badge-row">
+        <div class="dk-badge" id="dk-badge" data-state="idle" role="status" aria-live="polite">LOADING WASM…</div>
+        <span class="dk-badge-cap" id="dk-badge-cap">&nbsp;</span>
+      </div>
+      <div class="dk-note" id="dk-layout-note" title="">ⓘ canonical tape · 20 B little-endian records · zero floats</div>
+
+      <div class="dk-block" id="dk-bench">
+        <h4>BENCHMARK · YOUR MACHINE</h4>
+        <div class="dk-row">
+          <label for="dk-n">N</label>
+          <select class="dk-sel" id="dk-n" aria-label="Number of timed passes (odd)"></select>
+          <button class="dk-btn" id="dk-run">Run N-Pass Benchmark<i class="dk-prog" id="dk-prog"></i></button>
+        </div>
+        <div class="dk-bench-out" id="dk-bench-out"><span>— run the benchmark to measure C11 WASM vs JS on this machine</span></div>
+        <div class="dk-note" id="dk-bench-note">median of N (+1 discarded warm-up) · not CI numbers</div>
+      </div>
+
+      <div class="dk-block" id="dk-tele-block">
+        <h4>MICROSTRUCTURE TELEMETRY · NOT IN THE HASH</h4>
+        <div class="dk-tele" id="dk-tele"><span>VPIN —</span><span>Kyle-λ —</span></div>
+      </div>
+
+      <div class="dk-block" id="dk-hex-block">
+        <h4 id="dk-hex-title">WASM LINEAR MEMORY</h4>
+        <div class="dk-row">
+          <div class="dk-legend" id="dk-legend"></div>
+          <label class="dk-follow"><input type="checkbox" id="dk-follow"> ⟲ follow tape</label>
+        </div>
+        <div class="dk-hexwrap">
+          <div class="dk-hexview" id="dk-hexview" tabindex="0" role="region" aria-label="WASM linear memory hex dump, 16 bytes per row">
+            <div class="dk-hexspacer" id="dk-hexspacer"><div class="dk-hexrows" id="dk-hexrows"></div></div>
+          </div>
+          <div class="dk-dec" id="dk-dec"><span class="dk-dv">hover or focus a byte (arrow keys move the cursor)</span></div>
+        </div>
       </div>
     </section>
   </main>
@@ -3230,6 +3426,813 @@
     rafId = requestAnimationFrame(frame);
   })();
   </script>
-<script defer src="../design-system/qs_nav_shell.js"></script>
+  <script id="golden-tape-inline" type="application/json">
+{
+  "schema": "qs-lob-golden-tape/1",
+  "seed": 20261220,
+  "n_orders": 100000,
+  "record_layout": "fill_seq:u32le@0,order_id:u32le@4,side:u8@8,pad:u8[3]@9,price_ticks:i32le@12,qty:u32le@16",
+  "record_bytes": 20,
+  "rustc": "rustc 1.78.0",
+  "commit": "src-7d5d42f",
+  "regimes": {
+    "calm": {"sha256": "8cf15f786738c9334e5d8f21498ded43775c74f0784609d9d08f82383a59fb1d", "n_fills": 22123, "tape_bytes": 442460, "active_orders": 399},
+    "balanced": {"sha256": "a043523533b50e6aa19af22f463095f14592c32f840e4763213fc12c1ffa740e", "n_fills": 35936, "tape_bytes": 718720, "active_orders": 344},
+    "toxic": {"sha256": "c2b8bc3548d36c12b69a63f6905a211df84e75141dbea9c0384e74d14a8771a9", "n_fills": 55610, "tape_bytes": 1112200, "active_orders": 253}
+  }
+}
+  </script>
+  <script id="lob-wasm-b64" type="application/json">"AGFzbQEAAAABJgdgAABgA39/fwF/YAABf2ADf39/AGAEf39/fwF/YAF/AX9gAX8AAxEQAAEBAgADBAUGAQICAgICAgUDAQA2BkcKfwFBkPXWAQt/AEGACAt/AEGM9dIBC38AQZD10gELfwBBkPXWAQt/AEGACAt/AEGQ9dYBC38AQYCA2AELfwBBAAt/AEEBCwfYAhcGbWVtb3J5AgARX193YXNtX2NhbGxfY3RvcnMAAAZtZW1zZXQAAQZtZW1jcHkAAglxc19sYXlvdXQAAwxxc19zdGVwX2luaXQABQ1xc19zdGVwX2JhdGNoAAcPcXNfcnVuX3NjZW5hcmlvAAkLcXNfdGFwZV9wdHIACg1xc190YXBlX2J5dGVzAAsOcXNfdG90YWxfZmlsbHMADBBxc19hY3RpdmVfb3JkZXJzAA0QcXNfYmVzdF9iaWRfdGljawAOEHFzX2Jlc3RfYXNrX3RpY2sADwxfX2Rzb19oYW5kbGUDAQpfX2RhdGFfZW5kAwILX19zdGFja19sb3cDAwxfX3N0YWNrX2hpZ2gDBA1fX2dsb2JhbF9iYXNlAwULX19oZWFwX2Jhc2UDBgpfX2hlYXBfZW5kAwcNX19tZW1vcnlfYmFzZQMIDF9fdGFibGVfYmFzZQMJCppAEAIAC7UBAQN/AkAgAkUNACACQQdxIQNBACEEAkAgAkEISQ0AIAJBeHEhBUEAIQQDQCAAIARqIgIgAToAACACQQdqIAE6AAAgAkEGaiABOgAAIAJBBWogAToAACACQQRqIAE6AAAgAkEDaiABOgAAIAJBAmogAToAACACQQFqIAE6AAAgBSAEQQhqIgRHDQALCyADRQ0AIAAgBGohAgNAIAIgAToAACACQQFqIQIgA0F/aiIDDQALCyAAC7gBAQR/AkAgAkUNACACQQNxIQNBACEEAkAgAkEESQ0AIAJBfHEhBUEAIQQDQCAAIARqIgIgASAEaiIGLQAAOgAAIAJBAWogBkEBai0AADoAACACQQJqIAZBAmotAAA6AAAgAkEDaiAGQQNqLQAAOgAAIAUgBEEEaiIERw0ACwsgA0UNACABIARqIQIgACAEaiEEA0AgBCACLQAAOgAAIAJBAWohAiAEQQFqIQQgA0F/aiIDDQALCyAACw4AEISAgIAAQZCIgIAAC70UAAJAQQAtAIzs0oEADQBBAEEUNgLw7NKBAEEAQoCAoIGAgIABNwPo7NKBAEEAQfjbsoAANgLk7NKBAEEAQoSAgIDAADcC3OzSgQBBAEKAgKSAgIAQNwLU7NKBAEEAQfjbjoAANgLQ7NKBAEEAQoSAgIAwNwPI7NKBAEEAQsCph4CA4gk3A8Ds0oEAQQBBuLKHgAA2Arzs0oEAQQBChICAgCA3ArTs0oEAQQBCwKmHgIDiCTcCrOzSgQBBAEH4iICAADYCqOzSgQBBAEKEgICAEDcDoOzSgQBBAELAgICAgAI3A5js0oEAQQBBuIiAgAA2ApTs0oEAQQBBuIiAgAA2Aojt0oEAQQBBvIiAgAA2AqTt0oEAQQBBwIiAgAA2AsDt0oEAQQBBxIiAgAA2Atzt0oEAQQBByIiAgAA2Avjt0oEAQQBBzIiAgAA2ApTu0oEAQQBB0IiAgAA2ArDu0oEAQQBB1IiAgAA2Aszu0oEAQQBB2IiAgAA2Auju0oEAQQBB3IiAgAA2AoTv0oEAQQBB4IiAgAA2AqDv0oEAQQBB5IiAgAA2Arzv0oEAQQBB6IiAgAA2Atjv0oEAQQBB7IiAgAA2AvTv0oEAQQBB8IiAgAA2ApDw0oEAQQBB9IiAgAA2Aqzw0oEAQQBB+IiAgAA2Asjw0oEAQQBBuMGCgAA2AuTw0oEAQQBB+PmEgAA2AoDx0oEAQQBBuLKHgAA2Apzx0oEAQQBB+OqJgAA2Arjx0oEAQQBBuKOMgAA2AtTx0oEAQQBB+NuOgAA2AvDx0oEAQQBB+NuSgAA2Aozy0oEAQQBB+NuWgAA2Aqjy0oEAQQBB+NuagAA2AsTy0oEAQQBB+NuegAA2AuDy0oEAQQBB+NuigAA2Avzy0oEAQQBB+NumgAA2Apjz0oEAQQBB+NuqgAA2ArTz0oEAQQBB+NuugAA2AtDz0oEAQQBB+NuygAA2Auzz0oEAQQBB/NuygAA2Aoj00oEAQQBBgNyygAA2AqT00oEAQQBBgdyygAA2AsD00oEAQQBBhNyygAA2Atz00oEAQQBBiNyygAA2Avj00oEAQQBCADcDgO3SgQBBAEKEgICAwAA3Aozt0oEAQQBCgYCAgMAANwKU7dKBAEEAQoCAgIAQNwKc7dKBAEEAQgQ3A6jt0oEAQQBCgYCAgMAANwOw7dKBAEEAQoCAgIAgNwO47dKBAEEAQgQ3AsTt0oEAQQBCgYCAgMAANwLM7dKBAEEAQoCAgIAwNwLU7dKBAEEAQgQ3A+Dt0oEAQQBCgYCAgMAANwPo7dKBAEEAQoCAgIDAADcD8O3SgQBBAEIENwL87dKBAEEAQoGAgIDAADcChO7SgQBBAEKAgICA0AA3Aozu0oEAQQBCBDcDmO7SgQBBAEKBgICAwAA3A6Du0oEAQQBCgICAgOAANwOo7tKBAEEAQgQ3ArTu0oEAQQBCgYCAgMAANwK87tKBAEEAQoCAgIDwADcCxO7SgQBBAEIENwPQ7tKBAEEAQoGAgIDAADcD2O7SgQBBAEKAgICAgAE3A+Du0oEAQQBChICAgBA3Auzu0oEAQQBCgYCAgMAANwL07tKBAEEAQoCAgICQATcC/O7SgQBBAEKEgICA0AA3A4jv0oEAQQBCgYCAgMAANwOQ79KBAEEAQoCAgICgATcDmO/SgQBBAEKEgICA0AA3AqTv0oEAQQBCgYCAgMAANwKs79KBAEEAQoCAgICwATcCtO/SgQBBAEKEgICA0AA3A8Dv0oEAQQBCgYCAgMAANwPI79KBAEEAQoCAgIDAATcD0O/SgQBBAEKEgICA0AA3Atzv0oEAQQBCgYCAgMAANwLk79KBAEEAQoCAgIDQATcC7O/SgQBBAEKEgICAEDcD+O/SgQBBAEKBgICAwAA3A4Dw0oEAQQBCgICAgOABNwOI8NKBAEEAQoSAgIAQNwKU8NKBAEEAQoGAgIDAADcCnPDSgQBBAEKAgICA8AE3AqTw0oEAQQBCBDcDsPDSgQBBAEKBgICAwAA3A7jw0oEAQQBCgYCAgIACNwPA8NKBAEEAQoSAgIAQNwLM8NKBAEEAQpDOgIDAADcC1PDSgQBBAEKBgICAkAI3Atzw0oEAQQBChICAgBA3A+jw0oEAQQBCkM6AgMAANwPw8NKBAEEAQoGAgICgAjcD+PDSgQBBAEKEgICAEDcChPHSgQBBAEKQzoCAwAA3Aozx0oEAQQBCgoCAgLACNwKU8dKBAEEAQoSAgIAQNwOg8dKBAEEAQpDOgIDAADcDqPHSgQBBAEKCgICAwAI3A7Dx0oEAQQBChICAgBA3Arzx0oEAQQBCkM6AgMAANwLE8dKBAEEAQoKAgIDQAjcCzPHSgQBBAEKEgICAEDcD2PHSgQBBAEKQzoCAwAA3A+Dx0oEAQQBCg4CAgOACNwPo8dKBAEEAQoSAgIAQNwL08dKBAEEAQoCAgYDAADcC/PHSgQBBAEKDgICA8AI3AoTy0oEAQQBChICAgBA3A5Dy0oEAQQBCgICBgMAANwOY8tKBAEEAQoOAgICAAzcDoPLSgQBBAEKEgICAEDcCrPLSgQBBAEKAgIGAwAA3ArTy0oEAQQBCg4CAgJADNwK88tKBAEEAQoSAgIAQNwPI8tKBAEEAQoCAgYDAADcD0PLSgQBBAEKDgICAoAM3A9jy0oEAQQBChICAgBA3AuTy0oEAQQBCgICBgMAANwLs8tKBAEEAQoOAgICwAzcC9PLSgQBBAEKEgICAEDcDgPPSgQBBAEKAgIGAwAA3A4jz0oEAQQBCg4CAgMADNwOQ89KBAEEAQoSAgIAQNwKc89KBAEEAQoCAgYDAADcCpPPSgQBBAEKDgICA0AM3Aqzz0oEAQQBChICAgBA3A7jz0oEAQQBCgICBgMAANwPA89KBAEEAQoOAgIDgAzcDyPPSgQBBAEKEgICAEDcC1PPSgQBBAEKAgIGAwAA3Atzz0oEAQQBChICAgPADNwLk89KBAEEAQgQ3A/Dz0oEAQQBCgICIgMACNwP489KBAEEAQoSAgICABDcDgPTSgQBBAEIENwKM9NKBAEEAQoCAiIDAAjcClPTSgQBBAEKEgICAkAQ3Apz00oEAQQBCgYCAgCA3A6j00oEAQQBCgICIgMACNwOw9NKBAEEAQoSAgICgBDcDuPTSgQBBAEKDgICAMDcCxPTSgQBBAEKAgIiAwAI3Asz00oEAQQBChICAgLAENwLU9NKBAEEAQoSAgIDQADcD4PTSgQBBAEKAgIiAwAI3A+j00oEAQQBChICAgMAENwPw9NKBAEEAQgQ3Avz00oEAQQBCgICIgMACNwKE9dKBAEEAQQA2ApDs0oEAQQBBHDYCtIiAgABBAEGA7dKBADYCsIiAgABBAEKUgICA0AQ3AqiIgIAAQQBBkOzSgQA2AqSIgIAAQQBCwNPSgdAANwKciICAAEEAQbiIgIAANgKYiICAAEEAQtGY5aIVNwKQiICAAEEAQQE6AIzs0oEACwuSBQEDfxCEgICAAEH4iICAAEH/AUGA8QQQgYCAgAAaQfj5hIAAQQBBwLgCEIGAgIAAGkG4soeAAEH/AUGA8QQQgYCAgAAaQbijjIAAQQBBwLgGEIGAgIAAGkEAIQNBACEEA0AgA0H4266AAGogBEH//wBzNgIAIANB+NuqgABqQQA2AgAgA0H426aAAGpBfzYCACADQfjbooAAakF/NgIAIANB+NuegABqQQA2AgAgA0H425qAAGpBADYCACADQfjbloAAakEANgIAIANB+NuSgABqQQE2AgAgBEEBaiEEIANBBGoiA0GAgARHDQALQYDc0oEAQf8BQYAQEIGAgIAAIQVBAEF/NgKAiICAAEEAQYCAATYCgOzSgQBBAEGQzgA2AoSIgIAAQQAgADYCiOzSgQBBAEEBNgKIiICAAEEAQpDOgICAgBA3AuyIgIAAQQBCkM6AgIDxBDcC5IiAgABBAEKAgAg3AtSIgIAAQQBCADcCzIiAgABBACACNgLIiICAAEEAIAE2AsSIgIAAQQAgADYCwIiAgABBAELRmL2SFDcCuIiAgABBAEEANgKE7NKBAEEAQQA2AvSIgIAAQY/OACEDQZHOACEEA0BBACADQQpBARCGgICAACEAQQAoAoTs0oEAIgJBAnQgBWogADYCAEEAIAJBAWpB/wNxNgKE7NKBAEEBIARBCkEBEIaAgIAAIQBBACgChOzSgQAiAkECdCAFaiAANgIAQQAgAkEBakH/A3E2AoTs0oEAIARBAWohBCADQX9qIgNB9s0ARw0AC0EAQQAoAoCIgIAAIgNBiCdqQX8gA0F/Shs2AtyIgIAAQQBBACgChIiAgAAiA0GIJ2pBfyADQZDOAEgbNgLgiICAAAvpEAEKfwJAAkAgAA0AAkACQCADRQ0AQQAgAUGX9QAgAUGX9QBJG0H4WGogAUGIJ0gbIQQMAQtBj84AIQQgAUGX9QBKDQBBfyABQfhYaiABQYgnSBshBAsgAkEASiEAQQAoAoDs0oEAIQUCQCACQQFIDQBBACgChIiAgAAiAUGPzgBKDQAgASAESg0AA0ACQAJAAkACQCABQQJ0IgZBuLKHgABqIgAoAgAiB0F/Rw0AIAZBuLKHgABqIQADQCAAKAIAQX9HDQMgAEEEaiEAIAFBAWoiAUGQzgBHDQAMAgsLIAIgB0ECdCIIQfjbnoAAaiIJKAIAIgogAiAKSBshCgJAAkBBACgC0IiAgAAiC0H//wdLDQAgCEH4246AAGooAgAhDCALQRRsIg1BiNyygABqIAo2AgAgDUGE3LKAAGogAUGIJ2o2AgAgDUGA3LKAAGpBADYCACANQfzbsoAAaiAMNgIAIA1B+NuygABqIAs2AgAMAQtBAEEBNgL0iICAAAtBACALQQFqNgLQiICAACAJIAkoAgAgCms2AgAgBkG4o4yAAGoiCyALKAIAIAprNgIAIAIgCmshAiAJKAIADQIgACAIQfjbpoAAaiILKAIAIgo2AgAgBkH46omAAGogCkECdEH426KAAGogCkF/RhtBfzYCACAIQfjbooAAakF/NgIAIAhB+NuqgABqQQA2AgAgC0F/NgIAIAlBADYCACAIQfjbkoAAaiIKQQEgCigCACIKQQFqIApBz/cHShs2AgAgBUECdEH4266AAGogBzYCAEEAQQAoAtiIgIAAQX9qNgLYiICAAEEAIAVBAWoiBTYCgOzSgQAgACgCAEF/Rw0CA0AgACgCAEF/Rw0CIABBBGohACABQQFqIgFBkM4ARw0ACwtBkM4AIQELQQAgATYChIiAgAALIAJBAEohACABQY/OAEoNASACQQFIDQEgASAETA0ACwtBfyEBIANFDQEgAEUNASAFRQ0BQX8hAUEAIAVBf2oiADYCgOzSgQAgAEECdEH4266AAGooAgAiAEEASA0BIABBAnQiAUH425aAAGpBADYCACABQfjbmoAAaiAENgIAIAFB+NuegABqIAI2AgAgAUH426qAAGpBATYCACABQfjbpoAAakF/NgIAIAFB+NuOgABqIAFB+NuSgABqKAIAQQ50IABqIgE2AgBBAEEAKALYiICAAEEBajYC2IiAgAACQAJAIARBAnRBuMGCgABqIgkoAgAiCkF/Rw0AIAkgADYCACAEQQJ0QfiIgIAAaiAANgIAIABBAnRB+NuigABqQX82AgAMAQsgCkECdEH426aAAGogADYCACAAQQJ0QfjbooAAaiAKNgIAIAkgADYCAAsgBEECdEH4+YSAAGoiACAAKAIAIAJqNgIAQQAoAoCIgIAAIARODQFBACAENgKAiICAACABDwsCQAJAIANFDQBBACABQZf1ACABQZf1AEkbQfhYaiABQYgnSBshBAwBC0EAIQQgAUGIJ0gNAEGQzgAgAUH4WGogAUGX9QBLGyEECyACQQBKIQBBACgCgOzSgQAhBQJAIAJBAUgNAEEAKAKAiICAACIBQQBIDQAgASAESA0AA0ACQAJAAkACQCABQQJ0IgZB+IiAgABqIgAoAgAiB0F/Rw0AIAZB+IiAgABqIQADQCAAKAIAQX9HDQMgAEF8aiEAIAFBAEohCiABQX9qIQEgCg0ADAILCyACIAdBAnQiCEH4256AAGoiCSgCACIKIAIgCkgbIQoCQAJAQQAoAtCIgIAAIgtB//8HSw0AIAhB+NuOgABqKAIAIQwgC0EUbCINQYjcsoAAaiAKNgIAIA1BhNyygABqIAFBiCdqNgIAIA1BgNyygABqQQE2AgAgDUH827KAAGogDDYCACANQfjbsoAAaiALNgIADAELQQBBATYC9IiAgAALQQAgC0EBajYC0IiAgAAgCSAJKAIAIAprNgIAIAZB+PmEgABqIgsgCygCACAKazYCACACIAprIQIgCSgCAA0CIAAgCEH426aAAGoiCygCACIKNgIAIAZBuMGCgABqIApBAnRB+NuigABqIApBf0YbQX82AgAgCEH426KAAGpBfzYCACAIQfjbqoAAakEANgIAIAtBfzYCACAJQQA2AgAgCEH425KAAGoiCkEBIAooAgAiCkEBaiAKQc/3B0obNgIAIAVBAnRB+NuugABqIAc2AgBBAEEAKALYiICAAEF/ajYC2IiAgABBACAFQQFqIgU2AoDs0oEAIAAoAgBBf0cNAgNAIAAoAgBBf0cNAiAAQXxqIQAgAUEASiEKIAFBf2ohASAKDQALC0F/IQELQQAgATYCgIiAgAALIAJBAEohACABQQBIDQEgAkEBSA0BIAEgBE4NAAsLQX8hASADRQ0AIABFDQAgBUUNAEF/IQFBACAFQX9qIgA2AoDs0oEAIABBAnRB+NuugABqKAIAIgBBAEgNACAAQQJ0IgFB+NuWgABqQQE2AgAgAUH425qAAGogBDYCACABQfjbnoAAaiACNgIAIAFB+NuqgABqQQE2AgAgAUH426aAAGpBfzYCACABQfjbjoAAaiABQfjbkoAAaigCAEEOdCAAaiIBNgIAQQBBACgC2IiAgABBAWo2AtiIgIAAAkACQCAEQQJ0QfjqiYAAaiIJKAIAIgpBf0cNACAJIAA2AgAgBEECdEG4soeAAGogADYCACAAQQJ0QfjbooAAakF/NgIADAELIApBAnRB+NumgABqIAA2AgAgAEECdEH426KAAGogCjYCACAJIAA2AgALIARBAnRBuKOMgABqIgAgACgCACACajYCAEEAKAKEiICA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"</script>
+  <!-- =========================================================================
+       CANONICAL INTEGER FILL-TAPE ENGINE (JS TypedArray, SoA)
+       Bit-for-bit mirror of rust_lob/src/golden.rs and lob_wasm.c.
+       Tape record (20 B, little-endian, zero floats):
+         fill_seq u32 | order_id u32 | side u8 | pad u8[3] | price_ticks i32 | qty u32
+       ========================================================================= -->
+  <script id="lob-tape-engine">
+  (function (global) {
+    'use strict';
+
+    const BASE_TICK = 5000, NUM_LEVELS = 10000, MAX_TICK = BASE_TICK + NUM_LEVELS - 1;
+    const CAP = 16384, CAP_MASK = CAP - 1, FILL_CAP = 131072, RING = 512, RING_MASK = RING - 1;
+    const REC_BYTES = 20, REC_WORDS = 5;
+    const SIDE_BUY = 0, SIDE_SELL = 1;
+    const GOLDEN_SEED = 20261220, GOLDEN_N_ORDERS = 100000;   // CFG (mirrors golden_tape.json)
+    const REGIMES = ['calm', 'balanced', 'toxic'];
+
+    const bidHead = new Int32Array(NUM_LEVELS), bidTail = new Int32Array(NUM_LEVELS), bidVol = new Int32Array(NUM_LEVELS);
+    const askHead = new Int32Array(NUM_LEVELS), askTail = new Int32Array(NUM_LEVELS), askVol = new Int32Array(NUM_LEVELS);
+    const ordId = new Int32Array(CAP), ordGen = new Int32Array(CAP), ordSide = new Int32Array(CAP), ordLvl = new Int32Array(CAP);
+    const ordQty = new Int32Array(CAP), ordPrev = new Int32Array(CAP), ordNext = new Int32Array(CAP), ordActive = new Int32Array(CAP);
+    const freeStack = new Int32Array(CAP);
+    const ring = new Int32Array(RING);
+    const tapeBuf = new ArrayBuffer(FILL_CAP * REC_BYTES);
+    const tapeU32 = new Uint32Array(tapeBuf), tapeI32 = new Int32Array(tapeBuf);
+    const IS_LE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+
+    let rngState = 0, freeTop = 0, bestBid = -1, bestAsk = NUM_LEVELS, activeOrders = 0;
+    let totalFills = 0, tapeOverflow = 0, ringHead = 0, toxicDir = 1, center = 10000;
+
+    function rngNext() {
+      rngState = (rngState + 0x6D2B79F5) | 0;
+      let t = rngState;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return (t ^ (t >>> 14)) >>> 0;
+    }
+    function clampTick(t) { return t < BASE_TICK ? BASE_TICK : (t > MAX_TICK ? MAX_TICK : t); }
+
+    function freeSlot(slot) {
+      ordActive[slot] = 0; ordPrev[slot] = -1; ordNext[slot] = -1; ordQty[slot] = 0;
+      const g = ordGen[slot] + 1;
+      ordGen[slot] = g > 130000 ? 1 : g;
+      freeStack[freeTop++] = slot;
+      activeOrders--;
+    }
+    function advBid() { let i = bestBid; while (i >= 0 && bidHead[i] === -1) i--; bestBid = i; }
+    function advAsk() { let i = bestAsk; while (i < NUM_LEVELS && askHead[i] === -1) i++; bestAsk = i; }
+
+    function emit(restId, takerSide, price, qty) {
+      const seq = totalFills;
+      if (seq < FILL_CAP) {
+        const b = seq * REC_WORDS;
+        tapeU32[b] = seq;
+        tapeU32[b + 1] = restId >>> 0;
+        tapeU32[b + 2] = takerSide;      // side u8 + pad u8[3] = 0 (little-endian word)
+        tapeI32[b + 3] = price;
+        tapeU32[b + 4] = qty;
+      } else {
+        tapeOverflow = 1;
+      }
+      totalFills = seq + 1;
+    }
+
+    function insertResting(side, lvl, qty) {
+      if (freeTop === 0) return -1;
+      const slot = freeStack[--freeTop];
+      const id = ordGen[slot] * CAP + slot;
+      ordId[slot] = id; ordSide[slot] = side; ordLvl[slot] = lvl; ordQty[slot] = qty;
+      ordActive[slot] = 1; ordNext[slot] = -1;
+      activeOrders++;
+      if (side === SIDE_BUY) {
+        const tail = bidTail[lvl];
+        if (tail === -1) { bidHead[lvl] = slot; bidTail[lvl] = slot; ordPrev[slot] = -1; }
+        else { ordNext[tail] = slot; ordPrev[slot] = tail; bidTail[lvl] = slot; }
+        bidVol[lvl] += qty;
+        if (lvl > bestBid) bestBid = lvl;
+      } else {
+        const tail = askTail[lvl];
+        if (tail === -1) { askHead[lvl] = slot; askTail[lvl] = slot; ordPrev[slot] = -1; }
+        else { ordNext[tail] = slot; ordPrev[slot] = tail; askTail[lvl] = slot; }
+        askVol[lvl] += qty;
+        if (lvl < bestAsk) bestAsk = lvl;
+      }
+      return id;
+    }
+
+    function cancel(orderId) {
+      if (orderId <= 0) return false;
+      const slot = orderId & CAP_MASK;
+      if (ordActive[slot] === 0 || ordId[slot] !== orderId) return false;
+      const side = ordSide[slot], lvl = ordLvl[slot], qty = ordQty[slot];
+      const prev = ordPrev[slot], next = ordNext[slot];
+      if (side === SIDE_BUY) {
+        if (prev === -1) bidHead[lvl] = next; else ordNext[prev] = next;
+        if (next === -1) bidTail[lvl] = prev; else ordPrev[next] = prev;
+        bidVol[lvl] -= qty;
+        freeSlot(slot);
+        if (bidHead[lvl] === -1 && lvl === bestBid) advBid();
+      } else {
+        if (prev === -1) askHead[lvl] = next; else ordNext[prev] = next;
+        if (next === -1) askTail[lvl] = prev; else ordPrev[next] = prev;
+        askVol[lvl] -= qty;
+        freeSlot(slot);
+        if (askHead[lvl] === -1 && lvl === bestAsk) advAsk();
+      }
+      return true;
+    }
+
+    function submit(side, limitTick, qty, rest) {
+      if (qty <= 0) return -1;
+      if (side === SIDE_BUY) {
+        const lim = rest ? clampTick(limitTick) - BASE_TICK
+          : (limitTick > MAX_TICK ? NUM_LEVELS - 1 : (limitTick < BASE_TICK ? -1 : limitTick - BASE_TICK));
+        while (qty > 0 && bestAsk < NUM_LEVELS && bestAsk <= lim) {
+          const lvl = bestAsk, h = askHead[lvl];
+          if (h === -1) { advAsk(); continue; }
+          const rq = ordQty[h], fq = qty < rq ? qty : rq;
+          emit(ordId[h], SIDE_BUY, BASE_TICK + lvl, fq);
+          qty -= fq; ordQty[h] -= fq; askVol[lvl] -= fq;
+          if (ordQty[h] === 0) {
+            const nx = ordNext[h];
+            askHead[lvl] = nx;
+            if (nx === -1) askTail[lvl] = -1; else ordPrev[nx] = -1;
+            freeSlot(h);
+            if (askHead[lvl] === -1) advAsk();
+          }
+        }
+        return (qty > 0 && rest) ? insertResting(SIDE_BUY, lim, qty) : -1;
+      }
+      const lim = rest ? clampTick(limitTick) - BASE_TICK
+        : (limitTick < BASE_TICK ? 0 : (limitTick > MAX_TICK ? NUM_LEVELS : limitTick - BASE_TICK));
+      while (qty > 0 && bestBid >= 0 && bestBid >= lim) {
+        const lvl = bestBid, h = bidHead[lvl];
+        if (h === -1) { advBid(); continue; }
+        const rq = ordQty[h], fq = qty < rq ? qty : rq;
+        emit(ordId[h], SIDE_SELL, BASE_TICK + lvl, fq);
+        qty -= fq; ordQty[h] -= fq; bidVol[lvl] -= fq;
+        if (ordQty[h] === 0) {
+          const nx = ordNext[h];
+          bidHead[lvl] = nx;
+          if (nx === -1) bidTail[lvl] = -1; else ordPrev[nx] = -1;
+          freeSlot(h);
+          if (bidHead[lvl] === -1) advBid();
+        }
+      }
+      return (qty > 0 && rest) ? insertResting(SIDE_SELL, lim, qty) : -1;
+    }
+
+    function pushRing(id) {
+      if (id > 0) {
+        const old = ring[ringHead];
+        if (old > 0) cancel(old);
+        ring[ringHead] = id;
+        ringHead = (ringHead + 1) & RING_MASK;
+      }
+    }
+
+    function init(seed) {
+      bidHead.fill(-1); bidTail.fill(-1); bidVol.fill(0);
+      askHead.fill(-1); askTail.fill(-1); askVol.fill(0);
+      ordId.fill(0); ordGen.fill(1); ordSide.fill(0); ordLvl.fill(0); ordQty.fill(0);
+      ordPrev.fill(-1); ordNext.fill(-1); ordActive.fill(0);
+      for (let i = 0; i < CAP; i++) freeStack[i] = CAP - 1 - i;
+      ring.fill(-1);
+      freeTop = CAP; bestBid = -1; bestAsk = NUM_LEVELS; activeOrders = 0;
+      totalFills = 0; tapeOverflow = 0; ringHead = 0; toxicDir = 1; center = 10000;
+      rngState = seed | 0;
+      for (let off = 1; off <= 25; off++) {
+        ring[ringHead] = submit(SIDE_BUY, 10000 - off, 10, true);
+        ringHead = (ringHead + 1) & RING_MASK;
+        ring[ringHead] = submit(SIDE_SELL, 10000 + off, 10, true);
+        ringHead = (ringHead + 1) & RING_MASK;
+      }
+    }
+
+    function stepBatch(regime, n) {
+      for (let i = 0; i < n; i++) {
+        const r = rngNext();
+        const op = r & 7;
+        const qty = 1 + ((r >>> 6) & 7);
+        const off = (r >>> 9) & 15;
+        if (regime === 1) {                                   // BALANCED
+          if ((r & 31) === 0) center = clampTick(center + ((r & 32) === 0 ? 1 : -1));
+          if (op < 3) pushRing(submit(SIDE_BUY, center - off + 2, qty, true));
+          else if (op < 6) pushRing(submit(SIDE_SELL, center + off - 2, qty, true));
+          else if (op === 6) {
+            const idx = (r >>> 13) & RING_MASK, oid = ring[idx];
+            if (oid > 0) { cancel(oid); ring[idx] = -1; }
+          } else if ((r & 64) === 0) submit(SIDE_BUY, center + 4, qty, false);
+          else submit(SIDE_SELL, center - 4, qty, false);
+        } else if (regime === 0) {                            // CALM
+          if ((r & 63) === 0) center = clampTick(center + ((r & 64) === 0 ? 1 : -1));
+          const jit = (r >>> 22) & 1;
+          if (op < 3) pushRing(submit(SIDE_BUY, center - off - 1 + jit, qty, true));
+          else if (op < 6) pushRing(submit(SIDE_SELL, center + off + 1 - jit, qty, true));
+          else if (op === 6) {
+            const idx = (r >>> 13) & RING_MASK, oid = ring[idx];
+            if (oid > 0) { cancel(oid); ring[idx] = -1; }
+          } else if ((r & 128) === 0) submit(SIDE_BUY, center + 3, qty, false);
+          else submit(SIDE_SELL, center - 3, qty, false);
+        } else {                                              // TOXIC (informed directional bursts)
+          if ((r & 255) === 0) toxicDir = ((r >>> 8) & 1) === 0 ? 1 : -1;
+          if ((r & 15) === 0) center = clampTick(center + (((r >>> 4) & 3) !== 0 ? toxicDir : -toxicDir));
+          if (op < 3) pushRing(submit(SIDE_BUY, center - off + 1, qty, true));
+          else if (op < 6) pushRing(submit(SIDE_SELL, center + off - 1, qty, true));
+          else if (op === 6 && (r & 128) === 0) {
+            const idx = (r >>> 13) & RING_MASK, oid = ring[idx];
+            if (oid > 0) { cancel(oid); ring[idx] = -1; }
+          } else {
+            const sweepBuy = ((r >>> 16) & 3) !== 0 ? toxicDir > 0 : toxicDir < 0;
+            const sq = qty + ((r >>> 18) & 7);
+            if (sweepBuy) submit(SIDE_BUY, center + 6, sq, false);
+            else submit(SIDE_SELL, center - 6, sq, false);
+          }
+        }
+      }
+    }
+
+    function runTape(regimeId, seed, nOrders) {
+      init(seed >>> 0);
+      stepBatch(regimeId | 0, nOrders | 0);
+      return { fills: totalFills, tapeBytes: Math.min(totalFills, FILL_CAP) * REC_BYTES, active: activeOrders, overflow: tapeOverflow };
+    }
+
+    /** Canonical little-endian bytes of the last run (copies + swaps only on big-endian hosts). */
+    function tapeBytes(nBytes) {
+      if (IS_LE) return new Uint8Array(tapeBuf, 0, nBytes);
+      const out = new Uint8Array(nBytes), dv = new DataView(out.buffer);
+      for (let o = 0; o + 4 <= nBytes; o += 4) dv.setUint32(o, tapeU32[o >> 2], true);
+      return out;
+    }
+
+    // ---- SHA-256 (WebCrypto first; compact FIPS 180-4 fallback for insecure contexts) ----
+    const K = new Uint32Array([
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+    function sha256Soft(bytes) {
+      const n = bytes.length, padded = new Uint8Array(((n + 9 + 63) >> 6) << 6);
+      padded.set(bytes); padded[n] = 0x80;
+      const dv = new DataView(padded.buffer);
+      dv.setUint32(padded.length - 8, Math.floor(n / 0x20000000), false);
+      dv.setUint32(padded.length - 4, (n << 3) >>> 0, false);
+      const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+      const W = new Uint32Array(64);
+      const rr = (x, k) => (x >>> k) | (x << (32 - k));
+      for (let o = 0; o < padded.length; o += 64) {
+        for (let i = 0; i < 16; i++) W[i] = dv.getUint32(o + 4 * i, false);
+        for (let i = 16; i < 64; i++) {
+          const s0 = rr(W[i - 15], 7) ^ rr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+          const s1 = rr(W[i - 2], 17) ^ rr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+          W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0;
+        }
+        let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+        for (let i = 0; i < 64; i++) {
+          const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25), ch = (e & f) ^ (~e & g);
+          const t1 = (h + S1 + ch + K[i] + W[i]) | 0;
+          const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22), mj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + mj) | 0;
+          h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+      }
+      let hex = '';
+      for (let i = 0; i < 8; i++) hex += H[i].toString(16).padStart(8, '0');
+      return hex;
+    }
+    async function sha256Hex(bytes) {
+      const subtle = global.crypto && global.crypto.subtle;
+      if (subtle && typeof subtle.digest === 'function') {
+        try {
+          const d = new Uint8Array(await subtle.digest('SHA-256', bytes));
+          let hex = '';
+          for (let i = 0; i < d.length; i++) hex += d[i].toString(16).padStart(2, '0');
+          return { hex, impl: 'WebCrypto' };
+        } catch (e) { /* fall through to soft implementation */ }
+      }
+      return { hex: sha256Soft(bytes), impl: 'soft-FIPS180-4' };
+    }
+
+    // ---- Microstructure telemetry (floats; EXCLUDED from the integer tape hash) ----
+    // VPIN (Easley, Lopez de Prado, O'Hara 2012): volume-time buckets V = total/B, mean |Vb - Vs| / V.
+    // Kyle-lambda: OLS slope of bucket-to-bucket last-trade tick change on signed volume (Vb - Vs).
+    function telemetry(nBytes, buckets) {
+      const nRec = nBytes / REC_BYTES;
+      let total = 0;
+      for (let i = 0; i < nRec; i++) total += tapeU32[i * REC_WORDS + 4];
+      const V = total / buckets;
+      const bBuy = new Float64Array(buckets), bSell = new Float64Array(buckets), bPx = new Float64Array(buckets);
+      let bi = 0, fill = 0, lastPx = 0;
+      for (let i = 0; i < nRec && bi < buckets; i++) {
+        const w = i * REC_WORDS;
+        let q = tapeU32[w + 4];
+        const side = tapeU32[w + 2] & 255, px = tapeI32[w + 3];
+        lastPx = px;
+        while (q > 0 && bi < buckets) {
+          const take = Math.min(q, V - fill);
+          if (side === SIDE_BUY) bBuy[bi] += take; else bSell[bi] += take;
+          fill += take; q -= take; bPx[bi] = px;
+          if (fill >= V - 1e-9) { bi++; fill = 0; }
+        }
+      }
+      const used = bi;
+      let vp = 0;
+      for (let k = 0; k < used; k++) vp += Math.abs(bBuy[k] - bSell[k]) / V;
+      const vpin = used > 0 ? vp / used : NaN;
+      // Kyle lambda OLS
+      const n = used - 1;
+      let lambda = NaN, tstat = NaN;
+      if (n >= 3) {
+        let sx = 0, sy = 0;
+        const xs = new Float64Array(n), ys = new Float64Array(n);
+        for (let k = 1; k < used; k++) { xs[k - 1] = bBuy[k] - bSell[k]; ys[k - 1] = bPx[k] - bPx[k - 1]; sx += xs[k - 1]; sy += ys[k - 1]; }
+        const mx = sx / n, my = sy / n;
+        let sxx = 0, sxy = 0;
+        for (let k = 0; k < n; k++) { sxx += (xs[k] - mx) * (xs[k] - mx); sxy += (xs[k] - mx) * (ys[k] - my); }
+        if (sxx > 0) {
+          lambda = sxy / sxx;
+          const a = my - lambda * mx;
+          let sse = 0;
+          for (let k = 0; k < n; k++) { const e = ys[k] - a - lambda * xs[k]; sse += e * e; }
+          const se = Math.sqrt((sse / (n - 2)) / sxx);
+          tstat = se > 0 ? lambda / se : NaN;
+        }
+      }
+      return { vpin, buckets: used, bucketVolume: V, totalVolume: total, kyleLambdaTicksPerShare: lambda, kyleT: tstat, kyleN: n };
+    }
+
+    const LobTape = {
+      BASE_TICK, NUM_LEVELS, CAP, FILL_CAP, REC_BYTES, GOLDEN_SEED, GOLDEN_N_ORDERS, REGIMES,
+      runTape, tapeBytes, sha256Hex, sha256Soft, telemetry, IS_LE,
+      /** Test hook: flips one byte of the last tape (dev tamper check -> DIVERGED). */
+      _tamper(byteIdx) { new Uint8Array(tapeBuf)[byteIdx] ^= 1; }
+    };
+    global.LobTape = LobTape;
+    if (typeof module !== 'undefined' && module.exports) module.exports = LobTape;
+  })(typeof window !== 'undefined' ? window : globalThis);
+  </script>
+  <!-- =========================================================================
+       §3 DECK CONTROLLER: 3-way SHA-256 seal, benchmark, telemetry, WASM hex inspector.
+       Never writes data-theme / localStorage; colours come only from CSS variables.
+       ========================================================================= -->
+  <script id="wasm-deck-ctl">
+  (function () {
+    'use strict';
+    const T = window.LobTape;
+    if (!T) return;
+    const $ = (id) => document.getElementById(id);
+    const REGIMES = T.REGIMES;
+    const CFG = { benchN: 7, benchNMax: 51, buckets: 50, tickSize: 0.01, rowH: 18, overscan: 6 };  // CFG: versioned deck constants
+    const REGION_NAMES = ['Header', 'Bid Levels', 'Ask Levels', 'Order Pool', 'Fill Tape'];
+    const FIELD_NAMES = ['magic', 'version', 'seed', 'regime_id', 'num_events', 'steps_done', 'total_fills', 'fill_cap', 'active_orders',
+      'best_bid_tick', 'best_ask_tick', 'center_tick', 'base_tick', 'num_levels', 'cap', 'tape_overflow',
+      'bid_head', 'bid_tail', 'bid_vol', 'ask_head', 'ask_tail', 'ask_vol',
+      'ord_id', 'ord_gen', 'ord_side', 'ord_lvl', 'ord_qty', 'ord_prev', 'ord_next', 'ord_active', 'free_stack',
+      'fill_seq', 'order_id', 'side', 'pad', 'price_ticks', 'qty'];
+    const TYPE_NAMES = ['u32', 'i32', 'u8', 'pad[3]', 'magic', 'i32 ticks'];
+
+    function lang() {
+      let l = '';
+      try { l = localStorage.getItem('studio-lang') || ''; } catch (e) { /* read-only access */ }
+      return (l || document.documentElement.lang || 'en').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+    }
+    function applyLang() {
+      const L = lang();
+      document.querySelectorAll('#wasm-deck [data-zh]').forEach((n) => { n.textContent = L === 'zh' ? n.getAttribute('data-zh') : n.getAttribute('data-en'); });
+    }
+    window.addEventListener('message', (e) => { const d = e.data || {}; if (d.type === 'studio-lang') applyLang(); });
+    window.addEventListener('storage', (e) => { if (e.key === 'studio-lang') applyLang(); });
+    applyLang();
+
+    const state = {
+      regime: 'calm', golden: null, goldenSource: 'none', wasm: null, wasmErr: null, wasmBytes: 0, layout: null,
+      results: {}, bench: null, telemetry: null, sha: 'WebCrypto', status: 'loading', prevMem: null, view: null
+    };
+    window.__wasmDeck = { state };
+    const nowMs = () => performance.now();
+    const hex8 = (v) => (v >>> 0).toString(16).padStart(8, '0').toUpperCase();
+    const fmtInt = (n) => Number(n).toLocaleString('en-US');
+    function b64ToBytes(b64) {
+      const bin = atob(b64), out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    // ---------- golden artifact (embedded verbatim copy works on file://, 127.0.0.1 & GitHub Pages; ?golden=none or explicit abort -> GOLDEN MISSING) ----------
+    async function loadGolden() {
+      const q = new URLSearchParams(location.search);
+      if (q.get('golden') === 'none') return { data: null, source: 'none' };
+      const inlineEl = $('golden-tape-inline');
+      const inlineData = (inlineEl && inlineEl.textContent.trim()) ? JSON.parse(inlineEl.textContent) : null;
+      if (location.protocol !== 'file:' && q.get('golden') === 'fetch') {
+        try {
+          const res = await fetch('golden_tape.json', { cache: 'no-store' });
+          if (res.ok) return { data: await res.json(), source: 'artifact' };
+          return { data: null, source: 'none' };
+        } catch (e) {
+          return { data: null, source: 'none' };
+        }
+      }
+      if (inlineData) return { data: inlineData, source: 'embedded' };
+      return { data: null, source: 'none' };
+    }
+
+    // ---------- WASM (inline Base64 works identically on file://, 127.0.0.1, and GitHub Pages without extra network requests) ----------
+    async function loadWasm() {
+      try {
+        const node = $('lob-wasm-b64');
+        const b64 = node ? JSON.parse(node.textContent) : '';
+        const bytes = b64ToBytes(b64);
+        state.wasmBytes = bytes.length;
+        const { instance } = await WebAssembly.instantiate(bytes, {});
+        const ex = instance.exports;
+        state.wasm = ex;
+        state.layout = readLayout(ex);
+      } catch (e) {
+        throw e;
+      }
+    }
+    function readLayout(ex) {
+      const dv = new DataView(ex.memory.buffer);
+      const p = ex.qs_layout();
+      if (dv.getUint32(p, true) !== 0x54594C51) throw new Error('bad qs_layout magic');
+      const nReg = dv.getUint32(p + 16, true), regOff = dv.getUint32(p + 20, true), regStr = dv.getUint32(p + 24, true);
+      const nFld = dv.getUint32(p + 28, true), fOff = dv.getUint32(p + 32, true), fStr = dv.getUint32(p + 36, true);
+      const regions = [], fields = [];
+      for (let i = 0; i < nReg; i++) {
+        const o = regOff + i * regStr;
+        regions.push({ id: dv.getUint32(o, true), offset: dv.getUint32(o + 4, true), size: dv.getUint32(o + 8, true), count: dv.getUint32(o + 12, true), stride: dv.getUint32(o + 16, true) });
+      }
+      for (let i = 0; i < nFld; i++) {
+        const o = fOff + i * fStr;
+        fields.push({ region: dv.getUint32(o, true), id: dv.getUint32(o + 4, true), offset: dv.getUint32(o + 8, true), size: dv.getUint32(o + 12, true), type: dv.getUint32(o + 16, true), count: dv.getUint32(o + 20, true), stride: dv.getUint32(o + 24, true) });
+      }
+      return { arenaOffset: dv.getUint32(p + 8, true), arenaSize: dv.getUint32(p + 12, true), regions, fields };
+    }
+
+    function wasmRun(regimeIdx, seed, n) {
+      const ex = state.wasm;
+      ex.qs_run_scenario(seed >>> 0, regimeIdx, n);
+      const nBytes = ex.qs_tape_bytes();
+      return new Uint8Array(ex.memory.buffer, ex.qs_tape_ptr(), nBytes);
+    }
+
+    // ---------- 3-way verification ----------
+    function scenarioParams() {
+      const g = state.golden;
+      return { seed: g && g.seed != null ? g.seed : T.GOLDEN_SEED, n: g && g.n_orders != null ? g.n_orders : T.GOLDEN_N_ORDERS };
+    }
+    async function verifyRegime(name, opts) {
+      opts = opts || {};
+      const idx = REGIMES.indexOf(name);
+      const { seed, n } = scenarioParams();
+      const out = { regime: name, seed, n, rust: null, wasm: null, js: null, fills: 0, jsFills: 0, impl: '' };
+      const gm = state.golden && state.golden.regimes && state.golden.regimes[name];
+      out.rust = gm && typeof gm.sha256 === 'string' && /^[0-9a-f]{64}$/.test(gm.sha256) ? gm.sha256 : null;
+      out.goldenFills = gm ? gm.n_fills : null;
+      if (state.wasm) {
+        if (state.prevMem == null || opts.snapshot !== false) state.prevMem = new Uint8Array(state.wasm.memory.buffer).slice();
+        const wb = wasmRun(idx, seed, n);
+        const h = await T.sha256Hex(wb);
+        out.wasm = h.hex; out.impl = h.impl; out.fills = state.wasm.qs_total_fills();
+      }
+      const r = T.runTape(idx, seed, n);
+      if (opts.tamperJs) T._tamper(7);
+      const jb = T.tapeBytes(r.tapeBytes);
+      state.telemetry = T.telemetry(r.tapeBytes, CFG.buckets);
+      const jh = await T.sha256Hex(jb);
+      out.js = jh.hex; out.impl = out.impl || jh.impl; out.jsFills = r.fills;
+      state.results[name] = out;
+      return out;
+    }
+    function firstDiff(a, b) { for (let i = 0; i < 64; i++) if (a[i] !== b[i]) return i; return -1; }
+    function paintHash(id, hex, ref, markDiff) {
+      const el = $(id);
+      if (!hex) { el.textContent = '────────────────\n────────────────\n────────────────\n────────────────'; return; }
+      const lines = [];
+      for (let l = 0; l < 4; l++) {
+        let s = '';
+        for (let i = l * 16; i < l * 16 + 16; i++) {
+          const ch = hex[i];
+          s += markDiff && ref && ref[i] !== ch ? '<span class="dk-diff">' + ch + '</span>' : ch;
+        }
+        lines.push(s);
+      }
+      el.innerHTML = lines.join('\n');
+      el.setAttribute('data-hash', hex);
+    }
+    function statusOf(r) {
+      if (!r) return { s: 'idle', txt: 'PENDING', cap: '' };
+      if (!r.rust) return { s: 'warn', txt: 'GOLDEN MISSING', cap: 'Rust golden artifact unavailable — C11 WASM ≟ JS only; no 3-way claim' };
+      if (!r.wasm) return { s: 'warn', txt: 'WASM UNAVAILABLE', cap: 'C11 WASM failed to load — no 3-way claim' };
+      if (r.rust === r.wasm && r.wasm === r.js) return { s: 'ok', txt: '✓ BIT-IDENTICAL', cap: '3/3 tapes · 64/64 hex match · ' + fmtInt(r.fills) + ' fills' };
+      const d1 = firstDiff(r.rust, r.wasm), d2 = firstDiff(r.rust, r.js);
+      const k = d1 >= 0 && d2 >= 0 ? Math.min(d1, d2) : (d1 >= 0 ? d1 : d2);
+      return { s: 'bad', txt: '✗ DIVERGED', cap: 'first diff @ nibble ' + k };
+    }
+    function chipOf(r) {
+      const s = statusOf(r).s;
+      return s === 'ok' ? ['ok', '✓'] : s === 'bad' ? ['bad', '✗'] : s === 'warn' ? ['warn', '!'] : ['idle', '…'];
+    }
+    function renderSeal(name) {
+      const r = state.results[name];
+      const st = statusOf(r);
+      const badge = $('dk-badge');
+      badge.setAttribute('data-state', st.s); badge.textContent = st.txt; $('dk-badge-cap').textContent = st.cap || '\u00a0';
+      const missing = !r || !r.rust;
+      $('dk-card-rust').classList.toggle('is-missing', missing);
+      if (r) {
+        if (missing) { $('dk-hash-rust').textContent = 'GOLDEN MISSING\n\n\n'; $('dk-hash-rust').removeAttribute('data-hash'); }
+        else paintHash('dk-hash-rust', r.rust, null, false);
+        paintHash('dk-hash-wasm', r.wasm, r.rust, !missing && r.wasm !== r.rust);
+        paintHash('dk-hash-js', r.js, r.rust, !missing && r.js !== r.rust);
+      }
+      const g = state.golden;
+      $('dk-prov-rust').textContent = g ? (state.goldenSource === 'embedded' ? 'embedded copy of committed artifact · ' : 'committed artifact · ') + String(g.commit || 'n/a').slice(0, 11) + ' · ' + String(g.rustc || '') : 'artifact unavailable';
+      $('dk-prov-wasm').textContent = state.wasm ? 'in-browser · ' + (state.wasmBytes / 1024).toFixed(1) + ' KB · ' + fmtInt(state.wasm.memory.buffer.byteLength) + ' B linear mem' : (state.wasmErr ? 'failed: ' + state.wasmErr : 'in-browser · loading');
+      $('dk-prov-js').textContent = 'in-browser · ' + (r && r.impl ? r.impl : 'SHA-256') + ' · ' + (T.IS_LE ? 'LE host' : 'BE host (swapped)');
+      const sp = scenarioParams();
+      $('dk-scn').textContent = 'scenario seed ' + sp.seed + ' · ' + fmtInt(sp.n) + ' orders · ' + (r ? fmtInt(r.fills || r.jsFills) : '—') + ' fills';
+      const lay = g && g.record_layout ? g.record_layout : 'fill_seq:u32le@0,order_id:u32le@4,side:u8@8,pad:u8[3]@9,price_ticks:i32le@12,qty:u32le@16';
+      const note = $('dk-layout-note');
+      note.title = lay; note.textContent = 'ⓘ canonical tape · ' + lay.replace(/,/g, ' · ');
+      REGIMES.forEach((nm) => {
+        const c = document.querySelector('#dk-tabs [data-chip="' + nm + '"]');
+        const ch = chipOf(state.results[nm]);
+        c.className = 'dk-chip ' + ch[0]; c.textContent = ch[1];
+      });
+      renderTelemetry();
+    }
+    function renderTelemetry() {
+      const t = state.telemetry, el = $('dk-tele');
+      if (!t || !isFinite(t.vpin)) { el.innerHTML = '<span>VPIN —</span><span>Kyle-λ —</span>'; return; }
+      const lam = t.kyleLambdaTicksPerShare * 1000;
+      el.innerHTML = '<span>VPIN <b>' + t.vpin.toFixed(3) + '</b> (' + t.buckets + ' buckets · V=total/' + CFG.buckets + ' = ' + t.bucketVolume.toFixed(1) + ' sh)</span>' +
+        '<span>Kyle-λ <b>' + lam.toFixed(2) + '</b> ticks / 1k sh (t=' + t.kyleT.toFixed(1) + ', n=' + t.kyleN + ')</span>' +
+        '<span class="dk-note">descriptive · integer tape only · Easley–López de Prado–O\u2019Hara 2012</span>';
+    }
+
+    // ---------- benchmark ----------
+    function median(a) { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : 0.5 * (s[m - 1] + s[m]); }
+    function quantile(a, q) { const s = a.slice().sort((x, y) => x - y), p = (s.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return s[lo] + (s[hi] - s[lo]) * (p - lo); }
+    const yieldUi = () => new Promise((r) => setTimeout(r, 0));
+    async function runBench() {
+      if (!state.wasm) return;
+      const btn = $('dk-run'), prog = $('dk-prog'), sel = $('dk-n');
+      const N = parseInt(sel.value, 10) | 1;
+      const idx = REGIMES.indexOf(state.regime), { seed, n } = scenarioParams();
+      btn.disabled = true; sel.disabled = true;
+      const tw = [], tj = [];
+      const label = btn.firstChild;
+      for (let k = 0; k <= N; k++) {                        // k === 0 is the discarded warm-up (JIT / tier-up)
+        label.nodeValue = k === 0 ? 'WARM-UP…' : 'RUNNING ' + k + '/' + N + '…';
+        prog.style.width = (100 * k / N) + '%';
+        await yieldUi();
+        let t0 = nowMs(); state.wasm.qs_run_scenario(seed >>> 0, idx, n); const dw = nowMs() - t0;
+        t0 = nowMs(); T.runTape(idx, seed, n); const dj = nowMs() - t0;
+        if (k > 0) { tw.push(Math.max(dw, 0.001)); tj.push(Math.max(dj, 0.001)); }
+      }
+      const mw = median(tw), mj = median(tj);
+      const opsW = n / (mw / 1000), opsJ = n / (mj / 1000);
+      const opsWs = tw.map((t) => n / (t / 1000)), opsJs = tj.map((t) => n / (t / 1000));
+      const iqrW = quantile(opsWs, 0.75) - quantile(opsWs, 0.25), iqrJ = quantile(opsJs, 0.75) - quantile(opsJs, 0.25);
+      state.bench = { N, n, regime: state.regime, medianMsWasm: mw, medianMsJs: mj, opsWasm: opsW, opsJs: opsJ, speedup: mj / mw, iqrWasm: iqrW, iqrJs: iqrJ, threads: navigator.hardwareConcurrency || 0 };
+      window.__deckBench = state.bench;
+      $('dk-bench-out').innerHTML = '<span>WASM <b>' + (opsW / 1e6).toFixed(2) + ' M ops/s</b></span><span>JS <b>' + (opsJ / 1e6).toFixed(2) + ' M ops/s</b></span><span><b>×' + (mj / mw).toFixed(2) + '</b></span>';
+      const ua = navigator.userAgent, fam = /Firefox\//.test(ua) ? 'Gecko' : (/Chrome\//.test(ua) || /Chromium\//.test(ua) ? 'Chrome-class' : (/Safari\//.test(ua) ? 'WebKit' : 'unknown'));
+      $('dk-bench-note').textContent = 'median of N=' + N + ' (+1 discarded warm-up) · IQR ±' + (iqrW / 2e6).toFixed(2) + ' M (WASM) / ±' + (iqrJ / 2e6).toFixed(2) + ' M (JS) · your machine: ' + (navigator.hardwareConcurrency || '?') + ' threads · ' + fam + ' · ' + state.regime + ', ' + fmtInt(n) + ' orders (not CI numbers)';
+      label.nodeValue = 'Run N-Pass Benchmark'; prog.style.width = '0';
+      btn.disabled = false; sel.disabled = false;
+      refreshHex(false);
+    }
+
+    // ---------- hex inspector (offsets come ONLY from qs_layout()) ----------
+    function regionOf(addr) {
+      const L = state.layout;
+      for (let i = 0; i < L.regions.length; i++) { const r = L.regions[i]; if (addr >= r.offset && addr < r.offset + r.size) return r; }
+      return null;
+    }
+    function fieldAt(addr) {
+      const L = state.layout, reg = regionOf(addr);
+      if (!reg) return null;
+      for (let i = 0; i < L.fields.length; i++) {
+        const f = L.fields[i];
+        if (f.region !== reg.id) continue;
+        const rel = addr - f.offset;
+        if (rel < 0) continue;
+        const idx = Math.floor(rel / f.stride), within = rel - idx * f.stride;
+        if (idx < f.count && within < f.size) {
+          const start = f.offset + idx * f.stride;
+          return { f, reg, idx, start, end: start + f.size };
+        }
+      }
+      return { f: null, reg, idx: 0, start: addr, end: addr + 1 };
+    }
+    function decodeField(hit) {
+      const f = hit.f, dv = new DataView(state.wasm.memory.buffer);
+      if (!f) return '—';
+      switch (f.type) {
+        case 0: return fmtInt(dv.getUint32(hit.start, true));
+        case 1: return String(dv.getInt32(hit.start, true));
+        case 2: return String(dv.getUint8(hit.start)) + (f.id === 33 ? (dv.getUint8(hit.start) === 0 ? ' (taker BUY)' : ' (taker SELL)') : '');
+        case 3: return '00 00 00 (pad)';
+        case 4: { let s = ''; for (let i = 0; i < 4; i++) s += String.fromCharCode(dv.getUint8(hit.start + i)); return '\u2018' + s + '\u2019 (LE u32 0x' + hex8(dv.getUint32(hit.start, true)) + ')'; }
+        case 5: { const v = dv.getInt32(hit.start, true); return v + ' ticks \u2192 $' + (v * CFG.tickSize).toFixed(2); }
+        default: return '—';
+      }
+    }
+    function fieldLabel(hit) {
+      if (!hit.f) return REGION_NAMES[hit.reg.id] + ' (unmapped byte)';
+      const nm = FIELD_NAMES[hit.f.id] || ('field' + hit.f.id);
+      let extra = '';
+      if (hit.reg.id === 1 || hit.reg.id === 2) extra = ' \u00b7 level tick ' + (state.wasm ? new DataView(state.wasm.memory.buffer).getInt32(state.layout.fields.filter((x) => x.id === 12)[0].offset, true) + hit.idx : hit.idx);
+      if (hit.reg.id === 4) extra = ' \u00b7 fill #' + hit.idx + (hit.idx >= state.wasm.qs_total_fills() ? ' (empty slot)' : '');
+      return nm + (hit.f.count > 1 ? '[' + hit.idx + ']' : '') + extra;
+    }
+    function highlight(start, end) {
+      const rows = $('dk-hexrows');
+      rows.querySelectorAll('.dk-hl').forEach((n) => n.classList.remove('dk-hl'));
+      rows.querySelectorAll('.dk-b').forEach((n) => {
+        const a = +n.getAttribute('data-a');
+        if (a >= start && a < end) n.classList.add('dk-hl');
+      });
+    }
+    function setCursor(addr, fromKeyboard) {
+      if (!state.wasm || !state.layout) return;
+      state.cursor = addr;
+      const hit = fieldAt(addr);
+      if (!hit) return;
+      highlight(hit.start, hit.end);
+      const dec = $('dk-dec');
+      let html = '<div class="dk-dn">' + fieldLabel(hit) + '</div>' +
+        '<div class="dk-dv">' + REGION_NAMES[hit.reg.id] + (hit.f ? ' \u00b7 ' + (TYPE_NAMES[hit.f.type] || '?') + ' @0x' + hit.start.toString(16).toUpperCase().padStart(4, '0') + ' (' + hit.f.size + ' B)' : '') + '</div>' +
+        '<div class="dk-dv">= ' + decodeField(hit) + '</div>';
+      if (hit.reg.id === 4 || hit.reg.id === 0) {
+        const sibs = state.layout.fields.filter((x) => x.region === hit.reg.id);
+        html += '<div class="dk-dv" style="margin-top:6px">' + (hit.reg.id === 4 ? 'record #' + hit.idx : 'header') + '</div>';
+        sibs.forEach((sf) => {
+          const st = sf.offset + (hit.reg.id === 4 ? hit.idx * sf.stride : 0);
+          const h2 = { f: sf, reg: hit.reg, idx: hit.idx, start: st, end: st + sf.size };
+          html += '<span class="dk-sib' + (sf === hit.f ? ' is-cur' : '') + '" data-s="' + st + '" data-e="' + (st + sf.size) + '">' + (FIELD_NAMES[sf.id]) + ' = ' + decodeField(h2) + '</span>';
+        });
+      }
+      dec.innerHTML = html;
+      if (fromKeyboard) ensureVisible(addr);
+    }
+    function ensureVisible(addr) {
+      const v = $('dk-hexview'), row = Math.floor(addr / 16) - state.rowBase, y = row * CFG.rowH;
+      if (y < v.scrollTop) v.scrollTop = y; else if (y + CFG.rowH > v.scrollTop + v.clientHeight - CFG.rowH) v.scrollTop = y - v.clientHeight + 2 * CFG.rowH;
+    }
+    function renderRows() {
+      if (!state.wasm || !state.layout) return;
+      const v = $('dk-hexview'), rowsEl = $('dk-hexrows');
+      const mem = new Uint8Array(state.wasm.memory.buffer);
+      const first = Math.max(0, Math.floor(v.scrollTop / CFG.rowH) - CFG.overscan);
+      const vis = Math.ceil(v.clientHeight / CFG.rowH) + 2 * CFG.overscan;
+      const last = Math.min(state.rowCount, first + vis);
+      const prev = state.prevMem;
+      let h = '';
+      for (let r = first; r < last; r++) {
+        const base = (state.rowBase + r) * 16;
+        h += '<span class="dk-hr"><span class="dk-ofs">' + hex8(base) + '</span>';
+        for (let i = 0; i < 16; i++) {
+          const a = base + i;
+          const reg = regionOf(a);
+          let cls = 'dk-b' + (i === 7 ? ' g8' : '');
+          if (reg) { cls += ' dk-r' + reg.id; if (a === reg.offset) cls += ' dk-rs'; }
+          if (prev && prev.length === mem.length && prev[a] !== mem[a]) cls += ' dk-chg';
+          h += '<span class="' + cls + '" data-a="' + a + '">' + (a < mem.length ? mem[a].toString(16).padStart(2, '0').toUpperCase() : '··') + '</span>';
+        }
+        h += '</span>';
+      }
+      rowsEl.style.top = (first * CFG.rowH) + 'px';
+      rowsEl.innerHTML = h;
+      state.firstRow = first;
+      if (state.cursor != null) { const hit = fieldAt(state.cursor); if (hit) highlight(hit.start, hit.end); }
+    }
+    function refreshHex(jumpToTape) {
+      if (!state.wasm || !state.layout) return;
+      const L = state.layout;
+      const start = L.arenaOffset, end = L.arenaOffset + L.arenaSize;
+      state.rowBase = Math.floor(start / 16);
+      state.rowCount = Math.ceil(end / 16) - state.rowBase;
+      $('dk-hexspacer').style.height = (state.rowCount * CFG.rowH) + 'px';
+      $('dk-hex-title').textContent = 'WASM LINEAR MEMORY \u00b7 ' + (state.wasm.memory.buffer.byteLength / 1048576).toFixed(2) + ' MB \u00b7 step ' + fmtInt(state.wasm.qs_total_fills ? new DataView(state.wasm.memory.buffer).getUint32(L.fields.filter((x) => x.id === 5)[0].offset, true) : 0);
+      if ($('dk-follow').checked || jumpToTape) {
+        const tapeReg = L.regions.filter((r) => r.id === 4)[0], nF = state.wasm.qs_total_fills();
+        const addr = tapeReg.offset + Math.max(0, nF - 1) * tapeReg.stride;
+        $('dk-hexview').scrollTop = Math.max(0, (Math.floor(addr / 16) - state.rowBase - 4) * CFG.rowH);
+      }
+      renderRows();
+    }
+    window.__wasmDeckStep = function (nSteps) {
+      if (!state.wasm || !state.layout) return;
+      state.prevMem = new Uint8Array(state.wasm.memory.buffer).slice();
+      state.wasm.qs_step_batch(nSteps | 0);
+      refreshHex(false);
+    };
+    function buildLegend() {
+      const lg = $('dk-legend');
+      lg.innerHTML = REGION_NAMES.map((nm, i) => '<button class="dk-lg dk-r' + i + '" data-reg="' + i + '">' + nm + '</button>').join('');
+      lg.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-reg]');
+        if (!b || !state.layout) return;
+        const reg = state.layout.regions.filter((r) => r.id === +b.getAttribute('data-reg'))[0];
+        $('dk-hexview').scrollTop = Math.max(0, (Math.floor(reg.offset / 16) - state.rowBase) * CFG.rowH);
+        renderRows(); setCursor(reg.offset, false);
+      });
+    }
+    function wireHex() {
+      const v = $('dk-hexview');
+      let raf = 0;
+      v.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; renderRows(); }); }, { passive: true });
+      $('dk-hexrows').addEventListener('mouseover', (e) => { const b = e.target.closest('.dk-b'); if (b) setCursor(+b.getAttribute('data-a'), false); });
+      $('dk-dec').addEventListener('mouseover', (e) => { const s = e.target.closest('.dk-sib'); if (s) highlight(+s.getAttribute('data-s'), +s.getAttribute('data-e')); });
+      v.addEventListener('keydown', (e) => {
+        if (!state.layout) return;
+        const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -16, ArrowDown: 16, PageUp: -16 * 12, PageDown: 16 * 12 }[e.key];
+        if (!d) return;
+        e.preventDefault();
+        const lo = state.layout.arenaOffset, hi = lo + state.layout.arenaSize - 1;
+        setCursor(Math.min(hi, Math.max(lo, (state.cursor == null ? lo : state.cursor) + d)), true);
+        renderRows();
+      });
+      $('dk-follow').addEventListener('change', () => refreshHex(false));
+    }
+
+    // ---------- tabs, copy, benchmark wiring ----------
+    function wireUi() {
+      const n = $('dk-n');
+      for (let i = 1; i <= CFG.benchNMax; i += 2) { const o = document.createElement('option'); o.value = String(i); o.textContent = String(i); if (i === CFG.benchN) o.selected = true; n.appendChild(o); }
+      $('dk-run').addEventListener('click', runBench);
+      $('dk-tabs').addEventListener('click', async (e) => {
+        const b = e.target.closest('button[data-regime]');
+        if (!b) return;
+        state.regime = b.getAttribute('data-regime');
+        document.querySelectorAll('#dk-tabs .dk-tab').forEach((t) => t.setAttribute('aria-selected', t === b ? 'true' : 'false'));
+        await verifyRegime(state.regime);
+        renderSeal(state.regime); refreshHex(false);
+      });
+      ['dk-hash-rust', 'dk-hash-wasm', 'dk-hash-js'].forEach((id) => $(id).addEventListener('click', () => {
+        const h = $(id).getAttribute('data-hash');
+        if (h && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(h).catch(() => {});
+      }));
+    }
+
+    // ---------- Book verifier hook (graceful no-op if QSBook is absent) ----------
+    let bookHooked = false;
+    function hookBook() {
+      if (bookHooked) return true;
+      const B = window.QSBook;
+      if (!B || typeof B.registerVerifier !== 'function') return false;
+      bookHooked = true;
+      B.registerVerifier(async function () {
+        const t0 = nowMs();
+        const rs = [];
+        for (const nm of REGIMES) rs.push(await verifyRegime(nm, { snapshot: false }));
+        await verifyRegime(state.regime, { snapshot: false });
+        renderSeal(state.regime);
+        const ok = rs.every((r) => r.rust && r.wasm && r.rust === r.wasm && r.wasm === r.js);
+        const cat = async (k) => (await T.sha256Hex(new TextEncoder().encode(rs.map((r) => r[k] || 'missing').join('|')))).hex;
+        return { ok, seed: scenarioParams().seed, inHash: await cat('rust'), outHash: await cat('wasm'), ms: Math.round(nowMs() - t0), detail: rs.map((r) => r.regime + ':' + (r.rust === r.wasm && r.wasm === r.js ? 'identical' : 'diverged')).join(' ') };
+      });
+      return true;
+    }
+
+    // ---------- boot ----------
+    async function boot() {
+      buildLegend(); wireUi(); wireHex();
+      const g = await loadGolden();
+      state.golden = g.data; state.goldenSource = g.source;
+      try { await loadWasm(); } catch (e) { state.wasmErr = String(e && e.message || e); }
+      const order = REGIMES.filter((x) => x !== state.regime).concat([state.regime]);
+      for (const nm of order) await verifyRegime(nm, { snapshot: nm === state.regime });
+      renderSeal(state.regime);
+      refreshHex(false);
+      state.status = 'ready';
+      if (!hookBook()) {
+        window.addEventListener('qsbook:ready', hookBook, { once: true });
+        window.addEventListener('qs:ready', hookBook, { once: true });
+      }
+      window.__wasmDeck.verify = async (nm, o) => { const r = await verifyRegime(nm, o); if (nm === state.regime) renderSeal(nm); return r; };
+      window.__wasmDeck.ready = true;
+    }
+    function start() { setTimeout(() => { boot().catch((e) => { $('dk-badge').textContent = 'DECK ERROR'; $('dk-badge').setAttribute('data-state', 'warn'); $('dk-badge-cap').textContent = String(e && e.message || e); }); }, 0); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
+  </script>
+    <script defer src="../design-system/qs_nav_shell.js"></script>
 </body>
 </html>

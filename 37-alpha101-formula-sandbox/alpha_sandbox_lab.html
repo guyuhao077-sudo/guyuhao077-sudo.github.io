@@ -374,6 +374,7 @@
       </div>
     </div>
   </header>
+  <div id="qs-bookstrip" style="max-width:1440px;margin:0 auto;"></div>
 
   <main class="shell">
     <section class="hero-head">
@@ -1798,14 +1799,16 @@
     return { cagr: cagr, total_ret: totalRet, ann_vol: annVol, sharpe: sharpe, max_dd: maxDd };
   }
 
-  function runBacktest(expr, close, features, sectorIds, nSectors, evalStartIdx, rebalanceFreq, costBps, legSize, nTrials) {
+  function runBacktest(expr, close, features, sectorIds, nSectors, evalStartIdx, rebalanceFreq, costBps, legSize, nTrials, maxIdxOpt) {
     const lint = lintAst(expr);
     if (lint.blocked) return { ok: false, lint: lint };
 
     const signal = evaluateAst(lint.ast, features, sectorIds, nSectors, false);
     const n = close.length;
-    const tLen = close[0].length;
-    const mDays = (tLen - 1) - evalStartIdx;
+    const fullLen = close[0].length;
+    const tLen = (typeof maxIdxOpt === 'number' && maxIdxOpt >= 1 && maxIdxOpt < fullLen) ? (Math.trunc(maxIdxOpt) + 1) : fullLen;
+    const effEvalStart = Math.min(evalStartIdx, Math.max(0, tLen - 2));
+    const mDays = Math.max(0, (tLen - 1) - effEvalStart);
     const ret1 = features.ret1;
 
     const horizons = [1, 5, 10, 21];
@@ -1818,7 +1821,7 @@
       const endD = tLen - h;
       const sx = [];
       const fy = [];
-      for (let d = evalStartIdx; d < endD; d++) {
+      for (let d = effEvalStart; d < endD; d++) {
         sx.length = 0;
         fy.length = 0;
         for (let i = 0; i < n; i++) {
@@ -1831,7 +1834,7 @@
           }
         }
         const icVal = sx.length >= 10 ? spearmanCorr(sx, fy) : NaN;
-        if (h === 1) dailyIc1d[d - evalStartIdx] = icVal;
+        if (h === 1) dailyIc1d[d - effEvalStart] = icVal;
         if (Number.isFinite(icVal)) icsH.push(icVal);
       }
       const cntH = icsH.length;
@@ -1908,7 +1911,7 @@
     const valid = [];
 
     for (let step = 0; step < mDays; step++) {
-      const d = evalStartIdx + step;
+      const d = effEvalStart + step;
       const dNext = d + 1;
       const doReb = (step % reb) === 0;
       let lsTc = 0.0;
@@ -2043,6 +2046,9 @@
       ann_turnover: annTurnover,
       q5_q1_ann_spread: q5Q1Spread,
       dsr: dsrInfo,
+      eval_start_idx: effEvalStart,
+      last_bar_idx: lastD,
+      snapshot_all: snapshot,
       top_longs: snapshot.slice(-5).reverse(),
       top_shorts: snapshot.slice(0, 5)
     };
@@ -3459,7 +3465,7 @@
     const t0 = performance.now();
     const res = E.runBacktest(
       expr, CLOSE, FEATURES, SECTOR_IDS, N_SECTORS, EVAL_START,
-      state.rebalanceFreq, state.costBps, state.legSize, state.nTrials
+      state.rebalanceFreq, state.costBps, state.legSize, state.nTrials, pitCutoffIdx37
     );
     state.lastRunMs = performance.now() - t0;
     state.lastLint = res.lint;
@@ -3474,6 +3480,7 @@
     renderSnapshotTables(res);
     renderAuditBox();
     redrawAllCanvases();
+    if (qsStrip37) qsStrip37.refresh();
   }
 
   function runLiveAudit() {
@@ -3661,6 +3668,179 @@
     });
   }
 
+  // --- QSBook v1 Integration (Station 37 · Alpha101) ---
+  let qsStrip37 = null;
+  let pitCutoffIdx37 = null;
+  let pitPreCoverage37 = false;
+
+  function findLastBarBefore37(asofIso) {
+    if (!asofIso) return PAYLOAD.dates.length - 1;
+    let lo = 0, hi = PAYLOAD.dates.length - 1, ans = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (PAYLOAD.dates[mid] < asofIso) { ans = mid; lo = mid + 1; }
+      else { hi = mid - 1; }
+    }
+    return ans;
+  }
+
+  function computeRollingBeta37(stockIdx, endD) {
+    const win = 60;
+    const startD = Math.max(1, endD - win + 1);
+    const nStk = CLOSE.length;
+    let sumX = 0, sumY = 0, sumXX = 0, sumXY = 0, cnt = 0;
+    for (let d = startD; d <= endD; d++) {
+      const ri = FEATURES.ret1[stockIdx][d];
+      if (!Number.isFinite(ri)) continue;
+      let mSum = 0, mCnt = 0;
+      for (let j = 0; j < nStk; j++) {
+        const rj = FEATURES.ret1[j][d];
+        if (Number.isFinite(rj)) { mSum += rj; mCnt++; }
+      }
+      if (mCnt < 5) continue;
+      const rm = mSum / mCnt;
+      sumX += rm; sumY += ri; sumXX += rm * rm; sumXY += rm * ri; cnt++;
+    }
+    if (cnt < 10) return 1.0;
+    const varX = sumXX - (sumX * sumX) / cnt;
+    if (varX <= 1e-12) return 1.0;
+    const b = (sumXY - (sumX * sumY) / cnt) / varX;
+    return Number.isFinite(b) ? Math.max(-1.0, Math.min(3.0, +b.toFixed(4))) : 1.0;
+  }
+
+  function buildBookFrom37() {
+    const res = state.lastResult;
+    if (pitPreCoverage37 || !res || !res.ok || !Array.isArray(res.snapshot_all) || res.snapshot_all.length < 4) return null;
+    const d1 = typeof res.last_bar_idx === 'number' ? res.last_bar_idx : (PAYLOAD.dates.length - 1);
+    const snap = res.snapshot_all;
+    const legN = Math.max(2, Math.min(state.legSize || 10, Math.floor(snap.length / 2)));
+    const shorts = snap.slice(0, legN);
+    const longs = snap.slice(snap.length - legN).reverse();
+    const wLong = 0.5 / longs.length;
+    const wShort = -0.5 / shorts.length;
+    const secCodeMap = ['TECH', 'FIN', 'HLTH', 'CONS', 'IND', 'ENRG', 'UTIL'];
+    const positions = [];
+    function pushRow(row, w) {
+      const tk = PAYLOAD.tickers[row.idx];
+      const px = CLOSE[row.idx][d1];
+      const vol = Number.isFinite(row.vol20) && row.vol20 > 0 ? row.vol20 : 0.015;
+      const beta = computeRollingBeta37(row.idx, d1);
+      const secCode = secCodeMap[tk.sec] || 'TECH';
+      positions.push({
+        ticker: tk.sym,
+        sym: tk.sym,
+        w: +w.toFixed(6),
+        qty: null,
+        px: Number.isFinite(px) ? +px.toFixed(4) : 100.0,
+        vol20d: +vol.toFixed(6),
+        advUsd: 250000000,
+        beta: beta,
+        sector: secCode,
+        signal: Number.isFinite(row.signal) ? +row.signal.toFixed(6) : 0
+      });
+    }
+    for (let i = 0; i < longs.length; i++) pushRow(longs[i], wLong);
+    for (let i = 0; i < shorts.length; i++) pushRow(shorts[i], wShort);
+    const asof = (window.QSBook && window.QSBook.getAsOf()) || null;
+    return {
+      v: 1,
+      station: '37',
+      trail: ['37'],
+      asof: asof,
+      seed: 20191231,
+      positions: positions,
+      meta: {
+        sourceLab: '37-alpha101',
+        formula: state.expr,
+        rebalanceFreq: state.rebalanceFreq,
+        costBps: state.costBps,
+        dMinus1: PAYLOAD.dates[d1],
+        dataCutoff: PAYLOAD.meta.max_date
+      }
+    };
+  }
+
+  function syncPit37(reRun) {
+    const QB = window.QSBook;
+    const asof = QB ? QB.getAsOf() : null;
+    const d1 = findLastBarBefore37(asof);
+    const minEvalDate = PAYLOAD.dates[0];
+    if (asof && (asof <= minEvalDate || d1 < 25)) {
+      pitPreCoverage37 = true;
+      pitCutoffIdx37 = null;
+      if (QB) {
+        QB.reportPit({
+          status: 'PRE-COVERAGE',
+          coverageStart: minEvalDate,
+          coverageEnd: PAYLOAD.meta.max_date,
+          lastBarBeforeAsOf: null,
+          station: '37',
+          note: 'Alpha101 panel begins ' + minEvalDate + '; seed via 02 X-Ray for pre-2009 crises.'
+        });
+      }
+    } else {
+      pitPreCoverage37 = false;
+      pitCutoffIdx37 = asof ? d1 : null;
+      if (QB) {
+        QB.reportPit({
+          status: 'PIT-LIVE',
+          coverageStart: minEvalDate,
+          coverageEnd: PAYLOAD.meta.max_date,
+          lastBarBeforeAsOf: PAYLOAD.dates[d1],
+          station: '37'
+        });
+      }
+    }
+    if (reRun) executeFormula(false);
+    if (qsStrip37) qsStrip37.refresh();
+  }
+
+  function initQSBook37(QB) {
+    if (!QB || qsStrip37) return;
+    const mountEl = document.getElementById('qs-bookstrip');
+    if (mountEl) {
+      qsStrip37 = QB.mountStrip(mountEl, {
+        station: '37',
+        getResult: function () { return buildBookFrom37(); }
+      });
+    }
+    QB.registerVerifier(function () {
+      const t0 = performance.now();
+      const inPayload = JSON.stringify({
+        expr: state.expr,
+        rebal: state.rebalanceFreq,
+        costBps: state.costBps,
+        legSize: state.legSize,
+        nTrials: state.nTrials,
+        asof: QB.getAsOf() || null,
+        maxIdx: pitCutoffIdx37
+      });
+      const r1 = state.lastResult;
+      const r2 = E.runBacktest(
+        state.expr, CLOSE, FEATURES, SECTOR_IDS, N_SECTORS, EVAL_START,
+        state.rebalanceFreq, state.costBps, state.legSize, state.nTrials, pitCutoffIdx37
+      );
+      function digestRes(r) {
+        if (!r || !r.ok) return JSON.stringify({ ok: false, blocked: !!(r && r.lint && r.lint.blocked) });
+        return JSON.stringify({
+          ok: true,
+          ic: +(r.ic_1d.mean_rank_ic || 0).toFixed(8),
+          sr: +(r.ls_net_stats.sharpe || 0).toFixed(8),
+          cagr: +(r.ls_net_stats.cagr || 0).toFixed(8),
+          dsr: +(r.dsr.dsr || 0).toFixed(8)
+        });
+      }
+      const o1 = digestRes(r1);
+      const o2 = digestRes(r2);
+      return Promise.all([QB.sha256(inPayload), QB.sha256(o1), QB.sha256(o2)]).then(function (hs) {
+        return { ok: hs[1] === hs[2], seed: 20191231, inHash: hs[0], outHash: hs[2], ms: Math.round(performance.now() - t0) };
+      });
+    });
+    window.addEventListener('qsbook:asof', function () { syncPit37(true); });
+    window.addEventListener('qsbook:change', function () { if (qsStrip37) qsStrip37.refresh(); });
+    syncPit37(true);
+  }
+
   // Initial bootstrap
   populateSplitDates();
   renderCheatChips();
@@ -3669,8 +3849,14 @@
   document.getElementById('btn-theme').textContent = (document.documentElement.getAttribute('data-theme') || 'dark').toUpperCase();
   applyLanguage();
   executeFormula(true);
+  if (window.QSBook) initQSBook37(window.QSBook);
+  else {
+    window.addEventListener('qsbook:ready', function () { initQSBook37(window.QSBook); }, { once: true });
+    window.addEventListener('qs:ready', function () { initQSBook37(window.QSBook); }, { once: true });
+  }
+  window.__qsLab37 = { buildBook: buildBookFrom37, syncPit: syncPit37 };
 })();
   </script>
-<script defer src="../design-system/qs_nav_shell.js"></script>
+  <script defer src="../design-system/qs_nav_shell.js"></script>
 </body>
 </html>

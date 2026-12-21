@@ -1,0 +1,14 @@
+{
+  "schema": "qs-lob-golden-tape/1",
+  "seed": 20261220,
+  "n_orders": 100000,
+  "record_layout": "fill_seq:u32le@0,order_id:u32le@4,side:u8@8,pad:u8[3]@9,price_ticks:i32le@12,qty:u32le@16",
+  "record_bytes": 20,
+  "rustc": "rustc 1.78.0",
+  "commit": "src-7d5d42f",
+  "regimes": {
+    "calm": {"sha256": "8cf15f786738c9334e5d8f21498ded43775c74f0784609d9d08f82383a59fb1d", "n_fills": 22123, "tape_bytes": 442460, "active_orders": 399},
+    "balanced": {"sha256": "a043523533b50e6aa19af22f463095f14592c32f840e4763213fc12c1ffa740e", "n_fills": 35936, "tape_bytes": 718720, "active_orders": 344},
+    "toxic": {"sha256": "c2b8bc3548d36c12b69a63f6905a211df84e75141dbea9c0384e74d14a8771a9", "n_fills": 55610, "tape_bytes": 1112200, "active_orders": 253}
+  }
+}

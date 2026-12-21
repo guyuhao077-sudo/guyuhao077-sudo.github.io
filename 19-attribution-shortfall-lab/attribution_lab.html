@@ -714,6 +714,7 @@ table.ed-tbl tfoot td {
     </div>
   </div>
 </header>
+<div id="qs-bookstrip"></div>
 
 <main class="shell">
 
@@ -1926,6 +1927,8 @@ table.ed-tbl tfoot td {
       aum_ref_m: DATA.default_is_params.aum_ref_m
     },
     computed: null,
+    asof: null,
+    importedBook: null,
     hitRegions: { brinson: [], factors: null, rolling: null, waterfall: [] }
   };
 
@@ -1981,10 +1984,66 @@ table.ed-tbl tfoot td {
   }
 
   function getPeriodObj() {
+    var base = DATA.periods[0];
     for (var i = 0; i < DATA.periods.length; i++) {
-      if (DATA.periods[i].id === STATE.periodId) return DATA.periods[i];
+      if (DATA.periods[i].id === STATE.periodId) { base = DATA.periods[i]; break; }
     }
-    return DATA.periods[0];
+    if (!STATE.asof) return Object.assign({ pitPreCoverage: false, lastBarBeforeAsOf: DATA.dates[base.d1 - 1] }, base);
+
+    // Strict bar_date < asof (d-1 close) PIT cut across daily & monthly indices
+    var dCut = 0;
+    for (var di = 0; di < DATA.dates.length; di++) {
+      if (DATA.dates[di] < STATE.asof) dCut = di + 1;
+      else break;
+    }
+    var mCut = 0;
+    var asofYm = STATE.asof.slice(0, 7);
+    for (var mi = 0; mi < DATA.months.length; mi++) {
+      var ym = DATA.months[mi];
+      // Find last trading date of month ym to verify strict month_end < asof
+      var mLastDate = ym + '-31';
+      for (var dj = DATA.dates.length - 1; dj >= 0; dj--) {
+        if (DATA.dates[dj].slice(0, 7) === ym) { mLastDate = DATA.dates[dj]; break; }
+      }
+      if (mLastDate < STATE.asof || ym < asofYm) mCut = mi + 1;
+      else break;
+    }
+
+    if (dCut < 20 || mCut < 1) {
+      return Object.assign({}, base, {
+        pitPreCoverage: true,
+        lastBarBeforeAsOf: dCut > 0 ? DATA.dates[dCut - 1] : null
+      });
+    }
+
+    var d0 = base.d0;
+    var d1 = Math.min(base.d1, dCut);
+    var m0 = base.m0;
+    var m1 = Math.min(base.m1, mCut);
+    if (d1 - d0 < 20 || m1 - m0 < 1) {
+      // Selected sub-period starts on/after asof: shift window to available PIT history [0 .. cut)
+      d0 = 0;
+      d1 = dCut;
+      m0 = 0;
+      m1 = mCut;
+    }
+    return {
+      id: base.id,
+      label_en: base.label_en,
+      label_zh: base.label_zh,
+      desc_en: base.desc_en + ' [PIT < ' + STATE.asof + ']',
+      desc_zh: base.desc_zh + ' [PIT < ' + STATE.asof + ']',
+      start: DATA.dates[d0],
+      end: DATA.dates[d1 - 1],
+      d0: d0,
+      d1: d1,
+      m0: m0,
+      m1: m1,
+      n_days: d1 - d0,
+      n_months: m1 - m0,
+      pitPreCoverage: false,
+      lastBarBeforeAsOf: DATA.dates[dCut - 1]
+    };
   }
 
   function recompute() {
@@ -3199,6 +3258,7 @@ table.ed-tbl tfoot td {
     renderFactorLegendsAndTable();
     renderISControlsReadout();
     redrawAllCanvases();
+    if (typeof syncPitAndStrip19 === 'function') syncPitAndStrip19();
   }
 
   function updateWaterfallOnly() {
@@ -3206,6 +3266,7 @@ table.ed-tbl tfoot td {
     renderKPIsAndMeta();
     renderISControlsReadout();
     drawWaterfallCanvas();
+    if (typeof syncPitAndStrip19 === 'function') syncPitAndStrip19();
   }
 
   /* ==================== WIRE CONTROLS ==================== */
@@ -3301,8 +3362,255 @@ table.ed-tbl tfoot td {
     resizeTimer = setTimeout(redrawAllCanvases, 90);
   });
 
+  var stripCtrl19 = null;
+
+  var SECTOR_MAP_19 = {
+    XLK: 0, TECH: 0, TECHNOLOGY: 0, 'INFORMATION TECHNOLOGY': 0, IT: 0, COMM: 0, XLC: 0, 'COMMUNICATION SERVICES': 0,
+    XLV: 1, HEALTH: 1, HEALTHCARE: 1, 'HEALTH CARE': 1,
+    XLP: 2, STAPLES: 2, 'CONSUMER STAPLES': 2, 'CONS. STAPLES': 2,
+    XLY: 3, DISCR: 3, DISCRETIONARY: 3, 'CONSUMER DISCRETIONARY': 3, 'CONS. DISCR.': 3,
+    XLI: 4, IND: 4, INDUSTRIALS: 4, MATERIALS: 4, XLB: 4,
+    XLF: 5, FIN: 5, FINANCIALS: 5, REALESTATE: 5, XLRE: 5, 'REAL ESTATE': 5,
+    XLU: 6, UTIL: 6, UTILITIES: 6, DEFENSIVE: 6,
+    XLE: 7, ENERGY: 7
+  };
+  var TICKER_SECTOR_FALLBACK_19 = {
+    AAPL: 0, MSFT: 0, NVDA: 0, GOOGL: 0, GOOG: 0, META: 0, INTC: 0, CSCO: 0, ORCL: 0, IBM: 0, QQQ: 0, XLK: 0,
+    JNJ: 1, PFE: 1, UNH: 1, MRK: 1, ABT: 1, LLY: 1, AMGN: 1, XLV: 1,
+    PG: 2, KO: 2, PEP: 2, WMT: 2, COST: 2, CALM: 2, PM: 2, MO: 2, XLP: 2,
+    AMZN: 3, HD: 3, MCD: 3, DIS: 3, NKE: 3, SBUX: 3, TGT: 3, XLY: 3,
+    HON: 4, LMT: 4, CAT: 4, BA: 4, UNP: 4, MMM: 4, GE: 4, XLI: 4,
+    JPM: 5, BAC: 5, WFC: 5, GS: 5, MS: 5, C: 5, 'BRK.B': 5, BRKB: 5, XLF: 5,
+    NEE: 6, DUK: 6, SO: 6, VZ: 6, T: 6, XLU: 6, IEF: 6, TLT: 6, SHY: 6, GLD: 6,
+    XOM: 7, CVX: 7, COP: 7, SLB: 7, EOG: 7, XLE: 7
+  };
+
+  function syncPitAndStrip19() {
+    if (!window.QSBook) return;
+    var asof = window.QSBook.getAsOf();
+    var per = STATE.computed ? STATE.computed.period : getPeriodObj();
+    var minD = DATA.dates[0];
+    var maxD = DATA.dates[DATA.dates.length - 1];
+    if (asof && (asof <= minD || per.pitPreCoverage)) {
+      window.QSBook.reportPit({
+        status: 'PRE-COVERAGE',
+        station: '19',
+        coverageStart: minD,
+        coverageEnd: maxD,
+        lastBarBeforeAsOf: per.lastBarBeforeAsOf || null,
+        note: 'Requires >=20 daily bars & >=1 full month < asof'
+      });
+    } else {
+      window.QSBook.reportPit({
+        status: 'PIT-LIVE',
+        station: '19',
+        coverageStart: minD,
+        coverageEnd: maxD,
+        lastBarBeforeAsOf: asof ? per.lastBarBeforeAsOf : maxD
+      });
+    }
+    if (stripCtrl19) stripCtrl19.refresh();
+  }
+
+  function importBook19(book) {
+    if (!book || !Array.isArray(book.positions) || !book.positions.length) return;
+    STATE.importedBook = book;
+    STATE.strategyId = 'S1'; // 8-sector SPDR Brinson sleeve
+
+    var s1 = DATA.strategies.S1;
+    var buckets = new Array(s1.buckets.length);
+    for (var bi = 0; bi < buckets.length; bi++) buckets[bi] = 0.0;
+
+    var totalAbs = 0.0;
+    for (var i = 0; i < book.positions.length; i++) {
+      var p = book.positions[i] || {};
+      var w = Math.abs(Number(p.w) || 0.0);
+      if (w <= 0) continue;
+      totalAbs += w;
+      var rawSec = String(p.sector || '').trim().toUpperCase();
+      var sym = String(p.ticker || p.sym || '').trim().toUpperCase();
+      var idx = (rawSec && SECTOR_MAP_19[rawSec] !== undefined) ? SECTOR_MAP_19[rawSec] : TICKER_SECTOR_FALLBACK_19[sym];
+      if (sym === 'SPY' || idx === undefined) {
+        // Distribute broad-market ETF across S1 benchmark weights
+        var wbDef = s1.w_b_default;
+        for (var k = 0; k < buckets.length; k++) buckets[k] += w * (wbDef[k] || (1.0 / buckets.length));
+      } else {
+        buckets[idx] += w;
+      }
+    }
+
+    if (totalAbs > 1e-9) {
+      STATE.customWeights = buckets.map(function (v) { return (v / totalAbs) * 100.0; });
+    }
+
+    // Map incoming Almgren-Chriss execution shortfall from book.meta into Perold IS controls
+    var meta = book.meta || {};
+    var ac17 = meta.acExecution17 || {};
+    var expIsBps = Number(meta.expectedIsBps != null ? meta.expectedIsBps : ac17.expectedIsBps);
+    if (Number.isFinite(ac17.orderNotionalM) && ac17.orderNotionalM > 0) {
+      var aumClamped = Math.max(1, Math.min(500, Math.round(ac17.orderNotionalM)));
+      STATE.isParams.aum_m = aumClamped;
+      document.getElementById('rng-aum').value = String(aumClamped);
+      var abtns = document.querySelectorAll('#aum-presets button');
+      for (var ai = 0; ai < abtns.length; ai++) {
+        abtns[ai].classList.toggle('is-on', parseFloat(abtns[ai].getAttribute('data-aum')) === aumClamped);
+      }
+    }
+    if (Number.isFinite(ac17.participationAdvPct) && ac17.participationAdvPct > 0) {
+      var partClamped = Math.max(0.5, Math.min(15.0, Math.round(ac17.participationAdvPct * 2) / 2));
+      STATE.isParams.participation_pct = partClamped;
+      document.getElementById('rng-part').value = String(partClamped);
+    }
+    if (Number.isFinite(expIsBps) && expIsBps > 0) {
+      var delayFromAc = Math.max(0.0, Math.min(25.0, Math.round(Math.min(expIsBps * 0.25, 25.0) * 2) / 2));
+      STATE.isParams.delay_bps = delayFromAc;
+      document.getElementById('rng-delay').value = String(delayFromAc);
+    }
+
+    renderAll();
+  }
+
+  function buildBookFrom19() {
+    if (!STATE.computed) return null;
+    var c = STATE.computed;
+    var cur = (window.QSBook && window.QSBook.get()) || STATE.importedBook;
+    var asof = (window.QSBook && window.QSBook.getAsOf()) || (cur && cur.asof) || null;
+    var positions;
+
+    if (cur && Array.isArray(cur.positions) && cur.positions.length) {
+      positions = cur.positions.map(function (p) {
+        var cp = Object.assign({}, p);
+        if (!cp.ticker && cp.sym) cp.ticker = String(cp.sym);
+        return cp;
+      });
+    } else {
+      var sectorBetas = [1.12, 0.82, 0.66, 1.08, 1.04, 1.18, 0.58, 1.15];
+      var sectorVols = [0.014, 0.011, 0.009, 0.013, 0.013, 0.017, 0.009, 0.016];
+      positions = [];
+      c.strat.buckets.forEach(function (bk, idx) {
+        var w = c.bf.w_p_avg[idx];
+        if (w > 1e-6) {
+          positions.push({
+            ticker: bk.id,
+            sym: bk.id,
+            w: Number(w.toFixed(6)),
+            px: 100.0,
+            vol20d: sectorVols[idx] || 0.013,
+            advUsd: 600000000.0,
+            beta: sectorBetas[idx] || 1.0,
+            sector: bk.id
+          });
+        }
+      });
+    }
+
+    var trail = (cur && Array.isArray(cur.trail)) ? cur.trail.slice() : [];
+    if (trail.indexOf('19') === -1) trail.push('19');
+    var prevMeta = (cur && cur.meta && typeof cur.meta === 'object') ? Object.assign({}, cur.meta) : {};
+    prevMeta.attribution19 = {
+      strategyId: STATE.strategyId,
+      periodStart: c.dates[0],
+      periodEnd: c.dates[c.dates.length - 1],
+      nDays: c.dates.length,
+      carinoActivePct: Number((c.bf.cum_active * 100.0).toFixed(4)),
+      allocationPct: Number((c.bf.total_allocation * 100.0).toFixed(4)),
+      selectionPct: Number((c.bf.total_selection * 100.0).toFixed(4)),
+      interactionPct: Number((c.bf.total_interaction * 100.0).toFixed(4)),
+      alphaAnnPct: Number(c.ols.alpha_ann_pct.toFixed(4)),
+      alphaTStat: Number(c.ols.alpha_t.toFixed(4)),
+      betaMkt: Number(c.ols.betas[0].toFixed(4)),
+      volAnn: Number(c.volAnn.toFixed(6)),
+      peroldTotalIsBps: Number((c.wf.total_is * 10000.0).toFixed(2)),
+      realizedNetRetPct: Number((c.wf.realized_ret * 100.0).toFixed(4)),
+      maxIdentityErr: c.maxAuditErr
+    };
+
+    return {
+      v: 1,
+      station: '19',
+      trail: trail,
+      asof: asof,
+      seed: (cur && Number.isInteger(cur.seed)) ? cur.seed : 20191231,
+      positions: positions,
+      meta: prevMeta
+    };
+  }
+
+  function initQSBook19(QB) {
+    if (!QB || stripCtrl19) return;
+    STATE.asof = QB.getAsOf();
+    var mountEl = document.getElementById('qs-bookstrip');
+    if (mountEl) {
+      stripCtrl19 = QB.mountStrip(mountEl, {
+        station: '19',
+        onImport: function (book) { importBook19(book); },
+        getResult: function () { return buildBookFrom19(); }
+      });
+    }
+
+    QB.registerVerifier(function () {
+      var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+      var c1 = STATE.computed;
+      var inPayload = JSON.stringify({
+        strategyId: STATE.strategyId,
+        periodId: STATE.periodId,
+        asof: STATE.asof,
+        customWeights: STATE.customWeights,
+        isParams: STATE.isParams
+      });
+      recompute();
+      var c2 = STATE.computed;
+      var enc = function (c) {
+        return JSON.stringify({
+          d0: c.dates[0],
+          d1: c.dates[c.dates.length - 1],
+          act: c.bf.cum_active.toFixed(10),
+          al: c.ols.alpha_ann_pct.toFixed(8),
+          b0: c.ols.betas[0].toFixed(8),
+          is: c.wf.total_is.toFixed(10),
+          net: c.wf.realized_ret.toFixed(10)
+        });
+      };
+      return Promise.all([QB.sha256(inPayload), QB.sha256(enc(c1)), QB.sha256(enc(c2))]).then(function (h) {
+        return {
+          ok: h[1] === h[2] && c2.maxAuditErr < 1e-12,
+          seed: 20191231,
+          inHash: h[0],
+          outHash: h[2],
+          ms: Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0)
+        };
+      });
+    });
+
+    var handleAsof = function () {
+      var next = QB.getAsOf();
+      if (next !== STATE.asof) {
+        STATE.asof = next;
+        renderAll();
+      } else {
+        syncPitAndStrip19();
+      }
+    };
+    window.addEventListener('qsbook:asof', handleAsof);
+    window.addEventListener('qsbook:change', function () { if (stripCtrl19) stripCtrl19.refresh(); });
+    if (STATE.asof) renderAll();
+    else syncPitAndStrip19();
+  }
+
   bindCanvasTooltips();
   renderAll();
+
+  if (window.QSBook) initQSBook19(window.QSBook);
+  else {
+    window.addEventListener('qsbook:ready', function () { initQSBook19(window.QSBook); }, { once: true });
+    window.addEventListener('qs:ready', function () { initQSBook19(window.QSBook); }, { once: true });
+  }
+
+  window.__qsLab19 = {
+    getState: function () { return STATE; },
+    importBook: importBook19,
+    buildBook: buildBookFrom19
+  };
 })();
 </script>
 <script defer src="../design-system/qs_nav_shell.js"></script>

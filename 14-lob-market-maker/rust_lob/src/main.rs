@@ -1,4 +1,4 @@
-use rust_lob::{run_lob_benchmark, LobSimulator, SimConfig, TICK_SIZE};
+use rust_lob::{golden, run_lob_benchmark, LobSimulator, SimConfig, TICK_SIZE};
 use std::env;
 use std::time::Instant;
 
@@ -6,6 +6,8 @@ fn print_usage() {
     eprintln!("Usage:");
     eprintln!("  rust_lob --bench <num_events>");
     eprintln!("  rust_lob --trace <seed> <steps> <sigma> <gamma> <kappa> <toxicity> [q_max]");
+    eprintln!("  rust_lob --golden [commit]          (emit golden_tape.json to stdout)");
+    eprintln!("  rust_lob --tape <regime> [seed] [n_orders]   (raw canonical tape bytes to stdout)");
 }
 
 fn main() {
@@ -16,6 +18,28 @@ fn main() {
     }
 
     match args[1].as_str() {
+        "--golden" => {
+            let commit = args.get(2).map(|s| s.as_str()).unwrap_or("uncommitted");
+            let rustc = args.get(3).map(|s| s.as_str()).unwrap_or("rustc");
+            print!("{}", golden::golden_json(rustc, commit));
+        }
+        "--tape" => {
+            use std::io::Write;
+            let rg = args
+                .get(2)
+                .and_then(|s| golden::Regime::from_name(s))
+                .expect("regime must be calm|balanced|toxic");
+            let seed: u32 = args
+                .get(3)
+                .and_then(|s| s.parse().ok())
+                .unwrap_or(golden::GOLDEN_SEED);
+            let n: usize = args
+                .get(4)
+                .and_then(|s| s.parse().ok())
+                .unwrap_or(golden::GOLDEN_N_ORDERS);
+            let (tape, _, _) = golden::run_tape(rg, seed, n);
+            std::io::stdout().write_all(&tape).expect("stdout");
+        }
         "--bench" => {
             let n: usize = args
                 .get(2)
