@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Quant Desk v3 · 机构级四工位量化工作台（公开脱敏交互演示）</title>
+<title>Quant Desk v4 · 机构级五工位量化工作台（公开脱敏交互演示）</title>
 <script>
   (function () {
     try {
@@ -607,6 +607,122 @@ tr:hover .go { color: var(--accent-2); }
 .mkt-proxy-status.st-ok { color: var(--jade); }
 .mkt-proxy-status.st-err { color: var(--coral); }
 
+/* ---------------------------------------------------------------- WS5 Multi-Broker PaperSim & Fee Comparator */
+.tr-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  padding: 9px 12px; border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--amber) 45%, var(--line));
+  background: var(--amber-bg); color: var(--amber); font-size: 12px; line-height: 1.45;
+}
+.tr-banner.is-killed {
+  border-color: color-mix(in srgb, var(--coral) 60%, var(--line));
+  background: var(--coral-bg); color: var(--coral);
+}
+.tr-banner-txt { flex: 1 1 420px; min-width: 0; }
+.tr-banner-sub { display: block; color: var(--text-2); font-size: 11px; margin-top: 2px; }
+.tr-banner-acts { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.btn-kill {
+  background: var(--coral-bg); color: var(--coral);
+  border-color: color-mix(in srgb, var(--coral) 55%, var(--line)); font-weight: 650;
+}
+.btn-kill:hover:not(:disabled) { background: var(--coral); color: #fff; border-color: var(--coral); }
+.btn-kill.is-tripped {
+  background: var(--coral); color: #fff; border-color: var(--coral);
+  box-shadow: 0 0 0 3px var(--coral-bg);
+}
+.tr-brokers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1180px) { .tr-brokers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .tr-brokers { grid-template-columns: minmax(0, 1fr); } }
+.tr-bcard {
+  display: flex; flex-direction: column; gap: 5px; text-align: left;
+  padding: 10px 11px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); transition: border-color .14s, background .14s;
+}
+.tr-bcard:hover { border-color: var(--line-2); background: var(--panel-2); }
+.tr-bcard.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent-bg) 55%, var(--panel)); box-shadow: inset 3px 0 0 var(--accent); }
+.tr-bcard.is-unsupported { opacity: .68; }
+.tr-bcard-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.tr-bcard-name { font-weight: 650; font-size: 13px; color: var(--text); }
+.tr-bcard-sub { font-size: 11px; color: var(--muted); }
+.tr-bcard-mkts { display: flex; flex-wrap: wrap; gap: 4px; }
+.tr-mkt-tag { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 10px; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text-2); }
+.tr-mkt-tag.is-cur { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--accent-2); background: var(--accent-bg); font-weight: 600; }
+.tr-bcard-foot { font-size: 11px; color: var(--text-2); display: flex; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.tr-sim-pill { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 10px; background: var(--amber-bg); color: var(--amber); border: 1px solid color-mix(in srgb, var(--amber) 45%, var(--line)); white-space: nowrap; }
+
+.tr-main-grid { display: grid; grid-template-columns: minmax(0, 5.2fr) minmax(0, 6.8fr); gap: 12px; align-items: start; }
+@media (max-width: 1180px) { .tr-main-grid { grid-template-columns: minmax(0, 1fr); } }
+.tr-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+@media (max-width: 640px) { .tr-form-grid { grid-template-columns: minmax(0, 1fr); } }
+.tr-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tr-field-full { grid-column: 1 / -1; }
+.tr-lbl { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); }
+.tr-inline { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tr-inline .input { flex: 1 1 auto; }
+.tr-side-seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-2); border-radius: 5px; overflow: hidden; background: var(--panel-2); }
+.tr-side-seg button { border: 0; height: 28px; background: transparent; color: var(--muted); font-weight: 600; font-size: 12px; }
+.tr-side-seg button + button { border-left: 1px solid var(--line-2); }
+.tr-side-seg button.active.is-buy { background: var(--up-bg); color: var(--up); }
+.tr-side-seg button.active.is-sell { background: var(--down-bg); color: var(--down); }
+.tr-quick-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.tr-quick-btn { height: 21px; padding: 0 7px; font-size: 11px; border-radius: 4px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text-2); }
+.tr-quick-btn:hover { border-color: var(--accent); color: var(--text); }
+.tr-summary-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  margin-top: 10px; padding: 8px 9px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--panel-2);
+}
+@media (max-width: 640px) { .tr-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tr-sum-cell { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.tr-sum-k { font-size: 10px; color: var(--muted); }
+.tr-sum-v { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 12.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.tr-gates-wrap { margin-top: 10px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel-2); display: grid; gap: 7px; }
+.tr-gates-wrap.tg-ok { border-color: color-mix(in srgb, var(--jade) 40%, var(--line)); }
+.tr-gates-wrap.tg-bad { border-color: color-mix(in srgb, var(--coral) 50%, var(--line)); }
+.tr-gates-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; }
+.tr-gates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 5px; }
+.tr-gate { display: flex; flex-direction: column; gap: 1px; padding: 5px 7px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); font-size: 10.5px; }
+.tr-gate-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-family: "SF Mono", ui-monospace, Menlo, monospace; font-weight: 600; }
+.tr-gate-sub { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr-gate.g-ok { border-color: color-mix(in srgb, var(--jade) 35%, var(--line)); }
+.tr-gate.g-ok .tr-gate-top { color: var(--jade); }
+.tr-gate.g-bad { border-color: color-mix(in srgb, var(--coral) 55%, var(--line)); background: var(--coral-bg); }
+.tr-gate.g-bad .tr-gate-top { color: var(--coral); }
+
+.tr-step-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.tr-confirm-box {
+  margin-top: 8px; padding: 8px 10px; border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--jade) 45%, var(--line));
+  background: color-mix(in srgb, var(--jade-bg) 55%, var(--panel-2)); font-size: 11.5px; line-height: 1.5;
+}
+.tr-confirm-box.is-blocked {
+  border-color: color-mix(in srgb, var(--coral) 50%, var(--line));
+  background: var(--coral-bg); color: var(--coral);
+}
+
+.tr-fee-best { display: inline-block; font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 3px; background: var(--jade-bg); color: var(--jade); border: 1px solid color-mix(in srgb, var(--jade) 40%, var(--line)); margin-left: 5px; }
+.tr-fee-cur { display: inline-block; font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 3px; background: var(--accent-bg); color: var(--accent-2); margin-left: 4px; }
+.tr-fee-na { font-size: 11px; color: var(--muted); font-style: italic; }
+.tr-breakdown { margin-top: 8px; padding: 8px 10px; border-radius: 5px; border: 1px solid var(--line); background: var(--panel-2); }
+.tr-bd-head { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 5px; display: flex; justify-content: space-between; gap: 8px; }
+.tr-bd-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 12px; font-size: 11px; }
+.tr-bd-item { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px dashed var(--line); }
+.tr-bd-item span:first-child { color: var(--muted); }
+
+.tr-cash-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 900px) { .tr-cash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tr-cash-card { padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel-2); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tr-cash-card.is-active { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: color-mix(in srgb, var(--accent-bg) 35%, var(--panel-2)); }
+.tr-cash-k { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; }
+.tr-cash-v { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 14px; font-weight: 650; }
+.tr-cash-s { font-size: 10.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.tr-blotter-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 1180px) { .tr-blotter-grid { grid-template-columns: minmax(0, 1fr); } }
+#ws-trade .tbl th, #ws-trade .tbl td { padding: 5px 6px; font-size: 11.5px; }
+.tr-empty-row td { text-align: center; color: var(--muted); padding: 18px 8px !important; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -614,9 +730,9 @@ tr:hover .go { color: var(--accent-2); }
 
 <!-- ============================ COMMAND BAR (48px) ============================ -->
 <header id="cmdbar" role="banner">
-  <div class="cb-brand" title="Quant Desk v3 · 公开脱敏交互演示"><span class="cb-logo">◆</span><span class="cb-name">QD</span></div>
+  <div class="cb-brand" title="Quant Desk v4 · 公开脱敏交互演示"><span class="cb-logo">◆</span><span class="cb-name">QD</span></div>
 
-  <span class="cb-demo-pill" title="100% 合成脱敏数据 · 零后端 · 加密行情支持直连 Coinbase 公共 CORS 接口">公开脱敏演示 Demo · 纯静态四工位 v3</span>
+  <span class="cb-demo-pill" title="100% 合成脱敏数据 · 零后端 · 零真实券商连接 · 加密行情支持直连 Coinbase 公共 CORS 接口">公开脱敏演示 Demo · 纯静态五工位 v4</span>
 
   <button id="cb-health" class="cb-cell cb-health" type="button" title="整体健康（点击查看待办）">
     <span class="dot lv-unknown" id="cb-health-dot"></span>
@@ -685,8 +801,11 @@ tr:hover .go { color: var(--accent-2); }
   <button class="rail-btn" type="button" data-ws="research" title="策略研究与 PIT 体检 (3)">
     <span class="rail-ico">⌬</span><span class="rail-lbl">研究</span><span class="rail-badge" id="rail-badge-research" hidden></span>
   </button>
-  <button class="rail-btn" type="button" data-ws="market" title="多市场行情看盘 · 加密 24h 实时 (4)">
+  <button class="rail-btn" type="button" data-ws="market" title="多市场行情看盘 · 加密 24h 实时 + 美/港/新/A 股 (4)">
     <span class="rail-ico">◈</span><span class="rail-lbl">行情</span>
+  </button>
+  <button class="rail-btn" type="button" data-ws="trade" title="多券商仿真下单与四券商费率对比 (5)">
+    <span class="rail-ico">⚡</span><span class="rail-lbl">模拟下单</span><span class="rail-badge" id="rail-badge-trade" hidden></span>
   </button>
   <div class="rail-spacer"></div>
   <button class="rail-btn rail-sm" type="button" id="rail-labs" title="公开实验室 (L)"><span class="rail-ico">⧉</span><span class="rail-lbl">实验室</span></button>
@@ -978,7 +1097,7 @@ tr:hover .go { color: var(--accent-2); }
     </div>
   </section>
 
-  <!-- ===== WS4 · 多市场行情看盘 (CRYPTO 24h 秒级 WebSocket + US / HK / CN 脱敏快照) ===== -->
+  <!-- ===== WS4 · 多市场行情看盘 (CRYPTO 24h 秒级 WebSocket + US / HK / CN / SG 脱敏快照) ===== -->
   <section id="ws-market" class="ws" data-ws="market" aria-label="多市场行情看盘">
     <div class="card">
       <div class="mkt-topbar">
@@ -987,20 +1106,21 @@ tr:hover .go { color: var(--accent-2); }
           <button type="button" data-mkt="US">美股 US</button>
           <button type="button" data-mkt="HK">港股 HK</button>
           <button type="button" data-mkt="CN">A股 CN</button>
+          <button type="button" data-mkt="SG">新加坡 SG</button>
           <button type="button" data-mkt="MACRO">指数/宏观 MACRO</button>
         </div>
         <span id="mkt-session-pill" class="mkt-pill mp-offline">○ 纯静态脱敏快照 · 点击开启秒级 WS 实时流</span>
-        <span id="mkt-proxy-pill" class="mkt-pill mp-live mkt-proxy-pill" hidden title="只读 Cloudflare Worker 股票代理已启用（点击展开代理面板）">● 美/港/A 股代理已连通 · CF EDGE</span>
+        <span id="mkt-proxy-pill" class="mkt-pill mp-live mkt-proxy-pill" hidden title="只读 Cloudflare Worker 股票代理已启用（点击展开代理面板）">● 美/港/新/A 股代理已连通 · CF EDGE</span>
         <span id="mkt-source-meta" class="muted mono xs"></span>
         <span class="spacer"></span>
         <div class="mkt-add-wrap">
           <input type="text" id="mkt-add-input" class="input input-sm mono" placeholder="添加自定义代码 (如 DOGE-USD)" autocomplete="off" spellcheck="false">
           <button type="button" class="btn btn-sm" id="mkt-add-btn">+ 添加</button>
-          <button type="button" class="btn btn-sm" id="mkt-proxy-btn" title="配置只读 Cloudflare Worker 代理，解锁美股 / 港股 / A 股盘中 1m–1D 实时行情（零 API Key，仅存浏览器 localStorage）">⚙ 美/港/A 股实时代理</button>
+          <button type="button" class="btn btn-sm" id="mkt-proxy-btn" title="配置只读 Cloudflare Worker 代理，解锁美股 / 港股 / 新加坡 / A 股盘中 1m–1D 实时行情（零 API Key，仅存浏览器 localStorage）">⚙ 美/港/新/A 股实时代理</button>
           <button type="button" class="btn btn-primary btn-sm" id="mkt-live-btn" title="直连 Coinbase Exchange WebSocket (wss://ws-feed.exchange.coinbase.com) 与公共 REST K线获取毫秒级实时报价、L1 买卖盘与逐笔成交（零 API Key）">⚡ 开启秒级实时流</button>
         </div>
       </div>
-      <div id="mkt-proxy-panel" class="mkt-proxy-bar" hidden aria-label="美港A股只读代理设置">
+      <div id="mkt-proxy-panel" class="mkt-proxy-bar" hidden aria-label="美港新A股只读代理设置">
         <div class="mkt-proxy-row">
           <span class="mkt-proxy-lbl">Cloudflare Worker 代理地址</span>
           <input type="url" id="mkt-proxy-input" class="input input-sm mono" placeholder="https://quant-desk-equity-proxy.guyuhao077.workers.dev" autocomplete="off" spellcheck="false">
@@ -1021,6 +1141,7 @@ tr:hover .go { color: var(--accent-2); }
         <div class="card-h">
           <h2 id="mkt-chart-title">BTC-USD · 比特币 BTC</h2>
           <span id="mkt-chart-meta" class="card-meta"></span>
+          <button type="button" class="btn btn-primary btn-sm" id="mkt-quick-trade" title="带入当前标的与最新参考价跳转至多券商仿真下单壳（纯前端模拟，零实盘路由）">⚡ 仿真下单</button>
         </div>
         <div class="toolbar">
           <div class="tb-group">
@@ -1096,6 +1217,202 @@ tr:hover .go { color: var(--accent-2); }
       </div>
     </div>
   </section>
+
+  <!-- ===== WS5 · 多券商仿真下单壳 & 四券商实时费率对比 ===== -->
+  <section id="ws-trade" class="ws" data-ws="trade" aria-label="多券商仿真下单与费率对比">
+    <div id="tr-banner" class="tr-banner" role="status">
+      <div class="tr-banner-txt">
+        <strong id="tr-banner-title">公开脱敏仿真下单壳 · 零真实券商连接 · 真实多券商下单请使用本机 Quant Desk v4 (:8765)</strong>
+        <span class="tr-banner-sub" id="tr-banner-sub">多券商真实费率试算与本地模拟撮合（零密钥、零实盘路由；本机 Quant Desk v4 :8765 已预留 IBKR / Futu OpenD / uSmart HK / uSmart SG 接口）</span>
+      </div>
+      <div class="tr-banner-acts">
+        <button type="button" class="btn btn-sm btn-kill" id="tr-kill-btn" title="一键撤销全部在途仿真挂单并锁定仿真下单提交，直至手动解除或重置">🛑 KILL_SWITCH 紧急熔断</button>
+        <button type="button" class="btn btn-sm" id="tr-reset-btn" title="恢复初始多币种模拟资金与空白账本（清除 localStorage qd.public.v4.simOms）">↺ 重置仿真账本</button>
+      </div>
+    </div>
+
+    <div id="tr-broker-cards" class="tr-brokers" aria-label="四券商费率与网关对比卡片"></div>
+
+    <div class="tr-main-grid">
+      <div class="card" id="tr-ticket-card">
+        <div class="card-h">
+          <h2>两步仿真委托单 <span class="muted xs mono">SIM-OMS · 零实盘路由</span></h2>
+          <span class="card-meta" id="tr-ticket-meta">仅浏览器 localStorage 仿真撮合</span>
+        </div>
+
+        <div class="tr-form-grid">
+          <div class="tr-field">
+            <label class="tr-lbl" for="tr-broker"><span>券商费率配置</span><span class="mono xs" id="tr-broker-tag">SIM</span></label>
+            <select id="tr-broker" class="input">
+              <option value="ibkr">IBKR 盈透 (Pro Tiered)</option>
+              <option value="futu">Futu 富途 (牛牛 / Moomoo)</option>
+              <option value="usmart_hk">uSmart HK 盈立香港</option>
+              <option value="usmart_sg">uSmart SG 盈立新加坡</option>
+            </select>
+          </div>
+
+          <div class="tr-field">
+            <label class="tr-lbl" for="tr-market"><span>交易市场</span><span class="mono xs" id="tr-ccy-badge">SGD</span></label>
+            <select id="tr-market" class="input">
+              <option value="US">美股 US (USD)</option>
+              <option value="HK">港股 HK (HKD)</option>
+              <option value="SG">新加坡 SGX (SGD)</option>
+              <option value="CN">A股 CN (CNY)</option>
+              <option value="CRYPTO">加密 CRYPTO (USD)</option>
+            </select>
+          </div>
+
+          <div class="tr-field tr-field-full">
+            <label class="tr-lbl" for="tr-symbol">
+              <span>标的代码 (与 WS4 行情同步)</span>
+              <span class="mono xs" id="tr-ref-px">参考价: —</span>
+            </label>
+            <div class="tr-inline">
+              <input type="text" id="tr-symbol" class="input mono" list="tr-sym-list" autocomplete="off" spellcheck="false" placeholder="如 D05.SI / NVDA / 0700.HK">
+              <datalist id="tr-sym-list"></datalist>
+              <button type="button" class="btn btn-sm" id="tr-sync-px" title="从 WS4 同步当前标的参考价并填入委托价">↻ 同步现价</button>
+              <button type="button" class="btn btn-sm" id="tr-goto-mkt" title="前往 WS4 行情页查看该标的 K 线">看 K 线</button>
+            </div>
+          </div>
+
+          <div class="tr-field">
+            <span class="tr-lbl"><span>买卖方向</span><span class="mono xs" id="tr-pos-avail">持仓: 0</span></span>
+            <div class="tr-side-seg" id="tr-side-seg" role="group" aria-label="买卖方向">
+              <button type="button" class="active is-buy" data-side="BUY">买入 BUY</button>
+              <button type="button" class="is-sell" data-side="SELL">卖出 SELL</button>
+            </div>
+          </div>
+
+          <div class="tr-field">
+            <label class="tr-lbl" for="tr-ord-type"><span>委托类型</span><span class="mono xs" id="tr-exec-hint">限价撮合</span></label>
+            <select id="tr-ord-type" class="input">
+              <option value="LIMIT">LIMIT · 限价单</option>
+              <option value="MARKET">MARKET · 市价单</option>
+              <option value="ENHANCED_LIMIT">ENHANCED_LIMIT · 增强限价单</option>
+            </select>
+          </div>
+
+          <div class="tr-field">
+            <label class="tr-lbl" for="tr-price"><span>委托价格</span><span class="mono xs" id="tr-px-diff">偏离 0.00%</span></label>
+            <input type="number" id="tr-price" class="input mono" step="any" min="0">
+            <div class="tr-quick-row" id="tr-px-chips">
+              <button type="button" class="tr-quick-btn" data-px-adj="-0.02">-2% 挂单</button>
+              <button type="button" class="tr-quick-btn" data-px-adj="-0.005">-0.5%</button>
+              <button type="button" class="tr-quick-btn" data-px-adj="0">参考现价</button>
+              <button type="button" class="tr-quick-btn" data-px-adj="0.005">+0.5%</button>
+            </div>
+          </div>
+
+          <div class="tr-field">
+            <label class="tr-lbl" for="tr-qty"><span>委托数量</span><span class="mono xs" id="tr-lot-info">1手 = 100股</span></label>
+            <input type="number" id="tr-qty" class="input mono" step="any" min="0">
+            <div class="tr-quick-row" id="tr-qty-chips"></div>
+          </div>
+        </div>
+
+        <div class="tr-summary-strip" id="tr-summary-strip">
+          <div class="tr-sum-cell"><span class="tr-sum-k">名义成交额</span><span class="tr-sum-v" id="tr-sum-notional">—</span></div>
+          <div class="tr-sum-cell"><span class="tr-sum-k">预估总费用</span><span class="tr-sum-v" id="tr-sum-fee">—</span></div>
+          <div class="tr-sum-cell"><span class="tr-sum-k">费率 (bps)</span><span class="tr-sum-v" id="tr-sum-bps">—</span></div>
+          <div class="tr-sum-cell"><span class="tr-sum-k">资金净影响</span><span class="tr-sum-v" id="tr-sum-cash">—</span></div>
+        </div>
+
+        <div class="tr-gates-wrap" id="tr-gates-wrap">
+          <div class="tr-gates-head">
+            <strong id="tr-gates-title">7 道盘前风控防火墙 (Pre-Trade Firewall)</strong>
+            <span class="muted xs" id="tr-gates-badge">待预检</span>
+          </div>
+          <div class="tr-gates-grid" id="tr-gates"></div>
+        </div>
+
+        <div class="tr-step-row">
+          <button type="button" class="btn btn-primary" id="tr-preflight-btn">① 预检试算</button>
+          <button type="button" class="btn" id="tr-confirm-btn" disabled>② 确认仿真下单</button>
+          <span class="muted xs" id="tr-step-hint">修改任意参数将自动重置预检，须重新执行第 ① 步</span>
+        </div>
+        <div id="tr-confirm-box" class="tr-confirm-box" hidden></div>
+      </div>
+
+      <div class="col">
+        <div class="card" id="tr-fee-card">
+          <div class="card-h">
+            <h2>四券商实时费率横向对比 <span class="muted xs mono" id="tr-fee-scope">US · 100 股</span></h2>
+            <span class="card-meta">点击任意支持行一键切换券商</span>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl tbl-click" id="tr-fee-tbl">
+              <thead><tr>
+                <th>券商配置</th>
+                <th class="r">佣金</th>
+                <th class="r">平台费</th>
+                <th class="r">交易所/印花税/GST</th>
+                <th class="r">合计费用</th>
+                <th class="r">费率 bps</th>
+              </tr></thead>
+              <tbody id="tr-fee-tbody"></tbody>
+            </table>
+          </div>
+          <div class="tr-breakdown" id="tr-fee-breakdown"></div>
+          <p class="note">公开脱敏费率模型：US 含 FINRA TAF / CAT / 清算费；HK 含 0.10% 印花税（进位至 HK$1）+ SFC 0.0027% + AFRC 0.00015% + HKEX 0.00565% + HKSCC 0.002%（HK$2–100）；SG 含 SGX 清算 0.0325% + 交易 0.0075% + 9% 新加坡 GST。参数均为可配置仿真基准，实盘以各券商当期结单为准。</p>
+        </div>
+
+        <div class="card" id="tr-cash-card">
+          <div class="card-h">
+            <h2>多币种模拟资金账户 <span class="muted xs mono">SIM-PUBLIC-001</span></h2>
+            <span class="card-meta">持久化键: <code class="xs">qd.public.v4.simOms</code></span>
+          </div>
+          <div class="tr-cash-grid" id="tr-cash-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tr-blotter-grid">
+      <div class="card">
+        <div class="card-h">
+          <h2>仿真持仓 Positions <span class="muted num" id="tr-pos-count">(0)</span></h2>
+          <span class="card-meta">支持一键仿真平仓（受 KILL_SWITCH 管控）</span>
+        </div>
+        <div class="tbl-wrap tbl-scroll">
+          <table class="tbl" id="tr-pos-tbl">
+            <thead><tr>
+              <th>标的 / 市场</th><th>券商</th><th class="r">数量</th><th class="r">均价</th><th class="r">参考现价</th><th class="r">市值</th><th class="r">浮盈亏</th><th class="r">操作</th>
+            </tr></thead>
+            <tbody id="tr-pos-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <h2>在途限价挂单 Open Limit Orders <span class="muted num" id="tr-open-count">(0)</span></h2>
+          <span class="card-meta">支持模拟撮合成交或一键撤单</span>
+        </div>
+        <div class="tbl-wrap tbl-scroll">
+          <table class="tbl" id="tr-open-tbl">
+            <thead><tr>
+              <th>委托号</th><th>券商</th><th>标的</th><th>方向/类型</th><th class="r">委托价</th><th class="r">数量</th><th class="r">操作</th>
+            </tr></thead>
+            <tbody id="tr-open-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="tr-blotter-card">
+      <div class="card-h">
+        <h2>仿真成交流水 Fills & 逐项费用明细 <span class="muted num" id="tr-fills-count">(0)</span></h2>
+        <span class="card-meta">仅本地仿真撮合记录 · 零真实券商发单</span>
+      </div>
+      <div class="tbl-wrap tbl-scroll">
+        <table class="tbl" id="tr-fills-tbl">
+          <thead><tr>
+            <th>成交号</th><th>时间</th><th>券商</th><th>标的</th><th>方向</th><th class="r">成交价</th><th class="r">数量</th><th class="r">成交额</th><th>费用拆分（佣金 / 平台 / 交易所规费）</th><th class="r">总费用 (bps)</th>
+          </tr></thead>
+          <tbody id="tr-fills-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 </main>
 
 <!-- ============================ OVERLAYS ============================ -->
@@ -1128,7 +1445,7 @@ tr:hover .go { color: var(--accent-2); }
 <div id="palette" class="palette" hidden role="dialog" aria-modal="true" aria-label="命令面板">
   <input type="text" id="pal-input" class="pal-input" placeholder="输入命令、策略、持仓代码…" autocomplete="off" spellcheck="false">
   <ul id="pal-list" class="pal-list" role="listbox"></ul>
-  <div class="pal-foot muted"><kbd>↑↓</kbd> 选择 <kbd>Enter</kbd> 执行 <kbd>Esc</kbd> 关闭 · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 切换工作区 <kbd>R</kbd> 模拟同步</div>
+  <div class="pal-foot muted"><kbd>↑↓</kbd> 选择 <kbd>Enter</kbd> 执行 <kbd>Esc</kbd> 关闭 · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd> 切换工作区 <kbd>R</kbd> 模拟同步</div>
 </div>
 
 <div id="tip" class="tip" hidden></div>
@@ -3469,7 +3786,7 @@ tr:hover .go { color: var(--accent-2); }
   };
 
   Shell.switchWs = function (ws, opts) {
-    const valid = (ws === "paper" || ws === "research" || ws === "market") ? ws : "command";
+    const valid = (ws === "paper" || ws === "research" || ws === "market" || ws === "trade") ? ws : "command";
     Desk.state.activeWs = valid;
     for (const sec of $$(".ws")) sec.classList.toggle("active", sec.dataset.ws === valid);
     for (const btn of $$("#rail .rail-btn[data-ws]")) btn.classList.toggle("active", btn.dataset.ws === valid);
@@ -3688,7 +4005,9 @@ tr:hover .go { color: var(--accent-2); }
       { grp: "工作区", lbl: "今日指挥与待办 (Command & Inbox)", kw: "ws1 command inbox 指挥 待办", hint: "1", run: () => Shell.switchWs("command") },
       { grp: "工作区", lbl: "模拟盘执行与归因 (Paper Desk & B/S)", kw: "ws2 paper benchmark kline 模拟盘 归因", hint: "2", run: () => Shell.switchWs("paper") },
       { grp: "工作区", lbl: "策略研究与 PIT 体检工坊 (Research & PIT)", kw: "ws3 research museum pit dsr 研究 体检", hint: "3", run: () => Shell.switchWs("research") },
-      { grp: "工作区", lbl: "多市场行情看盘 · 加密 24h 实时 (Market Monitor)", kw: "ws4 market crypto btc eth sol spy hk cn 行情 看盘 加密", hint: "4", run: () => Shell.switchWs("market") },
+      { grp: "工作区", lbl: "多市场行情看盘 · 加密 24h + 美/港/新/A 股 (Market Monitor)", kw: "ws4 market crypto btc eth sol spy hk cn sg dbs sgx 行情 看盘 加密 新加坡", hint: "4", run: () => Shell.switchWs("market") },
+      { grp: "工作区", lbl: "多券商仿真下单与四券商费率对比 (Multi-Broker PaperSim)", kw: "ws5 trade order ticket ibkr futu usmart sg hk fee comparator kill switch 模拟下单 券商 费率 熔断", hint: "5", run: () => Shell.switchWs("trade") },
+      { grp: "行情", lbl: "行情看盘：切换至新加坡 SGX 市场 (DBS / OCBC / UOB)", kw: "ws4 sg sgx d05 o39 u11 sti 新加坡", run: () => { Shell.switchWs("market"); if (Desk.Market && Desk.Market.switchMarket) Desk.Market.switchMarket("SG"); } },
       { grp: "工位2", lbl: "T+1 三方账实核对与断点演练 (Recon Drill)", kw: "ws2 recon break t+1 custody 账实 核对 断点", run: () => { Shell.switchWs("paper"); const node = $("#ws2-recon-bar"); if (node) node.scrollIntoView({ behavior: "smooth", block: "start" }); } },
       { grp: "工位2", lbl: "整股调仓下单测算器 (Two-Phase Marginal-TE)", kw: "ws2 rebalance milp integer frozen 整股 调仓 优化", run: () => { Shell.switchWs("paper"); const node = $("#ws2-rebal-panel"); if (node) node.scrollIntoView({ behavior: "smooth", block: "start" }); } },
       { grp: "工位2", lbl: "7 条盘前风控预检防火墙 (Pre-Trade Firewall)", kw: "ws2 preflight firewall kill switch 盘前 风控 熔断", run: () => { Shell.switchWs("paper"); const node = $("#ws2-preflight-panel"); if (node) node.scrollIntoView({ behavior: "smooth", block: "start" }); } },
@@ -3833,6 +4152,7 @@ tr:hover .go { color: var(--accent-2); }
       else if (k === "2") Shell.switchWs("paper");
       else if (k === "3") Shell.switchWs("research");
       else if (k === "4") Shell.switchWs("market");
+      else if (k === "5") Shell.switchWs("trade");
       else if (k === "r") Shell.triggerSync("all");
       else if (k === "t") Shell.toggleTheme();
       else if (k === "m") Shell.toggleMarket();
@@ -5742,7 +6062,8 @@ tr:hover .go { color: var(--accent-2); }
     US:     { label_zh: "美股 US",          currency: "USD", defaults: ["SPY", "QQQ", "NVDA", "AAPL", "MSFT", "TSLA", "META", "AMZN", "GOOGL", "AVGO", "TLT", "GLDM"], placeholder: "添加代码 (如 AMD / TSM)" },
     HK:     { label_zh: "港股 HK",          currency: "HKD", defaults: ["0700.HK", "9988.HK", "3690.HK", "1810.HK", "1211.HK", "9618.HK"], placeholder: "添加代码 (如 9999.HK)" },
     CN:     { label_zh: "A股 CN",           currency: "CNY", defaults: ["600519.SS", "300750.SZ", "000858.SZ", "601318.SS", "600036.SS", "002594.SZ"], placeholder: "添加代码 (如 000001.SZ)" },
-    MACRO:  { label_zh: "指数/宏观 MACRO",  currency: "USD", defaults: ["^GSPC", "^NDX", "^VIX", "^TNX", "GC=F", "DX-Y.NYB", "^FTSE", "^N225", "^HSI", "^AXJO", "000001.SS"], placeholder: "添加代码 (如 ^DJI / CL=F)" },
+    SG:     { label_zh: "新加坡 SG",        currency: "SGD", defaults: ["D05.SI", "O39.SI", "U11.SI", "Z74.SI", "ES3.SI", "C38U.SI"], placeholder: "添加代码 (如 C6L.SI)" },
+    MACRO:  { label_zh: "指数/宏观 MACRO",  currency: "USD", defaults: ["^GSPC", "^NDX", "^VIX", "^TNX", "GC=F", "DX-Y.NYB", "^FTSE", "^N225", "^HSI", "^STI", "^AXJO", "000001.SS"], placeholder: "添加代码 (如 ^DJI / CL=F)" },
   };
 
   const RANGE_SPEC = {
@@ -5785,6 +6106,13 @@ tr:hover .go { color: var(--accent-2); }
     "601318.SS": { name_zh: "中国平安",       ccy: "CNY", base: 54.30,    vol: 0.015, avgVol: 56000000 },
     "600036.SS": { name_zh: "招商银行",       ccy: "CNY", base: 38.90,    vol: 0.014, avgVol: 68000000 },
     "002594.SZ": { name_zh: "比亚迪 A股",     ccy: "CNY", base: 282.50,   vol: 0.021, avgVol: 15600000 },
+    "D05.SI":    { name_zh: "星展集团 DBS",   ccy: "SGD", base: 43.80,    vol: 0.012, avgVol: 3650000 },
+    "O39.SI":    { name_zh: "华侨银行 OCBC",  ccy: "SGD", base: 16.48,    vol: 0.011, avgVol: 5400000 },
+    "U11.SI":    { name_zh: "大华银行 UOB",   ccy: "SGD", base: 36.25,    vol: 0.011, avgVol: 2850000 },
+    "Z74.SI":    { name_zh: "新加坡电信 Singtel", ccy: "SGD", base: 3.16, vol: 0.013, avgVol: 24500000 },
+    "ES3.SI":    { name_zh: "海峡时报 ETF STI", ccy: "SGD", base: 3.82,   vol: 0.008, avgVol: 1450000 },
+    "C38U.SI":   { name_zh: "凯德综合商业信托 CICT", ccy: "SGD", base: 2.04, vol: 0.012, avgVol: 16800000 },
+    "C6L.SI":    { name_zh: "新加坡航空 SIA", ccy: "SGD", base: 6.42,     vol: 0.014, avgVol: 6100000 },
     "^GSPC":     { name_zh: "标普 500 指数",  ccy: "PTS", base: 6042.50,  vol: 0.009, avgVol: 3800000000 },
     "^NDX":      { name_zh: "纳斯达克 100",   ccy: "PTS", base: 21488.20, vol: 0.012, avgVol: 1600000000 },
     "^VIX":      { name_zh: "恐慌指数 VIX",   ccy: "PTS", base: 14.62,    vol: 0.048, avgVol: 0 },
@@ -5794,6 +6122,7 @@ tr:hover .go { color: var(--accent-2); }
     "^FTSE":     { name_zh: "英国富时 100",   ccy: "GBP", base: 8420.00,  vol: 0.008, avgVol: 620000000 },
     "^N225":     { name_zh: "日经 225 指数",  ccy: "JPY", base: 39480.00, vol: 0.012, avgVol: 950000000 },
     "^HSI":      { name_zh: "香港恒生指数",   ccy: "HKD", base: 20450.00, vol: 0.015, avgVol: 2100000000 },
+    "^STI":      { name_zh: "海峡时报指数 STI", ccy: "PTS", base: 3782.40, vol: 0.008, avgVol: 285000000 },
     "^AXJO":     { name_zh: "澳洲 ASX 200",   ccy: "AUD", base: 8340.00,  vol: 0.008, avgVol: 480000000 },
     "000001.SS": { name_zh: "上证综指 SSE",   ccy: "CNY", base: 3380.00,  vol: 0.011, avgVol: 32000000000 },
   };
@@ -5942,7 +6271,7 @@ tr:hover .go { color: var(--accent-2); }
         btn.textContent = isDef ? "● LIVE PROXY · CF EDGE" : "● LIVE PROXY · 自定义";
       } else {
         btn.className = "btn btn-sm";
-        btn.textContent = "⚙ 美/港/A 股实时代理";
+        btn.textContent = "⚙ 美/港/新/A 股实时代理";
       }
     }
     if (pill) {
@@ -5954,7 +6283,7 @@ tr:hover .go { color: var(--accent-2); }
         } else {
           pill.className = "mkt-pill mp-live mkt-proxy-pill";
           pill.textContent = isDef
-            ? "● 美/港/A 股代理已连通 · CF EDGE"
+            ? "● 美/港/新/A 股代理已连通 · CF EDGE"
             : ("● LIVE PROXY · " + proxyHostLabel(mState.equityProxyUrl));
         }
       } else {
@@ -5980,6 +6309,7 @@ tr:hover .go { color: var(--accent-2); }
 
   function curPrefix(ccy) {
     if (ccy === "HKD") return "HK$";
+    if (ccy === "SGD") return "S$";
     if (ccy === "CNY" || ccy === "JPY") return "¥";
     if (ccy === "GBP") return "£";
     if (ccy === "AUD") return "A$";
@@ -7488,6 +7818,48 @@ tr:hover .go { color: var(--accent-2); }
     return refreshEquityProxyMarket({ userInitiated: false });
   };
 
+  Market.getQuoteFor = function (market, sym) {
+    const m = MARKET_META[market] ? market : "US";
+    const s = String(sym || "").trim().toUpperCase() || MARKET_META[m].defaults[0];
+    if (m === "CRYPTO" && mState.liveCache.has(s)) return mState.liveCache.get(s);
+    if (m !== "CRYPTO" && mState.equityCache.has(m + "|" + s)) return mState.equityCache.get(m + "|" + s);
+    if (mState.market === m) {
+      const hit = (mState.quotes || []).find((x) => x.symbol === s);
+      if (hit) return hit;
+    }
+    return buildStaticQuote(m, s);
+  };
+
+  Market.getActiveQuote = function () {
+    const q = (mState.quotes || []).find((x) => x.symbol === mState.symbol) || buildStaticQuote(mState.market, mState.symbol);
+    return {
+      market: mState.market,
+      symbol: q.symbol || mState.symbol,
+      name_zh: q.name_zh || mState.symbol,
+      price: q.price,
+      currency: q.currency || (MARKET_META[mState.market] && MARKET_META[mState.market].currency) || "USD",
+      is_live: !!(q.ws_live || q.proxy_live || q.is_live),
+    };
+  };
+
+  Market.openSymbol = function (market, sym) {
+    const m = MARKET_META[market] ? market : "US";
+    const s = String(sym || "").trim().toUpperCase();
+    mState.market = m;
+    if (s) {
+      mState.symbol = s;
+      const defs = (MARKET_META[m] && MARKET_META[m].defaults) || [];
+      const custom = getCustomList(m);
+      if (!defs.includes(s) && !custom.includes(s)) {
+        mState.routeSymbol = s;
+        mState.routeSymbolMarket = m;
+      }
+    }
+    for (const b of $$("#mkt-seg button[data-mkt]")) b.classList.toggle("active", b.dataset.mkt === m);
+    Desk.Shell.switchWs("market");
+    loadStaticMarketView();
+  };
+
   Market.getStats = function () {
     return {
       market: mState.market,
@@ -7732,6 +8104,17 @@ tr:hover .go { color: var(--accent-2); }
     const liveBtn = $("#mkt-live-btn");
     if (liveBtn) liveBtn.addEventListener("click", () => toggleCryptoLiveStream());
 
+    const quickTradeBtn = $("#mkt-quick-trade");
+    if (quickTradeBtn) {
+      quickTradeBtn.addEventListener("click", () => {
+        const aq = Market.getActiveQuote();
+        if (Desk.Trade && Desk.Trade.openFromMarket) {
+          Desk.Trade.openFromMarket(aq);
+        }
+        Desk.Shell.switchWs("trade");
+      });
+    }
+
     const addInp = $("#mkt-add-input");
     const addBtn = $("#mkt-add-btn");
     const doAddCustom = async () => {
@@ -7849,6 +8232,1439 @@ tr:hover .go { color: var(--accent-2); }
   };
 
   /* =========================================================================
+     WS5 · Multi-Broker PaperSim Order Ticket, 4-Broker Fee Comparator & Blotter
+     100% Zero-Key Client-Side Simulation (localStorage qd.public.v4.simOms)
+     ========================================================================= */
+  const Trade = (Desk.Trade = {});
+  const TRADE_MARKETS = (Trade.MARKETS = ["US", "HK", "SG", "CN", "CRYPTO"]);
+  (function () {
+  const SIM_OMS_STORAGE_KEY = "qd.public.v4.simOms";
+  const INITIAL_SIM_CASH = { USD: 100000, HKD: 500000, SGD: 100000, CNY: 500000 };
+  const SIM_CCYS = ["USD", "HKD", "SGD", "CNY"];
+  const BOARD_LOT_MARKETS = new Set(["HK", "SG", "CN"]);
+  const HK_STAMP_EXEMPT_ETFS = new Set(["2800.HK", "2828.HK", "3033.HK", "3110.HK", "3067.HK"]);
+  const MACRO_TO_TRADABLE = {
+    "^STI":      { market: "SG", symbol: "ES3.SI" },
+    "^GSPC":     { market: "US", symbol: "SPY" },
+    "^NDX":      { market: "US", symbol: "QQQ" },
+    "^VIX":      { market: "US", symbol: "SPY" },
+    "^TNX":      { market: "US", symbol: "TLT" },
+    "GC=F":      { market: "US", symbol: "GLDM" },
+    "DX-Y.NYB":  { market: "US", symbol: "SPY" },
+    "^HSI":      { market: "HK", symbol: "0700.HK" },
+    "000001.SS": { market: "CN", symbol: "600519.SS" },
+  };
+  // Configurable pre-trade simulation firewall thresholds (dimensionless / proportional)
+  const SIM_FIREWALL_CFG = {
+    collarPct: 0.05,
+    notionalCapPct: 0.50,
+    concentrationCapPct: 0.35,
+    marketSlippageBps: 2,
+  };
+
+  const BROKER_PROFILES = [
+    {
+      id: "ibkr",
+      name: "IBKR 盈透",
+      plan: "Pro Tiered 阶梯费率",
+      conn: "本地网关 (TWS / Client Portal)",
+      markets: ["US", "HK", "SG", "CN", "CRYPTO"],
+      highlight: "US $0.0035/股 · HK 0.08% · SG 0.08%",
+    },
+    {
+      id: "futu",
+      name: "Futu 富途",
+      plan: "富途牛牛 / Moomoo 标准",
+      conn: "OpenD 本地协议",
+      markets: ["US", "HK", "SG", "CN", "CRYPTO"],
+      highlight: "US $0.0049+$0.005/股 · HK 平台 HK$15 · SG S$1.50",
+    },
+    {
+      id: "usmart_hk",
+      name: "uSmart HK 盈立香港",
+      plan: "香港标准方案",
+      conn: "HTTPS RSA OpenAPI",
+      markets: ["US", "HK", "CN", "CRYPTO"],
+      highlight: "US 免佣+$0.009/股 · HK 平台 HK$12",
+    },
+    {
+      id: "usmart_sg",
+      name: "uSmart SG 盈立新加坡",
+      plan: "MAS 持牌标准 (+9% GST)",
+      conn: "HTTPS RSA OpenAPI",
+      markets: ["US", "HK", "SG"],
+      highlight: "US 免佣+$0.005/股 · SG 平台 S$1.00 + GST",
+    },
+  ];
+  const BROKER_BY_ID = Object.fromEntries(BROKER_PROFILES.map((b) => [b.id, b]));
+
+  function roundMoney(v, dec) {
+    const p = Math.pow(10, dec == null ? 2 : dec);
+    return Math.round((Number(v) || 0) * p) / p;
+  }
+
+  function ccyForMarket(market) {
+    if (market === "HK") return "HKD";
+    if (market === "SG") return "SGD";
+    if (market === "CN") return "CNY";
+    return "USD";
+  }
+
+  function fmtCcyAmt(v, ccy, dec) {
+    if (!Desk.isNum(v)) return "—";
+    const d = dec == null ? 2 : dec;
+    const neg = v < 0 ? "-" : "";
+    const abs = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+    return neg + curPrefix(ccy) + abs;
+  }
+
+  function fmtSignedCcy(v, ccy, dec) {
+    if (!Desk.isNum(v)) return "—";
+    if (Math.abs(v) < 1e-9) return curPrefix(ccy) + (0).toFixed(dec == null ? 2 : dec);
+    return (v > 0 ? "+" : "") + fmtCcyAmt(v, ccy, dec);
+  }
+
+  function calculateBrokerFee(brokerId, market, side, qty, price, symbol) {
+    const b = BROKER_BY_ID[brokerId] || BROKER_PROFILES[0];
+    const ccy = ccyForMarket(market);
+    const q = Math.max(0, Number(qty) || 0);
+    const px = Math.max(0, Number(price) || 0);
+    const notional = q * px;
+    if (!b.markets.includes(market)) {
+      return {
+        brokerId: b.id,
+        brokerName: b.name,
+        supported: false,
+        reason: "不支持 " + market + " 直连",
+        currency: ccy,
+        notional,
+        commission: 0,
+        platform: 0,
+        statutory: 0,
+        gst: 0,
+        totalFee: 0,
+        feeBps: 0,
+        items: [],
+      };
+    }
+
+    let commission = 0;
+    let platform = 0;
+    let statutory = 0;
+    let gst = 0;
+    const items = [];
+    const addItem = (label, amount, note) => {
+      items.push({ label, amount: roundMoney(amount, 4), note: note || "" });
+    };
+
+    if (notional <= 0 || q <= 0) {
+      return {
+        brokerId: b.id,
+        brokerName: b.name,
+        supported: true,
+        reason: "",
+        currency: ccy,
+        notional: 0,
+        commission: 0,
+        platform: 0,
+        statutory: 0,
+        gst: 0,
+        totalFee: 0,
+        feeBps: 0,
+        items,
+      };
+    }
+
+    if (market === "US") {
+      let clearing = 0;
+      if (b.id === "ibkr") {
+        commission = Math.min(notional * 0.01, Math.max(0.35, q * 0.0035));
+        platform = 0;
+        clearing = q * 0.0030;
+        addItem("IBKR 阶梯佣金", commission, "$0.0035/股，最低 $0.35，封顶 1%");
+        addItem("交易所/清算传递 (Taker)", clearing, "$0.0030/股");
+      } else if (b.id === "futu") {
+        commission = Math.min(notional * 0.005, Math.max(0.99, q * 0.0049));
+        platform = Math.min(notional * 0.005, Math.max(1.00, q * 0.0050));
+        clearing = q * 0.0030;
+        addItem("富途美股佣金", commission, "$0.0049/股，最低 $0.99");
+        addItem("富途平台使用费", platform, "$0.0050/股，最低 $1.00");
+        addItem("交收费 (NSCC/DTC)", clearing, "$0.0030/股");
+      } else if (b.id === "usmart_hk") {
+        commission = 0;
+        platform = Math.min(notional * 0.01, Math.max(1.88, q * 0.0090));
+        clearing = Math.max(0.01, q * 0.0030);
+        addItem("盈立香港佣金", 0, "美股免佣 $0");
+        addItem("盈立香港平台费", platform, "$0.0090/股，最低 $1.88");
+        addItem("交收费 (NSCC/DTC)", clearing, "$0.0030/股，最低 $0.01");
+      } else if (b.id === "usmart_sg") {
+        commission = 0;
+        platform = Math.min(notional * 0.005, Math.max(0.99, q * 0.0050));
+        clearing = Math.max(0.01, q * 0.0030);
+        gst = (commission + platform) * 0.09;
+        addItem("盈立新加坡佣金", 0, "美股免佣 $0");
+        addItem("盈立新加坡平台费", platform, "$0.0050/股，最低 $0.99");
+        addItem("新加坡 GST 消费税 (9%)", gst, "按券商佣金与平台费 9% 计征");
+        addItem("交收费 (NSCC/DTC)", clearing, "$0.0030/股，最低 $0.01");
+      }
+      const taf = side === "SELL" ? Math.min(8.30, Math.max(0.01, q * 0.000166)) : 0;
+      const cat = q * 0.000046;
+      if (taf > 0) addItem("FINRA TAF 交易活动费 (卖)", taf, "$0.000166/股，区间 $0.01–$8.30");
+      addItem("CAT 审计追踪监管费", cat, "$0.000046/股");
+      addItem("SEC 规费 (当前豁免)", 0, "$0.00/百万美元");
+      statutory = clearing + taf + cat + gst;
+    } else if (market === "HK") {
+      if (b.id === "ibkr") {
+        commission = Math.max(18.0, notional * 0.0008);
+        platform = 0;
+        addItem("IBKR 港股佣金", commission, "0.08%，最低 HK$18");
+      } else if (b.id === "futu") {
+        commission = Math.max(3.0, notional * 0.0003);
+        platform = 15.0;
+        addItem("富途港股佣金", commission, "0.03%，最低 HK$3");
+        addItem("富途港股平台费", platform, "固定 HK$15/笔");
+      } else if (b.id === "usmart_hk") {
+        commission = Math.max(3.0, notional * 0.0003);
+        platform = 12.0;
+        addItem("盈立香港港股佣金", commission, "0.03%，最低 HK$3");
+        addItem("盈立香港平台费", platform, "固定 HK$12/笔");
+      } else if (b.id === "usmart_sg") {
+        commission = Math.max(3.0, notional * 0.0003);
+        platform = 12.0;
+        gst = (commission + platform) * 0.09;
+        addItem("盈立新加坡港股佣金", commission, "0.03%，最低 HK$3");
+        addItem("盈立新加坡平台费", platform, "固定 HK$12/笔");
+        addItem("新加坡 GST 消费税 (9%)", gst, "按券商费用 9% 计征");
+      }
+      const isEtf = HK_STAMP_EXEMPT_ETFS.has(String(symbol || "").toUpperCase());
+      const stampDuty = isEtf ? 0 : Math.ceil(notional * 0.001);
+      const sfcLevy = notional * 0.000027;
+      const afrcLevy = notional * 0.0000015;
+      const hkexFee = notional * 0.0000565;
+      const hksccFee = Math.min(100.0, Math.max(2.0, notional * 0.00002));
+      addItem("香港印花税 (0.10%)", stampDuty, isEtf ? "港股 ETF 豁免" : "0.10%，不足 HK$1 进位至 HK$1");
+      addItem("SFC 证监会交易征费", sfcLevy, "0.0027%");
+      addItem("AFRC 会财局征费", afrcLevy, "0.00015%");
+      addItem("HKEX 联交所交易费", hkexFee, "0.00565%");
+      addItem("HKSCC 中央结算交收费", hksccFee, "0.002%，最低 HK$2 最高 HK$100");
+      statutory = stampDuty + sfcLevy + afrcLevy + hkexFee + hksccFee + gst;
+    } else if (market === "SG") {
+      if (b.id === "ibkr") {
+        commission = Math.max(2.50, notional * 0.0008);
+        platform = 0;
+        addItem("IBKR 新股佣金", commission, "0.08%，最低 S$2.50");
+      } else if (b.id === "futu") {
+        commission = Math.max(0.99, notional * 0.0003);
+        platform = Math.max(1.50, notional * 0.0003);
+        addItem("富途/Moomoo SG 佣金", commission, "0.03%，最低 S$0.99");
+        addItem("富途/Moomoo SG 平台费", platform, "0.03%，最低 S$1.50");
+      } else if (b.id === "usmart_sg") {
+        commission = Math.max(0.98, notional * 0.0003);
+        platform = Math.max(1.00, notional * 0.0002);
+        addItem("盈立新加坡 SGX 佣金", commission, "0.03%，最低 S$0.98");
+        addItem("盈立新加坡平台费", platform, "0.02%，最低 S$1.00");
+      }
+      const sgxClearing = notional * 0.000325;
+      const sgxTrading = notional * 0.000075;
+      gst = (commission + platform + sgxClearing + sgxTrading) * 0.09;
+      addItem("SGX 清算费 (Clearing)", sgxClearing, "0.0325%");
+      addItem("SGX 交易费 (Trading)", sgxTrading, "0.0075%");
+      addItem("新加坡 GST 消费税 (9%)", gst, "按佣金+平台+SGX 费用 9% 计征");
+      statutory = sgxClearing + sgxTrading + gst;
+    } else if (market === "CN") {
+      if (b.id === "ibkr") {
+        commission = Math.max(18.0, notional * 0.0008);
+        platform = 0;
+        addItem("IBKR 沪深港通佣金", commission, "0.08%，最低 ¥18");
+      } else if (b.id === "futu") {
+        commission = Math.max(3.0, notional * 0.0003);
+        platform = 15.0;
+        addItem("富途中华通佣金", commission, "0.03%，最低 ¥3");
+        addItem("富途中华通平台费", platform, "固定 ¥15/笔");
+      } else if (b.id === "usmart_hk") {
+        commission = Math.max(3.0, notional * 0.0003);
+        platform = 12.0;
+        addItem("盈立香港中华通佣金", commission, "0.03%，最低 ¥3");
+        addItem("盈立香港平台费", platform, "固定 ¥12/笔");
+      }
+      const stampDuty = side === "SELL" ? notional * 0.0005 : 0;
+      const regFee = notional * 0.0000641;
+      if (stampDuty > 0) addItem("A股证券交易印花税 (卖)", stampDuty, "0.05% 单边卖出征收");
+      addItem("经手/证管/过户规费", regFee, "合计 0.00641%");
+      statutory = stampDuty + regFee;
+    } else if (market === "CRYPTO") {
+      if (b.id === "ibkr") {
+        commission = Math.max(1.75, notional * 0.0018);
+        addItem("IBKR Crypto (Paxos) 费率", commission, "0.18%，最低 $1.75");
+      } else if (b.id === "futu") {
+        commission = Math.max(1.99, notional * 0.0008);
+        addItem("富途 Crypto (HashKey) 费率", commission, "0.08%，最低 $1.99");
+      } else if (b.id === "usmart_hk") {
+        commission = Math.max(1.50, notional * 0.0010);
+        addItem("uSmart HK 加密现货费率", commission, "0.10%，最低 $1.50");
+      }
+    }
+
+    const totalFee = roundMoney(commission + platform + statutory, 2);
+    const feeBps = notional > 0 ? (totalFee / notional) * 10000 : 0;
+    return {
+      brokerId: b.id,
+      brokerName: b.name,
+      supported: true,
+      reason: "",
+      currency: ccy,
+      notional,
+      commission: roundMoney(commission, 2),
+      platform: roundMoney(platform, 2),
+      statutory: roundMoney(statutory, 2),
+      gst: roundMoney(gst, 2),
+      totalFee,
+      feeBps,
+      items,
+    };
+  }
+
+  function defaultOmsState() {
+    return {
+      version: 4,
+      killSwitch: false,
+      nextOrderSeq: 1,
+      nextFillSeq: 1,
+      cash: Object.assign({}, INITIAL_SIM_CASH),
+      realizedPnl: { USD: 0, HKD: 0, SGD: 0, CNY: 0 },
+      positions: [],
+      openOrders: [],
+      fills: [],
+    };
+  }
+
+  function loadOmsState() {
+    try {
+      const raw = localStorage.getItem(SIM_OMS_STORAGE_KEY);
+      if (!raw) return defaultOmsState();
+      const obj = JSON.parse(raw);
+      if (!obj || typeof obj !== "object") return defaultOmsState();
+      const base = defaultOmsState();
+      base.killSwitch = !!obj.killSwitch;
+      base.nextOrderSeq = Number.isInteger(obj.nextOrderSeq) && obj.nextOrderSeq > 0 ? obj.nextOrderSeq : 1;
+      base.nextFillSeq = Number.isInteger(obj.nextFillSeq) && obj.nextFillSeq > 0 ? obj.nextFillSeq : 1;
+      for (const c of SIM_CCYS) {
+        if (obj.cash && Desk.isNum(obj.cash[c])) base.cash[c] = obj.cash[c];
+        if (obj.realizedPnl && Desk.isNum(obj.realizedPnl[c])) base.realizedPnl[c] = obj.realizedPnl[c];
+      }
+      if (Array.isArray(obj.positions)) base.positions = obj.positions;
+      if (Array.isArray(obj.openOrders)) base.openOrders = obj.openOrders;
+      if (Array.isArray(obj.fills)) base.fills = obj.fills;
+      return base;
+    } catch (_) {
+      return defaultOmsState();
+    }
+  }
+
+  function saveOmsState() {
+    try {
+      localStorage.setItem(SIM_OMS_STORAGE_KEY, JSON.stringify(tState.oms));
+    } catch (_) {}
+  }
+
+  const tState = {
+    oms: loadOmsState(),
+    broker: "usmart_sg",
+    market: "SG",
+    symbol: "D05.SI",
+    side: "BUY",
+    orderType: "LIMIT",
+    price: 43.80,
+    qty: 100,
+    preflight: null, // { signature, passed, digest, draft, fee, gates }
+  };
+
+  function posKeyOf(broker, market, symbol) {
+    return broker + "|" + market + "|" + symbol;
+  }
+
+  function getRefQuote(market, sym) {
+    if (Desk.Market && Desk.Market.getQuoteFor) {
+      return Desk.Market.getQuoteFor(market, sym);
+    }
+    return buildStaticQuote(market, sym);
+  }
+
+  function getBucketStats(ccy) {
+    const oms = tState.oms;
+    const availCash = Desk.isNum(oms.cash[ccy]) ? oms.cash[ccy] : 0;
+    let reservedCash = 0;
+    for (const o of oms.openOrders) {
+      if (o.currency === ccy && o.side === "BUY") reservedCash += Number(o.reservedCash) || 0;
+    }
+    let mktVal = 0;
+    let unrealPnl = 0;
+    for (const pos of oms.positions) {
+      if (pos.currency !== ccy) continue;
+      const q = getRefQuote(pos.market, pos.symbol);
+      const px = Desk.isNum(q.price) ? q.price : pos.avgCost;
+      mktVal += pos.qty * px;
+      unrealPnl += pos.qty * (px - pos.avgCost);
+    }
+    const nav = availCash + reservedCash + mktVal;
+    return {
+      ccy,
+      availCash,
+      reservedCash,
+      mktVal,
+      unrealPnl,
+      realizedPnl: Desk.isNum(oms.realizedPnl[ccy]) ? oms.realizedPnl[ccy] : 0,
+      nav,
+    };
+  }
+
+  function reservedSellQty(broker, market, symbol) {
+    let sum = 0;
+    for (const o of tState.oms.openOrders) {
+      if (o.side === "SELL" && o.broker === broker && o.market === market && o.symbol === symbol) {
+        sum += Number(o.qty) || 0;
+      }
+    }
+    return sum;
+  }
+
+  function defaultQtyForMarket(market) {
+    if (BOARD_LOT_MARKETS.has(market)) return 100;
+    if (market === "CRYPTO") return 0.05;
+    return 10;
+  }
+
+  function draftSignature() {
+    return [
+      tState.broker, tState.market, tState.symbol, tState.side,
+      tState.orderType, Number(tState.price) || 0, Number(tState.qty) || 0,
+      tState.oms.killSwitch ? "K1" : "K0",
+      tState.oms.nextOrderSeq,
+    ].join("|");
+  }
+
+  function invalidatePreflight() {
+    tState.preflight = null;
+    const confirmBtn = $("#tr-confirm-btn");
+    const confirmBox = $("#tr-confirm-box");
+    if (confirmBtn) confirmBtn.disabled = true;
+    if (confirmBox) confirmBox.hidden = true;
+  }
+
+  function evaluate7Gates(draft, fee) {
+    const oms = tState.oms;
+    const q = getRefQuote(draft.market, draft.symbol);
+    const refPx = Desk.isNum(q.price) && q.price > 0 ? q.price : draft.price;
+    const effPx = draft.orderType === "MARKET" ? refPx : draft.price;
+    const notional = effPx * draft.qty;
+    const ccy = ccyForMarket(draft.market);
+    const bucket = getBucketStats(ccy);
+    const nav = Math.max(bucket.nav, INITIAL_SIM_CASH[ccy] || 100000);
+    const pos = oms.positions.find((p) => p.key === posKeyOf(draft.broker, draft.market, draft.symbol));
+    const heldQty = pos ? pos.qty : 0;
+    const lockedSell = reservedSellQty(draft.broker, draft.market, draft.symbol);
+    const sellableQty = Math.max(0, heldQty - lockedSell);
+
+    // G1: Kill switch
+    const g1Ok = !oms.killSwitch;
+    const g1Sub = g1Ok ? "通道解锁 · 正常" : "KILL_SWITCH 已触发 · 禁止发单";
+
+    // G2: Broker market routing
+    const g2Ok = !!fee.supported;
+    const g2Sub = g2Ok ? ((BROKER_BY_ID[draft.broker] || {}).name + " 支持 " + draft.market) : (fee.reason || "券商不支持该市场");
+
+    // G3: Quantity & Board lot
+    let g3Ok = draft.qty > 0 && Number.isFinite(draft.qty);
+    let g3Sub = "";
+    if (!g3Ok) {
+      g3Sub = "数量须大于 0";
+    } else if (draft.market !== "CRYPTO" && Math.abs(draft.qty - Math.round(draft.qty)) > 1e-6) {
+      g3Ok = false;
+      g3Sub = "股票须为整数股";
+    } else if (BOARD_LOT_MARKETS.has(draft.market)) {
+      const isFullClose = draft.side === "SELL" && Math.abs(draft.qty - sellableQty) < 1e-6 && sellableQty > 0;
+      if (!isFullClose && (Math.round(draft.qty) % 100 !== 0)) {
+        g3Ok = false;
+        g3Sub = draft.market + " 须为 1手(100股) 整数倍";
+      } else {
+        g3Sub = (Math.round(draft.qty) / 100) + " 手 (" + Math.round(draft.qty) + " 股) 合规";
+      }
+    } else {
+      g3Sub = draft.market === "CRYPTO" ? ("小数份数 " + draft.qty + " 合规") : (Math.round(draft.qty) + " 股合规");
+    }
+
+    // G4: Price collar ±5%
+    let g4Ok = effPx > 0 && Number.isFinite(effPx);
+    let g4Sub = "";
+    if (!g4Ok) {
+      g4Sub = "价格须大于 0";
+    } else if (draft.orderType === "MARKET") {
+      g4Sub = "市价单按参考价 ±" + SIM_FIREWALL_CFG.marketSlippageBps + "bps 撮合";
+    } else {
+      const dev = refPx > 0 ? Math.abs(effPx - refPx) / refPx : 0;
+      g4Ok = dev <= SIM_FIREWALL_CFG.collarPct + 1e-9;
+      g4Sub = "偏离 " + (dev * 100).toFixed(2) + "% (上限 ±" + (SIM_FIREWALL_CFG.collarPct * 100).toFixed(0) + "%)";
+    }
+
+    // G5: Single-order notional cap (<= 50% of currency bucket NAV)
+    const maxNotional = nav * SIM_FIREWALL_CFG.notionalCapPct;
+    const g5Ok = notional > 0 && notional <= maxNotional + 1e-6;
+    const g5Sub = fmtCcyAmt(notional, ccy, 0) + " / 上限 " + fmtCcyAmt(maxNotional, ccy, 0);
+
+    // G6: Single-name concentration (<= 35% of currency bucket NAV on BUY)
+    const curSymExposure = oms.positions
+      .filter((p) => p.market === draft.market && p.symbol === draft.symbol)
+      .reduce((acc, p) => acc + p.qty * refPx, 0);
+    const postExposure = draft.side === "BUY" ? (curSymExposure + notional) : Math.max(0, curSymExposure - notional);
+    const postConc = nav > 0 ? postExposure / nav : 0;
+    const g6Ok = draft.side === "SELL" || postConc <= SIM_FIREWALL_CFG.concentrationCapPct + 1e-9;
+    const g6Sub = draft.side === "SELL"
+      ? "卖出降仓 · 自动豁免"
+      : ("买后占比 " + (postConc * 100).toFixed(1) + "% (上限 " + (SIM_FIREWALL_CFG.concentrationCapPct * 100).toFixed(0) + "%)");
+
+    // G7: Available cash (BUY) / sellable position (SELL)
+    let g7Ok = false;
+    let g7Sub = "";
+    if (draft.side === "BUY") {
+      const needed = notional + fee.totalFee;
+      g7Ok = bucket.availCash >= needed - 1e-6;
+      g7Sub = g7Ok
+        ? ("可用 " + fmtCcyAmt(bucket.availCash, ccy, 0) + " ≥ 需 " + fmtCcyAmt(needed, ccy, 0))
+        : ("资金不足：可用 " + fmtCcyAmt(bucket.availCash, ccy, 0) + " < 需 " + fmtCcyAmt(needed, ccy, 0));
+    } else {
+      g7Ok = draft.qty > 0 && sellableQty >= draft.qty - 1e-9;
+      if (g7Ok) {
+        g7Sub = "可卖持仓 " + sellableQty + " ≥ " + draft.qty;
+      } else {
+        const otherPos = oms.positions.find((p) => p.market === draft.market && p.symbol === draft.symbol && p.broker !== draft.broker);
+        g7Sub = otherPos
+          ? ("持仓在 " + ((BROKER_BY_ID[otherPos.broker] || {}).name || otherPos.broker) + " (" + otherPos.qty + ")")
+          : ("可卖不足：当前 " + sellableQty + " < " + draft.qty);
+      }
+    }
+
+    const gates = [
+      { id: "G1", name: "KILL_SWITCH 熔断", ok: g1Ok, sub: g1Sub },
+      { id: "G2", name: "券商市场路由", ok: g2Ok, sub: g2Sub },
+      { id: "G3", name: "手数与数量合规", ok: g3Ok, sub: g3Sub },
+      { id: "G4", name: "价格保护笼 ±5%", ok: g4Ok, sub: g4Sub },
+      { id: "G5", name: "单笔名义上限", ok: g5Ok, sub: g5Sub },
+      { id: "G6", name: "单标的集中度", ok: g6Ok, sub: g6Sub },
+      { id: "G7", name: draft.side === "BUY" ? "可用资金核验" : "可卖持仓核验", ok: g7Ok, sub: g7Sub },
+    ];
+    const passCount = gates.filter((g) => g.ok).length;
+    return { passed: passCount === gates.length, passCount, total: gates.length, gates, refPx, effPx, notional, ccy };
+  }
+
+  function renderBanner() {
+    const ban = $("#tr-banner");
+    const title = $("#tr-banner-title");
+    const sub = $("#tr-banner-sub");
+    const killBtn = $("#tr-kill-btn");
+    const badge = $("#rail-badge-trade");
+    const killed = !!tState.oms.killSwitch;
+    if (ban) ban.classList.toggle("is-killed", killed);
+    if (title) {
+      title.textContent = killed
+        ? "🛑 SIM KILL_SWITCH 已触发 · 全部在途挂单已撤销，新单提交已锁定（公开脱敏仿真壳 · 零真实券商连接）"
+        : "公开脱敏仿真下单壳 · 零真实券商连接 · 真实多券商下单请使用本机 Quant Desk v4 (:8765)";
+    }
+    if (sub) {
+      sub.textContent = killed
+        ? "当前仿真下单通道处于熔断保护态；请点击右侧「🔓 解除熔断」或「↺ 重置仿真账本」恢复模拟下单测试。"
+        : "多券商真实费率试算与本地模拟撮合（零密钥、零实盘路由；本机 Quant Desk v4 :8765 已预留 IBKR / Futu OpenD / uSmart HK / uSmart SG 接口）";
+    }
+    if (killBtn) {
+      killBtn.classList.toggle("is-tripped", killed);
+      killBtn.textContent = killed ? "🔓 解除熔断 (Reset Kill Switch)" : "🛑 KILL_SWITCH 紧急熔断";
+    }
+    if (badge) {
+      if (killed) {
+        badge.hidden = false;
+        badge.textContent = "KILL";
+      } else if (tState.oms.openOrders.length > 0) {
+        badge.hidden = false;
+        badge.textContent = String(tState.oms.openOrders.length);
+      } else {
+        badge.hidden = true;
+      }
+    }
+  }
+
+  function renderBrokerCards() {
+    const host = $("#tr-broker-cards");
+    if (!host) return;
+    clear(host);
+    for (const b of BROKER_PROFILES) {
+      const isAct = b.id === tState.broker;
+      const supportsCur = b.markets.includes(tState.market);
+      const card = el("button", {
+        type: "button",
+        class: "tr-bcard" + (isAct ? " active" : "") + (supportsCur ? "" : " is-unsupported"),
+        dataset: { broker: b.id },
+      }, [
+        el("div", { class: "tr-bcard-top" }, [
+          el("span", { class: "tr-bcard-name", text: b.name }),
+          el("span", { class: "tr-sim-pill", text: "SIM 仿真模式" }),
+        ]),
+        el("div", { class: "tr-bcard-sub", text: b.plan + " · " + b.conn }),
+        el("div", { class: "tr-bcard-mkts" }, b.markets.map((m) =>
+          el("span", { class: "tr-mkt-tag" + (m === tState.market ? " is-cur" : ""), text: m })
+        )),
+        el("div", { class: "tr-bcard-foot" }, [
+          el("span", { class: "muted", text: b.highlight }),
+          el("span", { class: supportsCur ? "t-green b" : "t-red b", text: supportsCur ? ("支持 " + tState.market) : ("不支持 " + tState.market) }),
+        ]),
+      ]);
+      card.addEventListener("click", () => {
+        tState.broker = b.id;
+        invalidatePreflight();
+        renderAll();
+      });
+      host.appendChild(card);
+    }
+  }
+
+  function populateSymDatalist() {
+    const dl = $("#tr-sym-list");
+    if (!dl) return;
+    clear(dl);
+    const syms = getMarketSymbols(tState.market);
+    for (const s of syms) {
+      const meta = symMetaFor(tState.market, s);
+      dl.appendChild(el("option", { value: s, label: meta.name_zh || s }));
+    }
+  }
+
+  function renderQtyQuickChips() {
+    const host = $("#tr-qty-chips");
+    if (!host) return;
+    clear(host);
+    const m = tState.market;
+    const isLot = BOARD_LOT_MARKETS.has(m);
+    const chips = isLot
+      ? [
+          { lbl: "1手(100)", fn: () => 100 },
+          { lbl: "2手(200)", fn: () => 200 },
+          { lbl: "5手(500)", fn: () => 500 },
+          { lbl: "10% 现金", fn: () => calcPctQty(0.10) },
+          { lbl: "25% 现金", fn: () => calcPctQty(0.25) },
+        ]
+      : (m === "CRYPTO"
+          ? [
+              { lbl: "0.01", fn: () => 0.01 },
+              { lbl: "0.05", fn: () => 0.05 },
+              { lbl: "0.25", fn: () => 0.25 },
+              { lbl: "10% 现金", fn: () => calcPctQty(0.10) },
+              { lbl: "25% 现金", fn: () => calcPctQty(0.25) },
+            ]
+          : [
+              { lbl: "10股", fn: () => 10 },
+              { lbl: "50股", fn: () => 50 },
+              { lbl: "100股", fn: () => 100 },
+              { lbl: "10% 现金", fn: () => calcPctQty(0.10) },
+              { lbl: "25% 现金", fn: () => calcPctQty(0.25) },
+            ]);
+    if (tState.side === "SELL") {
+      const pos = tState.oms.positions.find((p) => p.key === posKeyOf(tState.broker, tState.market, tState.symbol));
+      const sellable = pos ? Math.max(0, pos.qty - reservedSellQty(tState.broker, tState.market, tState.symbol)) : 0;
+      chips.push({ lbl: "可卖全仓 (" + sellable + ")", fn: () => sellable });
+    }
+    for (const c of chips) {
+      const btn = el("button", { type: "button", class: "tr-quick-btn", text: c.lbl });
+      btn.addEventListener("click", () => {
+        const nextQty = c.fn();
+        if (nextQty > 0) {
+          tState.qty = nextQty;
+          invalidatePreflight();
+          renderAll();
+        }
+      });
+      host.appendChild(btn);
+    }
+  }
+
+  function calcPctQty(pct) {
+    const ccy = ccyForMarket(tState.market);
+    const cash = Math.max(0, tState.oms.cash[ccy] || 0);
+    const q = getRefQuote(tState.market, tState.symbol);
+    const px = tState.orderType === "MARKET" ? (q.price || tState.price) : (tState.price || q.price);
+    if (!px || px <= 0) return defaultQtyForMarket(tState.market);
+    const raw = (cash * pct) / px;
+    if (BOARD_LOT_MARKETS.has(tState.market)) return Math.max(100, Math.floor(raw / 100) * 100);
+    if (tState.market === "CRYPTO") return Math.max(0.001, Number(raw.toFixed(4)));
+    return Math.max(1, Math.floor(raw));
+  }
+
+  function renderTicketAndFirewall() {
+    const q = getRefQuote(tState.market, tState.symbol);
+    const refPx = Desk.isNum(q.price) && q.price > 0 ? q.price : (tState.price || 1);
+    const ccy = ccyForMarket(tState.market);
+    const isMarketOrd = tState.orderType === "MARKET";
+    const effPx = isMarketOrd ? refPx : (Number(tState.price) || 0);
+
+    const brokerSel = $("#tr-broker");
+    const mktSel = $("#tr-market");
+    const symInp = $("#tr-symbol");
+    const ordSel = $("#tr-ord-type");
+    const pxInp = $("#tr-price");
+    const qtyInp = $("#tr-qty");
+
+    if (brokerSel && brokerSel.value !== tState.broker) brokerSel.value = tState.broker;
+    if (mktSel && mktSel.value !== tState.market) mktSel.value = tState.market;
+    if (symInp && document.activeElement !== symInp) symInp.value = tState.symbol;
+    if (ordSel && ordSel.value !== tState.orderType) ordSel.value = tState.orderType;
+    if (pxInp) {
+      pxInp.disabled = isMarketOrd;
+      if (isMarketOrd) pxInp.value = refPx >= 10 ? refPx.toFixed(2) : refPx.toFixed(4);
+      else if (document.activeElement !== pxInp) pxInp.value = tState.price > 0 ? (tState.price >= 10 ? Number(tState.price).toFixed(2) : Number(tState.price).toFixed(4)) : "";
+    }
+    if (qtyInp && document.activeElement !== qtyInp) qtyInp.value = String(tState.qty);
+
+    for (const b of $$("#tr-side-seg button[data-side]")) {
+      b.classList.toggle("active", b.dataset.side === tState.side);
+    }
+
+    const ccyBadge = $("#tr-ccy-badge");
+    if (ccyBadge) ccyBadge.textContent = ccy + (q.is_live ? " · LIVE" : " · 快照");
+    const refEl = $("#tr-ref-px");
+    if (refEl) refEl.textContent = "参考价: " + fmtPx(refPx, ccy) + " (" + (q.name_zh || tState.symbol) + ")";
+
+    const pos = tState.oms.positions.find((p) => p.key === posKeyOf(tState.broker, tState.market, tState.symbol));
+    const heldQty = pos ? pos.qty : 0;
+    const lockedSell = reservedSellQty(tState.broker, tState.market, tState.symbol);
+    const posAvail = $("#tr-pos-avail");
+    if (posAvail) posAvail.textContent = "该券商持仓: " + heldQty + (lockedSell > 0 ? (" (挂单锁 " + lockedSell + ")") : "");
+
+    const execHint = $("#tr-exec-hint");
+    if (execHint) {
+      if (isMarketOrd) execHint.textContent = "即时市价成交";
+      else {
+        const marketable = tState.side === "BUY" ? (effPx >= refPx - 1e-9) : (effPx <= refPx + 1e-9);
+        execHint.textContent = marketable ? "触价立即成交" : "被动挂入限价簿";
+      }
+    }
+
+    const pxDiff = $("#tr-px-diff");
+    if (pxDiff) {
+      const pct = refPx > 0 ? ((effPx - refPx) / refPx) * 100 : 0;
+      pxDiff.textContent = "偏离 " + (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%";
+      pxDiff.className = "mono xs " + (Math.abs(pct) > SIM_FIREWALL_CFG.collarPct * 100 ? "t-red b" : "muted");
+    }
+
+    const lotInfo = $("#tr-lot-info");
+    if (lotInfo) {
+      lotInfo.textContent = BOARD_LOT_MARKETS.has(tState.market)
+        ? ("1手 = 100股 · 当前 " + (tState.qty / 100).toFixed(tState.qty % 100 === 0 ? 0 : 2) + " 手")
+        : (tState.market === "CRYPTO" ? "支持小数份数 (24h)" : "美股 1 股起交易");
+    }
+
+    populateSymDatalist();
+    renderQtyQuickChips();
+
+    const draft = {
+      broker: tState.broker,
+      market: tState.market,
+      symbol: tState.symbol,
+      side: tState.side,
+      orderType: tState.orderType,
+      price: effPx,
+      qty: Number(tState.qty) || 0,
+    };
+    const fee = calculateBrokerFee(draft.broker, draft.market, draft.side, draft.qty, effPx, draft.symbol);
+    const notional = effPx * draft.qty;
+    const netCash = draft.side === "BUY" ? -(notional + fee.totalFee) : (notional - fee.totalFee);
+
+    const nEl = $("#tr-sum-notional");
+    const fEl = $("#tr-sum-fee");
+    const bEl = $("#tr-sum-bps");
+    const cEl = $("#tr-sum-cash");
+    if (nEl) nEl.textContent = fmtCcyAmt(notional, ccy, 2);
+    if (fEl) fEl.textContent = fee.supported ? fmtCcyAmt(fee.totalFee, ccy, 2) : "不支持";
+    if (bEl) bEl.textContent = fee.supported ? (fee.feeBps.toFixed(2) + " bps") : "—";
+    if (cEl) {
+      cEl.textContent = fee.supported ? fmtSignedCcy(netCash, ccy, 2) : "—";
+      cEl.className = "tr-sum-v " + (draft.side === "BUY" ? "down" : "up");
+    }
+
+    // 7-Gate Firewall live evaluation
+    const fw = evaluate7Gates(draft, fee);
+    const wrap = $("#tr-gates-wrap");
+    const badge = $("#tr-gates-badge");
+    const grid = $("#tr-gates");
+    if (wrap) {
+      wrap.classList.toggle("tg-ok", fw.passed);
+      wrap.classList.toggle("tg-bad", !fw.passed);
+    }
+    if (badge) {
+      badge.textContent = fw.passed
+        ? ("7 / 7 门禁通过 · 可执行第 ① 步预检")
+        : ((fw.total - fw.passCount) + " 项拦截 (" + fw.passCount + "/" + fw.total + " 通过)");
+      badge.className = "xs b " + (fw.passed ? "t-green" : "t-red");
+    }
+    if (grid) {
+      clear(grid);
+      for (const g of fw.gates) {
+        grid.appendChild(el("div", { class: "tr-gate " + (g.ok ? "g-ok" : "g-bad") }, [
+          el("div", { class: "tr-gate-top" }, [
+            el("span", { text: g.id + " · " + g.name }),
+            el("span", { text: g.ok ? "PASS" : "BLOCK" }),
+          ]),
+          el("div", { class: "tr-gate-sub", title: g.sub, text: g.sub }),
+        ]));
+      }
+    }
+
+    // Keep confirm button synchronized with valid preflight
+    const confirmBtn = $("#tr-confirm-btn");
+    const pfValid = !!(tState.preflight && tState.preflight.passed && tState.preflight.signature === draftSignature() && !tState.oms.killSwitch);
+    if (confirmBtn) confirmBtn.disabled = !pfValid;
+
+    renderFeeComparator(draft, fee);
+  }
+
+  function renderFeeComparator(draft, selectedFee) {
+    const tbody = $("#tr-fee-tbody");
+    const scopeEl = $("#tr-fee-scope");
+    const bdHost = $("#tr-fee-breakdown");
+    if (!tbody) return;
+    const ccy = ccyForMarket(draft.market);
+    if (scopeEl) {
+      scopeEl.textContent = draft.market + " · " + draft.symbol + " · " + draft.side + " " + draft.qty + " @ " + fmtPx(draft.price, ccy);
+    }
+
+    const rows = BROKER_PROFILES.map((b) => calculateBrokerFee(b.id, draft.market, draft.side, draft.qty, draft.price, draft.symbol));
+    const supportedRows = rows.filter((r) => r.supported && r.notional > 0);
+    const minFee = supportedRows.length ? Math.min(...supportedRows.map((r) => r.totalFee)) : null;
+
+    clear(tbody);
+    for (const r of rows) {
+      const isSel = r.brokerId === draft.broker;
+      const isBest = r.supported && minFee !== null && Math.abs(r.totalFee - minFee) < 0.005;
+      const nameCell = el("td", {}, [
+        el("span", { class: "b", text: r.brokerName }),
+        isBest ? el("span", { class: "tr-fee-best", text: "最低费用" }) : null,
+        isSel ? el("span", { class: "tr-fee-cur", text: "当前" }) : null,
+      ]);
+
+      const tr = el("tr", { class: isSel ? "sel" : "", dataset: { broker: r.brokerId } }, r.supported ? [
+        nameCell,
+        el("td", { class: "r num", text: fmtCcyAmt(r.commission, ccy, 2) }),
+        el("td", { class: "r num", text: fmtCcyAmt(r.platform, ccy, 2) }),
+        el("td", { class: "r num", text: fmtCcyAmt(r.statutory, ccy, 2) }),
+        el("td", { class: "r num b " + (isBest ? "t-green" : ""), text: fmtCcyAmt(r.totalFee, ccy, 2) }),
+        el("td", { class: "r num muted", text: r.feeBps.toFixed(2) + " bps" }),
+      ] : [
+        nameCell,
+        el("td", { colspan: "5", class: "r tr-fee-na", text: r.reason + "（建议切换至支持该市场的券商）" }),
+      ]);
+      if (r.supported) {
+        tr.addEventListener("click", () => {
+          tState.broker = r.brokerId;
+          invalidatePreflight();
+          renderAll();
+        });
+      }
+      tbody.appendChild(tr);
+    }
+
+    if (bdHost) {
+      clear(bdHost);
+      if (!selectedFee.supported) {
+        bdHost.appendChild(el("div", { class: "t-red xs", text: selectedFee.brokerName + " 不支持 " + draft.market + " 市场直连；请点击上方任意标有「最低费用」的支持券商行切换。" }));
+      } else {
+        bdHost.appendChild(el("div", { class: "tr-bd-head" }, [
+          el("span", { text: "当前选中券商逐项拆分 · " + selectedFee.brokerName }),
+          el("span", { class: "mono t-accent", text: "合计 " + fmtCcyAmt(selectedFee.totalFee, ccy, 2) + " (" + selectedFee.feeBps.toFixed(2) + " bps)" }),
+        ]));
+        const list = el("div", { class: "tr-bd-list" });
+        for (const it of selectedFee.items) {
+          list.appendChild(el("div", { class: "tr-bd-item", title: it.note }, [
+            el("span", { text: it.label }),
+            el("span", { class: "mono b", text: fmtCcyAmt(it.amount, ccy, 2) }),
+          ]));
+        }
+        bdHost.appendChild(list);
+      }
+    }
+  }
+
+  function renderCashGrid() {
+    const host = $("#tr-cash-grid");
+    if (!host) return;
+    clear(host);
+    const activeCcy = ccyForMarket(tState.market);
+    for (const c of SIM_CCYS) {
+      const st = getBucketStats(c);
+      const totPnl = st.unrealPnl + st.realizedPnl;
+      host.appendChild(el("div", { class: "tr-cash-card" + (c === activeCcy ? " is-active" : "") }, [
+        el("div", { class: "tr-cash-k" }, [
+          el("span", { class: "mono b", text: c }),
+          el("span", { class: "mono xs " + Desk.signClass(totPnl), text: "PnL " + fmtSignedCcy(totPnl, c, 2) }),
+        ]),
+        el("div", { class: "tr-cash-v", text: fmtCcyAmt(st.availCash, c, 2) }),
+        el("div", { class: "tr-cash-s", text: "持仓 " + fmtCcyAmt(st.mktVal, c, 0) + (st.reservedCash > 0 ? (" · 挂单冻 " + fmtCcyAmt(st.reservedCash, c, 0)) : "") }),
+      ]));
+    }
+  }
+
+  function renderBlotter() {
+    const oms = tState.oms;
+
+    // 1. Positions
+    const posTbody = $("#tr-pos-tbody");
+    const posCnt = $("#tr-pos-count");
+    if (posCnt) posCnt.textContent = "(" + oms.positions.length + ")";
+    if (posTbody) {
+      clear(posTbody);
+      if (!oms.positions.length) {
+        posTbody.appendChild(el("tr", { class: "tr-empty-row" }, [
+          el("td", { colspan: "8", text: "暂无仿真持仓 · 在上方完成 ① 预检试算 → ② 确认仿真下单 即可建立持仓" }),
+        ]));
+      } else {
+        for (const p of oms.positions) {
+          const q = getRefQuote(p.market, p.symbol);
+          const refPx = Desk.isNum(q.price) ? q.price : p.avgCost;
+          const mktVal = p.qty * refPx;
+          const upnl = p.qty * (refPx - p.avgCost);
+          const upnlPct = p.avgCost > 0 ? ((refPx - p.avgCost) / p.avgCost) * 100 : 0;
+          const bName = (BROKER_BY_ID[p.broker] || {}).name || p.broker;
+          const closeBtn = el("button", {
+            type: "button",
+            class: "btn btn-sm",
+            text: "平仓",
+            disabled: oms.killSwitch,
+            title: oms.killSwitch ? "KILL_SWITCH 熔断状态下禁止平仓发单" : ("以当前参考价一键仿真市价平仓 " + p.symbol),
+          });
+          closeBtn.addEventListener("click", () => closePosition(p.key));
+          posTbody.appendChild(el("tr", { dataset: { posKey: p.key } }, [
+            el("td", {}, [
+              el("span", { class: "mono b", text: p.symbol }),
+              el("span", { class: "tr-mkt-tag", style: "margin-left:5px", text: p.market }),
+            ]),
+            el("td", { text: bName }),
+            el("td", { class: "r num", text: String(p.qty) }),
+            el("td", { class: "r num", text: fmtPx(p.avgCost, p.currency) }),
+            el("td", { class: "r num", text: fmtPx(refPx, p.currency) }),
+            el("td", { class: "r num b", text: fmtCcyAmt(mktVal, p.currency, 2) }),
+            el("td", { class: "r num " + Desk.signClass(upnl), text: fmtSignedCcy(upnl, p.currency, 2) + " (" + Desk.fmtPct(upnlPct, 2, true) + ")" }),
+            el("td", { class: "r" }, [closeBtn]),
+          ]));
+        }
+      }
+    }
+
+    // 2. Open Limit Orders
+    const openTbody = $("#tr-open-tbody");
+    const openCnt = $("#tr-open-count");
+    if (openCnt) openCnt.textContent = "(" + oms.openOrders.length + ")";
+    if (openTbody) {
+      clear(openTbody);
+      if (!oms.openOrders.length) {
+        openTbody.appendChild(el("tr", { class: "tr-empty-row" }, [
+          el("td", { colspan: "7", text: "暂无在途限价挂单 · 试着将买价点「-2% 挂单」提交，观察挂单簿与 KILL_SWITCH 一键全撤" }),
+        ]));
+      } else {
+        for (const o of oms.openOrders) {
+          const bName = (BROKER_BY_ID[o.broker] || {}).name || o.broker;
+          const fillBtn = el("button", { type: "button", class: "btn btn-sm", text: "撮合", title: "按委托限价立即模拟成交" });
+          fillBtn.addEventListener("click", () => fillOpenOrder(o.orderId));
+          const cxlBtn = el("button", { type: "button", class: "btn btn-sm", text: "撤单", title: "撤销该挂单并解冻资金/持仓" });
+          cxlBtn.addEventListener("click", () => cancelOpenOrder(o.orderId));
+          openTbody.appendChild(el("tr", { dataset: { orderId: o.orderId } }, [
+            el("td", { class: "mono xs", text: o.orderId }),
+            el("td", { text: bName }),
+            el("td", {}, [el("span", { class: "mono b", text: o.symbol }), el("span", { class: "muted xs", text: " " + o.market })]),
+            el("td", {}, [
+              el("span", { class: "act-pill " + (o.side === "BUY" ? "act-buy" : "act-sell"), text: o.side }),
+              el("span", { class: "muted xs", text: " " + o.orderType }),
+            ]),
+            el("td", { class: "r num", text: fmtPx(o.limitPrice, o.currency) }),
+            el("td", { class: "r num", text: String(o.qty) }),
+            el("td", { class: "r" }, [
+              el("span", { class: "tr-inline", style: "justify-content:flex-end" }, [fillBtn, cxlBtn]),
+            ]),
+          ]));
+        }
+      }
+    }
+
+    // 3. Fills
+    const fillsTbody = $("#tr-fills-tbody");
+    const fillsCnt = $("#tr-fills-count");
+    if (fillsCnt) fillsCnt.textContent = "(" + oms.fills.length + ")";
+    if (fillsTbody) {
+      clear(fillsTbody);
+      if (!oms.fills.length) {
+        fillsTbody.appendChild(el("tr", { class: "tr-empty-row" }, [
+          el("td", { colspan: "10", text: "暂无仿真成交记录" }),
+        ]));
+      } else {
+        for (const f of oms.fills) {
+          const breakdownTxt = "佣 " + fmtCcyAmt(f.commission, f.currency, 2)
+            + " · 台 " + fmtCcyAmt(f.platform, f.currency, 2)
+            + " · 规/税 " + fmtCcyAmt(f.statutory, f.currency, 2);
+          fillsTbody.appendChild(el("tr", {}, [
+            el("td", { class: "mono xs", text: f.fillId }),
+            el("td", { class: "mono xs muted", text: f.filledAt }),
+            el("td", { text: f.brokerName }),
+            el("td", {}, [el("span", { class: "mono b", text: f.symbol }), el("span", { class: "muted xs", text: " " + f.market })]),
+            el("td", {}, [el("span", { class: "act-pill " + (f.side === "BUY" ? "act-buy" : "act-sell"), text: f.side })]),
+            el("td", { class: "r num", text: fmtPx(f.price, f.currency) }),
+            el("td", { class: "r num", text: String(f.qty) }),
+            el("td", { class: "r num", text: fmtCcyAmt(f.notional, f.currency, 2) }),
+            el("td", { class: "mono xs muted", text: breakdownTxt }),
+            el("td", { class: "r num b", text: fmtCcyAmt(f.totalFee, f.currency, 2) + " (" + f.feeBps.toFixed(1) + "bp)" }),
+          ]));
+        }
+      }
+    }
+  }
+
+  function renderAll() {
+    renderBanner();
+    renderBrokerCards();
+    renderTicketAndFirewall();
+    renderCashGrid();
+    renderBlotter();
+  }
+
+  function runPreflight() {
+    const q = getRefQuote(tState.market, tState.symbol);
+    const refPx = Desk.isNum(q.price) && q.price > 0 ? q.price : (tState.price || 1);
+    const effPx = tState.orderType === "MARKET" ? refPx : (Number(tState.price) || 0);
+    const draft = {
+      broker: tState.broker,
+      market: tState.market,
+      symbol: tState.symbol,
+      side: tState.side,
+      orderType: tState.orderType,
+      price: effPx,
+      qty: Number(tState.qty) || 0,
+    };
+    const fee = calculateBrokerFee(draft.broker, draft.market, draft.side, draft.qty, effPx, draft.symbol);
+    const fw = evaluate7Gates(draft, fee);
+    const sig = draftSignature();
+    const digest = sha256PureJs(sig + "|" + fee.totalFee.toFixed(2)).slice(0, 16);
+    tState.preflight = { signature: sig, passed: fw.passed, digest, draft, fee, fw };
+
+    const confirmBtn = $("#tr-confirm-btn");
+    const confirmBox = $("#tr-confirm-box");
+    if (confirmBtn) confirmBtn.disabled = !fw.passed;
+    if (confirmBox) {
+      confirmBox.hidden = false;
+      confirmBox.classList.toggle("is-blocked", !fw.passed);
+      clear(confirmBox);
+      if (fw.passed) {
+        const execMode = draft.orderType === "MARKET"
+          ? "市价即时模拟成交"
+          : ((draft.side === "BUY" ? effPx >= refPx - 1e-9 : effPx <= refPx + 1e-9) ? "触价立即模拟成交" : "被动挂入在途限价簿");
+        confirmBox.appendChild(el("div", {}, [
+          el("strong", { text: "✓ 第 ① 步预检通过 (7/7 门禁全绿) · 预检摘要 " }),
+          el("code", { class: "mono", text: "PF-" + digest }),
+        ]));
+        confirmBox.appendChild(el("div", {
+          class: "muted",
+          text: (BROKER_BY_ID[draft.broker] || {}).name + " · " + draft.side + " " + draft.qty + " " + draft.symbol
+            + " (" + draft.market + ") @ " + fmtPx(effPx, fw.ccy)
+            + " · 预估总费 " + fmtCcyAmt(fee.totalFee, fw.ccy, 2) + " (" + fee.feeBps.toFixed(2) + " bps) · 预计模式: " + execMode
+            + "。请点击「② 确认仿真下单」完成模拟提交。",
+        }));
+      } else {
+        const failedNames = fw.gates.filter((g) => !g.ok).map((g) => g.id + " " + g.name + " (" + g.sub + ")").join("；");
+        confirmBox.appendChild(el("strong", { text: "✗ 第 ① 步预检未通过，已拦截提交：" }));
+        confirmBox.appendChild(el("div", { text: failedNames }));
+      }
+    }
+    renderTicketAndFirewall();
+  }
+
+  function applyFillToOms(orderInfo, execPrice, fee) {
+    const oms = tState.oms;
+    const ccy = fee.currency;
+    const notional = execPrice * orderInfo.qty;
+    const key = posKeyOf(orderInfo.broker, orderInfo.market, orderInfo.symbol);
+    let pos = oms.positions.find((p) => p.key === key);
+
+    if (orderInfo.side === "BUY") {
+      const totalCost = notional + fee.totalFee;
+      if (orderInfo.reservedCash != null) {
+        // Refund unused reservation if any
+        oms.cash[ccy] = roundMoney((oms.cash[ccy] || 0) + (orderInfo.reservedCash - totalCost), 2);
+      } else {
+        oms.cash[ccy] = roundMoney((oms.cash[ccy] || 0) - totalCost, 2);
+      }
+      if (pos) {
+        const newQty = roundMoney(pos.qty + orderInfo.qty, 6);
+        pos.avgCost = ((pos.qty * pos.avgCost) + notional) / newQty;
+        pos.qty = newQty;
+      } else {
+        oms.positions.push({
+          key,
+          broker: orderInfo.broker,
+          market: orderInfo.market,
+          symbol: orderInfo.symbol,
+          currency: ccy,
+          qty: orderInfo.qty,
+          avgCost: execPrice,
+        });
+      }
+    } else {
+      const proceeds = notional - fee.totalFee;
+      oms.cash[ccy] = roundMoney((oms.cash[ccy] || 0) + proceeds, 2);
+      if (pos) {
+        const pnl = (execPrice - pos.avgCost) * orderInfo.qty - fee.totalFee;
+        oms.realizedPnl[ccy] = roundMoney((oms.realizedPnl[ccy] || 0) + pnl, 2);
+        pos.qty = roundMoney(pos.qty - orderInfo.qty, 6);
+        if (pos.qty <= 1e-6) {
+          oms.positions = oms.positions.filter((p) => p.key !== key);
+        }
+      }
+    }
+
+    const fillId = "SIMF-" + String(oms.nextFillSeq++).padStart(4, "0");
+    oms.fills.unshift({
+      fillId,
+      orderId: orderInfo.orderId,
+      filledAt: fmtTickHMS(Date.now()),
+      broker: orderInfo.broker,
+      brokerName: (BROKER_BY_ID[orderInfo.broker] || {}).name || orderInfo.broker,
+      market: orderInfo.market,
+      symbol: orderInfo.symbol,
+      currency: ccy,
+      side: orderInfo.side,
+      orderType: orderInfo.orderType,
+      price: execPrice,
+      qty: orderInfo.qty,
+      notional: roundMoney(notional, 2),
+      commission: fee.commission,
+      platform: fee.platform,
+      statutory: fee.statutory,
+      totalFee: fee.totalFee,
+      feeBps: fee.feeBps,
+    });
+    if (oms.fills.length > 100) oms.fills.length = 100;
+    return fillId;
+  }
+
+  function confirmOrder() {
+    if (tState.oms.killSwitch) {
+      Desk.toast("KILL_SWITCH 已触发，仿真下单被防火墙拦截", "err");
+      invalidatePreflight();
+      renderAll();
+      return;
+    }
+    if (!tState.preflight || !tState.preflight.passed || tState.preflight.signature !== draftSignature()) {
+      Desk.toast("委托参数已变更或尚未预检，请先点击「① 预检试算」", "warn");
+      invalidatePreflight();
+      return;
+    }
+
+    const { draft, fw } = tState.preflight;
+    const oms = tState.oms;
+    const orderId = "SIMO-" + String(oms.nextOrderSeq++).padStart(4, "0");
+    const isMarket = draft.orderType === "MARKET";
+    const marketable = isMarket || (draft.side === "BUY" ? (draft.price >= fw.refPx - 1e-9) : (draft.price <= fw.refPx + 1e-9));
+
+    if (marketable) {
+      const slipMult = isMarket ? (draft.side === "BUY" ? (1 + SIM_FIREWALL_CFG.marketSlippageBps / 10000) : (1 - SIM_FIREWALL_CFG.marketSlippageBps / 10000)) : 1;
+      const fillPx = isMarket ? roundMoney(fw.refPx * slipMult, fw.refPx >= 10 ? 2 : 4) : draft.price;
+      const finalFee = calculateBrokerFee(draft.broker, draft.market, draft.side, draft.qty, fillPx, draft.symbol);
+      const fillId = applyFillToOms({
+        orderId,
+        broker: draft.broker,
+        market: draft.market,
+        symbol: draft.symbol,
+        side: draft.side,
+        orderType: draft.orderType,
+        qty: draft.qty,
+      }, fillPx, finalFee);
+      saveOmsState();
+      invalidatePreflight();
+      renderAll();
+      Desk.toast("仿真成交 " + fillId + "：" + draft.side + " " + draft.qty + " " + draft.symbol + " @ " + fmtPx(fillPx, finalFee.currency) + "（费 " + fmtCcyAmt(finalFee.totalFee, finalFee.currency, 2) + "）", "ok");
+    } else {
+      const estFee = calculateBrokerFee(draft.broker, draft.market, draft.side, draft.qty, draft.price, draft.symbol);
+      const reservedCash = draft.side === "BUY" ? roundMoney(draft.price * draft.qty + estFee.totalFee, 2) : 0;
+      if (reservedCash > 0) {
+        oms.cash[estFee.currency] = roundMoney((oms.cash[estFee.currency] || 0) - reservedCash, 2);
+      }
+      oms.openOrders.unshift({
+        orderId,
+        createdAt: fmtTickHMS(Date.now()),
+        broker: draft.broker,
+        market: draft.market,
+        symbol: draft.symbol,
+        currency: estFee.currency,
+        side: draft.side,
+        orderType: draft.orderType,
+        limitPrice: draft.price,
+        qty: draft.qty,
+        reservedCash,
+        estFee: estFee.totalFee,
+        status: "WORKING",
+      });
+      saveOmsState();
+      invalidatePreflight();
+      renderAll();
+      Desk.toast("已挂入仿真限价簿 " + orderId + "：" + draft.side + " " + draft.qty + " " + draft.symbol + " @ " + fmtPx(draft.price, estFee.currency), "info");
+    }
+  }
+
+  function closePosition(posKey) {
+    if (tState.oms.killSwitch) {
+      Desk.toast("KILL_SWITCH 已触发，禁止一键平仓发单", "err");
+      return;
+    }
+    const pos = tState.oms.positions.find((p) => p.key === posKey);
+    if (!pos) return;
+    const lockedSell = reservedSellQty(pos.broker, pos.market, pos.symbol);
+    const closeQty = roundMoney(pos.qty - lockedSell, 6);
+    if (closeQty <= 0) {
+      Desk.toast("该持仓已全部被在途卖单锁定，请先撤单", "warn");
+      return;
+    }
+    const q = getRefQuote(pos.market, pos.symbol);
+    const refPx = Desk.isNum(q.price) && q.price > 0 ? q.price : pos.avgCost;
+    const fillPx = roundMoney(refPx * (1 - SIM_FIREWALL_CFG.marketSlippageBps / 10000), refPx >= 10 ? 2 : 4);
+    const fee = calculateBrokerFee(pos.broker, pos.market, "SELL", closeQty, fillPx, pos.symbol);
+    const orderId = "SIMO-" + String(tState.oms.nextOrderSeq++).padStart(4, "0");
+    const fillId = applyFillToOms({
+      orderId,
+      broker: pos.broker,
+      market: pos.market,
+      symbol: pos.symbol,
+      side: "SELL",
+      orderType: "MARKET",
+      qty: closeQty,
+    }, fillPx, fee);
+    saveOmsState();
+    invalidatePreflight();
+    renderAll();
+    Desk.toast("一键仿真平仓 " + fillId + "：SELL " + closeQty + " " + pos.symbol + " @ " + fmtPx(fillPx, fee.currency), "ok");
+  }
+
+  function cancelOpenOrder(orderId) {
+    const oms = tState.oms;
+    const idx = oms.openOrders.findIndex((o) => o.orderId === orderId);
+    if (idx < 0) return;
+    const [o] = oms.openOrders.splice(idx, 1);
+    if (o.side === "BUY" && o.reservedCash > 0) {
+      oms.cash[o.currency] = roundMoney((oms.cash[o.currency] || 0) + o.reservedCash, 2);
+    }
+    saveOmsState();
+    invalidatePreflight();
+    renderAll();
+    Desk.toast("已撤销仿真挂单 " + o.orderId + "（冻结资金/持仓已释放）", "info");
+  }
+
+  function fillOpenOrder(orderId) {
+    if (tState.oms.killSwitch) {
+      Desk.toast("KILL_SWITCH 已触发，暂停挂单撮合", "err");
+      return;
+    }
+    const oms = tState.oms;
+    const idx = oms.openOrders.findIndex((o) => o.orderId === orderId);
+    if (idx < 0) return;
+    const [o] = oms.openOrders.splice(idx, 1);
+    const fee = calculateBrokerFee(o.broker, o.market, o.side, o.qty, o.limitPrice, o.symbol);
+    const fillId = applyFillToOms(o, o.limitPrice, fee);
+    saveOmsState();
+    invalidatePreflight();
+    renderAll();
+    Desk.toast("挂单模拟撮合成交 " + fillId + "：" + o.side + " " + o.qty + " " + o.symbol + " @ " + fmtPx(o.limitPrice, o.currency), "ok");
+  }
+
+  function toggleKillSwitch() {
+    const oms = tState.oms;
+    if (!oms.killSwitch) {
+      oms.killSwitch = true;
+      const nOpen = oms.openOrders.length;
+      for (const o of oms.openOrders) {
+        if (o.side === "BUY" && o.reservedCash > 0) {
+          oms.cash[o.currency] = roundMoney((oms.cash[o.currency] || 0) + o.reservedCash, 2);
+        }
+      }
+      oms.openOrders = [];
+      saveOmsState();
+      invalidatePreflight();
+      renderAll();
+      Desk.toast("🛑 SIM KILL_SWITCH 已触发：撤销 " + nOpen + " 笔在途挂单并锁定新单提交", "err");
+    } else {
+      oms.killSwitch = false;
+      saveOmsState();
+      invalidatePreflight();
+      renderAll();
+      Desk.toast("🔓 SIM KILL_SWITCH 已解除，恢复仿真下单测试", "ok");
+    }
+  }
+
+  function resetSimAccount() {
+    tState.oms = defaultOmsState();
+    saveOmsState();
+    invalidatePreflight();
+    renderAll();
+    Desk.toast("已重置多币种仿真账本与初始资金", "info");
+  }
+
+  Trade.openFromMarket = function (aq) {
+    let mkt = (aq && aq.market) || "US";
+    let sym = (aq && aq.symbol) || "";
+    let px = aq && Desk.isNum(aq.price) ? aq.price : null;
+    if (!TRADE_MARKETS.includes(mkt)) {
+      const mapped = MACRO_TO_TRADABLE[sym] || { market: "US", symbol: "SPY" };
+      mkt = mapped.market;
+      sym = mapped.symbol;
+      px = null;
+      Desk.toast("宏观指数不可直接下单，已自动映射至可交易标的 " + sym + " (" + mkt + ")", "info");
+    }
+    const q = getRefQuote(mkt, sym);
+    tState.market = mkt;
+    tState.symbol = q.symbol || sym || MARKET_META[mkt].defaults[0];
+    tState.price = px !== null && px > 0 ? px : (q.price || 100);
+    tState.qty = defaultQtyForMarket(mkt);
+    tState.side = "BUY";
+    tState.orderType = "LIMIT";
+    const curB = BROKER_BY_ID[tState.broker];
+    if (!curB || !curB.markets.includes(mkt)) {
+      const fallback = mkt === "SG" ? "usmart_sg" : "ibkr";
+      tState.broker = fallback;
+      Desk.toast("已自动切换至支持 " + mkt + " 的券商配置：" + BROKER_BY_ID[fallback].name, "info");
+    }
+    invalidatePreflight();
+    renderAll();
+  };
+
+  Trade.init = function () {
+    const brokerSel = $("#tr-broker");
+    const mktSel = $("#tr-market");
+    const symInp = $("#tr-symbol");
+    const ordSel = $("#tr-ord-type");
+    const pxInp = $("#tr-price");
+    const qtyInp = $("#tr-qty");
+
+    if (brokerSel) {
+      brokerSel.addEventListener("change", () => {
+        tState.broker = brokerSel.value;
+        invalidatePreflight();
+        renderAll();
+      });
+    }
+    if (mktSel) {
+      mktSel.addEventListener("change", () => {
+        const nextMkt = TRADE_MARKETS.includes(mktSel.value) ? mktSel.value : "US";
+        tState.market = nextMkt;
+        const defSym = MARKET_META[nextMkt].defaults[0];
+        const q = getRefQuote(nextMkt, defSym);
+        tState.symbol = defSym;
+        tState.price = q.price || 100;
+        tState.qty = defaultQtyForMarket(nextMkt);
+        const curB = BROKER_BY_ID[tState.broker];
+        if (!curB || !curB.markets.includes(nextMkt)) {
+          tState.broker = nextMkt === "SG" ? "usmart_sg" : "ibkr";
+        }
+        invalidatePreflight();
+        renderAll();
+      });
+    }
+    if (symInp) {
+      const onSymCommit = () => {
+        const clean = String(symInp.value || "").trim().toUpperCase();
+        if (!clean || !/^[A-Za-z0-9._-]{1,24}$/.test(clean)) return;
+        tState.symbol = clean;
+        const q = getRefQuote(tState.market, clean);
+        if (Desk.isNum(q.price) && q.price > 0) tState.price = q.price;
+        invalidatePreflight();
+        renderAll();
+      };
+      symInp.addEventListener("change", onSymCommit);
+      symInp.addEventListener("blur", onSymCommit);
+    }
+    const syncPxBtn = $("#tr-sync-px");
+    if (syncPxBtn) {
+      syncPxBtn.addEventListener("click", () => {
+        const q = getRefQuote(tState.market, tState.symbol);
+        if (Desk.isNum(q.price) && q.price > 0) {
+          tState.price = q.price;
+          invalidatePreflight();
+          renderAll();
+          Desk.toast("已同步 " + tState.symbol + " 参考价 " + fmtPx(q.price, ccyForMarket(tState.market)), "ok");
+        }
+      });
+    }
+    const gotoMktBtn = $("#tr-goto-mkt");
+    if (gotoMktBtn) {
+      gotoMktBtn.addEventListener("click", () => {
+        if (Desk.Market && Desk.Market.openSymbol) Desk.Market.openSymbol(tState.market, tState.symbol);
+      });
+    }
+    for (const b of $$("#tr-side-seg button[data-side]")) {
+      b.addEventListener("click", () => {
+        tState.side = b.dataset.side === "SELL" ? "SELL" : "BUY";
+        invalidatePreflight();
+        renderAll();
+      });
+    }
+    if (ordSel) {
+      ordSel.addEventListener("change", () => {
+        tState.orderType = ordSel.value;
+        invalidatePreflight();
+        renderAll();
+      });
+    }
+    if (pxInp) {
+      pxInp.addEventListener("input", () => {
+        const v = parseFloat(pxInp.value);
+        tState.price = Number.isFinite(v) && v >= 0 ? v : 0;
+        invalidatePreflight();
+        renderTicketAndFirewall();
+      });
+    }
+    for (const b of $$("#tr-px-chips button[data-px-adj]")) {
+      b.addEventListener("click", () => {
+        const adj = parseFloat(b.dataset.pxAdj) || 0;
+        const q = getRefQuote(tState.market, tState.symbol);
+        const base = Desk.isNum(q.price) && q.price > 0 ? q.price : (tState.price || 1);
+        const dec = base >= 10 ? 2 : 4;
+        tState.price = roundMoney(base * (1 + adj), dec);
+        if (tState.orderType === "MARKET") tState.orderType = "LIMIT";
+        invalidatePreflight();
+        renderAll();
+      });
+    }
+    if (qtyInp) {
+      qtyInp.addEventListener("input", () => {
+        const v = parseFloat(qtyInp.value);
+        tState.qty = Number.isFinite(v) && v >= 0 ? v : 0;
+        invalidatePreflight();
+        renderTicketAndFirewall();
+      });
+    }
+
+    const pfBtn = $("#tr-preflight-btn");
+    if (pfBtn) pfBtn.addEventListener("click", runPreflight);
+    const cfBtn = $("#tr-confirm-btn");
+    if (cfBtn) cfBtn.addEventListener("click", confirmOrder);
+    const killBtn = $("#tr-kill-btn");
+    if (killBtn) killBtn.addEventListener("click", toggleKillSwitch);
+    const resetBtn = $("#tr-reset-btn");
+    if (resetBtn) resetBtn.addEventListener("click", resetSimAccount);
+
+    Desk.on("ws:changed", (ws) => {
+      if (ws === "trade") renderAll();
+    });
+    Desk.on("market:changed", () => {
+      if (Desk.state.activeWs === "trade") renderAll();
+    });
+
+    // Sync initial default price from WS4 deterministic snapshot
+    const initQ = getRefQuote(tState.market, tState.symbol);
+    if (Desk.isNum(initQ.price) && initQ.price > 0) tState.price = initQ.price;
+    renderAll();
+  };
+  })();
+
+  /* =========================================================================
      Boot
      ========================================================================= */
   async function reloadTruth() {
@@ -7899,7 +9715,15 @@ tr:hover .go { color: var(--accent-2); }
         }
       }
     }
-    Desk.Shell.switchWs(h === "paper" || h === "research" || h === "market" ? h : "command", { noHash: true });
+    if (h === "trade" && parts[1]) {
+      const sp = new URLSearchParams(parts[1]);
+      const qMkt = (sp.get("mkt") || "").toUpperCase();
+      const qSym = (sp.get("sym") || "").trim().toUpperCase();
+      if (TRADE_MARKETS.includes(qMkt) && Desk.Trade && Desk.Trade.openFromMarket) {
+        Desk.Trade.openFromMarket({ market: qMkt, symbol: qSym || MARKET_META[qMkt].defaults[0] });
+      }
+    }
+    Desk.Shell.switchWs(h === "paper" || h === "research" || h === "market" || h === "trade" ? h : "command", { noHash: true });
   }
 
   function boot() {
@@ -7909,6 +9733,7 @@ tr:hover .go { color: var(--accent-2); }
     Desk.WS2Ops.init();
     Desk.WS3.init();
     Desk.Market.init();
+    Desk.Trade.init();
     Desk.on("truth:reload", () => reloadTruth());
     Desk.on("audit:reload", () => reloadAuditMini());
     window.addEventListener("hashchange", applyHashRoute);
