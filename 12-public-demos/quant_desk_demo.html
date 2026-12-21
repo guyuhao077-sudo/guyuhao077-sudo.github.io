@@ -987,6 +987,7 @@ tr:hover .go { color: var(--accent-2); }
           <button type="button" data-mkt="US">美股 US</button>
           <button type="button" data-mkt="HK">港股 HK</button>
           <button type="button" data-mkt="CN">A股 CN</button>
+          <button type="button" data-mkt="MACRO">指数/宏观 MACRO</button>
         </div>
         <span id="mkt-session-pill" class="mkt-pill mp-offline">○ 纯静态脱敏快照 · 点击开启秒级 WS 实时流</span>
         <span id="mkt-proxy-pill" class="mkt-pill mp-live mkt-proxy-pill" hidden title="只读 Cloudflare Worker 股票代理已启用（点击展开代理面板）">● 美/港/A 股代理已连通 · CF EDGE</span>
@@ -5741,6 +5742,7 @@ tr:hover .go { color: var(--accent-2); }
     US:     { label_zh: "美股 US",          currency: "USD", defaults: ["SPY", "QQQ", "NVDA", "AAPL", "MSFT", "TSLA", "META", "AMZN", "GOOGL", "AVGO", "TLT", "GLDM"], placeholder: "添加代码 (如 AMD / TSM)" },
     HK:     { label_zh: "港股 HK",          currency: "HKD", defaults: ["0700.HK", "9988.HK", "3690.HK", "1810.HK", "1211.HK", "9618.HK"], placeholder: "添加代码 (如 9999.HK)" },
     CN:     { label_zh: "A股 CN",           currency: "CNY", defaults: ["600519.SS", "300750.SZ", "000858.SZ", "601318.SS", "600036.SS", "002594.SZ"], placeholder: "添加代码 (如 000001.SZ)" },
+    MACRO:  { label_zh: "指数/宏观 MACRO",  currency: "USD", defaults: ["^GSPC", "^NDX", "^VIX", "^TNX", "GC=F", "DX-Y.NYB", "^FTSE", "^N225", "^HSI", "^AXJO", "000001.SS"], placeholder: "添加代码 (如 ^DJI / CL=F)" },
   };
 
   const RANGE_SPEC = {
@@ -5783,11 +5785,24 @@ tr:hover .go { color: var(--accent-2); }
     "601318.SS": { name_zh: "中国平安",       ccy: "CNY", base: 54.30,    vol: 0.015, avgVol: 56000000 },
     "600036.SS": { name_zh: "招商银行",       ccy: "CNY", base: 38.90,    vol: 0.014, avgVol: 68000000 },
     "002594.SZ": { name_zh: "比亚迪 A股",     ccy: "CNY", base: 282.50,   vol: 0.021, avgVol: 15600000 },
+    "^GSPC":     { name_zh: "标普 500 指数",  ccy: "PTS", base: 6042.50,  vol: 0.009, avgVol: 3800000000 },
+    "^NDX":      { name_zh: "纳斯达克 100",   ccy: "PTS", base: 21488.20, vol: 0.012, avgVol: 1600000000 },
+    "^VIX":      { name_zh: "恐慌指数 VIX",   ccy: "PTS", base: 14.62,    vol: 0.048, avgVol: 0 },
+    "^TNX":      { name_zh: "10年美债收益率", ccy: "PCT", base: 4.382,    vol: 0.014, avgVol: 0 },
+    "GC=F":      { name_zh: "COMEX 黄金期货", ccy: "USD", base: 2684.40,  vol: 0.009, avgVol: 185000 },
+    "DX-Y.NYB":  { name_zh: "美元指数 DXY",   ccy: "PTS", base: 106.42,   vol: 0.004, avgVol: 0 },
+    "^FTSE":     { name_zh: "英国富时 100",   ccy: "GBP", base: 8420.00,  vol: 0.008, avgVol: 620000000 },
+    "^N225":     { name_zh: "日经 225 指数",  ccy: "JPY", base: 39480.00, vol: 0.012, avgVol: 950000000 },
+    "^HSI":      { name_zh: "香港恒生指数",   ccy: "HKD", base: 20450.00, vol: 0.015, avgVol: 2100000000 },
+    "^AXJO":     { name_zh: "澳洲 ASX 200",   ccy: "AUD", base: 8340.00,  vol: 0.008, avgVol: 480000000 },
+    "000001.SS": { name_zh: "上证综指 SSE",   ccy: "CNY", base: 3380.00,  vol: 0.011, avgVol: 32000000000 },
   };
 
   const mState = {
     market: "CRYPTO",
     symbol: "BTC-USD",
+    routeSymbol: "",
+    routeSymbolMarket: "",
     range: "1m",
     chartType: "candle",
     quotes: [],
@@ -5855,7 +5870,8 @@ tr:hover .go { color: var(--accent-2); }
   function getMarketSymbols(market) {
     const def = (MARKET_META[market] && MARKET_META[market].defaults) || [];
     const custom = getCustomList(market);
-    return Array.from(new Set([...def, ...custom]));
+    const extra = (mState.routeSymbol && mState.routeSymbolMarket === market) ? [mState.routeSymbol] : [];
+    return Array.from(new Set([...extra, ...def, ...custom]));
   }
 
   function isPublicHttpsOrigin() {
@@ -5964,13 +5980,18 @@ tr:hover .go { color: var(--accent-2); }
 
   function curPrefix(ccy) {
     if (ccy === "HKD") return "HK$";
-    if (ccy === "CNY") return "¥";
+    if (ccy === "CNY" || ccy === "JPY") return "¥";
+    if (ccy === "GBP") return "£";
+    if (ccy === "AUD") return "A$";
+    if (ccy === "PTS" || ccy === "PCT") return "";
     return "$";
   }
   function fmtPx(v, ccy) {
     if (!Desk.isNum(v)) return "—";
-    const dec = Math.abs(v) >= 10 ? 2 : 4;
-    return curPrefix(ccy) + v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const dec = ccy === "PCT" ? 3 : (Math.abs(v) >= 10 ? 2 : 4);
+    const body = v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    if (ccy === "PCT") return body + "%";
+    return curPrefix(ccy) + body;
   }
   function fmtVol(v) {
     if (!Desk.isNum(v) || v <= 0) return "—";
@@ -6297,18 +6318,22 @@ tr:hover .go { color: var(--accent-2); }
     const dayLow = numOrNull(data.day_low ?? data.dayLow ?? quoteObj.day_low ?? metaObj.regularMarketDayLow ?? (lastBar ? lastBar.low : px));
     const vol = numOrNull(data.volume ?? quoteObj.volume ?? metaObj.regularMarketVolume ?? (lastBar ? lastBar.volume : 0));
 
+    const catCcy = SYMBOL_CATALOG[sym] ? SYMBOL_CATALOG[sym].ccy : null;
+    const outCcy = (catCcy === "PTS" || catCcy === "PCT") ? catCcy : (data.currency || metaObj.currency || meta.ccy);
+    const outDec = outCcy === "PCT" ? 3 : dec;
+
     const quote = {
       symbol: sym,
       name_zh: SYMBOL_CATALOG[sym] ? SYMBOL_CATALOG[sym].name_zh : (data.name || metaObj.shortName || meta.name_zh),
       market,
-      currency: data.currency || metaObj.currency || meta.ccy,
-      price: +px.toFixed(dec),
-      prev_close: +prevClose.toFixed(dec),
+      currency: outCcy,
+      price: +px.toFixed(outDec),
+      prev_close: +prevClose.toFixed(outDec),
       prev_close_from_bars: prevFromBars,
-      change: +change.toFixed(dec),
+      change: +change.toFixed(outDec),
       change_pct: +changePct.toFixed(2),
-      day_high: +(dayHigh !== null ? dayHigh : px).toFixed(dec),
-      day_low: +(dayLow !== null ? dayLow : px).toFixed(dec),
+      day_high: +(dayHigh !== null ? dayHigh : px).toFixed(outDec),
+      day_low: +(dayLow !== null ? dayLow : px).toFixed(outDec),
       volume: vol !== null && vol >= 0 ? Math.round(vol) : 0,
       best_bid: null,
       best_ask: null,
@@ -7427,6 +7452,10 @@ tr:hover .go { color: var(--accent-2); }
     const m = MARKET_META[market] ? market : "CRYPTO";
     const prevMarket = mState.market;
     mState.market = m;
+    if (m !== mState.routeSymbolMarket) {
+      mState.routeSymbol = "";
+      mState.routeSymbolMarket = "";
+    }
     mState.hoverIdx = null;
     // Default timeframe: 1m for CRYPTO, 5m when equity proxy is active else 1d for static snapshots
     if (m !== prevMarket) {
@@ -7844,18 +7873,27 @@ tr:hover .go { color: var(--accent-2); }
     if (h === "market" && parts[1]) {
       const sp = new URLSearchParams(parts[1]);
       const qMkt = (sp.get("mkt") || "").toUpperCase();
-      const qSym = (sp.get("sym") || "").toUpperCase();
+      const qSym = (sp.get("sym") || "").trim().toUpperCase();
       if (MARKET_META[qMkt]) {
         mState.market = qMkt;
         mState.range = qMkt === "CRYPTO" ? "1m" : (mState.equityProxyUrl ? "5m" : "1d");
-        if (qSym) mState.symbol = qSym;
+        if (qSym && /^[A-Za-z0-9._^=-]{1,24}$/.test(qSym)) {
+          mState.symbol = qSym;
+          mState.routeSymbol = qSym;
+          mState.routeSymbolMarket = qMkt;
+        } else {
+          mState.routeSymbol = "";
+          mState.routeSymbolMarket = "";
+        }
         const seg = $("#mkt-seg");
         if (seg) seg.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.mkt === qMkt));
         const rSeg = $("#mkt-range");
         if (rSeg) rSeg.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.rng === mState.range));
         if (mState.initialized) {
           loadStaticMarketView();
-          if (qMkt !== "CRYPTO" && mState.equityProxyUrl) {
+          if (qMkt === "CRYPTO" && (mState.userWantedLive || window.location.protocol === "https:") && mState.wsState === "disconnected" && !mState.fetchingLive) {
+            startCryptoLiveStream({ userInitiated: false });
+          } else if (qMkt !== "CRYPTO" && mState.equityProxyUrl) {
             refreshEquityProxyMarket({ userInitiated: false });
           }
         }

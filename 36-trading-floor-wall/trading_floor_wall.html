@@ -250,6 +250,17 @@
       background: var(--qs-surface-hover);
       text-decoration: none;
     }
+    .back-link--market {
+      border-color: var(--qs-line-focus);
+      background: var(--qs-accent-soft);
+      color: var(--qs-accent);
+      font-weight: 600;
+    }
+    .back-link--market:hover {
+      border-color: var(--qs-accent);
+      background: var(--qs-accent);
+      color: #ffffff;
+    }
 
     .mod-tag {
       display: inline-flex;
@@ -288,6 +299,12 @@
       text-transform: uppercase;
       color: var(--qs-text-3);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    @media (max-width: 1560px) {
+      .wall-subtitle { display: none; }
     }
 
     .feed-status-pill {
@@ -442,12 +459,43 @@
       min-height: 0;
       position: relative;
       overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
+    }
+    .ex-card:hover,
+    .ex-card:focus-visible {
+      border-color: var(--qs-accent);
+      background: var(--qs-surface-hover);
+      outline: none;
+      text-decoration: none;
     }
     .ex-card[data-status="OPEN"] {
       border-color: var(--qs-bull-line);
     }
+    .ex-card[data-status="OPEN"]:hover,
+    .ex-card[data-status="OPEN"]:focus-visible {
+      border-color: var(--qs-accent);
+    }
     .ex-card[data-status="LUNCH"] {
       border-color: var(--qs-warn-line);
+    }
+    .ex-card[data-status="LUNCH"]:hover,
+    .ex-card[data-status="LUNCH"]:focus-visible {
+      border-color: var(--qs-accent);
+    }
+    .ex-jump {
+      font: 600 9.5px / 1 var(--qs-font-mono);
+      color: var(--qs-accent);
+      opacity: 0.72;
+      white-space: nowrap;
+      transition: opacity 120ms ease, transform 120ms ease;
+    }
+    .ex-card:hover .ex-jump,
+    .ex-card:focus-visible .ex-jump {
+      opacity: 1;
+      transform: translate(1px, -1px);
     }
 
     .ex-top {
@@ -639,6 +687,47 @@
       white-space: nowrap;
       flex: none;
     }
+    .panel-head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+    }
+    .panel-action-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 5px;
+      border: 1px solid var(--qs-line-2);
+      background: var(--qs-surface-2);
+      color: var(--qs-text-2);
+      font: 600 10px / 1 var(--qs-font-mono);
+      text-decoration: none;
+      white-space: nowrap;
+      flex: none;
+      transition: border-color 120ms, color 120ms, background-color 120ms;
+    }
+    .panel-action-link:hover,
+    .panel-action-link:focus-visible {
+      border-color: var(--qs-accent);
+      background: var(--qs-accent-soft);
+      color: var(--qs-accent);
+      text-decoration: none;
+      outline: none;
+    }
+    .panel-action-link--primary {
+      border-color: var(--qs-line-focus);
+      background: var(--qs-accent-soft);
+      color: var(--qs-accent);
+    }
+    .panel-action-link--primary:hover,
+    .panel-action-link--primary:focus-visible {
+      border-color: var(--qs-accent);
+      background: var(--qs-accent);
+      color: #ffffff;
+    }
 
     /* L2 KPI Strip */
     .l2-kpi-strip {
@@ -656,6 +745,24 @@
       flex-direction: column;
       gap: 2px;
       min-width: 0;
+    }
+    .l2-stat--link {
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 2px 6px;
+      margin: -2px -6px;
+      transition: background-color 120ms ease;
+    }
+    .l2-stat--link:hover,
+    .l2-stat--link:focus-visible {
+      background: var(--qs-surface-hover);
+      text-decoration: none;
+      outline: none;
+    }
+    .l2-stat--link:hover .l2-stat-lbl {
+      color: var(--qs-accent);
     }
     .l2-stat-lbl {
       font: 500 9.5px / 1 var(--qs-font-mono);
@@ -741,6 +848,13 @@
     .canvas-stage--orbit:active {
       cursor: grabbing;
     }
+    .canvas-stage--link {
+      cursor: pointer;
+    }
+    .canvas-stage--link:focus-visible {
+      outline: 1px solid var(--qs-accent);
+      outline-offset: -1px;
+    }
 
     .canvas-overlay-hint {
       position: absolute;
@@ -797,6 +911,17 @@
       font: 500 11px / 1 var(--qs-font-mono);
       font-variant-numeric: tabular-nums;
       color: var(--qs-text-2);
+    }
+    .fill-row--link {
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 100ms ease;
+    }
+    .fill-row--link:hover,
+    .fill-row--link:focus-visible {
+      background: var(--qs-surface-hover);
+      text-decoration: none;
+      outline: none;
     }
     .fill-row:last-child { border-bottom: 0; }
     .fill-side-buy { color: var(--qs-bull); font-weight: 650; }
@@ -899,7 +1024,8 @@
       will-change: transform;
       animation: ticker-scroll 48s linear infinite;
     }
-    .ticker-strip:hover .ticker-track {
+    .ticker-strip:hover .ticker-track,
+    .ticker-strip:focus-within .ticker-track {
       animation-play-state: paused;
     }
     @keyframes ticker-scroll {
@@ -926,6 +1052,26 @@
       font: 500 11px / 1 var(--qs-font-mono);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+    .tick-item:hover,
+    .tick-item:focus-visible {
+      border-color: var(--qs-accent);
+      background: var(--qs-surface-hover);
+      text-decoration: none;
+      outline: none;
+    }
+    .tick-arrow {
+      font-size: 9.5px;
+      color: var(--qs-accent);
+      opacity: 0.7;
+    }
+    .tick-item:hover .tick-arrow,
+    .tick-item:focus-visible .tick-arrow {
+      opacity: 1;
     }
     .tick-sym {
       font-weight: 700;
@@ -1106,6 +1252,9 @@
       <a class="back-link" href="../index.html" id="backLink">
         <span>←</span><span data-i18n="back">Studio</span>
       </a>
+      <a class="back-link back-link--market" href="../12-public-demos/quant_desk_demo.html#/market?mkt=CRYPTO&amp;sym=BTC-USD" id="openMarketLink" title="打开多市场实时行情看盘窗口 (Q)">
+        <span data-i18n="openMarket">行情看盘</span><span>↗</span>
+      </a>
       <span class="mod-tag">MOD 36</span>
       <div class="wall-brand">
         <h1 class="wall-title" id="wallTitle" data-i18n="title">全景交易大厅极客副屏</h1>
@@ -1173,18 +1322,26 @@
           <span class="panel-title" data-i18n="l2Title">L2 深度瀑布与盘口失衡雷达</span>
           <span class="panel-badge" id="l2SourceBadge">SIM · TOP-15</span>
         </div>
-        <div class="wall-seg" id="pairSegPanel" role="group" aria-label="Switch Crypto Pair">
-          <button type="button" data-pair="BTC-USD" class="is-active">BTC-USD</button>
-          <button type="button" data-pair="ETH-USD">ETH-USD</button>
+        <div class="panel-head-actions">
+          <div class="wall-seg" id="pairSegPanel" role="group" aria-label="Switch Crypto Pair">
+            <button type="button" data-pair="BTC-USD" class="is-active">BTC-USD</button>
+            <button type="button" data-pair="ETH-USD">ETH-USD</button>
+          </div>
+          <a class="panel-action-link panel-action-link--primary" id="l2OpenChartLink" href="../12-public-demos/quant_desk_demo.html#/market?mkt=CRYPTO&amp;sym=BTC-USD" title="跳转到 Quant Desk 实时 K 线行情窗口">
+            <span data-i18n="openChart">K线</span><span>↗</span>
+          </a>
+          <a class="panel-action-link" id="l2OpenLobLink" href="../14-lob-market-maker/lob_simulator.html" title="打开 C11 WASM 撮合与做市沙盒">
+            <span>LOB</span><span>↗</span>
+          </a>
         </div>
       </div>
 
       <div class="l2-kpi-strip">
-        <div class="l2-stat">
-          <span class="l2-stat-lbl" data-i18n="midPrice">中间价 MID / MICRO</span>
+        <a class="l2-stat l2-stat--link" id="l2MidLink" href="../12-public-demos/quant_desk_demo.html#/market?mkt=CRYPTO&amp;sym=BTC-USD" title="点击打开完整行情 K 线与逐笔成交窗口">
+          <span class="l2-stat-lbl" data-i18n="midPrice">中间价 MID / MICRO ↗</span>
           <span class="l2-stat-val" id="l2MidVal">$94,250.00</span>
           <span class="l2-stat-sub" id="l2MicroVal">Micro $94,250.12</span>
-        </div>
+        </a>
         <div class="l2-stat">
           <span class="l2-stat-lbl" data-i18n="spreadLbl">买卖价差 SPREAD</span>
           <span class="l2-stat-val" id="l2SpreadBps">0.42 bps</span>
@@ -1207,7 +1364,7 @@
         </div>
       </div>
 
-      <div class="canvas-stage" id="l2CanvasWrap">
+      <div class="canvas-stage canvas-stage--link" id="l2CanvasWrap" role="link" tabindex="0" title="点击跳转到完整行情 K 线窗口 ↗">
         <canvas id="l2DepthCanvas" aria-label="L2 Depth Waterfall and Microstructure Sparkline"></canvas>
       </div>
 
@@ -1230,10 +1387,15 @@
           <span class="panel-title" data-i18n="sviTitle">实时 3D SVI 隐含波动率曲面</span>
           <span class="panel-badge" id="sviRegimeBadge">CALM CONTANGO</span>
         </div>
-        <div class="wall-seg" id="sviPresetSeg" role="group" aria-label="SVI Volatility Regime">
-          <button type="button" data-regime="calm" class="is-active" data-i18n="regCalm">Calm Contango</button>
-          <button type="button" data-regime="earnings" data-i18n="regEarn">Earnings Skew</button>
-          <button type="button" data-regime="crisis" data-i18n="regCrisis">Crisis Backwardation</button>
+        <div class="panel-head-actions">
+          <div class="wall-seg" id="sviPresetSeg" role="group" aria-label="SVI Volatility Regime">
+            <button type="button" data-regime="calm" class="is-active" data-i18n="regCalm">Calm Contango</button>
+            <button type="button" data-regime="earnings" data-i18n="regEarn">Earnings Skew</button>
+            <button type="button" data-regime="crisis" data-i18n="regCrisis">Crisis Backwardation</button>
+          </div>
+          <a class="panel-action-link" id="sviOpenLabLink" href="../21-dynamic-delta-hedging/delta_hedging_lab.html" title="打开 SVI 波动率曲面与动态 Delta 对冲台">
+            <span data-i18n="openSvi">期权台</span><span>↗</span>
+          </a>
         </div>
       </div>
 
@@ -1276,6 +1438,7 @@
 
     <div class="wall-hud-legend" id="hudLegend">
       <div class="hud-keys">
+        <span class="hud-key-pair"><span class="kbd-mini">Q</span><span data-i18n="kQuote">查行情</span></span>
         <span class="hud-key-pair"><span class="kbd-mini">F</span><span data-i18n="kFull">全屏</span></span>
         <span class="hud-key-pair"><span class="kbd-mini">L</span><span data-i18n="kLive">实时 WSS</span></span>
         <span class="hud-key-pair"><span class="kbd-mini">T</span><span data-i18n="kTheme">深浅主题</span></span>
@@ -1314,7 +1477,10 @@
         closeMin: 16 * 60,
         lunchStartMin: null,
         lunchEndMin: null,
-        hoursLabel: '09:30–16:00'
+        hoursLabel: '09:30–16:00',
+        mkt: 'US',
+        quoteSym: 'SPY',
+        routeTag: 'SPY'
       },
       {
         code: 'LSE',
@@ -1325,7 +1491,10 @@
         closeMin: 16 * 60 + 30,
         lunchStartMin: null,
         lunchEndMin: null,
-        hoursLabel: '08:00–16:30'
+        hoursLabel: '08:00–16:30',
+        mkt: 'MACRO',
+        quoteSym: '^FTSE',
+        routeTag: 'FTSE'
       },
       {
         code: 'TSE',
@@ -1336,7 +1505,10 @@
         closeMin: 15 * 60 + 30,
         lunchStartMin: 11 * 60 + 30,
         lunchEndMin: 12 * 60 + 30,
-        hoursLabel: '09:00–15:30'
+        hoursLabel: '09:00–15:30',
+        mkt: 'MACRO',
+        quoteSym: '^N225',
+        routeTag: 'N225'
       },
       {
         code: 'HKEX',
@@ -1347,7 +1519,10 @@
         closeMin: 16 * 60,
         lunchStartMin: 12 * 60,
         lunchEndMin: 13 * 60,
-        hoursLabel: '09:30–16:00'
+        hoursLabel: '09:30–16:00',
+        mkt: 'HK',
+        quoteSym: '^HSI',
+        routeTag: 'HSI'
       },
       {
         code: 'ASX',
@@ -1358,7 +1533,10 @@
         closeMin: 16 * 60,
         lunchStartMin: null,
         lunchEndMin: null,
-        hoursLabel: '10:00–16:00'
+        hoursLabel: '10:00–16:00',
+        mkt: 'MACRO',
+        quoteSym: '^AXJO',
+        routeTag: 'ASX200'
       },
       {
         code: 'SSE',
@@ -1369,7 +1547,10 @@
         closeMin: 15 * 60,
         lunchStartMin: 11 * 60 + 30,
         lunchEndMin: 13 * 60,
-        hoursLabel: '09:30–15:00'
+        hoursLabel: '09:30–15:00',
+        mkt: 'CN',
+        quoteSym: '000001.SS',
+        routeTag: 'SSE'
       }
     ];
 
@@ -1681,16 +1862,16 @@
     };
 
     const INITIAL_TICKERS = [
-      { sym: 'BTC-USD', px: 94250.00, open: 92480.00, dec: 2, kind: 'crypto', live: false },
-      { sym: 'ETH-USD', px: 3420.40, open: 3348.20, dec: 2, kind: 'crypto', live: false },
-      { sym: 'SOL-USD', px: 214.85, open: 206.10, dec: 2, kind: 'crypto', live: false },
-      { sym: 'LINK-USD', px: 24.62, open: 23.95, dec: 2, kind: 'crypto', live: false },
-      { sym: 'SPX', px: 6042.50, open: 6018.80, dec: 2, kind: 'macro', live: false },
-      { sym: 'NDX', px: 21488.20, open: 21310.50, dec: 2, kind: 'macro', live: false },
-      { sym: 'US10Y', px: 4.382, open: 4.415, dec: 3, kind: 'macro', suffix: '%', live: false },
-      { sym: 'VIX', px: 14.62, open: 15.18, dec: 2, kind: 'macro', live: false },
-      { sym: 'XAU', px: 2684.40, open: 2669.00, dec: 2, kind: 'macro', live: false },
-      { sym: 'DXY', px: 106.42, open: 106.68, dec: 2, kind: 'macro', live: false }
+      { sym: 'BTC-USD', px: 94250.00, open: 92480.00, dec: 2, kind: 'crypto', mkt: 'CRYPTO', quoteSym: 'BTC-USD', live: false },
+      { sym: 'ETH-USD', px: 3420.40, open: 3348.20, dec: 2, kind: 'crypto', mkt: 'CRYPTO', quoteSym: 'ETH-USD', live: false },
+      { sym: 'SOL-USD', px: 214.85, open: 206.10, dec: 2, kind: 'crypto', mkt: 'CRYPTO', quoteSym: 'SOL-USD', live: false },
+      { sym: 'LINK-USD', px: 24.62, open: 23.95, dec: 2, kind: 'crypto', mkt: 'CRYPTO', quoteSym: 'LINK-USD', live: false },
+      { sym: 'SPX', px: 6042.50, open: 6018.80, dec: 2, kind: 'macro', mkt: 'MACRO', quoteSym: '^GSPC', live: false },
+      { sym: 'NDX', px: 21488.20, open: 21310.50, dec: 2, kind: 'macro', mkt: 'MACRO', quoteSym: '^NDX', live: false },
+      { sym: 'US10Y', px: 4.382, open: 4.415, dec: 3, kind: 'macro', suffix: '%', mkt: 'MACRO', quoteSym: '^TNX', live: false },
+      { sym: 'VIX', px: 14.62, open: 15.18, dec: 2, kind: 'macro', mkt: 'MACRO', quoteSym: '^VIX', live: false },
+      { sym: 'XAU', px: 2684.40, open: 2669.00, dec: 2, kind: 'macro', mkt: 'MACRO', quoteSym: 'GC=F', live: false },
+      { sym: 'DXY', px: 106.42, open: 106.68, dec: 2, kind: 'macro', mkt: 'MACRO', quoteSym: 'DX-Y.NYB', live: false }
     ];
 
     function createMarketStore() {
@@ -2136,11 +2317,14 @@
     const I18N = {
       zh: {
         back: 'Studio',
+        openMarket: '行情看盘',
+        openChart: 'K线',
+        openSvi: '期权台',
         title: '全景交易大厅极客副屏',
         subtitle: 'CYBER TRADING FLOOR · AMBIENT COMMAND WALL',
         hud: 'HUD',
         l2Title: 'L2 深度瀑布与盘口失衡雷达',
-        midPrice: '中间价 MID / MICRO',
+        midPrice: '中间价 MID / MICRO ↗',
         spreadLbl: '买卖价差 SPREAD',
         obiLbl: '盘口失衡 OBI [-1, +1]',
         tapeTime: '时间',
@@ -2157,15 +2341,16 @@
         sviSkewLbl: '25Δ 偏度 · ρ(3M)',
         sviTermLbl: '期限斜率 (1M→1Y)',
         sviArbLbl: '无套利校验 NO-ARB',
+        kQuote: '查行情',
         kFull: '全屏',
         kLive: '实时 WSS',
         kTheme: '深浅主题',
         kHud: '禅定 HUD',
         kReg: 'SVI 体制',
         zenRestore: '显示控制栏 HUD',
-        provSim: '本地确定性仿真模式 · 零外网请求 · 宏观基准标 SIM/REF',
-        provLive: '已直连 Coinbase Exchange L2 + Ticker WSS · 宏观基准为参考报价 REF',
-        provFallback: 'Coinbase WSS 不可达 · 已自动无缝回退至确定性仿真',
+        provSim: '点击交易所/L2/底部行情条直达 K 线看盘 · 本地仿真零外网请求',
+        provLive: '已直连 Coinbase L2 + Ticker WSS · 点击任意交易所/标的直达行情窗口',
+        provFallback: 'Coinbase WSS 不可达 · 已自动回退至确定性仿真 · 点击任意标的直达看盘',
         statusOpen: '交易中',
         statusLunch: '午间休市',
         statusClosed: '休市',
@@ -2177,11 +2362,14 @@
       },
       en: {
         back: 'Studio',
+        openMarket: 'Quotes',
+        openChart: 'Chart',
+        openSvi: 'Options',
         title: 'Cyber Trading Floor Ambient Wall',
         subtitle: 'INSTITUTIONAL COMMAND WALL · KIOSK MODE',
         hud: 'HUD',
         l2Title: 'L2 Depth Waterfall & Imbalance Radar',
-        midPrice: 'MID / MICRO PRICE',
+        midPrice: 'MID / MICRO PRICE ↗',
         spreadLbl: 'BID-ASK SPREAD',
         obiLbl: 'ORDER BOOK IMBALANCE [-1, +1]',
         tapeTime: 'UTC',
@@ -2198,15 +2386,16 @@
         sviSkewLbl: '25Δ SKEW · ρ(3M)',
         sviTermLbl: 'TERM SLOPE (1M→1Y)',
         sviArbLbl: 'NO-ARB SVI CHECK',
+        kQuote: 'Quotes',
         kFull: 'Fullscreen',
         kLive: 'Live WSS',
         kTheme: 'Theme',
         kHud: 'Zen HUD',
         kReg: 'SVI Regime',
         zenRestore: 'Show HUD Controls',
-        provSim: 'Deterministic Local Ambient Sim · Zero External Requests · Macro Tagged SIM/REF',
-        provLive: 'Live Coinbase Exchange L2 + Ticker WSS · Macro Benchmarks Tagged REF',
-        provFallback: 'Coinbase WSS Unreachable · Seamless Fallback to Deterministic Sim',
+        provSim: 'Click any exchange, L2 panel, or ticker to open Live Quotes · Zero external calls locally',
+        provLive: 'Live Coinbase L2 + Ticker WSS · Click any venue or ticker for full interactive charts',
+        provFallback: 'Coinbase WSS Unreachable · Deterministic Sim active · Click any ticker for charts',
         statusOpen: 'OPEN',
         statusLunch: 'LUNCH',
         statusClosed: 'CLOSED',
@@ -2315,6 +2504,9 @@
     // -------------------------------------------------------------------------
     const dom = {
       clocksStrip: document.getElementById('clocksStrip'),
+      openMarketLink: document.getElementById('openMarketLink'),
+      l2OpenChartLink: document.getElementById('l2OpenChartLink'),
+      l2MidLink: document.getElementById('l2MidLink'),
       feedStatusPill: document.getElementById('feedStatusPill'),
       feedStatusText: document.getElementById('feedStatusText'),
       btnLiveToggle: document.getElementById('btnLiveToggle'),
@@ -2398,15 +2590,23 @@
     // -------------------------------------------------------------------------
     // 4. Panel 1 — Exchange Clocks DOM Construction & 1s Update
     // -------------------------------------------------------------------------
+    function buildMarketQuoteHref(mkt, sym) {
+      return '../12-public-demos/quant_desk_demo.html#/market?mkt=' +
+        encodeURIComponent(mkt || 'CRYPTO') + '&sym=' + encodeURIComponent(sym || 'BTC-USD');
+    }
+
     const clockNodes = {};
     function initExchangeClockCards() {
       dom.clocksStrip.innerHTML = '';
       for (let i = 0; i < E.EXCHANGES.length; i++) {
         const v = E.EXCHANGES[i];
-        const card = document.createElement('article');
+        const card = document.createElement('a');
         card.className = 'ex-card';
+        card.href = buildMarketQuoteHref(v.mkt, v.quoteSym);
         card.dataset.venue = v.code;
         card.dataset.status = 'CLOSED';
+        card.dataset.quoteMkt = v.mkt;
+        card.dataset.quoteSym = v.quoteSym;
 
         const lunchHtml = v.lunchStartMin !== null
           ? '<div class="ex-lunch-notch" style="left:' + (((v.lunchStartMin - v.openMin) / (v.closeMin - v.openMin)) * 100).toFixed(2) + '%;width:' + (((v.lunchEndMin - v.lunchStartMin) / (v.closeMin - v.openMin)) * 100).toFixed(2) + '%;"></div>'
@@ -2427,7 +2627,7 @@
           '<div class="ex-bot">' +
             '<div class="ex-meta">' +
               '<span class="ex-countdown" data-role="countdown">Opens in 00:00:00</span>' +
-              '<span class="ex-hours">' + v.hoursLabel + '</span>' +
+              '<span class="ex-hours">' + v.hoursLabel + ' <span class="ex-jump">' + v.routeTag + ' ↗</span></span>' +
             '</div>' +
             '<div class="ex-prog-track">' +
               '<div class="ex-prog-fill" data-role="prog"></div>' +
@@ -2461,6 +2661,9 @@
         if (!node) continue;
 
         node.card.dataset.status = r.status;
+        node.card.title = prefs.lang === 'zh'
+          ? ('点击查看 ' + v.code + ' (' + v.nameZh + ') 对应行情窗口 · ' + v.quoteSym + ' ↗')
+          : ('Open live chart for ' + v.code + ' (' + v.nameEn + ') · ' + v.quoteSym + ' ↗');
         node.city.textContent = prefs.lang === 'zh' ? v.nameZh : v.nameEn;
         node.clock.textContent = r.localTimeStr;
         node.tz.textContent = r.tzAbbr;
@@ -2489,17 +2692,26 @@
       dom.tickerGroupB.innerHTML = '';
       for (let i = 0; i < st.tickers.length; i++) {
         const tk = st.tickers[i];
+        const href = buildMarketQuoteHref(tk.mkt, tk.quoteSym);
         [dom.tickerGroupA, dom.tickerGroupB].forEach(function (grp, idx) {
-          const el = document.createElement('div');
+          const el = document.createElement('a');
           el.className = 'tick-item';
+          el.href = href;
+          el.dataset.tickSym = tk.sym;
+          el.dataset.quoteMkt = tk.mkt;
+          el.dataset.quoteSym = tk.quoteSym;
+          el.title = '点击打开 ' + tk.sym + ' (' + tk.quoteSym + ') 实时 K 线行情窗口 ↗';
+          if (idx === 1) el.tabIndex = -1;
           el.innerHTML =
             '<span class="tick-sym">' + tk.sym + '</span>' +
             '<span class="tick-px" data-r="px">—</span>' +
             '<span class="tick-chg tick-chg--up" data-r="chg">+0.00%</span>' +
-            '<span class="tick-src" data-r="src">SIM/REF</span>';
+            '<span class="tick-src" data-r="src">SIM/REF</span>' +
+            '<span class="tick-arrow" aria-hidden="true">↗</span>';
           grp.appendChild(el);
           const map = idx === 0 ? tickerCellsA : tickerCellsB;
           map[tk.sym] = {
+            el: el,
             px: el.querySelector('[data-r="px"]'),
             chg: el.querySelector('[data-r="chg"]'),
             src: el.querySelector('[data-r="src"]')
@@ -2557,7 +2769,8 @@
       dom.l2BidDepth.textContent = 'Bid ' + st.totalBidQty.toFixed(2) + ' ' + unit;
       dom.l2AskDepth.textContent = 'Ask ' + st.totalAskQty.toFixed(2) + ' ' + unit;
 
-      // Fill Tape (strictly 4 fixed-height rows -> 0px height jitter)
+      // Fill Tape (strictly 4 fixed-height rows -> 0px height jitter; clickable to quote chart)
+      const pairHref = buildMarketQuoteHref('CRYPTO', st.activePair);
       const rows = st.fills.slice(0, 4);
       let html = '';
       for (let i = 0; i < 4; i++) {
@@ -2568,13 +2781,13 @@
           const isBuy = f.side === 'BUY';
           const tagCls = f.source === 'LIVE' ? 'fill-tag fill-tag--live' : 'fill-tag';
           html +=
-            '<div class="fill-row">' +
+            '<a class="fill-row fill-row--link" href="' + pairHref + '">' +
               '<span>' + f.time + '</span>' +
               '<span class="' + (isBuy ? 'fill-side-buy' : 'fill-side-sell') + '">' + f.side + '</span>' +
               '<span class="fill-num">$' + fmtNum(f.price, cfg.dec) + '</span>' +
               '<span class="fill-num">' + f.qty.toFixed(cfg.qtyDec) + '</span>' +
               '<span class="' + tagCls + '">' + f.source + '</span>' +
-            '</div>';
+            '</a>';
         }
       }
       dom.fillTapeBody.innerHTML = html;
@@ -3294,9 +3507,23 @@
       });
 
       refreshPalette();
+      syncPairQuoteLinks();
       updateExchangeClocks();
       updateTelemetryDOM();
       updateSviFooterDOM(1.0);
+    }
+
+    function syncPairQuoteLinks() {
+      const href = buildMarketQuoteHref('CRYPTO', st.activePair);
+      if (dom.openMarketLink) dom.openMarketLink.href = href;
+      if (dom.l2OpenChartLink) dom.l2OpenChartLink.href = href;
+      if (dom.l2MidLink) dom.l2MidLink.href = href;
+      if (dom.l2CanvasWrap) {
+        dom.l2CanvasWrap.dataset.href = href;
+        dom.l2CanvasWrap.title = prefs.lang === 'zh'
+          ? ('点击跳转到 ' + st.activePair + ' 实时行情 K 线窗口 ↗')
+          : ('Click to open live K-line chart for ' + st.activePair + ' ↗');
+      }
     }
 
     function setPairUI(pair) {
@@ -3306,6 +3533,7 @@
           btn.classList.toggle('is-active', btn.dataset.pair === pair);
         });
       });
+      syncPairQuoteLinks();
       updateTelemetryDOM();
     }
 
@@ -3379,13 +3607,25 @@
       if (btn) setSviRegime(btn.dataset.regime);
     });
 
+    // Click L2 Depth Waterfall canvas -> jump straight into active pair quote terminal
+    dom.l2CanvasWrap.addEventListener('click', function () {
+      window.location.href = buildMarketQuoteHref('CRYPTO', st.activePair);
+    });
+    dom.l2CanvasWrap.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        window.location.href = buildMarketQuoteHref('CRYPTO', st.activePair);
+      }
+    });
+
     // Keyboard-first kiosk hotkeys
     window.addEventListener('keydown', function (e) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       const key = e.key.toLowerCase();
-      if (key === 'f') { e.preventDefault(); toggleFullscreen(); }
+      if (key === 'q') { e.preventDefault(); window.location.href = buildMarketQuoteHref('CRYPTO', st.activePair); }
+      else if (key === 'f') { e.preventDefault(); toggleFullscreen(); }
       else if (key === 'l') { e.preventDefault(); toggleLiveFeed(); }
       else if (key === 't') { e.preventDefault(); toggleTheme(); }
       else if (key === 'e') { e.preventDefault(); toggleLang(); }

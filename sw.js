@@ -1,5 +1,5 @@
-/* Offline-First Service Worker · GU YUHAO Quant Lab (v9-a4e47d1b) */
-const CACHE_NAME = 'quant-lab-v9-a4e47d1b';
+/* Offline-First Service Worker · GU YUHAO Quant Lab (v9-4d9aec50) */
+const CACHE_NAME = 'quant-lab-v9-4d9aec50';
 const CORE_SHELL = [
   "./",
   "./index.html",
